@@ -23,6 +23,7 @@ export default function MentalMaths() {
   
   // Grid State
   const [days, setDays] = useState<Question[][]>([]);
+  const [activeDayIndex, setActiveDayIndex] = useState(0);
   const [revealedAnswers, setRevealedAnswers] = useState<Record<string, boolean>>({});
   
   // Playing State (for legacy single game if needed, but we'll focus on the grid)
@@ -222,60 +223,105 @@ export default function MentalMaths() {
             key="grid"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="w-full max-w-[95vw] mt-16"
+            className="w-full max-w-4xl mt-16"
           >
-            <div className="flex justify-between items-center mb-8 bg-white/80 p-6 rounded-3xl shadow-sm border border-white/50 backdrop-blur-md">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 bg-white/80 p-6 rounded-3xl shadow-sm border border-white/50 backdrop-blur-md">
               <div>
-                <h2 className="text-3xl font-bold text-slate-800">Weekly Mental Maths</h2>
-                <p className="text-slate-500 font-medium">10 questions per day • Level: <span className="capitalize text-emerald-600">{difficulty}</span></p>
+                <h2 className="text-3xl font-bold text-slate-800 font-display">Mental Maths: Day {activeDayIndex + 1}</h2>
+                <p className="text-slate-500 font-medium">10 questions • Level: <span className="capitalize text-emerald-600">{difficulty}</span></p>
               </div>
-              <button 
-                onClick={() => setGameState('setup')}
-                className="px-6 py-3 bg-slate-800 text-white rounded-xl font-bold hover:bg-slate-700 transition-all"
-              >
-                New Setup
-              </button>
+              <div className="flex gap-2">
+                <button 
+                  onClick={() => setGameState('setup')}
+                  className="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl font-bold hover:bg-slate-200 transition-all text-sm"
+                >
+                  Change Setup
+                </button>
+                <button 
+                  onClick={generateWeeklyGrid}
+                  className="px-4 py-2 bg-emerald-100 text-emerald-700 rounded-xl font-bold hover:bg-emerald-200 transition-all text-sm"
+                >
+                  New Questions
+                </button>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-              {days.map((dayQuestions, dayIndex) => (
-                <div key={dayIndex} className="bg-white rounded-[2rem] shadow-lg overflow-hidden flex flex-col border border-slate-100">
-                  <div className="bg-slate-50 p-4 border-b border-slate-100 flex justify-between items-center">
-                    <h3 className="font-bold text-xl text-slate-700">Day {dayIndex + 1}</h3>
-                    <button 
-                      onClick={() => revealAllForDay(dayIndex)}
-                      className="text-xs font-bold uppercase tracking-wider text-emerald-600 hover:text-emerald-700"
+            {/* Day Selector Tabs */}
+            <div className="flex flex-wrap gap-2 mb-6">
+              {[0, 1, 2, 3, 4].map((idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setActiveDayIndex(idx)}
+                  className={`px-6 py-3 rounded-2xl font-bold transition-all ${
+                    activeDayIndex === idx
+                      ? 'bg-emerald-600 text-white shadow-lg scale-105'
+                      : 'bg-white text-slate-500 hover:bg-slate-50 border border-slate-200'
+                  }`}
+                >
+                  Day {idx + 1}
+                </button>
+              ))}
+            </div>
+
+            <div className="bg-white rounded-[2rem] shadow-xl overflow-hidden flex flex-col border border-slate-100 min-h-[600px]">
+              <div className="bg-slate-50 p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <h3 className="font-bold text-2xl text-slate-700 text-center sm:text-left">Questions for Today</h3>
+                <div className="flex gap-2">
+                  <button 
+                    onClick={() => revealAllForDay(activeDayIndex)}
+                    className="px-4 py-2 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 shadow-md transition-all"
+                  >
+                    Reveal All
+                  </button>
+                  <button 
+                    onClick={() => {
+                      const newQuestions = [...days];
+                      newQuestions[activeDayIndex] = generateQuestions(selectedCategories, difficulty, 10);
+                      setDays(newQuestions);
+                      // Clear revealed status for this day
+                      const newReveals = { ...revealedAnswers };
+                      for (let i = 0; i < 10; i++) {
+                        delete newReveals[`${activeDayIndex}-${i}`];
+                      }
+                      setRevealedAnswers(newReveals);
+                    }}
+                    className="px-4 py-2 bg-white text-emerald-600 border border-emerald-200 rounded-xl font-bold text-sm hover:bg-emerald-50 shadow-sm transition-all"
+                  >
+                    Shuffle Day
+                  </button>
+                </div>
+              </div>
+              <div className="p-8 space-y-6 flex-1">
+                {days[activeDayIndex]?.map((q, qIndex) => {
+                  const revealed = revealedAnswers[`${activeDayIndex}-${qIndex}`];
+                  return (
+                    <motion.div 
+                      key={q.id}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: qIndex * 0.05 }}
+                      className="group"
                     >
-                      Reveal All
-                    </button>
-                  </div>
-                  <div className="p-4 space-y-4 flex-1">
-                    {dayQuestions.map((q, qIndex) => {
-                      const revealed = revealedAnswers[`${dayIndex}-${qIndex}`];
-                      return (
-                        <div key={q.id} className="group">
-                          <div className="flex items-start gap-3">
-                            <span className="text-slate-400 font-bold mt-1 min-w-[1.5rem]">{qIndex + 1}.</span>
-                            <div className="flex-1">
-                              <p className="text-lg font-medium text-slate-800 leading-snug">{q.text}</p>
-                              <div 
-                                onClick={() => toggleReveal(dayIndex, qIndex)}
-                                className={`mt-2 p-2 rounded-lg cursor-pointer transition-all border-2 text-center font-bold ${
-                                  revealed 
-                                    ? 'bg-emerald-50 border-emerald-200 text-emerald-700' 
-                                    : 'bg-slate-100 border-dashed border-slate-200 text-slate-300 hover:bg-slate-200'
-                                }`}
-                              >
-                                {revealed ? q.answer : 'Click to reveal'}
-                              </div>
-                            </div>
+                      <div className="flex items-center gap-6">
+                        <span className="text-3xl text-slate-300 font-black min-w-[3rem] text-right">{qIndex + 1}</span>
+                        <div className="flex-1 flex items-center justify-between gap-8 bg-slate-50/50 p-4 rounded-2xl border border-transparent hover:border-emerald-100 transition-colors">
+                          <p className="text-2xl md:text-3xl font-medium text-slate-800 font-display">{q.text}</p>
+                          <div 
+                            onClick={() => toggleReveal(activeDayIndex, qIndex)}
+                            className={`px-6 py-3 rounded-xl cursor-pointer transition-all border-2 text-center font-bold min-w-[180px] text-xl ${
+                              revealed 
+                                ? 'bg-emerald-50 border-emerald-500 text-emerald-700 shadow-inner' 
+                                : 'bg-white border-dashed border-slate-300 text-slate-300 hover:border-emerald-400 hover:text-emerald-400'
+                            }`}
+                          >
+                            {revealed ? q.answer : 'Reveal'}
                           </div>
                         </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </div>
             </div>
           </motion.div>
         )}
