@@ -119,7 +119,7 @@ export default function MentalMaths() {
   };
 
   return (
-    <main className="h-screen w-screen relative flex items-center justify-center p-4 overflow-hidden">
+    <main className="h-screen w-screen relative flex items-center justify-center p-4 overflow-hidden bg-slate-50">
       <BackgroundBlobs />
       
       <div className="absolute top-6 left-6 z-10">
@@ -223,38 +223,38 @@ export default function MentalMaths() {
             key="grid"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="w-full max-w-4xl mt-16"
+            className="w-full max-w-6xl h-full flex flex-col pt-16 pb-4"
           >
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 bg-white/80 p-6 rounded-3xl shadow-sm border border-white/50 backdrop-blur-md">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-4 bg-white/90 p-5 rounded-3xl shadow-sm border border-white/50 backdrop-blur-md shrink-0">
               <div>
                 <h2 className="text-3xl font-bold text-slate-800 font-display">Mental Maths: Day {activeDayIndex + 1}</h2>
-                <p className="text-slate-500 font-medium">10 questions • Level: <span className="capitalize text-emerald-600">{difficulty}</span></p>
+                <p className="text-slate-500 font-medium">10 questions • Level: <span className="capitalize text-emerald-600 font-bold">{difficulty}</span></p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-3">
                 <button 
                   onClick={() => setGameState('setup')}
-                  className="px-4 py-2 bg-slate-100 text-slate-600 rounded-xl font-bold hover:bg-slate-200 transition-all text-sm"
+                  className="px-5 py-2.5 bg-slate-100 text-slate-600 rounded-xl font-bold hover:bg-slate-200 transition-all text-sm border border-slate-200"
                 >
                   Change Setup
                 </button>
                 <button 
                   onClick={generateWeeklyGrid}
-                  className="px-4 py-2 bg-emerald-100 text-emerald-700 rounded-xl font-bold hover:bg-emerald-200 transition-all text-sm"
+                  className="px-5 py-2.5 bg-emerald-500 text-white rounded-xl font-bold hover:bg-emerald-600 transition-all text-sm shadow-md"
                 >
-                  New Questions
+                  New Week
                 </button>
               </div>
             </div>
 
             {/* Day Selector Tabs */}
-            <div className="flex flex-wrap gap-2 mb-6">
+            <div className="flex flex-wrap gap-2 mb-4 shrink-0">
               {[0, 1, 2, 3, 4].map((idx) => (
                 <button
                   key={idx}
                   onClick={() => setActiveDayIndex(idx)}
-                  className={`px-6 py-3 rounded-2xl font-bold transition-all ${
+                  className={`px-8 py-3 rounded-2xl font-bold transition-all text-lg ${
                     activeDayIndex === idx
-                      ? 'bg-emerald-600 text-white shadow-lg scale-105'
+                      ? 'bg-emerald-600 text-white shadow-lg scale-105 z-10'
                       : 'bg-white text-slate-500 hover:bg-slate-50 border border-slate-200'
                   }`}
                 >
@@ -263,13 +263,13 @@ export default function MentalMaths() {
               ))}
             </div>
 
-            <div className="bg-white rounded-[2rem] shadow-xl overflow-hidden flex flex-col border border-slate-100 h-[65vh]">
-              <div className="bg-slate-50 p-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4">
-                <h3 className="font-bold text-2xl text-slate-700 text-center sm:text-left">Questions for Today</h3>
-                <div className="flex gap-2">
+            <div className="bg-white rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col border border-slate-100 flex-1 min-h-0 mb-4">
+              <div className="bg-slate-50/80 p-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4 shrink-0">
+                <h3 className="font-bold text-2xl text-slate-700 font-display">Today's Activity</h3>
+                <div className="flex gap-3">
                   <button 
                     onClick={() => revealAllForDay(activeDayIndex)}
-                    className="px-4 py-2 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 shadow-md transition-all"
+                    className="px-6 py-2.5 bg-emerald-600 text-white rounded-xl font-bold text-sm hover:bg-emerald-700 shadow-md transition-all active:scale-95"
                   >
                     Reveal All
                   </button>
@@ -278,44 +278,42 @@ export default function MentalMaths() {
                       const newQuestions = [...days];
                       newQuestions[activeDayIndex] = generateQuestions(selectedCategories, difficulty, 10);
                       setDays(newQuestions);
-                      // Clear revealed status for this day
                       const newReveals = { ...revealedAnswers };
                       for (let i = 0; i < 10; i++) {
                         delete newReveals[`${activeDayIndex}-${i}`];
                       }
                       setRevealedAnswers(newReveals);
                     }}
-                    className="px-4 py-2 bg-white text-emerald-600 border border-emerald-200 rounded-xl font-bold text-sm hover:bg-emerald-50 shadow-sm transition-all"
+                    className="px-6 py-2.5 bg-white text-emerald-600 border-2 border-emerald-100 rounded-xl font-bold text-sm hover:bg-emerald-50 shadow-sm transition-all active:scale-95"
                   >
-                    Shuffle Day
+                    Shuffle
                   </button>
                 </div>
               </div>
-              <div className="p-6 space-y-4 flex-1 overflow-y-auto">
+              <div className="p-6 space-y-3 flex-1 overflow-y-auto custom-scrollbar">
                 {days[activeDayIndex]?.map((q, qIndex) => {
                   const revealed = revealedAnswers[`${activeDayIndex}-${qIndex}`];
                   return (
                     <motion.div 
                       key={q.id}
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: qIndex * 0.05 }}
-                      className="group"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: qIndex * 0.03 }}
                     >
-                      <div className="flex items-center gap-4">
-                        <span className="text-2xl text-slate-300 font-black min-w-[2.5rem] text-right">{qIndex + 1}</span>
-                        <div className="flex-1 flex items-center justify-between gap-4 bg-slate-50/50 p-3 rounded-2xl border border-transparent hover:border-emerald-100 transition-colors">
-                          <p className="text-xl md:text-2xl font-medium text-slate-800 font-display">{q.text}</p>
-                          <div 
+                      <div className="flex items-center gap-4 group">
+                        <span className="text-3xl text-slate-200 font-black min-w-[3rem] text-right group-hover:text-emerald-200 transition-colors">{qIndex + 1}</span>
+                        <div className="flex-1 flex items-center justify-between gap-4 bg-slate-50/30 p-3 rounded-2xl border border-slate-100 hover:border-emerald-200 hover:bg-white transition-all shadow-sm">
+                          <p className="text-2xl md:text-3xl font-medium text-slate-800 font-display flex-1">{q.text}</p>
+                          <button 
                             onClick={() => toggleReveal(activeDayIndex, qIndex)}
-                            className={`px-4 py-2 rounded-xl cursor-pointer transition-all border-2 text-center font-bold min-w-[140px] text-lg ${
+                            className={`px-6 py-2 rounded-xl cursor-pointer transition-all border-2 text-center font-bold min-w-[160px] text-xl ${
                               revealed 
                                 ? 'bg-emerald-50 border-emerald-500 text-emerald-700 shadow-inner' 
                                 : 'bg-white border-dashed border-slate-300 text-slate-300 hover:border-emerald-400 hover:text-emerald-400'
                             }`}
                           >
                             {revealed ? q.answer : 'Reveal'}
-                          </div>
+                          </button>
                         </div>
                       </div>
                     </motion.div>
