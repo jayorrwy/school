@@ -1,13 +1,9 @@
 import { useState, useMemo, useEffect, useRef } from "react";
-import { ArrowLeft, Settings, Info, Volume2, Printer, ChevronLeft, ChevronRight, Eye, EyeOff, CheckCircle2, AlertCircle, HelpCircle, Trophy } from "lucide-react";
-import { Link } from "wouter";
-import { motion, AnimatePresence } from "framer-motion";
 import { BackgroundBlobs } from "@/components/BackgroundBlobs";
+import { Link } from "wouter";
+import { ArrowLeft, Settings, Info, Volume2, ChevronLeft, ChevronRight } from "lucide-react";
 
-// ─────────────────────────────────────────────────────────────────
-// DATA
-// ─────────────────────────────────────────────────────────────────
-const DATA: Record<number, any> = {
+const DATA = {
   4: {
     ss: { set:"Set 14", pattern:"ti = /sh/", hl:"ti", words:["patient","station","position","fraction","national"], mistakes:["payshent","stashon","poshition","frackshon","nashonal"], dictation:"I was patient at the busy station." },
     mm: { set:"Set 14", pattern:"ti = /sh/", hl:"ti", words:["nation","action","option","mention","section"], mistakes:["nashon","acshon","opshon","menshon","secshon"], dictation:"The best option was to take action." },
@@ -62,9 +58,9 @@ const WEEKS = [
 ];
 
 const GROUPS = [
-  { key:"ss", name:"Super Spellers", emoji:"⭐", from:"#7C3AED", to:"#A855F7", glow:"#A855F780", num:"#C4B5FD" },
-  { key:"mm", name:"Masterminds",   emoji:"🧠", from:"#0369A1", to:"#06B6D4", glow:"#06B6D480", num:"#67E8F9" },
-  { key:"gg", name:"Genius Gems",   emoji:"💎", from:"#B45309", to:"#F59E0B", glow:"#F59E0B80", num:"#FCD34D" },
+  { key:"ss", name:"Super Spellers", emoji:"⭐", col: "#7C3AED" },
+  { key:"mm", name:"Masterminds",   emoji:"🧠", col: "#0369A1" },
+  { key:"gg", name:"Genius Gems",   emoji:"💎", col: "#B45309" },
 ];
 
 const LESSON_MODES = [
@@ -73,6 +69,7 @@ const LESSON_MODES = [
   { id:"dictation", label:"🎤 Dictation",       sub:"Thursday",  col:"#F59E0B" },
   { id:"test",      label:"📋 Test",            sub:"Friday",    col:"#EF4444" },
 ];
+
 const BONUS_MODES = [
   { id:"build",     label:"🧩 Build the Word",  sub:"Fill the Gap",   col:"#06B6D4" },
   { id:"spot",      label:"🔍 Spot the Mistake",sub:"Find & Fix",     col:"#F43F5E" },
@@ -80,293 +77,377 @@ const BONUS_MODES = [
   { id:"syllables", label:"👏 Syllable Clap",   sub:"Say & Split",    col:"#22C55E" },
 ];
 
-const REVEAL_STYLES = [
-  { id:"dots",    label:"●●●" },
-  { id:"first",   label:"First letter" },
-  { id:"vowels",  label:"Vowels" },
-  { id:"pattern", label:"Pattern" },
-  { id:"full",    label:"Full word" },
-];
+const memImageCache = new Map();
 
-// ─────────────────────────────────────────────────────────────────
-// HELPERS
-// ─────────────────────────────────────────────────────────────────
-function todayLabel() {
-  return new Date().toLocaleDateString("en-GB", { weekday:"short", day:"2-digit", month:"short" });
+async function wikiSummaryThumb(title, signal) {
+  try {
+    const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`, { signal });
+    if (!res.ok) return null;
+    const d = await res.json();
+    return d?.thumbnail?.source || d?.originalimage?.source || null;
+  } catch (e) { return null; }
 }
 
-function speak(text: string, opts: any = {}) {
-  if (!window.speechSynthesis) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(text);
-  u.rate = opts.rate ?? 1; u.pitch = opts.pitch ?? 1; u.volume = opts.volume ?? 1;
-  window.speechSynthesis.speak(u);
+async function commonsSearch(query, offset, signal) {
+  try {
+    const api = "https://commons.wikimedia.org/w/api.php?origin=*&action=query&format=json&generator=search"
+      + `&gsrsearch=${encodeURIComponent(query+" filetype:bitmap")}&gsrlimit=1&gsroffset=${offset||0}`
+      + "&prop=imageinfo&iiprop=url&iiurlwidth=420";
+    const res = await fetch(api, { signal });
+    if (!res.ok) return null;
+    const d = await res.json();
+    const pages = d?.query?.pages;
+    if (!pages) return null;
+    const p = pages[Object.keys(pages)[0]];
+    return p?.imageinfo?.[0]?.thumburl || p?.imageinfo?.[0]?.url || null;
+  } catch (e) { return null; }
 }
 
-function maskWord(word: string, hl: any, style: string) {
-  if (style==="full") return word;
-  if (style==="dots") return "● ".repeat(Math.min(7,Math.max(5,word.length))).trim();
-  if (style==="first") return word[0]+"_".repeat(Math.max(0,word.length-1));
-  if (style==="vowels") return word.split("").map(ch=>"aeiou".includes(ch.toLowerCase())?ch:"_").join("");
-  if (style==="pattern" && hl) {
-    const pats = Array.isArray(hl)?hl:[hl];
-    const show = new Array(word.length).fill(false);
-    const lw = word.toLowerCase();
-    for (const p of pats) {
-      const pat = String(p).toLowerCase();
-      const idx = lw.indexOf(pat);
-      if (idx!==-1) for (let i=0;i<pat.length;i++) show[idx+i]=true;
-    }
-    return word.split("").map((ch,i)=>show[i]?ch:"_").join("");
+async function fetchCandidateImage(word, offset, signal) {
+  const t = word.trim();
+  const T = t.charAt(0).toUpperCase() + t.slice(1);
+  let url = null;
+  if (!offset) {
+    url = await wikiSummaryThumb(t, signal);
+    if (!url && T !== t) url = await wikiSummaryThumb(T, signal);
   }
-  return "● ".repeat(Math.min(7,Math.max(5,word.length))).trim();
+  if (!url) url = await commonsSearch(word, offset||0, signal);
+  return url;
 }
 
-function HL({ word, hl, size=52 }: { word: string, hl: any, size?: number }) {
-  const base = { fontFamily:"'Fredoka One',cursive", fontSize:size, lineHeight:1.1, color:"white" };
-  if (!hl) return <span style={base}>{word}</span>;
+function autoSyllables(word) {
+  const w = word.toLowerCase();
+  const vowels = "aeiouy";
+  const parts = [];
+  let cur = "";
+  let prevVowel = false;
+  for (let i=0; i<w.length; i++) {
+    const ch = w[i];
+    const isV = vowels.includes(ch);
+    if (cur && !prevVowel && isV) { parts.push(cur); cur=ch; }
+    else { cur+=ch; }
+    prevVowel = isV;
+  }
+  if (cur) parts.push(cur);
+  let idx=0;
+  return parts.map(p=>{ const s=word.slice(idx,idx+p.length); idx+=p.length; return s; });
+}
+
+function WordImage({ word, size, teacherMode, approvedImages, setApprovedImages, imageOffsets, setImageOffsets }) {
+  const key = String(word).toLowerCase().trim();
+  const pinned = approvedImages[key]||null;
+  const [imgUrl, setImgUrl] = useState(pinned||(memImageCache.has(key)&&memImageCache.get(key)!=="loading"?memImageCache.get(key):null));
+  const [loading, setLoading] = useState(!pinned&&!imgUrl);
+  const mounted = useRef(true);
+
+  useEffect(()=>{
+    mounted.current=true;
+    if (pinned) { setImgUrl(pinned); setLoading(false); return; }
+    const cached = memImageCache.get(key);
+    if (cached && cached!=="loading") { setImgUrl(cached); setLoading(false); return; }
+    const ctrl = new AbortController();
+    setLoading(true);
+    memImageCache.set(key,"loading");
+    fetchCandidateImage(word, imageOffsets[key]||0, ctrl.signal)
+      .then(url=>{ if(mounted.current){ memImageCache.set(key,url||null); setImgUrl(url||null); }})
+      .catch(()=>{ if(mounted.current){ memImageCache.set(key,null); setImgUrl(null); }})
+      .finally(()=>{ if(mounted.current) setLoading(false); });
+    return ()=>{ mounted.current=false; ctrl.abort(); };
+  },[word, pinned, imageOffsets[key]]);
+
+  const pin = ()=>{ if(!imgUrl) return; setApprovedImages(p=>({...p,[key]:imgUrl})); };
+  const tryAnother = ()=>{
+    setImageOffsets(p=>({...p,[key]:(p[key]||0)+1}));
+    memImageCache.delete(key);
+  };
+
+  const boxStyle = { width:size, height:size, borderRadius:16, flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", overflow: "hidden" };
+
+  if (loading) return (
+    <div style={{...boxStyle, background:"rgba(255,255,255,0.05)", border: "2px solid rgba(255,255,255,0.1)"}} className="animate-pulse">
+      <span style={{fontSize:size/4,opacity:0.2}}>🖼️</span>
+    </div>
+  );
+  if (!imgUrl) return (
+    <div style={{...boxStyle, background:"rgba(255,255,255,0.03)", border: "2px solid rgba(255,255,255,0.05)"}}>
+      <span style={{fontSize:size/4, opacity: 0.3}}>📖</span>
+    </div>
+  );
+
+  return (
+    <div style={{...boxStyle, position:"relative", border: "2px solid rgba(255,255,255,0.2)"}}>
+      <img src={imgUrl} alt={word} style={{width:"100%",height:"100%",objectFit:"cover"}} onError={()=>setImgUrl(null)}/>
+      {teacherMode && !pinned && (
+        <div className="absolute inset-0 bg-black/60 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+          <button onClick={pin} className="bg-green-500 text-white px-2 py-1 rounded text-[10px] font-bold">✅ Pin</button>
+          <button onClick={tryAnother} className="bg-white/20 text-white px-2 py-1 rounded text-[10px] font-bold">🔄 Next</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function HL({ word, hl, size=52 }) {
+  if (!hl) return <span style={{fontSize:size}} className="font-fredoka text-white">{word}</span>;
   const pats = Array.isArray(hl)?hl:[hl];
   const lw = String(word).toLowerCase();
   for (const p of pats) {
     const pat = String(p).toLowerCase();
     const idx = lw.indexOf(pat);
     if (idx!==-1) return (
-      <span style={base}>
+      <span style={{fontSize:size}} className="font-fredoka text-white">
         {word.slice(0,idx)}
-        <span style={{color:"#FDE047",textDecoration:"underline",textDecorationThickness:4,textUnderlineOffset:5}}>{word.slice(idx,idx+pat.length)}</span>
+        <span className="text-yellow-300 underline underline-offset-8 decoration-4">{word.slice(idx,idx+pat.length)}</span>
         {word.slice(idx+pat.length)}
       </span>
     );
   }
-  return <span style={base}>{word}</span>;
+  return <span style={{fontSize:size}} className="font-fredoka text-white">{word}</span>;
 }
 
-// ─────────────────────────────────────────────────────────────────
-// MAIN COMPONENT
-// ─────────────────────────────────────────────────────────────────
 export default function SpellingWall() {
   const [week, setWeek] = useState(8);
-  const [activeGroup, setActiveGroup] = useState('ss');
-  const [mode, setMode] = useState('look');
+  const [mode, setMode] = useState("look");
   const [wordIdx, setWordIdx] = useState(0);
-  const [revealStyle, setRevealStyle] = useState('pattern');
-  const [revealed, setRevealed] = useState<Record<number, boolean>>({});
+  const [teacherMode, setTeacherMode] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [infoOpen, setInfoOpen] = useState(false);
+  
+  const [approvedImages, setApprovedImages] = useState({});
+  const [imageOffsets, setImageOffsets] = useState({});
+  const [notes, setNotes] = useState({});
 
-  const wd = DATA[week];
-  const groupData = wd[activeGroup];
-  const currentPattern = groupData.pattern;
-  const words = groupData.words;
+  const wd = DATA[week] || DATA[8];
+  const currentGroup = wordIdx < 5 ? "ss" : wordIdx < 10 ? "mm" : "gg";
+  const localIdx = wordIdx % 5;
+  const word = wd[currentGroup].words[localIdx];
+  const wordData = wd[currentGroup];
+
+  const speak = (text) => {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 0.9;
+    window.speechSynthesis.speak(u);
+  };
 
   return (
-    <main className="h-screen w-screen relative flex flex-col overflow-hidden bg-[#0F0A2E]">
+    <div className="h-screen bg-[#0F0A2E] text-white flex overflow-hidden font-nunito relative">
       <BackgroundBlobs />
       
-      {/* Header */}
-      <div className="flex items-center justify-between p-6 bg-white/5 backdrop-blur-md border-b border-white/10 z-20 shrink-0">
-        <div className="flex items-center gap-6">
-          <Link href="/" className="inline-flex items-center px-5 py-2.5 bg-white/10 hover:bg-white/20 rounded-full font-bold text-white transition-all border border-white/10">
-            <ArrowLeft className="w-5 h-5 mr-2" /> Hub
-          </Link>
-          <div>
-            <h1 className="text-3xl font-bold text-white font-display leading-tight">Spelling Wall</h1>
-            <p className="text-white/40 font-bold text-xs uppercase tracking-[0.2em]">{todayLabel()}</p>
+      {/* Sidebar */}
+      <div className="w-72 bg-black/30 border-r border-white/10 z-20 flex flex-col p-6 backdrop-blur-md">
+        <Link href="/">
+          <button className="flex items-center gap-2 text-white/50 hover:text-white transition-colors mb-8 group">
+            <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
+            <span className="font-bold">Teaching Hub</span>
+          </button>
+        </Link>
+
+        <div className="mb-8">
+          <div className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3">Term Week</div>
+          <div className="grid grid-cols-2 gap-2">
+            {WEEKS.map(w => (
+              <button key={w.id} onClick={() => { setWeek(w.id); setWordIdx(0); }}
+                className={`py-2 rounded-xl border-2 transition-all font-fredoka text-sm ${week === w.id ? 'border-purple-500 bg-purple-500/20 text-white' : 'border-white/5 bg-white/5 text-white/30 hover:bg-white/10'}`}>
+                {w.label}
+              </button>
+            ))}
           </div>
         </div>
-        
-        <div className="flex gap-2 bg-black/20 p-1.5 rounded-2xl border border-white/5">
-          {WEEKS.map(w => (
-            <button
-              key={w.id}
-              onClick={() => { setWeek(w.id); setWordIdx(0); setRevealed({}); }}
-              className={`px-5 py-2 rounded-xl font-bold transition-all text-sm ${week === w.id ? 'bg-white text-[#0F0A2E] shadow-lg' : 'text-white/40 hover:text-white/70 hover:bg-white/5'}`}
-            >
-              {w.label}
-            </button>
-          ))}
+
+        <div className="flex-1 space-y-6 overflow-y-auto pr-2 custom-scrollbar">
+          <div>
+            <div className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3">Lesson Path</div>
+            <div className="space-y-2">
+              {LESSON_MODES.map(m => (
+                <button key={m.id} onClick={() => setMode(m.id)}
+                  className={`w-full flex items-center gap-3 p-3 rounded-2xl border-2 transition-all ${mode === m.id ? 'border-green-500/50 bg-green-500/10 text-white' : 'border-white/5 bg-white/5 text-white/40 hover:bg-white/10'}`}>
+                  <span className="text-xl">{m.label.split(' ')[0]}</span>
+                  <div className="text-left">
+                    <div className="text-xs font-black">{m.label.split(' ').slice(1).join(' ')}</div>
+                    <div className="text-[9px] opacity-50 uppercase tracking-wider">{m.sub}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <div className="text-[10px] font-black text-white/30 uppercase tracking-[0.2em] mb-3">Activities</div>
+            <div className="space-y-2">
+              {BONUS_MODES.map(m => (
+                <button key={m.id} onClick={() => setMode(m.id)}
+                  className={`w-full flex items-center gap-3 p-3 rounded-2xl border-2 transition-all ${mode === m.id ? 'border-blue-500/50 bg-blue-500/10 text-white' : 'border-white/5 bg-white/5 text-white/40 hover:bg-white/10'}`}>
+                  <span className="text-xl">{m.label.split(' ')[0]}</span>
+                  <div className="text-left">
+                    <div className="text-xs font-black">{m.label.split(' ').slice(1).join(' ')}</div>
+                    <div className="text-[9px] opacity-50 uppercase tracking-wider">{m.sub}</div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
-        <div className="flex gap-3">
-          <button className="p-3 bg-white/5 rounded-2xl border border-white/10 text-white/60 hover:text-white transition-all"><Settings className="w-6 h-6" /></button>
-          <button className="p-3 bg-white/5 rounded-2xl border border-white/10 text-white/60 hover:text-white transition-all"><Printer className="w-6 h-6" /></button>
+        <div className="mt-6 pt-6 border-t border-white/10 space-y-3">
+          <button onClick={() => setTeacherMode(!teacherMode)}
+            className={`w-full py-3 rounded-2xl border-2 transition-all font-bold text-xs ${teacherMode ? 'border-yellow-500 bg-yellow-500/20 text-yellow-300' : 'border-white/10 bg-white/5 text-white/30 hover:bg-white/10'}`}>
+            {teacherMode ? '🔐 TEACHER MODE ON' : '🎓 STUDENT VIEW'}
+          </button>
+          <button onClick={() => setSettingsOpen(true)} className="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-white/5 border-2 border-white/10 text-white/40 hover:text-white hover:bg-white/10 transition-all font-bold text-xs">
+            <Settings size={14} /> SETTINGS
+          </button>
         </div>
       </div>
 
-      <div className="flex-1 p-6 flex gap-6 min-h-0 relative z-10">
-        {/* Left Sidebar: Groups & Modes */}
-        <div className="w-80 flex flex-col gap-6 shrink-0 h-full">
-          <div className="glass-panel p-5 rounded-[2.5rem] bg-white/5 border border-white/10 flex flex-col gap-3">
-            <h3 className="text-[10px] font-black text-white/30 uppercase tracking-[0.25em] px-2 mb-1">Spelling Groups</h3>
-            {GROUPS.map(g => (
-              <button
-                key={g.key}
-                onClick={() => { setActiveGroup(g.key); setWordIdx(0); setRevealed({}); }}
-                className={`flex items-center gap-4 p-4 rounded-2xl font-bold transition-all border-2 ${
-                  activeGroup === g.key 
-                    ? `bg-gradient-to-br ${g.from} to-${g.to} text-white border-white/20 shadow-xl scale-[1.02]` 
-                    : 'bg-white/5 text-white/50 border-white/5 hover:border-white/10 hover:bg-white/10'
-                }`}
-                style={activeGroup === g.key ? { background: `linear-gradient(135deg, ${g.from}, ${g.to})` } : {}}
-              >
-                <div className="w-12 h-12 rounded-xl bg-black/20 flex items-center justify-center text-2xl shadow-inner">{g.emoji}</div>
-                <div className="text-left">
-                  <div className="text-lg leading-tight">{g.name}</div>
-                  <div className="text-[10px] opacity-60 font-black uppercase tracking-widest">{wd[g.key].set}</div>
-                </div>
-              </button>
+      {/* Main Area */}
+      <div className="flex-1 flex flex-col relative z-10 p-10 overflow-hidden">
+        <header className="flex items-center justify-between mb-12">
+          <div>
+            <div className="flex items-center gap-4 mb-2">
+              <span className="px-4 py-1.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-black uppercase tracking-widest border border-purple-500/30">
+                Week {week} — {GROUPS.find(g => g.key === currentGroup).name}
+              </span>
+              <span className="text-white/40 text-[10px] font-black uppercase tracking-widest">{wordIdx + 1} / 15</span>
+            </div>
+            <h2 className="text-3xl font-fredoka">{wordData.pattern}</h2>
+          </div>
+          
+          <div className="flex items-center gap-3 bg-white/5 p-2 rounded-2xl border border-white/10">
+            {LESSON_MODES.concat(BONUS_MODES).map(m => (
+              <div key={m.id} className={`w-2.5 h-2.5 rounded-full transition-all ${mode === m.id ? 'scale-125' : 'opacity-20'}`} style={{backgroundColor: m.col}} />
             ))}
           </div>
+        </header>
 
-          <div className="glass-panel p-5 rounded-[2.5rem] bg-white/5 border border-white/10 flex flex-col gap-2 flex-1 overflow-y-auto custom-scrollbar">
-            <h3 className="text-[10px] font-black text-white/30 uppercase tracking-[0.25em] px-2 mb-1">Lesson Mode</h3>
-            {LESSON_MODES.map(m => (
-              <button
-                key={m.id}
-                onClick={() => setMode(m.id)}
-                className={`flex flex-col gap-0 p-4 rounded-2xl font-bold transition-all border-2 text-left group ${
-                  mode === m.id ? 'bg-white/10 border-white/20 text-white shadow-lg' : 'bg-transparent border-transparent text-white/40 hover:bg-white/5'
-                }`}
-              >
-                <div className="text-lg flex items-center justify-between">
-                  {m.label}
-                  {mode === m.id && <div className="w-2 h-2 rounded-full animate-pulse" style={{ background: m.col }} />}
-                </div>
-                <div className="text-[10px] uppercase opacity-40 font-black tracking-widest mt-0.5">{m.sub}</div>
-              </button>
-            ))}
-            <div className="h-px bg-white/10 my-2" />
-            <h3 className="text-[10px] font-black text-white/30 uppercase tracking-[0.25em] px-2 mb-1">Practice Tools</h3>
-            {BONUS_MODES.map(m => (
-              <button
-                key={m.id}
-                onClick={() => setMode(m.id)}
-                className={`flex flex-col gap-0 p-4 rounded-2xl font-bold transition-all border-2 text-left ${
-                  mode === m.id ? 'bg-white/10 border-white/20 text-white' : 'bg-transparent border-transparent text-white/40 hover:bg-white/5'
-                }`}
-              >
-                <div className="text-base">{m.label}</div>
-                <div className="text-[10px] uppercase opacity-40 font-black tracking-widest">{m.sub}</div>
-              </button>
-            ))}
-          </div>
-        </div>
+        <div className="flex-1 flex flex-col items-center justify-center">
+          <div className="relative w-full max-w-4xl flex flex-col items-center">
+            {/* Main Word Card */}
+            <div className="w-full bg-white/5 backdrop-blur-xl rounded-[40px] border-2 border-white/10 p-16 flex flex-col items-center shadow-2xl relative overflow-hidden group">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-purple-500 to-transparent opacity-50" />
+              
+              <div className="mb-12 transform group-hover:scale-105 transition-transform duration-500">
+                <WordImage 
+                  word={word} size={280} teacherMode={teacherMode} 
+                  approvedImages={approvedImages} setApprovedImages={setApprovedImages} 
+                  imageOffsets={imageOffsets} setImageOffsets={setImageOffsets} 
+                />
+              </div>
 
-        {/* Main Content Area */}
-        <div className="flex-1 flex flex-col gap-6 h-full min-w-0">
-          <div className="glass-panel rounded-[3rem] bg-white/5 border border-white/10 flex-1 flex flex-col relative overflow-hidden shadow-2xl">
-            {/* Group Accent Bar */}
-            <div 
-              className="absolute top-0 left-0 w-full h-3" 
-              style={{ background: `linear-gradient(90deg, ${GROUPS.find(g => g.key === activeGroup)?.from}, ${GROUPS.find(g => g.key === activeGroup)?.to})` }} 
-            />
-
-            {/* Top Bar Info */}
-            <div className="px-10 py-8 flex justify-between items-end shrink-0">
-              <div>
-                <div className="flex items-center gap-3 mb-2">
-                   <div className="px-3 py-1 rounded-full bg-white/10 text-white/60 font-black text-[10px] uppercase tracking-widest border border-white/10">Pattern</div>
-                   <h2 className="text-4xl font-display font-bold text-white tracking-tight">{currentPattern}</h2>
-                </div>
-                <p className="text-white/40 font-bold text-lg">Focus Group: <span className="text-white/80">{GROUPS.find(g => g.key === activeGroup)?.name}</span></p>
+              <div className="mb-12">
+                <HL word={word} hl={wordData.hl} size={110} />
               </div>
 
               <div className="flex gap-4">
-                <div className="flex bg-black/30 p-1.5 rounded-2xl border border-white/10">
-                  {REVEAL_STYLES.map(s => (
-                    <button
-                      key={s.id}
-                      onClick={() => setRevealStyle(s.id)}
-                      className={`px-4 py-2 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all ${revealStyle === s.id ? 'bg-white text-slate-900 shadow-lg' : 'text-white/40 hover:text-white/60'}`}
-                    >
-                      {s.label}
-                    </button>
-                  ))}
-                </div>
-                <button 
-                  onClick={() => setRevealed(Object.fromEntries(words.map((_: any, i: number) => [i, true])))}
-                  className="px-8 py-3 bg-white text-slate-900 rounded-2xl font-black text-lg hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl"
-                >
-                  Reveal All
+                <button onClick={() => speak(word)} className="flex items-center gap-3 px-8 py-4 rounded-3xl bg-white/10 border-2 border-white/20 hover:bg-white/20 transition-all font-black group">
+                  <Volume2 size={24} className="group-hover:scale-110 transition-transform" />
+                  SAY WORD
+                </button>
+                <button onClick={() => setInfoOpen(true)} className="flex items-center gap-3 px-8 py-4 rounded-3xl bg-purple-500/20 border-2 border-purple-500/30 hover:bg-purple-500/30 text-purple-300 transition-all font-black">
+                  <Info size={24} />
+                  WORD INFO
                 </button>
               </div>
             </div>
 
-            {/* Content Area */}
-            <div className="flex-1 px-10 pb-10 overflow-hidden flex flex-col min-h-0">
-               <AnimatePresence mode="wait">
-                 {mode === 'look' && (
-                   <motion.div 
-                     key="look"
-                     initial={{ opacity: 0, y: 20 }}
-                     animate={{ opacity: 1, y: 0 }}
-                     className="flex-1 flex flex-col gap-4 overflow-y-auto custom-scrollbar pr-4"
-                   >
-                     {words.map((word: string, i: number) => (
-                       <div key={i} className="flex items-center gap-6 group">
-                         <div 
-                          className={`w-16 h-16 rounded-2xl flex items-center justify-center font-black text-2xl border-2 transition-all ${
-                            revealed[i] ? 'bg-white/10 border-white/20 text-white' : 'bg-transparent border-white/5 text-white/20'
-                          }`}
-                         >
-                           {i + 1}
-                         </div>
-                         <div className="flex-1 flex items-center justify-between gap-8 bg-white/5 p-6 rounded-[2.5rem] border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all shadow-xl group/item">
-                           <div className="flex flex-col">
-                             <h3 className={`text-[8rem] font-display font-bold leading-none tracking-tight transition-all duration-500 ${revealed[i] ? 'text-white opacity-100 blur-0' : 'text-white/10 opacity-30 blur-2xl select-none'}`}>
-                               {revealed[i] ? <HL word={word} hl={groupData.hl} size={120} /> : maskWord(word, groupData.hl, revealStyle)}
-                             </h3>
-                           </div>
-                           
-                           <div className="flex gap-4">
-                             <button 
-                               onClick={() => speak(word)}
-                               className="w-20 h-20 bg-white/5 rounded-[1.5rem] flex items-center justify-center text-white/40 hover:text-white hover:bg-white/10 transition-all border border-white/10"
-                             >
-                               <Volume2 className="w-10 h-10" />
-                             </button>
-                             <button 
-                               onClick={() => setRevealed(prev => ({ ...prev, [i]: !prev[i] }))}
-                               className={`px-12 py-4 rounded-[1.5rem] font-black text-2xl transition-all border-2 flex items-center gap-3 ${
-                                 revealed[i] ? 'bg-white text-slate-900 border-white shadow-inner' : 'bg-transparent border-white/20 text-white/40 hover:border-white/40 hover:text-white'
-                               }`}
-                             >
-                               {revealed[i] ? <EyeOff className="w-8 h-8" /> : <Eye className="w-8 h-8" />}
-                               {revealed[i] ? "Hide" : "Reveal"}
-                             </button>
-                           </div>
-                         </div>
-                       </div>
-                     ))}
-                   </motion.div>
-                 )}
-
-                 {mode === 'dictation' && (
-                   <motion.div 
-                     key="dictation"
-                     initial={{ opacity: 0, scale: 0.95 }}
-                     animate={{ opacity: 1, scale: 1 }}
-                     className="flex-1 flex flex-col items-center justify-center text-center p-12 relative"
-                   >
-                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80%] h-[80%] bg-white/5 rounded-full blur-[100px] pointer-events-none" />
-                     <div className="w-32 h-32 bg-white/10 rounded-[2.5rem] flex items-center justify-center mb-10 border border-white/20 shadow-2xl">
-                       <Volume2 className="w-16 h-16 text-white" />
-                     </div>
-                     <h3 className="text-xl font-black text-white/30 uppercase tracking-[0.4em] mb-8">Ready for Dictation?</h3>
-                     <p className="text-7xl font-display font-bold text-white leading-tight max-w-6xl drop-shadow-2xl">
-                       {groupData.dictation}
-                     </p>
-                     <button 
-                       onClick={() => speak(groupData.dictation)}
-                       className="mt-12 px-12 py-6 bg-white text-slate-900 rounded-[2rem] font-black text-3xl hover:scale-105 active:scale-95 transition-all shadow-2xl flex items-center gap-4"
-                     >
-                       <Volume2 className="w-10 h-10" /> Read Sentence
-                     </button>
-                   </motion.div>
-                 )}
-               </AnimatePresence>
+            {/* Navigation Buttons */}
+            <div className="absolute top-1/2 -translate-y-1/2 -left-20">
+               <button onClick={() => setWordIdx(Math.max(0, wordIdx - 1))} className="p-5 rounded-full bg-white/5 border-2 border-white/10 hover:bg-white/20 hover:border-white/30 transition-all group active:scale-90">
+                 <ChevronLeft size={32} className="group-hover:-translate-x-1 transition-transform" />
+               </button>
+            </div>
+            <div className="absolute top-1/2 -translate-y-1/2 -right-20">
+               <button onClick={() => setWordIdx(Math.min(14, wordIdx + 1))} className="p-5 rounded-full bg-purple-600 border-2 border-purple-400 hover:bg-purple-500 hover:scale-105 transition-all group shadow-lg active:scale-90">
+                 <ChevronRight size={32} className="group-hover:translate-x-1 transition-transform" />
+               </button>
             </div>
           </div>
         </div>
+        
+        <footer className="mt-auto flex justify-center gap-2">
+          {Array.from({length: 15}).map((_, i) => (
+            <div key={i} className={`h-1.5 transition-all rounded-full ${i === wordIdx ? 'w-12 bg-purple-500' : 'w-4 bg-white/10'}`} />
+          ))}
+        </footer>
       </div>
-    </main>
+
+      {/* Modals */}
+      {infoOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 backdrop-blur-md bg-black/60" onClick={() => setInfoOpen(false)}>
+          <div className="w-full max-w-3xl bg-[#1A153D] border-2 border-white/10 rounded-[40px] shadow-2xl overflow-hidden p-10 animate-in zoom-in duration-300" onClick={e => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-10">
+              <h3 className="text-4xl font-fredoka text-white">Word Detail: {word}</h3>
+              <button onClick={() => setInfoOpen(false)} className="text-white/40 hover:text-white transition-colors p-2">✕</button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-8">
+              <div className="space-y-6">
+                <div className="p-6 rounded-3xl bg-white/5 border border-white/10">
+                  <div className="text-[10px] font-black text-purple-400 uppercase tracking-widest mb-3">Dictionary Meaning</div>
+                  {teacherMode ? (
+                    <textarea value={notes[word.toLowerCase()]?.meaning || ""} onChange={e => setNotes(p => ({...p, [word.toLowerCase()]: {...(p[word.toLowerCase()]||{}), meaning: e.target.value}}))}
+                      placeholder="Type a child-friendly definition..." className="w-full bg-black/40 border border-white/10 p-4 rounded-2xl text-sm focus:outline-none focus:border-purple-500" rows={3} />
+                  ) : (
+                    <p className="text-lg font-bold leading-relaxed">{notes[word.toLowerCase()]?.meaning || "The definition for this word will be discussed in class."}</p>
+                  )}
+                </div>
+                <div className="p-6 rounded-3xl bg-white/5 border border-white/10">
+                  <div className="text-[10px] font-black text-red-400 uppercase tracking-widest mb-3">Spelling Trap</div>
+                  {teacherMode ? (
+                    <input value={notes[word.toLowerCase()]?.trap || ""} onChange={e => setNotes(p => ({...p, [word.toLowerCase()]: {...(p[word.toLowerCase()]||{}), trap: e.target.value}}))}
+                      placeholder="Common mistake to avoid..." className="w-full bg-black/40 border border-white/10 p-4 rounded-2xl text-sm focus:outline-none focus:border-red-500" />
+                  ) : (
+                    <p className="text-lg font-bold text-red-300">{notes[word.toLowerCase()]?.trap || "Watch out for the tricky bits!"}</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-6">
+                <div className="p-6 rounded-3xl bg-white/5 border border-white/10">
+                  <div className="text-[10px] font-black text-green-400 uppercase tracking-widest mb-3">Syllable Split</div>
+                  <div className="flex gap-3">
+                    {autoSyllables(word).map((s, i) => (
+                      <span key={i} className="px-6 py-4 rounded-2xl bg-green-500/10 border-2 border-green-500/20 text-3xl font-fredoka text-green-300">{s}</span>
+                    ))}
+                  </div>
+                </div>
+                <div className="p-6 rounded-3xl bg-white/5 border border-white/10">
+                  <div className="text-[10px] font-black text-blue-400 uppercase tracking-widest mb-3">Sentence Stem</div>
+                  <p className="italic text-white/60 text-lg leading-relaxed">"{wordData.dictation}"</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {settingsOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 backdrop-blur-md bg-black/60" onClick={() => setSettingsOpen(false)}>
+          <div className="w-full max-w-xl bg-[#1A153D] border-2 border-white/10 rounded-[40px] shadow-2xl p-10 animate-in fade-in duration-300" onClick={e => e.stopPropagation()}>
+            <h3 className="text-3xl font-fredoka text-white mb-8">Hub Settings</h3>
+            <div className="space-y-4">
+               <div className="flex items-center justify-between p-6 rounded-3xl bg-white/5 border border-white/10 hover:bg-white/10 transition-all cursor-pointer" onClick={() => setTeacherMode(!teacherMode)}>
+                  <div>
+                    <div className="font-bold">Teacher Dashboard</div>
+                    <div className="text-xs text-white/40">Enable pinning and manual data overrides</div>
+                  </div>
+                  <div className={`w-14 h-8 rounded-full p-1 transition-all ${teacherMode ? 'bg-green-500' : 'bg-white/10'}`}>
+                    <div className={`w-6 h-6 rounded-full bg-white transition-all transform ${teacherMode ? 'translate-x-6' : 'translate-x-0'}`} />
+                  </div>
+               </div>
+            </div>
+            <button onClick={() => setSettingsOpen(false)} className="w-full mt-8 py-4 rounded-2xl bg-purple-600 font-black hover:bg-purple-500 transition-all">CLOSE SETTINGS</button>
+          </div>
+        </div>
+      )}
+
+      <style>{`
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        .font-fredoka { font-family: 'Fredoka One', cursive; }
+      `}</style>
+    </div>
   );
 }
