@@ -1,4 +1,4 @@
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { BackgroundBlobs } from "@/components/BackgroundBlobs";
 import { motion } from "framer-motion";
 
@@ -33,8 +33,8 @@ const apps = [
   {
     key: "maths",
     title: "Mental Maths",
-    description: "Skip counting, fractions, time, word problems",
     emoji: "🧠",
+    description: "Skip counting, fractions, time, word problems. 5-day teaching mode.",
     gradient: "from-[#059669] to-[#10B981]",
     shadow: "shadow-[0_8px_40px_rgba(5,150,105,0.4)]",
     path: "/mental-maths",
@@ -60,16 +60,20 @@ export default function Index() {
   const [, setLocation] = useLocation();
 
   return (
-    <main className="h-screen w-screen relative overflow-hidden flex flex-col">
+    <main className="h-screen w-screen relative overflow-hidden flex flex-col bg-background">
       <BackgroundBlobs />
       
       {/* Hero Header */}
-      <header className="relative overflow-hidden bg-gradient-to-br from-[#1E1B4B] to-[#3730A3] py-8 px-6 shadow-lg">
+      <header className="relative overflow-hidden bg-gradient-to-br from-[#1E1B4B] to-[#3730A3] py-10 px-6 shadow-2xl shrink-0">
+        {/* Decorative blobs */}
+        <div className="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-white/10 blur-3xl animate-pulse" />
+        <div className="absolute -bottom-8 right-[10%] w-32 h-32 rounded-full bg-yellow-400/10 blur-2xl animate-pulse" style={{ animationDelay: "2s" }} />
+
         <div className="relative z-10 max-w-5xl mx-auto text-center">
           <motion.h1 
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="font-display text-4xl md:text-5xl text-white drop-shadow-lg mb-2"
+            className="font-display text-5xl md:text-6xl text-white drop-shadow-lg mb-3"
           >
             🎓 P4 Teaching Hub
           </motion.h1>
@@ -77,7 +81,7 @@ export default function Index() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.2 }}
-            className="font-body text-lg md:text-xl text-blue-100 font-semibold"
+            className="font-body text-xl md:text-2xl text-blue-100 font-semibold"
           >
             Ashpark Primary School · Interactive Whiteboard Tools
           </motion.p>
@@ -85,30 +89,33 @@ export default function Index() {
       </header>
 
       {/* App Cards */}
-      <div className="flex-1 max-w-7xl mx-auto w-full px-6 py-4 flex flex-col justify-center">
+      <div className="flex-1 max-w-[1400px] mx-auto w-full px-8 py-6 flex flex-col justify-center">
         <motion.div 
           variants={container}
           initial="hidden"
           animate="show"
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8"
         >
-          {apps.map((app, index) => (
-            <motion.div key={index} variants={item} className="h-full">
+          {apps.map((app, i) => (
+            <motion.div key={app.key} variants={item} className="h-full">
               <button 
                 onClick={() => setLocation(app.path)}
-                className={`h-full w-full text-left p-6 rounded-[2rem] bg-gradient-to-br ${app.gradient} ${app.shadow} transform transition-all duration-300 hover:scale-[1.03] hover:shadow-2xl group relative overflow-hidden`}
+                className={`group relative h-full w-full rounded-[2.5rem] bg-gradient-to-br ${app.gradient} ${app.shadow} p-8 text-left transition-all duration-300 hover:scale-[1.05] hover:shadow-2xl animate-fade-in overflow-hidden border border-white/10`}
               >
                 {/* Glow circles */}
-                <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-white/5 group-hover:bg-white/10 transition-colors" />
-                <div className="absolute -bottom-4 -left-4 w-12 h-12 rounded-full bg-white/5 group-hover:bg-white/10 transition-colors" />
+                <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-white/5 group-hover:bg-white/10 transition-colors" />
+                <div className="absolute -bottom-4 -left-4 w-16 h-16 rounded-full bg-white/5 group-hover:bg-white/10 transition-colors" />
 
-                <div className="relative z-10">
-                  <div className="text-5xl mb-4 group-hover:scale-110 transition-transform duration-300">
+                <div className="relative z-10 flex flex-col h-full">
+                  <div className="text-6xl mb-6 group-hover:scale-110 transition-transform duration-300">
                     {app.emoji}
                   </div>
-                  <h2 className="text-xl font-bold text-white mb-2 font-display drop-shadow-sm">{app.title}</h2>
-                  <p className="text-white/80 text-sm font-medium leading-relaxed mb-4">{app.description}</p>
-                  <div className="inline-flex items-center gap-2 bg-white/15 rounded-full px-4 py-2 font-display text-xs text-white group-hover:bg-white/25 transition-colors">
+                  <h2 className="font-display text-3xl text-white mb-3 drop-shadow-sm">{app.title}</h2>
+                  <p className="font-body text-base text-white/80 font-semibold leading-relaxed mb-8 flex-1">
+                    {app.description}
+                  </p>
+
+                  <div className="mt-auto inline-flex items-center gap-2 bg-white/15 rounded-full px-6 py-3 font-display text-sm text-white group-hover:bg-white/25 transition-colors w-fit">
                     {app.path === "/mental-maths" ? "Open →" : "Coming Soon"}
                   </div>
                 </div>
@@ -122,7 +129,7 @@ export default function Index() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
-          className="mt-12 flex flex-wrap justify-center gap-4"
+          className="mt-12 flex flex-wrap justify-center gap-6"
         >
           {[
             { emoji: "📅", label: new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) },
@@ -131,9 +138,9 @@ export default function Index() {
           ].map((item) => (
             <span
               key={item.label}
-              className="inline-flex items-center gap-2 bg-white/50 backdrop-blur-sm border border-white/50 rounded-full px-5 py-2.5 font-body text-sm font-bold text-slate-700 shadow-sm"
+              className="inline-flex items-center gap-3 bg-white/80 backdrop-blur-md border border-white/50 rounded-full px-6 py-3 font-body text-lg font-bold text-slate-700 shadow-sm"
             >
-              <span>{item.emoji}</span> {item.label}
+              <span className="text-xl">{item.emoji}</span> {item.label}
             </span>
           ))}
         </motion.div>
