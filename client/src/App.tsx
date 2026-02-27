@@ -6,22 +6,18 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Index from "@/pages/index";
 import MentalMaths from "@/pages/mental-maths";
-import ComingSoon from "@/pages/coming-soon";
+import WritingWhiteboard from "@/pages/writing-whiteboard";
+import FlashRecall from "@/pages/flash-recall";
+import SpellingWall from "@/pages/spelling-wall";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Index} />
       <Route path="/mental-maths" component={MentalMaths} />
-      <Route path="/writing">
-        <ComingSoon title="Writing Whiteboard" />
-      </Route>
-      <Route path="/flash-recall">
-        <ComingSoon title="Flash & Recall" />
-      </Route>
-      <Route path="/spelling-wall">
-        <ComingSoon title="Spelling Wall" />
-      </Route>
+      <Route path="/writing" component={WritingWhiteboard} />
+      <Route path="/flash-recall" component={FlashRecall} />
+      <Route path="/spelling-wall" component={SpellingWall} />
       <Route component={NotFound} />
     </Switch>
   );
