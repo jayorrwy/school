@@ -119,7 +119,7 @@ export default function MentalMaths() {
   };
 
   return (
-    <main className="min-h-screen relative flex items-center justify-center p-4 sm:p-8">
+    <main className="h-screen w-screen relative flex items-center justify-center p-4 overflow-hidden">
       <BackgroundBlobs />
       
       <div className="absolute top-6 left-6 z-10">
@@ -263,8 +263,8 @@ export default function MentalMaths() {
               ))}
             </div>
 
-            <div className="bg-white rounded-[2rem] shadow-xl overflow-hidden flex flex-col border border-slate-100 min-h-[600px]">
-              <div className="bg-slate-50 p-6 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div className="bg-white rounded-[2rem] shadow-xl overflow-hidden flex flex-col border border-slate-100 h-[65vh]">
+              <div className="bg-slate-50 p-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-4">
                 <h3 className="font-bold text-2xl text-slate-700 text-center sm:text-left">Questions for Today</h3>
                 <div className="flex gap-2">
                   <button 
@@ -291,7 +291,7 @@ export default function MentalMaths() {
                   </button>
                 </div>
               </div>
-              <div className="p-8 space-y-6 flex-1">
+              <div className="p-6 space-y-4 flex-1 overflow-y-auto">
                 {days[activeDayIndex]?.map((q, qIndex) => {
                   const revealed = revealedAnswers[`${activeDayIndex}-${qIndex}`];
                   return (
@@ -302,13 +302,13 @@ export default function MentalMaths() {
                       transition={{ delay: qIndex * 0.05 }}
                       className="group"
                     >
-                      <div className="flex items-center gap-6">
-                        <span className="text-3xl text-slate-300 font-black min-w-[3rem] text-right">{qIndex + 1}</span>
-                        <div className="flex-1 flex items-center justify-between gap-8 bg-slate-50/50 p-4 rounded-2xl border border-transparent hover:border-emerald-100 transition-colors">
-                          <p className="text-2xl md:text-3xl font-medium text-slate-800 font-display">{q.text}</p>
+                      <div className="flex items-center gap-4">
+                        <span className="text-2xl text-slate-300 font-black min-w-[2.5rem] text-right">{qIndex + 1}</span>
+                        <div className="flex-1 flex items-center justify-between gap-4 bg-slate-50/50 p-3 rounded-2xl border border-transparent hover:border-emerald-100 transition-colors">
+                          <p className="text-xl md:text-2xl font-medium text-slate-800 font-display">{q.text}</p>
                           <div 
                             onClick={() => toggleReveal(activeDayIndex, qIndex)}
-                            className={`px-6 py-3 rounded-xl cursor-pointer transition-all border-2 text-center font-bold min-w-[180px] text-xl ${
+                            className={`px-4 py-2 rounded-xl cursor-pointer transition-all border-2 text-center font-bold min-w-[140px] text-lg ${
                               revealed 
                                 ? 'bg-emerald-50 border-emerald-500 text-emerald-700 shadow-inner' 
                                 : 'bg-white border-dashed border-slate-300 text-slate-300 hover:border-emerald-400 hover:text-emerald-400'
