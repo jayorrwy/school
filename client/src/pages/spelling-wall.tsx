@@ -220,6 +220,112 @@ export default function SpellingWall() {
     window.speechSynthesis.speak(u);
   };
 
+  const getWordStems = (word) => {
+    const w = word.toLowerCase();
+    const stems = {
+      "adventure": ["We went on an exciting adventure.", "The map led us to a hidden adventure.", "I love to read about a space adventure."],
+      "picture": ["I drew a colorful picture.", "The picture is hanging on the wall.", "Can you take a picture of us?"],
+      "write": ["I will write a letter to my friend.", "Please write your name at the top.", "She likes to write stories about dragons."],
+      "patient": ["The doctor was very patient.", "You must be patient while waiting.", "He is a patient person."],
+      "station": ["The train pulled into the station.", "We waited at the bus station.", "The police station is nearby."],
+      "position": ["The athlete took his position.", "What is your position on the team?", "The star's position changed in the sky."],
+      "fraction": ["A half is a common fraction.", "We learned about a simple fraction.", "Only a small fraction of people came."],
+      "national": ["Today is a national holiday.", "The national anthem was played.", "It is a matter of national pride."],
+      "nation": ["Our nation is very large.", "Every nation has its own flag.", "The leader spoke to the whole nation."],
+      "action": ["The movie was full of action.", "It is time to take action.", "Her kind action helped many people."],
+      "option": ["Ice cream is a tasty option.", "You have more than one option.", "The best option is to stay calm."],
+      "mention": ["Did he mention the party?", "Don't forget to mention the gift.", "I should mention my new hobby."],
+      "section": ["This section of the book is fun.", "The library has a quiet section.", "Cut the cake into a small section."],
+      "out": ["The sun came out today.", "Please take the trash out.", "We are going out to play."],
+      "shout": ["Don't shout in the hallway.", "I heard a loud shout.", "She had to shout to be heard."],
+      "cloud": ["A white cloud moved slowly.", "The sun hid behind a dark cloud.", "Look at that fluffy cloud."],
+      "down": ["The ball rolled down the hill.", "Sit down on the chair.", "We walked down the street."],
+      "town": ["Our town has a new park.", "He lives in a small town.", "We went to town to shop."],
+      "mansion": ["The old mansion was spooky.", "He lives in a huge mansion.", "The mansion had many rooms."],
+      "expansion": ["The school is planning an expansion.", "Heat causes the expansion of metal.", "The business saw a rapid expansion."],
+      "dimension": ["The box has a third dimension.", "We entered a new dimension.", "Measure every dimension carefully."],
+      "television": ["We watched a show on television.", "The television is in the lounge.", "Turn off the television now."],
+      "occasion": ["It was a very special occasion.", "She wore a dress for the occasion.", "We meet on every happy occasion."],
+      "session": ["The morning session was long.", "We had a music session today.", "The training session starts at ten."],
+      "mission": ["The astronauts are on a mission.", "Their mission was to help others.", "It was a difficult secret mission."],
+      "vision": ["The glasses improved his vision.", "She had a clear vision for the future.", "A cat has great night vision."],
+      "pension": ["My grandpa receives a pension.", "He saved money for his pension.", "The government pays a small pension."],
+      "tension": ["There was tension in the room.", "The rope was under high tension.", "She felt the tension in her neck."],
+      "know": ["I know the answer!", "Do you know where he is?", "I know how to ride a bike."],
+      "knock": ["I heard a knock at the door.", "Please knock before entering.", "The wind made the tree knock."],
+      "wrap": ["I will wrap the present.", "Use this paper to wrap it.", "Wrap the scarf around your neck."],
+      "lamb": ["The little lamb was soft.", "The lamb followed its mother.", "We saw a newborn lamb today."],
+      "sign": ["Look at the stop sign.", "Please sign your name here.", "A rainbow is a beautiful sign."],
+      "neighbour": ["My neighbour is very kind.", "Our neighbour has a cute dog.", "Say hello to your neighbour."],
+      "freight": ["The freight train was long.", "They moved the heavy freight.", "The ship carries a lot of freight."],
+      "reindeer": ["Santa has eight reindeer.", "We saw a reindeer in the snow.", "The reindeer has big antlers."],
+      "eighteen": ["I have eighteen marbles.", "She is eighteen years old.", "Eighteen is a large number."],
+      "eighty": ["My grandma is eighty.", "There are eighty pages left.", "Eighty people came to the show."],
+      "eight": ["I ate eight apples.", "Spiders have eight legs.", "There are eight planets."],
+      "weigh": ["How much do you weigh?", "Weigh the flour on the scale.", "The butcher will weigh the meat."],
+      "sleigh": ["The sleigh slid on the ice.", "Horses pulled the wooden sleigh.", "They went for a ride in a sleigh."],
+      "neigh": ["I heard the horse neigh.", "The horse gave a loud neigh.", "Do horses always neigh?"],
+      "weight": ["The weight was too heavy.", "Lift the weight carefully.", "Check the weight of the bag."],
+      "catch": ["I can catch the ball.", "Did you catch any fish?", "Try to catch the butterfly."],
+      "match": ["The socks do not match.", "We won the football match.", "Be careful with a lit match."],
+      "fetch": ["Go fetch the stick!", "I will fetch my coat.", "Can you fetch some water?"],
+      "witch": ["The witch had a green hat.", "A friendly witch lived there.", "She dressed up as a witch."],
+      "hutch": ["The rabbit is in the hutch.", "Clean the wooden rabbit hutch.", "We built a new hutch."],
+      "temperature": ["The temperature is rising.", "Check the water temperature.", "It is a cold temperature today."],
+      "architecture": ["The architecture is beautiful.", "He is studying old architecture.", "Modern architecture uses glass."],
+      "manufacture": ["They manufacture toy cars.", "The factory will manufacture parts.", "We manufacture local goods."],
+      "literature": ["We study classic literature.", "The library has great literature.", "She enjoys reading literature."],
+      "nature": ["I love to walk in nature.", "Protect the beauty of nature.", "Nature is full of surprises."],
+      "creature": ["What a strange creature!", "Every creature needs water.", "A tiny creature lived there."],
+      "mixture": ["Stir the cake mixture.", "It was a strange mixture.", "Add water to the dry mixture."],
+      "capture": ["Capture the moment!", "They tried to capture the flag.", "The camera will capture the light."],
+      "wrong": ["That is the wrong answer.", "Something felt very wrong.", "I took the wrong bus."],
+      "wrist": ["He wore a watch on his wrist.", "I hurt my wrist playing ball.", "Twist your wrist slowly."],
+      "wrote": ["She wrote a long poem.", "He wrote his name in the sand.", "They wrote a thank you note."],
+      "stomach": ["My stomach is full.", "I have a tiny stomach ache.", "The food reached his stomach."],
+      "accomplish": ["We can accomplish anything.", "I want to accomplish my goal.", "They worked hard to accomplish it."],
+      "comfort": ["The blanket gave me comfort.", "I will comfort my friend.", "Home is a place of comfort."],
+      "frontier": ["They explored the frontier.", "A new frontier was reached.", "Life on the frontier was hard."],
+      "government": ["The government made a law.", "Who runs the local government?", "The government helps people."],
+      "come": ["Please come to my party.", "When will the bus come?", "Come and see this!"],
+      "some": ["I would like some cake.", "Some birds can swim.", "Give me some of that."],
+      "mother": ["My mother is the best.", "Her mother is a teacher.", "I love my mother."],
+      "other": ["The other shoe is missing.", "Try the other way.", "Some are big, others are small."],
+      "brother": ["My brother is older.", "His brother plays football.", "Do you have a brother?"],
+      "head": ["My head is feeling better.", "Shake your head 'no'.", "Wear a hat on your head."],
+      "bread": ["The bread is fresh.", "I like brown bread.", "Toast the bread for lunch."],
+      "dead": ["The leaves are dead.", "The battery is dead.", "Is that plant dead?"],
+      "ready": ["Are you ready to go?", "Get ready for school.", "The food is ready."],
+      "heavy": ["The box is very heavy.", "It was a heavy rain.", "This bag feels heavy."],
+      "achieve": ["You can achieve your dreams.", "Work hard to achieve more.", "I hope to achieve an award."],
+      "retrieve": ["The dog will retrieve it.", "I need to retrieve my bag.", "Go and retrieve the data."],
+      "believe": ["I believe in you.", "Do you believe in magic?", "I believe it is true."],
+      "relieve": ["The medicine will relieve pain.", "I want to relieve the stress.", "Rest will relieve your tired legs."],
+      "grief": ["They felt a lot of grief.", "Grief is a sad feeling.", "Time helps with grief."],
+      "chief": ["The chief gave an order.", "He is the chief of police.", "The fire chief is here."],
+      "field": ["The cows are in the field.", "We played in the green field.", "The corn field is huge."],
+      "shield": ["The knight held a shield.", "A shield protects the hero.", "The glass acts as a shield."],
+      "yield": ["The farm had a good yield.", "Drivers must yield here.", "The tree will yield fruit."],
+      "brief": ["It was a very brief talk.", "Keep your answer brief.", "The meeting was brief."],
+      "want": ["I want a new bike.", "What do you want to eat?", "I want to go home."],
+      "wash": ["Wash your hands.", "I will wash the car.", "Wash the dishes."],
+      "water": ["Drink some water.", "The water is cold.", "Water the plants."],
+      "watch": ["I have a new watch.", "Watch the movie.", "Watch out!"],
+      "wasp": ["A wasp is yellow.", "Don't touch the wasp.", "A wasp can sting."],
+      "have": ["I have a cat.", "Do you have a pen?", "I have to go."],
+      "give": ["Give me a high five.", "Give a gift.", "Give it back."],
+      "live": ["I live in a house.", "Where do you live?", "Fish live in water."],
+      "love": ["I love my family.", "I love pizza.", "They love to dance."],
+      "move": ["Move the chair.", "Don't move!", "We will move house."],
+      "gem": ["The gem is shiny.", "A rare red gem.", "She found a gem."],
+      "giraffe": ["The giraffe is tall.", "Look at the giraffe.", "A giraffe has a long neck."],
+      "gentle": ["Be gentle with the baby.", "A gentle breeze.", "The giant was gentle."],
+      "general": ["In general, it is true.", "The general gave a speech.", "A general store."],
+      "giant": ["The giant was huge.", "A giant beanstalk.", "A giant spider."]
+    };
+    return stems[w] || [`I can see the ${word}.`, `The ${word} was ________.`, `I went to the ${word} because ________.`];
+  };
+
   const setNote = (word, update) => {
     const key = word.toLowerCase();
     setNotes(prev => ({ ...prev, [key]: { ...(prev[key] || {}), ...update } }));
@@ -365,24 +471,39 @@ export default function SpellingWall() {
                 <h3 className="text-5xl font-fredoka text-white">Word Info: {infoWord}</h3>
                 <button onClick={() => setInfoOpen(false)} className="text-white/20 hover:text-white text-4xl p-2 transition-colors">✕</button>
               </div>
-              <div className="flex gap-12 mb-12">
+                  <div className="flex gap-12 mb-12">
                 <WordImage word={infoWord} size={240} teacherMode={teacherMode} approvedImages={approvedImages} setApprovedImages={setApprovedImages} imageOffsets={imageOffsets} setImageOffsets={setImageOffsets} />
-                <div className="flex-1 space-y-8">
-                  <div className="p-8 rounded-[36px] bg-white/[0.04] border-2 border-white/10 shadow-inner text-left">
-                    <div className="text-[12px] font-black opacity-40 tracking-[0.4em] mb-4 uppercase text-purple-400">Child-Friendly Meaning</div>
-                    {teacherMode ? (
-                      <textarea value={notes[infoWord.toLowerCase()]?.meaning || ""} onChange={e => setNote(infoWord, { meaning: e.target.value })} 
-                        className="w-full bg-black/40 border-2 border-white/10 rounded-2xl p-5 text-lg focus:outline-none focus:border-purple-500 transition-all text-white" rows={3} />
-                    ) : (
-                      <p className="text-2xl font-bold text-white/95 leading-relaxed italic">"{notes[infoWord.toLowerCase()]?.meaning || "The definition for this word will be shared in class."}"</p>
-                    )}
+                <div className="flex-1 space-y-6">
+                  <div className="flex flex-col gap-3">
+                    <div className="text-[12px] font-black opacity-40 tracking-[0.4em] uppercase text-purple-400">Sentences</div>
+                    <div className="flex flex-col gap-3">
+                      {getWordStems(infoWord).map((stem, idx) => (
+                        <button key={idx} onClick={() => speakWord(stem)} 
+                          className="flex items-center gap-4 bg-white/[0.04] border-2 border-white/5 rounded-2xl p-4 text-left hover:bg-white/[0.08] transition-all group/stem">
+                          <span className="text-xl opacity-30 group-hover/stem:opacity-100 transition-opacity">✍️</span>
+                          <span className="text-xl font-bold text-white/90">{stem}</span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  <div className="p-8 rounded-[36px] bg-white/[0.04] border-2 border-white/10 shadow-inner text-left">
-                    <div className="text-[12px] font-black opacity-40 tracking-[0.4em] mb-4 uppercase text-green-400">Syllable Split</div>
-                    <div className="flex gap-4">
-                       {autoSyllables(infoWord).map((s, idx) => (
-                         <span key={idx} className="font-fredoka text-5xl text-white drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]">{s}</span>
-                       ))}
+
+                  <div className="grid grid-cols-2 gap-6">
+                    <div className="p-8 rounded-[36px] bg-white/[0.04] border-2 border-white/10 shadow-inner text-left">
+                      <div className="text-[12px] font-black opacity-40 tracking-[0.4em] mb-4 uppercase text-purple-400">Child-Friendly Meaning</div>
+                      {teacherMode ? (
+                        <textarea value={notes[infoWord.toLowerCase()]?.meaning || ""} onChange={e => setNote(infoWord, { meaning: e.target.value })} 
+                          className="w-full bg-black/40 border-2 border-white/10 rounded-2xl p-5 text-lg focus:outline-none focus:border-purple-500 transition-all text-white" rows={3} />
+                      ) : (
+                        <p className="text-2xl font-bold text-white/95 leading-relaxed italic">"{notes[infoWord.toLowerCase()]?.meaning || "The definition for this word will be shared in class."}"</p>
+                      )}
+                    </div>
+                    <div className="p-8 rounded-[36px] bg-white/[0.04] border-2 border-white/10 shadow-inner text-left">
+                      <div className="text-[12px] font-black opacity-40 tracking-[0.4em] mb-4 uppercase text-green-400">Syllable Split</div>
+                      <div className="flex gap-4">
+                         {autoSyllables(infoWord).map((s, idx) => (
+                           <span key={idx} className="font-fredoka text-5xl text-white drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]">{s}</span>
+                         ))}
+                      </div>
                     </div>
                   </div>
                 </div>
