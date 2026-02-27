@@ -69,13 +69,53 @@ const REPORT_LESSONS = [
     sc: ["I can say what a report is for and who reads it.", "I can spot at least 3 features of a report.", "I can write a topic sentence for a section heading."],
     model: "Glasgow is a city in the west of Scotland. It is one of the largest cities in the United Kingdom.\n\nGlasgow has many famous landmarks. The Kelvingrove Art Gallery and Museum is visited by millions of people every year. The Riverside Museum is home to hundreds of vehicles from Glasgow's history.\n\nGlasgow is well known for its transport links. The city has an underground railway called the Subway. Buses and trains connect Glasgow to the rest of Scotland.",
     word_bank: ["fact","heading","sub-heading","introduction","present tense","third person","topic sentence","formal language"],
+  },
+  {
+    id: 2,
+    title: "Note-Taking Under Headings",
+    li: "I can take notes under headings to gather information for my report.",
+    sc: ["I can use sub-headings to organise my notes.", "I can write notes in my own words (not copy).", "I can include at least two facts under each heading."],
+    model: "Topic: The Glasgow Subway\n\nHistory\n- Opened 1896\n- One of the oldest underground railways in the world\n- Called 'The Clockwork Orange' because of bright orange trains\n\nRoute\n- 15 stations in a circle\n- Inner and outer circle routes\n- Journey around whole circle takes about 24 minutes\n\nFacts\n- Runs under the River Clyde\n- Used by thousands of passengers every day",
+    word_bank: ["note","bullet point","sub-heading","key word","paraphrase","organise","section","fact"],
+  },
+  {
+    id: 3,
+    title: "Plan and First Draft",
+    li: "I can use my notes to write a planned first draft of my report.",
+    sc: ["I can turn my bullet-point notes into full sentences.", "I can use a topic sentence to begin each paragraph.", "I can write in the third person and present tense."],
+    model: "Introduction\nThe Glasgow Subway is a famous underground railway. It is one of the oldest in the world.\n\nHistory\nThe Subway first opened in 1896. It was powered by a cable system before it became electric. People call it 'The Clockwork Orange' because of its bright orange trains.\n\nRoute\nThe Subway follows a circular route with 15 stations. Passengers can travel on the inner or outer circle. It takes approximately 24 minutes to complete the full route.",
+    word_bank: ["however","although","furthermore","in addition","on the other hand","paragraph","draft","topic sentence","third person","present tense"],
+  }
+];
+
+const EXPLANATION_LESSONS = [
+  {
+    id: 1,
+    title: "Structure & Features",
+    li: "I can identify the structure and features of an explanation text.",
+    sc: ["I can explain the purpose of an explanation text.", "I can identify the title, opening statement, and logical steps.", "I can use causal connectives to link ideas."],
+    model: "How a Rainbow is Formed\n\nA rainbow is a beautiful natural phenomenon that appears in the sky when it is both sunny and raining at the same time.\n\nFirst, sunlight shines through raindrops in the air. As the light enters the droplet, it slows down and bends. This is called refraction.\n\nNext, the light reflects off the back of the raindrop. Finally, as the light leaves the droplet, it spreads out into its seven different colours: red, orange, yellow, green, blue, indigo, and violet. This creates the colourful arc we see in the sky.",
+    word_bank: ["cause","effect","process","phenomenon","refraction","reflection","logical","sequence"],
+  },
+  {
+    id: 2,
+    title: "Using Causal Connectives",
+    li: "I can use causal connectives to explain how and why things happen.",
+    sc: ["I can identify causal connectives in a text.", "I can use 'because', 'as a result', and 'therefore' correctly.", "I can explain a simple process using these words."],
+    model: "Why Do Leaves Change Colour?\n\nIn autumn, the days become shorter and there is less sunlight. Because of this, trees stop making food through their leaves.\n\nThe green colour in leaves comes from chlorophyll. When the tree stops making food, the chlorophyll breaks down. As a result, the hidden yellow and orange colours start to show through.\n\nEventually, the leaves become dry and brittle. Therefore, they fall off the tree so that the tree can save energy for the winter.",
+    word_bank: ["because","as a result","therefore","consequently","due to","since","this leads to","which means"],
   }
 ];
 
 export default function WritingWhiteboard() {
-  const [mode, setMode] = useState<'menu' | 'prompts' | 'report'>('menu');
+  const [mode, setMode] = useState<'menu' | 'prompts' | 'report' | 'explanation'>('menu');
   const [activeCategory, setActiveCategory] = useState<string>('recount');
   const [promptIndex, setPromptIndex] = useState(0);
+  const [reportLessonIdx, setReportLessonIdx] = useState(0);
+  const [explanationLessonIdx, setExplanationLessonIdx] = useState(0);
+
+  const activeReport = REPORT_LESSONS[reportLessonIdx];
+  const activeExplanation = EXPLANATION_LESSONS[explanationLessonIdx];
 
   return (
     <main className="h-screen w-screen relative flex flex-col overflow-hidden bg-slate-50">
@@ -121,11 +161,20 @@ export default function WritingWhiteboard() {
 
               <button 
                 onClick={() => setMode('report')}
-                className="flex-1 aspect-square max-w-[400px] glass-panel rounded-[3rem] p-12 flex flex-col items-center justify-center text-center gap-6 hover:scale-105 transition-all group border-b-8 border-indigo-400"
+                className="flex-1 aspect-square max-w-[320px] glass-panel rounded-[3rem] p-8 flex flex-col items-center justify-center text-center gap-4 hover:scale-105 transition-all group border-b-8 border-indigo-400"
               >
-                <div className="w-24 h-24 bg-indigo-100 rounded-3xl flex items-center justify-center text-5xl group-hover:rotate-12 transition-transform">📄</div>
-                <h2 className="text-4xl font-bold font-display text-slate-800">Report Writing</h2>
-                <p className="text-lg text-slate-500 font-medium">Structure, features and model texts.</p>
+                <div className="w-20 h-20 bg-indigo-100 rounded-3xl flex items-center justify-center text-5xl group-hover:rotate-12 transition-transform">📄</div>
+                <h2 className="text-3xl font-bold font-display text-slate-800">Report Writing</h2>
+                <p className="text-base text-slate-500 font-medium">Structure, features and model texts.</p>
+              </button>
+
+              <button 
+                onClick={() => setMode('explanation')}
+                className="flex-1 aspect-square max-w-[320px] glass-panel rounded-[3rem] p-8 flex flex-col items-center justify-center text-center gap-4 hover:scale-105 transition-all group border-b-8 border-emerald-400"
+              >
+                <div className="w-20 h-20 bg-emerald-100 rounded-3xl flex items-center justify-center text-5xl group-hover:rotate-12 transition-transform">⚙️</div>
+                <h2 className="text-3xl font-bold font-display text-slate-800">Explanation</h2>
+                <p className="text-base text-slate-500 font-medium">How and why things happen.</p>
               </button>
             </motion.div>
           )}
@@ -199,57 +248,153 @@ export default function WritingWhiteboard() {
               key="report"
               initial={{ opacity: 0, x: 50 }}
               animate={{ opacity: 1, x: 0 }}
-              className="h-full flex gap-6"
+              className="h-full flex flex-col gap-6"
             >
-              {/* Left Column: Lesson Info */}
-              <div className="w-1/3 flex flex-col gap-6">
-                <div className="glass-panel rounded-3xl p-8 border-l-8 border-indigo-500 shrink-0">
-                  <div className="flex items-center gap-3 mb-4">
-                    <Book className="w-6 h-6 text-indigo-500" />
-                    <h3 className="text-xl font-black text-slate-500 uppercase tracking-widest">Learning Intention</h3>
-                  </div>
-                  <p className="text-2xl font-bold text-slate-800">{REPORT_LESSONS[0].li}</p>
+              <div className="flex justify-between items-center bg-white/80 p-4 rounded-2xl shadow-sm border border-white/50 backdrop-blur shrink-0">
+                <div className="flex gap-2">
+                  {REPORT_LESSONS.map((l, i) => (
+                    <button
+                      key={l.id}
+                      onClick={() => setReportLessonIdx(i)}
+                      className={`px-6 py-2 rounded-xl font-bold transition-all ${reportLessonIdx === i ? 'bg-indigo-600 text-white' : 'bg-white text-slate-500 border border-slate-200'}`}
+                    >
+                      Lesson {l.id}
+                    </button>
+                  ))}
                 </div>
-
-                <div className="glass-panel rounded-3xl p-8 border-l-8 border-emerald-500 flex-1 overflow-y-auto custom-scrollbar">
-                  <div className="flex items-center gap-3 mb-4">
-                    <CheckCircle2 className="w-6 h-6 text-emerald-500" />
-                    <h3 className="text-xl font-black text-slate-500 uppercase tracking-widest">Success Criteria</h3>
-                  </div>
-                  <ul className="space-y-4">
-                    {REPORT_LESSONS[0].sc.map((item, i) => (
-                      <li key={i} className="flex gap-4 text-xl font-semibold text-slate-700">
-                        <span className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 text-sm">{i+1}</span>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <h3 className="text-2xl font-bold font-display text-slate-800">{activeReport.title}</h3>
               </div>
 
-              {/* Right Column: Model Text & Word Bank */}
-              <div className="flex-1 flex flex-col gap-6">
-                <div className="glass-panel rounded-[2rem] p-10 flex-1 flex flex-col">
-                  <div className="flex items-center gap-3 mb-6">
-                    <MessageSquare className="w-8 h-8 text-indigo-500" />
-                    <h3 className="text-2xl font-bold font-display text-slate-800">Model Report: Glasgow</h3>
+              <div className="flex-1 flex gap-6 min-h-0">
+                {/* Left Column: Lesson Info */}
+                <div className="w-1/3 flex flex-col gap-6">
+                  <div className="glass-panel rounded-3xl p-8 border-l-8 border-indigo-500 shrink-0">
+                    <div className="flex items-center gap-3 mb-4">
+                      <Book className="w-6 h-6 text-indigo-500" />
+                      <h3 className="text-xl font-black text-slate-500 uppercase tracking-widest">Learning Intention</h3>
+                    </div>
+                    <p className="text-2xl font-bold text-slate-800">{activeReport.li}</p>
                   </div>
-                  <div className="bg-slate-50 rounded-2xl p-8 text-2xl leading-relaxed text-slate-700 font-medium whitespace-pre-wrap flex-1 overflow-y-auto border border-slate-200">
-                    {REPORT_LESSONS[0].model}
+
+                  <div className="glass-panel rounded-3xl p-8 border-l-8 border-emerald-500 flex-1 overflow-y-auto custom-scrollbar">
+                    <div className="flex items-center gap-3 mb-4">
+                      <CheckCircle2 className="w-6 h-6 text-emerald-500" />
+                      <h3 className="text-xl font-black text-slate-500 uppercase tracking-widest">Success Criteria</h3>
+                    </div>
+                    <ul className="space-y-4">
+                      {activeReport.sc.map((item, i) => (
+                        <li key={i} className="flex gap-4 text-xl font-semibold text-slate-700">
+                          <span className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 text-sm">{i+1}</span>
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
 
-                <div className="glass-panel rounded-3xl p-6 bg-slate-900 text-white shrink-0">
-                  <div className="flex items-center gap-2 mb-4">
-                    <PenTool className="w-5 h-5 text-indigo-400" />
-                    <span className="text-sm font-black text-slate-400 uppercase tracking-[0.2em]">Word Bank</span>
+                {/* Right Column: Model Text & Word Bank */}
+                <div className="flex-1 flex flex-col gap-6">
+                  <div className="glass-panel rounded-[2rem] p-10 flex-1 flex flex-col">
+                    <div className="flex items-center gap-3 mb-6">
+                      <MessageSquare className="w-8 h-8 text-indigo-500" />
+                      <h3 className="text-2xl font-bold font-display text-slate-800">Model Text</h3>
+                    </div>
+                    <div className="bg-slate-50 rounded-2xl p-8 text-2xl leading-relaxed text-slate-700 font-medium whitespace-pre-wrap flex-1 overflow-y-auto border border-slate-200">
+                      {activeReport.model}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-3">
-                    {REPORT_LESSONS[0].word_bank.map(word => (
-                      <span key={word} className="px-4 py-2 bg-white/10 rounded-xl font-bold text-lg hover:bg-white/20 transition-all cursor-default">
-                        {word}
-                      </span>
-                    ))}
+
+                  <div className="glass-panel rounded-3xl p-6 bg-slate-900 text-white shrink-0">
+                    <div className="flex items-center gap-2 mb-4">
+                      <PenTool className="w-5 h-5 text-indigo-400" />
+                      <span className="text-sm font-black text-slate-400 uppercase tracking-[0.2em]">Word Bank</span>
+                    </div>
+                    <div className="flex flex-wrap gap-3">
+                      {activeReport.word_bank.map(word => (
+                        <span key={word} className="px-4 py-2 bg-white/10 rounded-xl font-bold text-lg hover:bg-white/20 transition-all cursor-default">
+                          {word}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {mode === 'explanation' && (
+            <motion.div 
+              key="explanation"
+              initial={{ opacity: 0, x: 50 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="h-full flex flex-col gap-6"
+            >
+              <div className="flex justify-between items-center bg-white/80 p-4 rounded-2xl shadow-sm border border-white/50 backdrop-blur shrink-0">
+                <div className="flex gap-2">
+                  {EXPLANATION_LESSONS.map((l, i) => (
+                    <button
+                      key={l.id}
+                      onClick={() => setExplanationLessonIdx(i)}
+                      className={`px-6 py-2 rounded-xl font-bold transition-all ${explanationLessonIdx === i ? 'bg-emerald-600 text-white' : 'bg-white text-slate-500 border border-slate-200'}`}
+                    >
+                      Lesson {l.id}
+                    </button>
+                  ))}
+                </div>
+                <h3 className="text-2xl font-bold font-display text-slate-800">{activeExplanation.title}</h3>
+              </div>
+
+              <div className="flex-1 flex gap-6 min-h-0">
+                {/* Left Column: Lesson Info */}
+                <div className="w-1/3 flex flex-col gap-6">
+                  <div className="glass-panel rounded-3xl p-8 border-l-8 border-emerald-500 shrink-0">
+                    <div className="flex items-center gap-3 mb-4">
+                      <Book className="w-6 h-6 text-emerald-500" />
+                      <h3 className="text-xl font-black text-slate-500 uppercase tracking-widest">Learning Intention</h3>
+                    </div>
+                    <p className="text-2xl font-bold text-slate-800">{activeExplanation.li}</p>
+                  </div>
+
+                  <div className="glass-panel rounded-3xl p-8 border-l-8 border-indigo-500 flex-1 overflow-y-auto custom-scrollbar">
+                    <div className="flex items-center gap-3 mb-4">
+                      <CheckCircle2 className="w-6 h-6 text-indigo-500" />
+                      <h3 className="text-xl font-black text-slate-500 uppercase tracking-widest">Success Criteria</h3>
+                    </div>
+                    <ul className="space-y-4">
+                      {activeExplanation.sc.map((item, i) => (
+                        <li key={i} className="flex gap-4 text-xl font-semibold text-slate-700">
+                          <span className="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 text-sm">{i+1}</span>
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                {/* Right Column: Model Text & Word Bank */}
+                <div className="flex-1 flex flex-col gap-6">
+                  <div className="glass-panel rounded-[2rem] p-10 flex-1 flex flex-col">
+                    <div className="flex items-center gap-3 mb-6">
+                      <MessageSquare className="w-8 h-8 text-emerald-500" />
+                      <h3 className="text-2xl font-bold font-display text-slate-800">Model Text</h3>
+                    </div>
+                    <div className="bg-slate-50 rounded-2xl p-8 text-2xl leading-relaxed text-slate-700 font-medium whitespace-pre-wrap flex-1 overflow-y-auto border border-slate-200">
+                      {activeExplanation.model}
+                    </div>
+                  </div>
+
+                  <div className="glass-panel rounded-3xl p-6 bg-slate-900 text-white shrink-0">
+                    <div className="flex items-center gap-2 mb-4">
+                      <PenTool className="w-5 h-5 text-emerald-400" />
+                      <span className="text-sm font-black text-slate-400 uppercase tracking-[0.2em]">Word Bank</span>
+                    </div>
+                    <div className="flex flex-wrap gap-3">
+                      {activeExplanation.word_bank.map(word => (
+                        <span key={word} className="px-4 py-2 bg-white/10 rounded-xl font-bold text-lg hover:bg-white/20 transition-all cursor-default">
+                          {word}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
