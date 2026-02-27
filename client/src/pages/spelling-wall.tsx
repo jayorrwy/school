@@ -95,11 +95,6 @@ function todayLabel() {
   return new Date().toLocaleDateString("en-GB", { weekday:"short", day:"2-digit", month:"short" });
 }
 
-function getPatternSummary(wd: any) {
-  const pats = [...new Set(Object.values(wd).map((g: any)=>g.pattern).filter(Boolean))];
-  return pats.length <= 1 ? pats[0]||"spelling" : pats[0];
-}
-
 function speak(text: string, opts: any = {}) {
   if (!window.speechSynthesis) return;
   window.speechSynthesis.cancel();
@@ -127,6 +122,25 @@ function maskWord(word: string, hl: any, style: string) {
   return "● ".repeat(Math.min(7,Math.max(5,word.length))).trim();
 }
 
+function HL({ word, hl, size=52 }: { word: string, hl: any, size?: number }) {
+  const base = { fontFamily:"'Fredoka One',cursive", fontSize:size, lineHeight:1.1, color:"white" };
+  if (!hl) return <span style={base}>{word}</span>;
+  const pats = Array.isArray(hl)?hl:[hl];
+  const lw = String(word).toLowerCase();
+  for (const p of pats) {
+    const pat = String(p).toLowerCase();
+    const idx = lw.indexOf(pat);
+    if (idx!==-1) return (
+      <span style={base}>
+        {word.slice(0,idx)}
+        <span style={{color:"#FDE047",textDecoration:"underline",textDecorationThickness:4,textUnderlineOffset:5}}>{word.slice(idx,idx+pat.length)}</span>
+        {word.slice(idx+pat.length)}
+      </span>
+    );
+  }
+  return <span style={base}>{word}</span>;
+}
+
 // ─────────────────────────────────────────────────────────────────
 // MAIN COMPONENT
 // ─────────────────────────────────────────────────────────────────
@@ -142,9 +156,6 @@ export default function SpellingWall() {
   const groupData = wd[activeGroup];
   const currentPattern = groupData.pattern;
   const words = groupData.words;
-
-  const currentWord = words[wordIdx];
-  const isRevealed = revealed[wordIdx];
 
   return (
     <main className="h-screen w-screen relative flex flex-col overflow-hidden bg-[#0F0A2E]">
@@ -301,7 +312,7 @@ export default function SpellingWall() {
                          <div className="flex-1 flex items-center justify-between gap-8 bg-white/5 p-6 rounded-[2.5rem] border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all shadow-xl group/item">
                            <div className="flex flex-col">
                              <h3 className={`text-[8rem] font-display font-bold leading-none tracking-tight transition-all duration-500 ${revealed[i] ? 'text-white opacity-100 blur-0' : 'text-white/10 opacity-30 blur-2xl select-none'}`}>
-                               {revealed[i] ? word : maskWord(word, groupData.hl, revealStyle)}
+                               {revealed[i] ? <HL word={word} hl={groupData.hl} size={120} /> : maskWord(word, groupData.hl, revealStyle)}
                              </h3>
                            </div>
                            
