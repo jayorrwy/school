@@ -12,7 +12,7 @@ const ALL_CATEGORIES: Category[] = [
   'Fractions', 'Time', 'Quick Reasoning'
 ];
 
-type GameState = 'setup' | 'playing' | 'summary';
+type GameState = 'setup' | 'grid' | 'playing';
 
 export default function MentalMaths() {
   const [gameState, setGameState] = useState<GameState>('setup');
@@ -21,7 +21,11 @@ export default function MentalMaths() {
   const [selectedCategories, setSelectedCategories] = useState<Category[]>(ALL_CATEGORIES.slice(0, 2));
   const [difficulty, setDifficulty] = useState<Difficulty>('core');
   
-  // Playing State
+  // Grid State
+  const [days, setDays] = useState<Question[][]>([]);
+  const [revealedAnswers, setRevealedAnswers] = useState<Record<string, boolean>>({});
+  
+  // Playing State (for legacy single game if needed, but we'll focus on the grid)
   const [questions, setQuestions] = useState<Question[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [score, setScore] = useState(0);
@@ -40,14 +44,29 @@ export default function MentalMaths() {
     }
   };
 
-  const startGame = () => {
-    const newQuestions = generateQuestions(selectedCategories, difficulty, 10);
-    setQuestions(newQuestions);
-    setCurrentIndex(0);
-    setScore(0);
-    setInputValue("");
-    setFeedback(null);
-    setGameState('playing');
+  const generateWeeklyGrid = () => {
+    const weeklyDays = Array.from({ length: 5 }, () => 
+      generateQuestions(selectedCategories, difficulty, 10)
+    );
+    setDays(weeklyDays);
+    setRevealedAnswers({});
+    setGameState('grid');
+  };
+
+  const toggleReveal = (dayIndex: number, qIndex: number) => {
+    const key = `${dayIndex}-${qIndex}`;
+    setRevealedAnswers(prev => ({
+      ...prev,
+      [key]: !prev[key]
+    }));
+  };
+
+  const revealAllForDay = (dayIndex: number) => {
+    const newReveals = { ...revealedAnswers };
+    for (let i = 0; i < 10; i++) {
+      newReveals[`${dayIndex}-${i}`] = true;
+    }
+    setRevealedAnswers(newReveals);
   };
 
   const handleAnswer = (answer: string) => {
@@ -187,17 +206,81 @@ export default function MentalMaths() {
 
               <div className="pt-6 text-center">
                 <button
-                  onClick={startGame}
-                  className="px-10 py-5 bg-slate-800 text-white rounded-2xl font-display font-bold text-2xl shadow-[0_8px_0_rgb(30,41,59)] hover:bg-slate-700 hover:-translate-y-1 hover:shadow-[0_10px_0_rgb(30,41,59)] active:translate-y-2 active:shadow-[0_0px_0_rgb(30,41,59)] transition-all duration-200"
+                  onClick={generateWeeklyGrid}
+                  className="px-10 py-5 bg-emerald-600 text-white rounded-2xl font-display font-bold text-2xl shadow-[0_8px_0_rgb(5,150,105)] hover:bg-emerald-500 hover:-translate-y-1 hover:shadow-[0_10px_0_rgb(5,150,105)] active:translate-y-2 active:shadow-[0_0px_0_rgb(5,150,105)] transition-all duration-200"
                 >
-                  START GAME
+                  GENERATE 5 DAYS
                 </button>
               </div>
             </div>
           </motion.div>
         )}
 
-        {/* PLAYING SCREEN */}
+        {/* GRID VIEW */}
+        {gameState === 'grid' && (
+          <motion.div
+            key="grid"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="w-full max-w-[95vw] mt-16"
+          >
+            <div className="flex justify-between items-center mb-8 bg-white/80 p-6 rounded-3xl shadow-sm border border-white/50 backdrop-blur-md">
+              <div>
+                <h2 className="text-3xl font-bold text-slate-800">Weekly Mental Maths</h2>
+                <p className="text-slate-500 font-medium">10 questions per day • Level: <span className="capitalize text-emerald-600">{difficulty}</span></p>
+              </div>
+              <button 
+                onClick={() => setGameState('setup')}
+                className="px-6 py-3 bg-slate-800 text-white rounded-xl font-bold hover:bg-slate-700 transition-all"
+              >
+                New Setup
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+              {days.map((dayQuestions, dayIndex) => (
+                <div key={dayIndex} className="bg-white rounded-[2rem] shadow-lg overflow-hidden flex flex-col border border-slate-100">
+                  <div className="bg-slate-50 p-4 border-b border-slate-100 flex justify-between items-center">
+                    <h3 className="font-bold text-xl text-slate-700">Day {dayIndex + 1}</h3>
+                    <button 
+                      onClick={() => revealAllForDay(dayIndex)}
+                      className="text-xs font-bold uppercase tracking-wider text-emerald-600 hover:text-emerald-700"
+                    >
+                      Reveal All
+                    </button>
+                  </div>
+                  <div className="p-4 space-y-4 flex-1">
+                    {dayQuestions.map((q, qIndex) => {
+                      const revealed = revealedAnswers[`${dayIndex}-${qIndex}`];
+                      return (
+                        <div key={q.id} className="group">
+                          <div className="flex items-start gap-3">
+                            <span className="text-slate-400 font-bold mt-1 min-w-[1.5rem]">{qIndex + 1}.</span>
+                            <div className="flex-1">
+                              <p className="text-lg font-medium text-slate-800 leading-snug">{q.text}</p>
+                              <div 
+                                onClick={() => toggleReveal(dayIndex, qIndex)}
+                                className={`mt-2 p-2 rounded-lg cursor-pointer transition-all border-2 text-center font-bold ${
+                                  revealed 
+                                    ? 'bg-emerald-50 border-emerald-200 text-emerald-700' 
+                                    : 'bg-slate-100 border-dashed border-slate-200 text-slate-300 hover:bg-slate-200'
+                                }`}
+                              >
+                                {revealed ? q.answer : 'Click to reveal'}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+
+        {/* LEGACY PLAYING SCREEN (Keep if needed or remove if strictly grid-only) */}
         {gameState === 'playing' && questions.length > 0 && (
           <motion.div
             key="playing"
