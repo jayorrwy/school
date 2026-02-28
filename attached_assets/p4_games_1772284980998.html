@@ -1,0 +1,2497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>P4 Games</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1b2a; --surface:#1b2a3b; --border:#2e4a6b;
+  --blue:#00b4d8; --red:#e94560; --green:#52b788;
+  --yellow:#f4d35e; --orange:#f77f00; --muted:#7a9abf; --text:#e0e7ef;
+  --purple:#a855f7;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+
+/* ── TABS ── */
+#tab-bar{display:flex;background:#080f18;border-bottom:3px solid var(--border);flex-shrink:0;z-index:200;}
+.tab-btn{flex:1;padding:12px 6px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:900;border:none;background:transparent;color:var(--muted);cursor:pointer;border-bottom:4px solid transparent;transition:color .2s,border-color .2s,background .2s;white-space:nowrap;}
+.tab-btn:hover{color:var(--text);background:rgba(255,255,255,.04);}
+.tab-btn.tw.active{color:white;border-bottom-color:var(--red);background:rgba(233,69,96,.08);}
+.tab-btn.tc.active{color:white;border-bottom-color:var(--blue);background:rgba(0,180,216,.08);}
+.tab-btn.ts.active{color:white;border-bottom-color:var(--purple);background:rgba(168,85,247,.08);}
+
+/* ── PANELS ── */
+.panel{display:none;flex-direction:column;align-items:center;flex:1;overflow-y:auto;overflow-x:hidden;}
+.panel.active{display:flex;}
+
+/* ── SHARED ── */
+.screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;width:100%;padding:24px;gap:16px;}
+.screen h1{font-size:2.6rem;font-weight:900;text-align:center;}
+.screen p{color:var(--muted);font-size:1rem;text-align:center;}
+.setup-box{background:var(--surface);border:2px solid var(--border);border-radius:20px;padding:30px 38px;display:flex;flex-direction:column;align-items:center;gap:14px;width:min(480px,92vw);}
+.setup-box label{font-weight:800;font-size:1rem;color:var(--text);align-self:flex-start;}
+.err{color:var(--red);font-weight:800;font-size:.9rem;min-height:1rem;}
+.btn{padding:12px 28px;font-size:1.1rem;font-family:'Nunito',sans-serif;font-weight:900;border:none;border-radius:50px;cursor:pointer;transition:transform .15s;}
+.btn:hover{transform:scale(1.04);}
+.btn:active{transform:scale(.97);}
+.btn-red{background:var(--red);color:#fff;box-shadow:0 4px 16px rgba(233,69,96,.35);}
+.btn-blue{background:var(--blue);color:#0d1b2a;box-shadow:0 4px 16px rgba(0,180,216,.3);}
+.btn-purple{background:var(--purple);color:#fff;box-shadow:0 4px 16px rgba(168,85,247,.3);}
+.btn-ghost{background:var(--surface);color:var(--text);border:2px solid var(--border);}
+.msg-bar{font-size:1rem;font-weight:800;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:9px 18px;text-align:center;width:100%;max-width:700px;min-height:40px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.game-header{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:700px;flex-shrink:0;}
+.badge{font-size:.88rem;font-weight:800;color:var(--muted);background:var(--surface);padding:5px 12px;border-radius:20px;border:1px solid var(--border);}
+.input-wrap{position:relative;width:100%;}
+.ac-dd{position:absolute;top:100%;left:0;right:0;background:var(--surface);border:2px solid var(--blue);border-radius:0 0 12px 12px;max-height:190px;overflow-y:auto;z-index:50;display:none;}
+.ac-dd .drop-item{padding:9px 14px;cursor:pointer;font-size:1rem;font-weight:700;transition:background .12s;}
+.ac-dd .drop-item:hover{background:var(--border);}
+.result-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.84);align-items:center;justify-content:center;z-index:300;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.result-overlay.show{display:flex;}
+.result-modal{background:var(--surface);border:3px solid var(--border);border-radius:24px;padding:34px 42px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:380px;width:90vw;}
+.modal-emoji{font-size:3.2rem;}
+.modal-title{font-size:1.8rem;font-weight:900;}
+.modal-body{font-size:.95rem;color:var(--muted);}
+.modal-body span{font-size:1.35rem;font-weight:900;color:var(--green);letter-spacing:2px;display:block;margin-top:4px;text-transform:uppercase;}
+.modal-btns{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap;justify-content:center;}
+
+/* ══════════ WORDLE ══════════ */
+#w-game{display:none;flex-direction:column;align-items:center;width:100%;padding:8px 8px 6px;gap:7px;flex:1;}
+.gtitle-red{font-size:1.5rem;font-weight:900;color:var(--red);}
+.gtitle-blue{font-size:1.5rem;font-weight:900;color:var(--blue);}
+.gtitle-purple{font-size:1.5rem;font-weight:900;color:var(--purple);}
+#w-grid{display:flex;flex-direction:column;gap:5px;flex-shrink:0;}
+.grid-row{display:flex;gap:5px;}
+.tile{width:60px;height:60px;border:3px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.75rem;font-weight:900;text-transform:uppercase;background:#0f2a40;color:white;transition:border-color .1s;}
+.tile.active-row{border-color:#aaa;}
+.tile.filled{border-color:white;animation:pop .1s ease;}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
+.tile.flip{animation:flip .5s ease forwards;}
+@keyframes flip{0%{transform:rotateX(0)}49%{transform:rotateX(90deg);background:#0f2a40}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.tile.correct{background:#4CAF50;border-color:#4CAF50;}
+.tile.present{background:#FFC107;border-color:#FFC107;color:#1a1a2e;}
+.tile.absent{background:#607080;border-color:#607080;}
+#w-keyboard{display:flex;flex-direction:column;gap:5px;align-items:center;flex-shrink:0;}
+.key-row{display:flex;gap:4px;}
+.key{height:48px;min-width:34px;padding:0 4px;border-radius:7px;border:none;background:#2e4a6b;color:white;font-family:'Nunito',sans-serif;font-size:.9rem;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .25s,transform .1s;text-transform:uppercase;user-select:none;}
+.key:active{transform:scale(.92);}
+.key.wide{min-width:54px;font-size:.76rem;}
+.key.correct{background:#4CAF50;}
+.key.present{background:#FFC107;color:#1a1a2e;}
+.key.absent{background:#3a3a3a;}
+
+/* ══════════ COUNTRY ══════════ */
+#c-game{display:none;flex-direction:column;align-items:center;width:100%;padding:8px 10px 12px;gap:8px;flex:1;}
+.guess-row{display:flex;gap:8px;width:100%;max-width:700px;position:relative;flex-shrink:0;}
+#c-guess-input{flex:1;padding:10px 13px;font-size:1.05rem;font-family:'Nunito',sans-serif;font-weight:800;background:var(--surface);border:3px solid var(--border);border-radius:11px;color:white;outline:none;transition:border-color .2s;}
+#c-guess-input:focus{border-color:var(--blue);}
+#c-guess-input:disabled{opacity:.4;cursor:not-allowed;}
+#c-game-dd{position:absolute;top:100%;left:0;right:90px;background:var(--surface);border:2px solid var(--blue);border-radius:0 0 12px 12px;max-height:180px;overflow-y:auto;z-index:50;display:none;}
+#c-game-dd .drop-item{padding:8px 13px;cursor:pointer;font-size:1rem;font-weight:700;transition:background .12s;}
+#c-game-dd .drop-item:hover{background:var(--border);}
+#c-submit{padding:10px 18px;font-size:1rem;font-family:'Nunito',sans-serif;font-weight:900;border:none;border-radius:11px;cursor:pointer;background:var(--blue);color:#0d1b2a;transition:transform .1s;white-space:nowrap;}
+#c-submit:disabled{opacity:.35;cursor:not-allowed;}
+#c-submit:hover:not(:disabled){transform:scale(1.04);}
+
+/* Country layout: map left, results right */
+#c-main{display:flex;gap:12px;width:100%;max-width:700px;flex:1;min-height:0;}
+#c-map-panel{display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;width:180px;}
+#c-map-box{background:var(--surface);border:2px solid var(--border);border-radius:14px;padding:10px;width:180px;height:180px;display:flex;align-items:center;justify-content:center;}
+#c-map-box svg{max-width:160px;max-height:160px;}
+#c-map-label{font-size:.72rem;font-weight:800;color:var(--muted);text-align:center;}
+#c-results{display:flex;flex-direction:column;gap:6px;flex:1;overflow-y:auto;}
+.result-card{background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:10px 14px;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;animation:slideIn .3s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+.result-card.c-correct{border-color:var(--green);background:rgba(82,183,136,.1);}
+.result-left{display:flex;flex-direction:column;gap:3px;}
+.r-country{font-size:1.05rem;font-weight:900;}
+.r-dist{font-size:.78rem;font-weight:700;color:var(--muted);}
+.prox-wrap{width:110px;}
+.prox-label{font-size:.65rem;font-weight:800;color:var(--muted);margin-bottom:3px;text-align:center;}
+.prox-bg{height:14px;border-radius:7px;background:#0a1a28;overflow:hidden;border:1px solid var(--border);}
+.prox-fill{height:100%;border-radius:7px;transition:width .6s ease;}
+.dir-wrap{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:38px;}
+.dir-arrow{font-size:2rem;line-height:1;}
+.dir-label{font-size:.7rem;font-weight:900;color:var(--blue);letter-spacing:1px;}
+
+/* ══════════ SENTENCE FIX ══════════ */
+#s-game{display:flex;flex-direction:column;align-items:center;width:100%;padding:10px 12px 14px;gap:10px;flex:1;}
+#s-sentence-box{background:var(--surface);border:2px solid var(--border);border-radius:16px;padding:22px 28px;width:100%;max-width:720px;text-align:center;flex-shrink:0;position:relative;}
+#s-sentence{font-size:1.6rem;font-weight:800;line-height:2.2;letter-spacing:.2px;color:#fff;}
+.s-err-word{color:#fff;background:rgba(233,69,96,.25);border:2px dashed var(--red);border-radius:8px;padding:2px 7px;cursor:pointer;transition:background .15s,transform .1s;display:inline-block;position:relative;}
+.s-err-word:hover{background:rgba(233,69,96,.45);transform:scale(1.06);}
+.s-err-word.solved{background:rgba(82,183,136,.25);border:2px solid var(--green);color:var(--green);cursor:default;transform:none !important;}
+.s-err-word.wrong-flash{animation:wrongFlash .5s ease;}
+@keyframes wrongFlash{0%{background:rgba(233,69,96,.7)}25%{background:rgba(233,69,96,.1)}50%{background:rgba(233,69,96,.7)}75%{background:rgba(233,69,96,.1)}100%{background:rgba(233,69,96,.25)}}
+#s-popup{display:none;position:fixed;z-index:400;background:var(--surface);border:3px solid var(--purple);border-radius:16px;padding:14px 16px;box-shadow:0 8px 32px rgba(0,0,0,.6);min-width:200px;max-width:290px;animation:popIn .15s ease;}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+#s-popup-label{font-size:.75rem;font-weight:900;color:var(--purple);margin-bottom:10px;text-align:center;text-transform:uppercase;letter-spacing:.5px;}
+.s-option{display:block;width:100%;padding:10px 14px;margin-bottom:6px;background:var(--bg);border:2px solid var(--border);border-radius:10px;color:white;font-family:'Nunito',sans-serif;font-size:1.05rem;font-weight:800;cursor:pointer;text-align:left;transition:border-color .15s,background .15s;}
+.s-option:last-child{margin-bottom:0;}
+.s-option:hover{border-color:var(--purple);background:rgba(168,85,247,.12);}
+.s-option.correct-anim{border-color:var(--green) !important;background:rgba(82,183,136,.2) !important;color:var(--green) !important;}
+.s-option.wrong-anim{border-color:var(--red) !important;background:rgba(233,69,96,.15) !important;animation:optWrong .4s ease;}
+@keyframes optWrong{0%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}100%{transform:translateX(0)}}
+#s-error-tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;max-width:720px;flex-shrink:0;}
+.err-tag{padding:6px 14px;border-radius:30px;font-size:.84rem;font-weight:900;border:2px solid;cursor:default;transition:opacity .3s;}
+.err-tag.missing-capital{border-color:#f4d35e;color:#f4d35e;background:rgba(244,211,94,.1);}
+.err-tag.missing-comma{border-color:#00b4d8;color:#00b4d8;background:rgba(0,180,216,.1);}
+.err-tag.spelling{border-color:#f77f00;color:#f77f00;background:rgba(247,127,0,.1);}
+.err-tag.homophone{border-color:#a855f7;color:#a855f7;background:rgba(168,85,247,.1);}
+.err-tag.done{opacity:.3;text-decoration:line-through;}
+#s-fixed-banner{background:rgba(82,183,136,.12);border:2px solid var(--green);border-radius:14px;padding:14px 20px;width:100%;max-width:720px;font-size:1.3rem;font-weight:800;color:var(--green);text-align:center;line-height:1.5;display:none;animation:slideIn .3s ease;flex-shrink:0;}
+#s-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;width:100%;max-width:720px;flex-shrink:0;}
+#s-progress{font-size:.88rem;font-weight:800;color:var(--muted);}
+
+/* ══════════ FACTOR HUNTER ══════════ */
+#f-game{display:flex;flex-direction:column;align-items:center;width:100%;padding:10px 12px 14px;gap:10px;flex:1;}
+.tab-btn.tf.active{color:white;border-bottom-color:#f59e0b;background:rgba(245,158,11,.08);}
+.gtitle-amber{font-size:1.5rem;font-weight:900;color:#f59e0b;}
+#f-mystery-box{background:var(--surface);border:3px solid #f59e0b;border-radius:18px;padding:16px 24px;width:100%;max-width:720px;text-align:center;flex-shrink:0;}
+#f-mystery-label{font-size:.8rem;font-weight:900;color:#f59e0b;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;}
+#f-mystery-num{font-size:5rem;font-weight:900;color:#f59e0b;line-height:1;text-shadow:0 0 30px rgba(245,158,11,.4);}
+#f-mystery-num.hidden-num{font-size:4rem;letter-spacing:8px;color:#2e4a6b;}
+#f-clues-area{display:flex;gap:10px;width:100%;max-width:720px;flex:1;min-height:0;}
+#f-clues-col{display:flex;flex-direction:column;gap:7px;flex:1;}
+.f-clue{background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:12px;animation:slideIn .3s ease;cursor:default;}
+.f-clue.revealed{border-color:#f59e0b;}
+.f-clue-icon{font-size:1.4rem;flex-shrink:0;}
+.f-clue-text{font-size:1.05rem;font-weight:800;color:var(--text);line-height:1.3;}
+.f-clue-tag{font-size:.7rem;font-weight:900;padding:3px 9px;border-radius:20px;flex-shrink:0;margin-left:auto;}
+.f-clue-tag.mult{background:rgba(0,180,216,.15);color:#00b4d8;border:1px solid #00b4d8;}
+.f-clue-tag.div{background:rgba(168,85,247,.15);color:#a855f7;border:1px solid #a855f7;}
+.f-clue-tag.factor{background:rgba(245,158,11,.15);color:#f59e0b;border:1px solid #f59e0b;}
+.f-clue-tag.elim{background:rgba(233,69,96,.15);color:#e94560;border:1px solid #e94560;}
+.f-clue-tag.inverse{background:rgba(82,183,136,.15);color:#52b788;border:1px solid #52b788;}
+#f-support-col{width:200px;display:flex;flex-direction:column;gap:8px;flex-shrink:0;}
+#f-grid-box{background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:8px;display:none;}
+#f-grid-box.show{display:block;}
+#f-grid-title{font-size:.72rem;font-weight:900;color:var(--muted);text-align:center;margin-bottom:6px;text-transform:uppercase;letter-spacing:1px;}
+#f-mult-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;}
+.f-grid-cell{background:var(--bg);border:1px solid var(--border);border-radius:4px;text-align:center;padding:3px 2px;font-size:.72rem;font-weight:800;color:var(--muted);}
+.f-grid-cell.header{background:#0a1520;color:#f59e0b;}
+.f-grid-cell.highlight{background:rgba(245,158,11,.2);color:#f59e0b;border-color:#f59e0b;}
+#f-choices-box{background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:10px;display:none;}
+#f-choices-box.show{display:block;}
+#f-choices-title{font-size:.72rem;font-weight:900;color:var(--muted);text-align:center;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;}
+.f-choice-btn{display:block;width:100%;padding:9px;margin-bottom:6px;background:var(--bg);border:2px solid var(--border);border-radius:9px;color:white;font-family:"Nunito",sans-serif;font-size:1.1rem;font-weight:900;cursor:pointer;transition:border-color .15s,background .15s;text-align:center;}
+.f-choice-btn:last-child{margin-bottom:0;}
+.f-choice-btn:hover{border-color:#f59e0b;background:rgba(245,158,11,.1);}
+.f-choice-btn.correct-pick{border-color:var(--green) !important;background:rgba(82,183,136,.2) !important;color:var(--green) !important;}
+.f-choice-btn.wrong-pick{border-color:var(--red) !important;animation:optWrong .4s ease;}
+#f-reveal-btn-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;width:100%;max-width:720px;flex-shrink:0;}
+#f-clue-counter{font-size:.88rem;font-weight:800;color:var(--muted);}
+.f-mode-badge{padding:4px 12px;border-radius:20px;font-size:.78rem;font-weight:900;flex-shrink:0;}
+.f-mode-support{background:rgba(82,183,136,.15);color:#52b788;border:1px solid #52b788;}
+.f-mode-core{background:rgba(0,180,216,.15);color:#00b4d8;border:1px solid #00b4d8;}
+.f-mode-challenge{background:rgba(233,69,96,.15);color:#e94560;border:1px solid #e94560;}
+@media(min-width:1100px){.f-clue-text{font-size:1.1rem;}#f-mystery-num{font-size:5.5rem;}}
+
+
+/* ══════════ NUMERACY HUB ══════════ */
+.tab-btn.tl.active{color:white;border-bottom-color:#e94560;background:rgba(233,69,96,.08);}
+.tab-btn.th.active{color:white;border-bottom-color:#10b981;background:rgba(16,185,129,.08);}
+.tab-btn.tc.active{color:white;border-bottom-color:#f59e0b;background:rgba(245,158,11,.08);}
+#panel-hub{overflow-y:auto;}
+/* Hub home screen */
+#hub-home{display:flex;flex-direction:column;align-items:center;width:100%;padding:14px 14px 20px;gap:12px;}
+.hub-title{font-size:1.7rem;font-weight:900;color:#10b981;text-align:center;}
+.hub-subtitle{font-size:.9rem;color:var(--muted);text-align:center;margin-top:-6px;}
+.hub-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:900px;}
+.hub-card{background:var(--surface);border:2px solid var(--border);border-radius:16px;padding:18px 14px;cursor:pointer;transition:border-color .2s,transform .15s,background .2s;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;}
+.hub-card:hover{transform:scale(1.03);background:#223344;}
+.hub-card-icon{font-size:2.2rem;}
+.hub-card-name{font-size:1rem;font-weight:900;color:var(--text);}
+.hub-card-desc{font-size:.75rem;font-weight:700;color:var(--muted);line-height:1.3;}
+@media(max-width:700px){.hub-grid{grid-template-columns:repeat(2,1fr);}}
+
+/* Hub sub-game wrapper */
+#hub-game{display:none;flex-direction:column;align-items:center;width:100%;flex:1;min-height:0;}
+.hub-back-bar{display:flex;align-items:center;gap:10px;width:100%;max-width:900px;padding:8px 12px;flex-shrink:0;}
+.hub-back-btn{padding:6px 16px;font-size:.88rem;font-family:'Nunito',sans-serif;font-weight:900;border:none;border-radius:20px;cursor:pointer;background:var(--surface);color:var(--muted);border:1px solid var(--border);}
+.hub-back-btn:hover{color:var(--text);}
+.hub-game-title{font-size:1.2rem;font-weight:900;color:#10b981;}
+.hub-game-inner{display:flex;flex-direction:column;align-items:center;width:100%;flex:1;overflow-y:auto;padding:0 12px 16px;}
+
+/* Shared hub game components */
+.hg-panel{display:none;flex-direction:column;align-items:center;width:100%;max-width:840px;gap:10px;padding-top:8px;}
+.hg-panel.active{display:flex;}
+.hg-question-box{background:var(--surface);border:2px solid var(--border);border-radius:16px;padding:20px 28px;width:100%;text-align:center;flex-shrink:0;}
+.hg-question{font-size:2.4rem;font-weight:900;color:white;line-height:1.3;}
+.hg-sub{font-size:1rem;font-weight:700;color:var(--muted);margin-top:6px;}
+.hg-options{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%;}
+.hg-opt{padding:14px 28px;font-size:1.3rem;font-family:'Nunito',sans-serif;font-weight:900;border:2px solid var(--border);border-radius:12px;background:var(--surface);color:white;cursor:pointer;transition:border-color .15s,background .15s,transform .1s;min-width:90px;text-align:center;}
+.hg-opt:hover{border-color:#10b981;background:rgba(16,185,129,.12);}
+.hg-opt.correct{border-color:var(--green) !important;background:rgba(82,183,136,.25) !important;color:var(--green) !important;}
+.hg-opt.wrong{border-color:var(--red) !important;background:rgba(233,69,96,.15) !important;animation:optWrong .4s ease;}
+.hg-opt.selected-order{border-color:#f59e0b;background:rgba(245,158,11,.15);color:#f59e0b;}
+.hg-reveal-box{background:rgba(82,183,136,.1);border:2px solid var(--green);border-radius:14px;padding:14px 22px;width:100%;text-align:center;font-size:1.1rem;font-weight:800;color:var(--green);display:none;animation:slideIn .3s ease;}
+.hg-explain-box{background:rgba(0,180,216,.08);border:2px solid var(--blue);border-radius:12px;padding:12px 20px;width:100%;font-size:.95rem;font-weight:700;color:var(--text);display:none;line-height:1.5;}
+.hg-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;width:100%;flex-shrink:0;}
+.hg-score-bar{display:flex;gap:16px;align-items:center;justify-content:center;width:100%;flex-shrink:0;}
+.hg-score{font-size:1rem;font-weight:900;color:#10b981;}
+.hg-streak{font-size:1rem;font-weight:900;color:#f59e0b;}
+.hg-timer{font-size:1.2rem;font-weight:900;color:white;background:var(--surface);border:2px solid var(--border);border-radius:10px;padding:5px 16px;min-width:70px;text-align:center;}
+.hg-timer.urgent{color:var(--red);border-color:var(--red);}
+/* Mode tabs */
+.mode-tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;flex-shrink:0;}
+.mode-tab{padding:6px 16px;font-size:.82rem;font-family:'Nunito',sans-serif;font-weight:900;border:2px solid var(--border);border-radius:20px;background:transparent;color:var(--muted);cursor:pointer;transition:.15s;}
+.mode-tab.active-mode{color:white;}
+.mode-tab.sup{border-color:#52b788;}.mode-tab.sup.active-mode{background:#52b788;color:#0d1b2a;}
+.mode-tab.cor{border-color:#00b4d8;}.mode-tab.cor.active-mode{background:#00b4d8;color:#0d1b2a;}
+.mode-tab.cha{border-color:#e94560;}.mode-tab.cha.active-mode{background:#e94560;color:white;}
+/* Number line */
+.num-line-wrap{width:100%;padding:10px 16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;}
+.num-line-svg{width:100%;height:48px;}
+/* Clock SVG */
+.clock-wrap{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;}
+.clock-svg{filter:drop-shadow(0 0 12px rgba(0,180,216,.2));}
+.digital-clock{font-size:2.2rem;font-weight:900;color:#00b4d8;background:var(--surface);border:2px solid var(--blue);border-radius:12px;padding:8px 22px;font-family:'Nunito',sans-serif;letter-spacing:3px;}
+/* Fraction visual */
+.frac-bar{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;}
+.frac-seg{width:40px;height:40px;border-radius:6px;border:2px solid var(--border);}
+.frac-seg.filled{background:#00b4d8;border-color:#00b4d8;}
+/* Groups visual */
+.groups-wrap{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+.group-box{background:var(--surface);border:2px solid var(--border);border-radius:10px;padding:6px 10px;display:flex;gap:4px;flex-wrap:wrap;align-items:center;}
+.group-dot{width:16px;height:16px;border-radius:50%;background:#00b4d8;}
+/* Mistake reveal */
+.mistake-wrong{color:var(--red);text-decoration:line-through;}
+.mistake-correct{color:var(--green);font-weight:900;}
+
+@media(min-height:760px){.tile{width:64px;height:64px;font-size:1.9rem;}.key{height:52px;min-width:37px;}.key.wide{min-width:58px;}}
+@media(min-width:1100px){.tile{width:68px;height:68px;font-size:2rem;}.key{height:54px;min-width:40px;font-size:.95rem;}.key.wide{min-width:62px;}.prox-wrap{width:130px;}.r-country{font-size:1.1rem;}}
+</style>
+</head>
+<body>
+
+<div id="tab-bar">
+  <button class="tab-btn tl active" onclick="switchTab('lhub')">📚 Literacy Hub</button>
+  <button class="tab-btn th" onclick="switchTab('hub')">🔢 Numeracy Hub</button>
+  <button class="tab-btn tc" onclick="switchTab('factor')">🔍 Factor Hunter</button>
+</div>
+
+<!-- ══════════════════════════ LITERACY HUB PANEL ══════════════════════════ -->
+<div class="panel active" id="panel-lhub">
+
+  <!-- Literacy Hub Home -->
+  <div id="lhub-home" style="display:flex;flex-direction:column;align-items:center;width:100%;padding:14px 14px 20px;gap:12px;">
+    <div style="font-size:1.7rem;font-weight:900;color:#e94560;text-align:center;">📚 Literacy Hub</div>
+    <div style="font-size:.9rem;color:var(--muted);text-align:center;margin-top:-6px;">CfE First Level · Literacy &amp; English</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:900px;">
+      <div class="hub-card" onclick="lhubOpen('wordle')" style="border-color:#e94560;">
+        <div class="hub-card-icon">🔤</div>
+        <div class="hub-card-name" style="color:#e94560;">Word Guesser</div>
+        <div class="hub-card-desc">Wordle-style spelling &amp; phonics game</div>
+      </div>
+      <div class="hub-card" onclick="lhubOpen('sentence')" style="border-color:#a855f7;">
+        <div class="hub-card-icon">✏️</div>
+        <div class="hub-card-name" style="color:#a855f7;">Sentence Fix</div>
+        <div class="hub-card-desc">Click to fix capitals, commas, spelling &amp; homophones</div>
+      </div>
+      <div class="hub-card" onclick="lhubOpen('country')" style="border-color:#00b4d8;">
+        <div class="hub-card-icon">🌍</div>
+        <div class="hub-card-name" style="color:#00b4d8;">Country Guesser</div>
+        <div class="hub-card-desc">Geography detective — distance &amp; direction clues</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Literacy Hub Game Wrapper -->
+  <div id="lhub-game" style="display:none;flex-direction:column;align-items:center;width:100%;flex:1;min-height:0;">
+    <div style="display:flex;align-items:center;gap:10px;width:100%;max-width:900px;padding:8px 12px;flex-shrink:0;">
+      <button class="hub-back-btn" onclick="lhubBack()">← Back to Literacy Hub</button>
+      <div style="font-size:1.2rem;font-weight:900;color:#e94560;" id="lhub-game-title"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;width:100%;flex:1;overflow-y:auto;padding:0 0 12px;" id="lhub-inner">
+      <!-- Word Guesser -->
+  <div class="screen" id="w-setup">
+    <h1 style="color:var(--red)">🔤 Word Guesser</h1>
+    <p>Teacher: type the secret word, then start the game.</p>
+    <div class="setup-box">
+      <label>Secret word (4–6 letters):</label>
+      <input id="w-word-input" type="text" maxlength="6" placeholder="TYPE HERE" autocomplete="off" autocorrect="off" spellcheck="false"
+        style="width:100%;padding:12px 14px;font-size:1.7rem;font-family:'Nunito',sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:7px;text-align:center;background:var(--bg);border:3px solid var(--border);border-radius:11px;color:white;outline:none;"
+        onfocus="this.style.borderColor='var(--red)'" onblur="this.style.borderColor='var(--border)'">
+      <div class="err" id="w-err"></div>
+      <button class="btn btn-red" onclick="wStart()">▶ Start Game</button>
+    </div>
+  </div>
+  <div id="w-game">
+    <div class="game-header"><div class="gtitle-red">🔤 Word Guesser</div><div class="badge" id="w-badge">6 guesses left</div></div>
+    <div id="w-grid"></div>
+    <div class="msg-bar" id="w-msg">Type a letter using the keyboard below, then press ENTER!</div>
+    <div id="w-keyboard"><div class="key-row" id="wkr1"></div><div class="key-row" id="wkr2"></div><div class="key-row" id="wkr3"></div></div>
+  </div>
+  <div class="result-overlay" id="w-overlay">
+    <div class="result-modal">
+      <div class="modal-emoji" id="w-emoji">🎉</div>
+      <div class="modal-title" id="w-title" style="color:var(--red)">Well done!</div>
+      <div class="modal-body" id="w-body"></div>
+      <div class="modal-btns"><button class="btn btn-red" onclick="wNew()">🔄 New Game</button></div>
+    </div>
+  </div>
+
+      <!-- Country Guesser -->
+  <div class="screen" id="c-setup">
+    <h1 style="color:var(--blue)">🌍 Country Guesser</h1>
+    <p>Teacher: choose the secret country, then start the game.</p>
+    <div class="setup-box">
+      <label>Secret country:</label>
+      <div class="input-wrap">
+        <input id="c-country-input" type="text" placeholder="Start typing a country..." autocomplete="off"
+          style="width:100%;padding:11px 14px;font-size:1.1rem;font-family:'Nunito',sans-serif;font-weight:800;background:var(--bg);border:3px solid var(--border);border-radius:11px;color:white;outline:none;"
+          onfocus="this.style.borderColor='var(--blue)'" onblur="this.style.borderColor='var(--border)'">
+        <div class="ac-dd" id="c-setup-dd"></div>
+      </div>
+      <div class="err" id="c-err"></div>
+      <button class="btn btn-blue" onclick="cStart()">▶ Start Game</button>
+    </div>
+  </div>
+  <div id="c-game">
+    <div class="game-header"><div class="gtitle-blue">🌍 Country Guesser</div><div class="badge" id="c-badge">6 guesses left</div></div>
+    <div class="guess-row">
+      <input id="c-guess-input" type="text" placeholder="Type a country name..." autocomplete="off">
+      <div id="c-game-dd"></div>
+      <button id="c-submit" onclick="cSubmit()">Guess ➜</button>
+    </div>
+    <div class="msg-bar" id="c-msg">Guess a country — you'll get distance and direction clues!</div>
+    <div id="c-main">
+      <div id="c-map-panel">
+        <div id="c-map-box"><svg id="c-map-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"></svg></div>
+        <div id="c-map-label">Outline revealed after<br>first correct guess</div>
+      </div>
+      <div id="c-results"></div>
+    </div>
+  </div>
+  <div class="result-overlay" id="c-overlay">
+    <div class="result-modal">
+      <div class="modal-emoji" id="c-emoji">🌍</div>
+      <div class="modal-title" id="c-title" style="color:var(--blue)">Well done!</div>
+      <div class="modal-body" id="c-body"></div>
+      <div class="modal-btns"><button class="btn btn-blue" onclick="cNew()">🔄 New Game</button></div>
+    </div>
+  </div>
+
+      <!-- Sentence Fix -->
+  <div id="s-game">
+    <div class="game-header"><div class="gtitle-purple">✏️ Sentence Fix</div><div class="badge" id="s-progress">Sentence 1 of 20</div></div>
+    <div id="s-sentence-box"><div id="s-sentence"></div></div>
+    <div id="s-error-tags"></div>
+    <div id="s-fixed-banner"></div>
+    <div id="s-controls">
+      <button class="btn btn-ghost" id="s-next-btn" onclick="sNext()" style="display:none">Next Sentence ➜</button>
+      <button class="btn btn-ghost" onclick="sShuffle()">🔀 New Order</button>
+      <button class="btn btn-ghost" onclick="sSkip()" id="s-skip-btn" style="font-size:.85rem">Skip ⏭</button>
+    </div>
+    <div class="msg-bar" id="s-msg">Tap the red words to fix them!</div>
+  </div>
+  <!-- Popup -->
+  <div id="s-popup">
+    <div id="s-popup-label">Choose the correct word:</div>
+    <div id="s-popup-options"></div>
+  </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════ FACTOR HUNTER PANEL ══════════════════════════ -->
+<div class="panel" id="panel-factor">
+  <div id="f-game">
+    <div class="game-header">
+      <div class="gtitle-amber">🔢 Factor Hunter</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <div id="f-mode-display" class="f-mode-badge f-mode-core">Core</div>
+        <div class="badge" id="f-puzzle-badge">Puzzle 1 of 15</div>
+      </div>
+    </div>
+    <!-- Mystery number box -->
+    <div id="f-mystery-box">
+      <div id="f-mystery-label">🔢 Mystery Number</div>
+      <div id="f-mystery-num" class="hidden-num">? ? ?</div>
+    </div>
+    <!-- Main area: clues + support -->
+    <div id="f-clues-area">
+      <div id="f-clues-col"></div>
+      <div id="f-support-col">
+        <div id="f-grid-box">
+          <div id="f-grid-title">Times Grid</div>
+          <div id="f-mult-grid"></div>
+        </div>
+        <div id="f-choices-box">
+          <div id="f-choices-title">Could it be…?</div>
+          <div id="f-choice-btns"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Controls -->
+    <div id="f-reveal-btn-row">
+      <button class="btn" style="background:#f59e0b;color:#0d1b2a;font-weight:900;" id="f-next-clue-btn" onclick="fNextClue()">💡 Next Clue</button>
+      <button class="btn btn-ghost" id="f-reveal-answer-btn" onclick="fRevealAnswer()">👁 Reveal Answer</button>
+      <button class="btn btn-ghost" onclick="fNextPuzzle()">Next Puzzle ➜</button>
+      <div id="f-clue-counter"></div>
+    </div>
+    <div class="msg-bar" id="f-msg">Work out the mystery number from the clues — reveal one at a time!</div>
+    <!-- Mode selector -->
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;flex-shrink:0;">
+      <span style="font-size:.82rem;font-weight:800;color:var(--muted);">Mode:</span>
+      <button class="btn btn-ghost" style="padding:6px 14px;font-size:.82rem;" onclick="fSetMode('support')">🟢 Support</button>
+      <button class="btn btn-ghost" style="padding:6px 14px;font-size:.82rem;" onclick="fSetMode('core')">🔵 Core</button>
+      <button class="btn btn-ghost" style="padding:6px 14px;font-size:.82rem;" onclick="fSetMode('challenge')">🔴 Challenge</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════ NUMERACY HUB PANEL ══════════════════════════ -->
+<div class="panel" id="panel-hub">
+  <!-- Hub Home -->
+  <div id="hub-home">
+    <div class="hub-title">🔢 First Level Numeracy Hub</div>
+    <div class="hub-subtitle">Choose a game — CfE First Level · MNU 1-03a</div>
+    <div class="hub-grid">
+      <div class="hub-card" onclick="hubOpen('fh')" style="border-color:#f59e0b;">
+        <div class="hub-card-icon">🔍</div>
+        <div class="hub-card-name" style="color:#f59e0b;">Factor Hunter</div>
+        <div class="hub-card-desc">Mystery number from multiplication &amp; division clues</div>
+      </div>
+      <div class="hub-card" onclick="hubOpen('inv')" style="border-color:#a855f7;">
+        <div class="hub-card-icon">⚡</div>
+        <div class="hub-card-name" style="color:#a855f7;">Inverse It</div>
+        <div class="hub-card-desc">Quick-fire multiplication &amp; division recall</div>
+      </div>
+      <div class="hub-card" onclick="hubOpen('fm')" style="border-color:#00b4d8;">
+        <div class="hub-card-icon">🔢</div>
+        <div class="hub-card-name" style="color:#00b4d8;">Fraction Match</div>
+        <div class="hub-card-desc">Match fractions, decimals &amp; visual models</div>
+      </div>
+      <div class="hub-card" onclick="hubOpen('fn')" style="border-color:#52b788;">
+        <div class="hub-card-icon">🍕</div>
+        <div class="hub-card-name" style="color:#52b788;">Fraction of a Number</div>
+        <div class="hub-card-desc">Find ½, ¼, ¾, ⅓ of quantities</div>
+      </div>
+      <div class="hub-card" onclick="hubOpen('tt')" style="border-color:#e94560;">
+        <div class="hub-card-icon">⏰</div>
+        <div class="hub-card-name" style="color:#e94560;">Time Trap</div>
+        <div class="hub-card-desc">Analogue, digital &amp; duration problems</div>
+      </div>
+      <div class="hub-card" onclick="hubOpen('sm')" style="border-color:#f77f00;">
+        <div class="hub-card-icon">🚨</div>
+        <div class="hub-card-name" style="color:#f77f00;">Spot the Mistake</div>
+        <div class="hub-card-desc">Identify, correct &amp; explain maths errors</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hub Game Wrapper -->
+  <div id="hub-game">
+    <div class="hub-back-bar">
+      <button class="hub-back-btn" onclick="hubBack()">← Back to Hub</button>
+      <div class="hub-game-title" id="hub-game-title"></div>
+    </div>
+    <div class="hub-game-inner">
+
+      <!-- ── FACTOR HUNTER ── -->
+      <div class="hg-panel" id="hg-fh">
+        <div class="mode-tabs">
+          <button class="mode-tab sup" onclick="fhSetMode('support',this)">🟢 Support</button>
+          <button class="mode-tab cor active-mode" onclick="fhSetMode('core',this)">🔵 Core</button>
+          <button class="mode-tab cha" onclick="fhSetMode('challenge',this)">🔴 Challenge</button>
+        </div>
+        <div class="hg-question-box">
+          <div style="font-size:.8rem;font-weight:900;color:#f59e0b;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">🔢 Mystery Number</div>
+          <div class="hg-question" id="fh-num" style="font-size:4rem;color:#f59e0b;letter-spacing:8px;">? ? ?</div>
+        </div>
+        <div style="display:flex;gap:10px;width:100%;max-width:840px;">
+          <div style="flex:1;display:flex;flex-direction:column;gap:7px;" id="fh-clues"></div>
+          <div style="width:190px;display:flex;flex-direction:column;gap:8px;" id="fh-support-panel"></div>
+        </div>
+        <div class="hg-controls">
+          <button class="btn btn-ghost" style="background:#f59e0b22;border-color:#f59e0b;color:#f59e0b;font-weight:900;" onclick="fhNextClue()">💡 Next Clue</button>
+          <button class="btn btn-ghost" onclick="fhReveal()">👁 Reveal</button>
+          <button class="btn btn-ghost" onclick="fhNext()">Next ➜</button>
+          <span class="badge" id="fh-counter">Puzzle 1/15</span>
+        </div>
+        <div class="msg-bar" id="fh-msg">Reveal clues one at a time — discuss each one!</div>
+      </div>
+
+      <!-- ── INVERSE IT ── -->
+      <div class="hg-panel" id="hg-inv">
+        <div class="hg-score-bar">
+          <span class="hg-score">✅ Score: <span id="inv-score">0</span></span>
+          <span class="hg-streak">🔥 Streak: <span id="inv-streak">0</span></span>
+          <div class="hg-timer" id="inv-timer">30s</div>
+          <button class="btn btn-ghost" style="padding:5px 12px;font-size:.82rem;" onclick="invToggleTimer()" id="inv-timer-btn">⏱ Start Timer</button>
+        </div>
+        <div class="hg-question-box" style="cursor:default;">
+          <div class="hg-question" id="inv-q" style="font-size:3rem;">Loading...</div>
+        </div>
+        <div class="hg-options" id="inv-opts"></div>
+        <div class="hg-reveal-box" id="inv-reveal"></div>
+        <div class="hg-controls">
+          <button class="btn btn-ghost" onclick="invReveal()">👁 Show Answer</button>
+          <button class="btn btn-ghost" onclick="invNext()">Next ➜</button>
+          <button class="btn btn-ghost" onclick="invReset()">🔄 Reset</button>
+        </div>
+        <div class="msg-bar" id="inv-msg">What is the missing number?</div>
+      </div>
+
+      <!-- ── FRACTION MATCH ── -->
+      <div class="hg-panel" id="hg-fm">
+        <div class="mode-tabs">
+          <button class="mode-tab sup" onclick="fmSetMode('support',this)">🟢 Support</button>
+          <button class="mode-tab cor active-mode" onclick="fmSetMode('core',this)">🔵 Core</button>
+          <button class="mode-tab cha" onclick="fmSetMode('challenge',this)">🔴 Order It</button>
+        </div>
+        <div class="hg-score-bar">
+          <span class="hg-score">✅ Score: <span id="fm-score">0</span></span>
+          <span class="hg-streak">🔥 Streak: <span id="fm-streak">0</span></span>
+        </div>
+        <div class="hg-question-box">
+          <div style="font-size:.8rem;font-weight:900;color:#00b4d8;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;" id="fm-prompt">What fraction is shown?</div>
+          <div id="fm-visual"></div>
+          <div class="hg-question" id="fm-question" style="font-size:2.8rem;margin-top:8px;"></div>
+        </div>
+        <div id="fm-num-line-wrap" style="display:none;width:100%;">
+          <div class="num-line-wrap"><svg class="num-line-svg" id="fm-num-line"></svg></div>
+        </div>
+        <div class="hg-options" id="fm-opts"></div>
+        <div id="fm-order-area" style="display:none;width:100%;">
+          <div style="font-size:.85rem;font-weight:800;color:var(--muted);text-align:center;margin-bottom:8px;">Click fractions in order: smallest → largest</div>
+          <div class="hg-options" id="fm-order-opts"></div>
+          <div style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px;" id="fm-order-slots"></div>
+        </div>
+        <div class="hg-reveal-box" id="fm-reveal"></div>
+        <div class="hg-controls">
+          <button class="btn btn-ghost" onclick="fmReveal()">👁 Show Answer</button>
+          <button class="btn btn-ghost" onclick="fmNext()">Next ➜</button>
+        </div>
+        <div class="msg-bar" id="fm-msg">Match the fraction to the correct equivalent!</div>
+      </div>
+
+      <!-- ── FRACTION OF A NUMBER ── -->
+      <div class="hg-panel" id="hg-fn">
+        <div class="mode-tabs">
+          <button class="mode-tab sup" onclick="fnSetMode('support',this)">🟢 Support</button>
+          <button class="mode-tab cor active-mode" onclick="fnSetMode('core',this)">🔵 Core</button>
+          <button class="mode-tab cha" onclick="fnSetMode('challenge',this)">🔴 Challenge</button>
+        </div>
+        <div class="hg-score-bar">
+          <span class="hg-score">✅ Score: <span id="fn-score">0</span></span>
+          <span class="hg-streak">🔥 Streak: <span id="fn-streak">0</span></span>
+        </div>
+        <div class="hg-question-box">
+          <div style="font-size:.8rem;font-weight:900;color:#52b788;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;" id="fn-hint"></div>
+          <div class="hg-question" id="fn-q">Find ¼ of 20</div>
+        </div>
+        <div id="fn-visual" style="width:100%;"></div>
+        <div class="hg-options" id="fn-opts"></div>
+        <div class="hg-reveal-box" id="fn-reveal"></div>
+        <div class="hg-explain-box" id="fn-explain"></div>
+        <div class="hg-controls">
+          <button class="btn btn-ghost" onclick="fnReveal()">👁 Show Answer</button>
+          <button class="btn btn-ghost" onclick="fnExplain()">💬 Explain</button>
+          <button class="btn btn-ghost" onclick="fnNext()">Next ➜</button>
+        </div>
+        <div class="msg-bar" id="fn-msg">Work it out — then check!</div>
+      </div>
+
+      <!-- ── TIME TRAP ── -->
+      <div class="hg-panel" id="hg-tt">
+        <div class="mode-tabs">
+          <button class="mode-tab sup" onclick="ttSetMode('support',this)">🟢 Support</button>
+          <button class="mode-tab cor active-mode" onclick="ttSetMode('core',this)">🔵 Core</button>
+          <button class="mode-tab cha" onclick="ttSetMode('challenge',this)">🔴 Challenge</button>
+        </div>
+        <div class="hg-score-bar">
+          <span class="hg-score">✅ Score: <span id="tt-score">0</span></span>
+          <span class="hg-streak">🔥 Streak: <span id="tt-streak">0</span></span>
+        </div>
+        <div class="hg-question-box">
+          <div class="clock-wrap" id="tt-clock-wrap"></div>
+          <div class="hg-question" id="tt-q" style="font-size:1.5rem;margin-top:12px;line-height:1.4;"></div>
+        </div>
+        <div class="hg-options" id="tt-opts"></div>
+        <div class="hg-reveal-box" id="tt-reveal"></div>
+        <div class="hg-explain-box" id="tt-explain"></div>
+        <div class="hg-controls">
+          <button class="btn btn-ghost" onclick="ttReveal()">👁 Show Answer</button>
+          <button class="btn btn-ghost" onclick="ttExplain()">💬 Explain</button>
+          <button class="btn btn-ghost" onclick="ttNext()">Next ➜</button>
+        </div>
+        <div class="msg-bar" id="tt-msg">Read the clock — what's the answer?</div>
+      </div>
+
+      <!-- ── SPOT THE MISTAKE ── -->
+      <div class="hg-panel" id="hg-sm">
+        <div class="mode-tabs">
+          <button class="mode-tab sup" onclick="smSetMode('support',this)">🟢 Support</button>
+          <button class="mode-tab cor active-mode" onclick="smSetMode('core',this)">🔵 Core</button>
+          <button class="mode-tab cha" onclick="smSetMode('challenge',this)">🔴 Challenge</button>
+        </div>
+        <div class="hg-score-bar">
+          <span class="hg-score">✅ Correct: <span id="sm-score">0</span></span>
+          <span style="font-size:1rem;font-weight:900;color:var(--red);">❌ Wrong: <span id="sm-wrong">0</span></span>
+          <span class="badge" id="sm-counter">1 / 20</span>
+        </div>
+        <div class="hg-question-box">
+          <div style="font-size:.8rem;font-weight:900;color:#f77f00;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;">Is this correct or wrong?</div>
+          <div class="hg-question" id="sm-q" style="font-size:2.6rem;"></div>
+        </div>
+        <div class="hg-options" id="sm-opts">
+          <button class="hg-opt" style="border-color:#52b788;color:#52b788;" onclick="smPick(true,this)">✅ Correct</button>
+          <button class="hg-opt" style="border-color:#e94560;color:#e94560;" onclick="smPick(false,this)">❌ Wrong</button>
+        </div>
+        <div class="hg-reveal-box" id="sm-reveal"></div>
+        <div class="hg-explain-box" id="sm-explain"></div>
+        <div class="hg-controls">
+          <button class="btn btn-ghost" onclick="smRevealAnswer()">👁 Show Answer</button>
+          <button class="btn btn-ghost" onclick="smRevealExplain()">💬 Explain</button>
+          <button class="btn btn-ghost" onclick="smNext()">Next ➜</button>
+        </div>
+        <div class="msg-bar" id="sm-msg">Is this calculation correct or wrong?</div>
+      </div>
+
+    </div><!-- end hub-game-inner -->
+  </div><!-- end hub-game -->
+</div><!-- end panel-hub -->
+
+<script>
+// ══════════════════════════════════════
+// TAB SWITCHING
+// ══════════════════════════════════════
+function switchTab(t){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+t).classList.add('active');
+  if(t==='hub'){document.getElementById('hub-home').style.display='flex';document.getElementById('hub-game').style.display='none';}
+  if(t==='lhub'){document.getElementById('lhub-home').style.display='flex';document.getElementById('lhub-game').style.display='none';document.removeEventListener('keydown',wKey);}
+  const map={lhub:'tl',hub:'th',factor:'tc'};
+  document.querySelector('.tab-btn.'+map[t]).classList.add('active');
+  if(t!=='wordle') document.removeEventListener('keydown',wKey);
+  else if(wActive) document.addEventListener('keydown',wKey);
+}
+
+// ══════════════════════════════════════
+// COUNTRY DATA (lat/lng of capitals)
+// ══════════════════════════════════════
+const COUNTRIES=[
+  {name:"Afghanistan",lat:34.52,lng:69.18},{name:"Argentina",lat:-34.61,lng:-58.38},
+  {name:"Australia",lat:-35.28,lng:149.13},{name:"Austria",lat:48.21,lng:16.37},
+  {name:"Belgium",lat:50.85,lng:4.35},{name:"Brazil",lat:-15.78,lng:-47.93},
+  {name:"Canada",lat:45.42,lng:-75.70},{name:"Chile",lat:-33.46,lng:-70.65},
+  {name:"China",lat:39.93,lng:116.39},{name:"Colombia",lat:4.71,lng:-74.07},
+  {name:"Cuba",lat:23.13,lng:-82.38},{name:"Denmark",lat:55.68,lng:12.57},
+  {name:"Egypt",lat:30.06,lng:31.25},{name:"Ethiopia",lat:9.03,lng:38.74},
+  {name:"Finland",lat:60.17,lng:24.94},{name:"France",lat:48.87,lng:2.33},
+  {name:"Germany",lat:52.52,lng:13.40},{name:"Ghana",lat:5.56,lng:-0.20},
+  {name:"Greece",lat:37.98,lng:23.73},{name:"Iceland",lat:64.13,lng:-21.82},
+  {name:"India",lat:28.64,lng:77.22},{name:"Indonesia",lat:-6.21,lng:106.85},
+  {name:"Iran",lat:35.69,lng:51.42},{name:"Ireland",lat:53.33,lng:-6.25},
+  {name:"Italy",lat:41.90,lng:12.48},{name:"Jamaica",lat:18.00,lng:-76.79},
+  {name:"Japan",lat:35.69,lng:139.69},{name:"Kenya",lat:-1.28,lng:36.82},
+  {name:"Mexico",lat:19.43,lng:-99.13},{name:"Morocco",lat:33.99,lng:-6.85},
+  {name:"Netherlands",lat:52.37,lng:4.89},{name:"New Zealand",lat:-41.29,lng:174.78},
+  {name:"Nigeria",lat:9.07,lng:7.40},{name:"Norway",lat:59.91,lng:10.75},
+  {name:"Pakistan",lat:33.72,lng:73.04},{name:"Peru",lat:-12.05,lng:-77.05},
+  {name:"Poland",lat:52.23,lng:21.01},{name:"Portugal",lat:38.72,lng:-9.14},
+  {name:"Russia",lat:55.75,lng:37.62},{name:"Saudi Arabia",lat:24.69,lng:46.72},
+  {name:"Scotland",lat:55.95,lng:-3.19},{name:"South Africa",lat:-25.74,lng:28.19},
+  {name:"South Korea",lat:37.57,lng:126.98},{name:"Spain",lat:40.42,lng:-3.70},
+  {name:"Sweden",lat:59.33,lng:18.07},{name:"Switzerland",lat:46.95,lng:7.45},
+  {name:"Thailand",lat:13.75,lng:100.52},{name:"Turkey",lat:39.93,lng:32.86},
+  {name:"Ukraine",lat:50.45,lng:30.52},{name:"United Kingdom",lat:51.51,lng:-0.13},
+  {name:"United States",lat:38.90,lng:-77.04},{name:"Vietnam",lat:21.03,lng:105.85}
+];
+
+// Simplified SVG outline paths (viewBox 0 0 200 200) for key countries
+const MAPS={
+"United Kingdom":"M90 30 L88 38 L84 42 L86 50 L82 56 L80 68 L84 75 L88 72 L92 78 L96 82 L100 85 L102 90 L98 95 L100 100 L104 102 L108 98 L106 90 L110 85 L112 78 L108 72 L104 68 L108 60 L106 52 L100 46 L98 38 L96 30 Z M75 35 L72 42 L68 48 L70 55 L74 58 L78 52 L80 44 L78 36 Z",
+"France":"M70 55 L65 62 L68 72 L62 80 L65 90 L72 96 L80 100 L92 98 L100 90 L105 80 L102 68 L96 60 L88 55 L80 52 Z",
+"Germany":"M80 45 L75 52 L72 62 L75 72 L80 78 L88 80 L96 78 L102 70 L105 60 L102 50 L96 44 L88 42 Z",
+"Spain":"M60 62 L55 72 L58 82 L65 90 L78 96 L90 98 L102 96 L112 88 L118 78 L115 68 L108 60 L95 55 L80 54 L70 56 Z M115 88 L120 96 L125 100 L128 108 L122 114 L115 110 L112 104 L114 96 Z",
+"Italy":"M90 40 L85 50 L82 60 L80 70 L78 80 L80 90 L84 98 L90 108 L96 118 L100 128 L104 138 L108 142 L114 138 L112 128 L108 118 L104 108 L108 100 L112 95 L110 85 L106 75 L108 65 L105 55 L100 46 Z M108 140 L112 148 L118 152 L124 148 L120 140 L114 136 Z",
+"Scotland":"M88 30 L84 38 L80 46 L78 56 L82 64 L88 68 L96 66 L102 60 L104 50 L100 40 L96 32 Z M78 56 L72 62 L70 70 L74 76 L80 74 L84 66 L82 58 Z",
+"Ireland":"M70 40 L64 50 L62 62 L65 74 L72 80 L80 82 L88 78 L92 68 L90 56 L84 46 L76 38 Z",
+"Australia":"M55 65 L52 75 L50 90 L54 105 L62 116 L72 122 L84 125 L96 122 L106 116 L114 106 L118 94 L116 80 L110 70 L100 63 L88 60 L75 62 Z M115 106 L120 115 L126 120 L132 116 L130 106 L122 102 Z M60 65 L55 58 L50 52 L46 46 L42 50 L44 58 L50 63 Z",
+"Brazil":"M90 38 L80 44 L72 54 L68 66 L65 80 L62 94 L65 108 L72 118 L82 126 L94 130 L106 128 L116 120 L122 110 L124 96 L120 82 L114 70 L106 60 L98 50 Z",
+"United States":"M35 55 L32 65 L34 75 L38 80 L42 78 L48 72 L52 65 L50 55 Z M50 48 L45 55 L48 65 L55 70 L65 68 L72 60 L75 50 L68 42 L58 40 Z M72 45 L68 55 L72 65 L80 70 L90 68 L98 60 L105 52 L100 42 L90 38 L80 40 Z M105 50 L100 58 L102 68 L110 74 L120 72 L128 64 L132 54 L126 44 L116 42 Z M128 52 L124 62 L126 72 L134 78 L144 76 L150 66 L148 56 L140 48 Z M150 58 L146 68 L148 78 L156 84 L164 80 L168 70 L164 60 L156 54 Z M38 80 L36 90 L40 100 L48 105 L55 100 L55 90 L48 82 Z",
+"Canada":"M30 40 L28 50 L32 60 L40 65 L48 60 L50 50 L44 42 Z M48 35 L44 45 L48 55 L56 60 L64 55 L66 45 L60 37 Z M64 30 L60 40 L64 52 L72 58 L80 55 L82 43 L76 33 Z M80 28 L76 38 L80 50 L88 56 L96 52 L98 40 L92 30 Z M96 28 L92 38 L94 50 L102 56 L110 52 L114 40 L108 30 Z M112 32 L108 42 L110 52 L118 58 L126 54 L128 44 L122 34 Z M128 36 L124 46 L126 58 L132 65 L140 62 L142 50 L136 40 Z M140 42 L136 52 L138 62 L146 68 L152 64 L154 52 L148 44 Z M152 48 L148 58 L150 68 L158 74 L164 68 L164 58 L158 50 Z M164 52 L160 62 L162 72 L168 78 L174 72 L174 62 L168 54 Z",
+"Russia":"M20 40 L22 50 L30 56 L40 54 L50 48 L55 40 L48 32 L36 30 Z M50 38 L52 48 L60 55 L70 52 L78 45 L80 35 L72 28 L60 28 Z M78 36 L80 46 L88 53 L98 50 L106 43 L108 33 L100 26 L88 26 Z M106 34 L108 44 L116 51 L126 48 L134 41 L136 31 L128 24 L116 24 Z M134 32 L136 42 L144 50 L154 47 L162 40 L164 30 L156 23 L144 22 Z M162 30 L164 40 L170 48 L178 46 L184 38 L182 28 L174 22 Z M45 55 L46 65 L54 72 L62 70 L68 62 L66 52 L56 48 Z M65 62 L66 72 L74 80 L84 78 L90 70 L88 60 L78 55 Z",
+"China":"M78 42 L70 50 L68 62 L72 74 L80 82 L90 86 L100 84 L110 76 L118 65 L120 54 L115 44 L106 38 L95 36 Z M68 62 L60 68 L58 78 L62 86 L70 90 L78 86 L80 76 L75 66 Z",
+"India":"M88 40 L80 50 L76 62 L74 76 L76 90 L82 102 L90 112 L100 118 L110 114 L116 104 L118 90 L115 76 L110 64 L104 52 L96 42 Z",
+"Japan":"M110 38 L106 48 L104 60 L108 70 L114 74 L120 70 L122 58 L118 46 Z M118 72 L114 82 L112 94 L116 104 L122 108 L128 102 L130 90 L126 78 Z M104 60 L100 70 L98 82 L102 92 L108 96 L114 90 L116 78 L112 66 Z",
+"South Korea":"M86 58 L80 66 L78 76 L82 84 L90 88 L100 84 L106 76 L106 66 L100 58 L92 54 Z",
+"Vietnam":"M100 28 L96 38 L94 50 L92 62 L90 74 L88 86 L86 98 L88 108 L94 114 L100 110 L104 100 L106 88 L108 76 L110 64 L108 52 L104 40 L102 28 Z",
+"Thailand":"M92 38 L86 48 L82 60 L80 72 L84 82 L90 88 L96 84 L100 76 L102 64 L98 52 L94 40 Z M96 84 L94 96 L90 108 L88 118 L92 124 L98 120 L100 110 L102 98 L100 86 Z",
+"Indonesia":"M38 90 L36 98 L40 105 L48 108 L56 104 L60 96 L56 88 L48 86 Z M64 86 L60 94 L62 102 L70 106 L78 102 L80 94 L76 86 L68 83 Z M84 88 L80 96 L82 104 L90 108 L98 104 L100 96 L96 88 L88 85 Z M105 85 L100 93 L102 102 L110 106 L118 100 L118 91 L112 84 Z M125 80 L120 88 L122 98 L130 103 L138 98 L138 88 L132 80 Z",
+"Saudi Arabia":"M68 48 L62 58 L60 70 L62 82 L68 92 L78 100 L90 104 L102 102 L112 96 L118 86 L120 74 L116 62 L108 54 L96 48 L82 46 Z",
+"Iran":"M68 52 L62 62 L60 74 L64 86 L72 94 L84 98 L96 96 L108 90 L116 80 L116 68 L110 58 L100 52 L88 48 Z",
+"Turkey":"M55 58 L50 66 L52 76 L60 82 L72 84 L84 80 L96 76 L108 74 L118 70 L120 62 L114 54 L102 50 L88 50 L74 54 Z",
+"Egypt":"M68 52 L65 62 L62 74 L64 86 L70 94 L80 98 L90 96 L100 88 L106 76 L105 64 L100 54 L90 48 L78 48 Z",
+"Ethiopia":"M68 58 L62 68 L60 80 L64 92 L72 100 L82 106 L94 108 L104 104 L112 96 L114 84 L110 72 L102 64 L90 58 L78 56 Z",
+"Kenya":"M78 60 L72 70 L70 82 L74 94 L82 102 L92 106 L102 102 L110 92 L112 80 L108 68 L100 60 L88 56 Z",
+"Nigeria":"M72 58 L66 68 L64 80 L68 92 L76 100 L88 104 L100 100 L108 90 L110 78 L106 66 L98 58 L86 54 Z",
+"South Africa":"M72 55 L65 65 L62 78 L64 92 L70 105 L80 115 L92 120 L104 118 L114 110 L120 98 L120 84 L115 72 L106 62 L94 56 L80 54 Z",
+"Ghana":"M84 55 L78 65 L76 77 L80 89 L88 97 L98 99 L106 93 L110 81 L108 69 L100 59 L90 53 Z",
+"Morocco":"M72 52 L65 62 L62 74 L66 86 L74 94 L86 98 L98 94 L106 84 L108 72 L102 60 L92 52 L80 48 Z",
+"Sweden":"M92 25 L88 35 L84 50 L82 65 L84 80 L88 90 L94 95 L100 90 L104 78 L104 63 L100 48 L96 33 Z",
+"Norway":"M80 20 L74 30 L70 42 L68 56 L72 68 L78 76 L86 78 L92 72 L94 58 L92 44 L88 30 L84 20 Z M68 56 L62 64 L60 74 L64 80 L70 78 L74 68 L72 58 Z",
+"Finland":"M90 20 L84 30 L80 42 L78 56 L80 70 L84 80 L90 84 L96 80 L100 68 L100 54 L96 40 L92 28 Z M80 42 L74 50 L72 60 L76 68 L82 66 L84 56 L82 44 Z",
+"Poland":"M72 50 L66 58 L64 68 L68 78 L76 84 L88 86 L100 82 L108 74 L108 62 L102 52 L90 46 Z",
+"Ukraine":"M65 52 L58 62 L56 74 L60 86 L70 94 L84 98 L98 96 L110 88 L116 76 L113 64 L104 56 L90 50 L76 48 Z",
+"Peru":"M78 50 L70 62 L65 76 L65 92 L70 106 L80 116 L92 122 L104 120 L112 110 L114 96 L110 80 L102 66 L90 54 Z",
+"Chile":"M85 35 L80 50 L76 68 L74 88 L72 110 L72 132 L76 150 L82 160 L88 155 L90 132 L90 110 L88 88 L86 68 L84 48 L82 32 Z",
+"Colombia":"M68 50 L62 60 L60 72 L64 84 L72 92 L84 96 L96 94 L106 86 L110 74 L106 62 L98 54 L84 48 Z",
+"Mexico":"M40 58 L34 68 L32 80 L36 92 L44 100 L56 104 L68 100 L76 88 L78 74 L74 60 L64 52 L52 48 Z M78 74 L82 82 L88 88 L94 84 L92 74 L86 68 L78 68 Z",
+"Cuba":"M60 75 L54 82 L52 90 L56 96 L64 100 L76 100 L88 96 L98 88 L100 80 L94 74 L82 70 L70 70 Z",
+"Portugal":"M78 48 L72 58 L70 70 L74 82 L82 90 L92 92 L100 86 L102 74 L98 62 L90 52 Z",
+"Netherlands":"M84 54 L79 62 L77 72 L80 80 L88 84 L97 81 L103 72 L101 62 L94 54 Z",
+"Belgium":"M80 55 L74 64 L74 75 L80 82 L90 83 L100 78 L104 68 L100 57 L90 52 Z",
+"Switzerland":"M80 60 L74 68 L74 78 L80 84 L90 85 L100 80 L104 70 L100 61 L90 56 Z",
+"Austria":"M72 58 L65 66 L65 76 L72 83 L82 85 L95 82 L108 78 L112 68 L107 59 L95 55 L82 54 Z",
+"Denmark":"M88 45 L82 55 L82 65 L88 71 L96 68 L100 58 L97 47 Z M80 55 L75 62 L75 70 L80 74 L86 70 L86 62 L82 55 Z",
+"Greece":"M78 55 L72 65 L70 77 L74 89 L82 97 L92 100 L102 96 L108 84 L106 72 L98 62 L86 54 Z M96 98 L94 108 L90 116 L94 120 L100 115 L102 106 L100 98 Z M80 100 L76 108 L78 116 L84 118 L88 112 L86 104 Z",
+"Pakistan":"M75 40 L68 50 L65 62 L68 74 L76 82 L88 86 L100 84 L110 76 L114 64 L110 52 L100 44 L86 40 Z",
+"Afghanistan":"M72 46 L65 56 L62 68 L66 80 L74 88 L86 92 L98 90 L108 82 L112 70 L108 58 L98 50 L84 46 Z",
+"New Zealand":"M105 45 L100 55 L98 67 L102 77 L108 82 L116 78 L120 67 L118 55 L112 47 Z M95 88 L90 98 L88 110 L92 120 L100 125 L108 120 L110 108 L106 96 L100 88 Z",
+"Iceland":"M65 50 L58 58 L55 68 L58 78 L66 84 L78 85 L90 80 L96 70 L94 60 L86 52 L75 48 Z",
+"Jamaica":"M80 78 L74 86 L74 94 L80 100 L90 102 L100 98 L106 90 L104 80 L96 74 L86 72 Z",
+};
+
+// ══════════════════════════════════════
+// WORDLE
+// ══════════════════════════════════════
+const WROWS=[['Q','W','E','R','T','Y','U','I','O','P'],['A','S','D','F','G','H','J','K','L'],['ENTER','Z','X','C','V','B','N','M','⌫']];
+let wSecret='',wLen=5,wGuess=[],wRow=0,wOver=false,wFlip=false,wActive=false;
+const W_MAX=6;
+document.getElementById('w-word-input').addEventListener('keydown',e=>{if(e.key==='Enter')wStart();});
+function wStart(){
+  const v=document.getElementById('w-word-input').value.trim().toUpperCase();
+  const e=document.getElementById('w-err');
+  if(!/^[A-Z]{4,6}$/.test(v)){e.textContent='Please enter 4–6 letters (A–Z only).';return;}
+  e.textContent='';wSecret=v;wLen=v.length;wGuess=[];wRow=0;wOver=false;wFlip=false;wActive=true;
+  document.getElementById('w-setup').style.display='none';
+  document.getElementById('w-game').style.display='flex';
+  document.getElementById('w-overlay').classList.remove('show');
+  document.getElementById('w-msg').textContent='Type a letter using the keyboard, then press ENTER!';
+  document.getElementById('w-msg').style.color='var(--text)';
+  wBadge();wGrid();wKeys();
+  document.addEventListener('keydown',wKey);
+}
+function wGrid(){const g=document.getElementById('w-grid');g.innerHTML='';for(let r=0;r<W_MAX;r++){const rw=document.createElement('div');rw.className='grid-row';rw.id=`wr-${r}`;for(let c=0;c<wLen;c++){const t=document.createElement('div');t.className='tile';t.id=`wt-${r}-${c}`;if(r===0)t.classList.add('active-row');rw.appendChild(t);}g.appendChild(rw);}}
+function wKeys(){['wkr1','wkr2','wkr3'].forEach((id,i)=>{const el=document.getElementById(id);el.innerHTML='';WROWS[i].forEach(k=>{const b=document.createElement('button');b.className='key'+(k.length>1?' wide':'');b.textContent=k;b.id=`wk-${k}`;b.addEventListener('click',()=>wProc(k));el.appendChild(b);});});}
+function wKey(e){if(wOver||wFlip)return;if(e.key==='Enter'){wProc('ENTER');return;}if(e.key==='Backspace'){wProc('⌫');return;}const k=e.key.toUpperCase();if(/^[A-Z]$/.test(k))wProc(k);}
+function wProc(k){if(wOver||wFlip)return;if(k==='⌫'){if(wGuess.length>0){wGuess.pop();wUpdRow();}return;}if(k==='ENTER'){wSubmit();return;}if(wGuess.length<wLen){wGuess.push(k);wUpdRow();}}
+function wUpdRow(){for(let c=0;c<wLen;c++){const t=document.getElementById(`wt-${wRow}-${c}`);const l=wGuess[c]||'';t.textContent=l;t.classList.toggle('filled',l!=='');}const m=document.getElementById('w-msg');m.style.color='var(--text)';m.textContent=wGuess.length<wLen?`Keep going — ${wLen-wGuess.length} more letter${wLen-wGuess.length!==1?'s':''} needed!`:'Press ENTER to check your guess!';}
+function wSubmit(){if(wGuess.length<wLen){wFlashMsg('w-msg',`You need ${wLen} letters first!`,true);return;}const g=wGuess.join('');const res=wEval(g);wFlip=true;wReveal(wRow,res,()=>{wFlip=false;wUpdKeys(g,res);wRow++;wBadge();if(res.every(r=>r==='correct')){wOver=true;setTimeout(()=>wModal(true,wRow),300);}else if(wRow>=W_MAX){wOver=true;setTimeout(()=>wModal(false),300);}else{for(let c=0;c<wLen;c++)document.getElementById(`wt-${wRow}-${c}`).classList.add('active-row');document.getElementById('w-msg').textContent='Good try! Keep guessing!';}wGuess=[];});}
+function wEval(g){const res=Array(wLen).fill('absent'),sa=wSecret.split(''),ga=g.split(''),used=Array(wLen).fill(false);for(let i=0;i<wLen;i++)if(ga[i]===sa[i]){res[i]='correct';used[i]=true;ga[i]=null;}for(let i=0;i<wLen;i++){if(res[i]==='correct')continue;for(let j=0;j<wLen;j++)if(!used[j]&&ga[i]===sa[j]){res[i]='present';used[j]=true;break;}}return res;}
+function wReveal(row,res,cb){const d=290;for(let c=0;c<wLen;c++){const t=document.getElementById(`wt-${row}-${c}`);setTimeout(()=>{t.classList.add('flip');setTimeout(()=>{t.classList.remove('active-row','filled');t.classList.add(res[c]);},240);},c*d);}setTimeout(cb,wLen*d+70);}
+function wUpdKeys(g,res){const p={correct:3,present:2,absent:1};for(let i=0;i<wLen;i++){const l=g[i],k=document.getElementById(`wk-${l}`);if(!k)continue;const cur=k.classList.contains('correct')?'correct':k.classList.contains('present')?'present':k.classList.contains('absent')?'absent':null;if(!cur||p[res[i]]>p[cur]){if(cur)k.classList.remove(cur);k.classList.add(res[i]);}}}
+function wBadge(){const l=W_MAX-wRow;document.getElementById('w-badge').textContent=l===1?'1 guess left!':`${l} guesses left`;}
+function wModal(won,used){document.getElementById('w-emoji').textContent=won?(['🌟','🎉','⭐','✨'][Math.min((used||1)-1,3)]):'😬';document.getElementById('w-title').textContent=won?(used===1?'INCREDIBLE!':(used<=3?'Well done P4a!':'You got it!')):'Unlucky — so close!';document.getElementById('w-body').innerHTML=`The word was <span>${wSecret}</span>`;document.getElementById('w-overlay').classList.add('show');document.removeEventListener('keydown',wKey);}
+function wNew(){document.removeEventListener('keydown',wKey);document.getElementById('w-overlay').classList.remove('show');document.getElementById('w-game').style.display='none';document.getElementById('w-setup').style.display='flex';document.getElementById('w-word-input').value='';document.getElementById('w-err').textContent='';wActive=false;document.getElementById('w-word-input').focus();}
+
+// ══════════════════════════════════════
+// COUNTRY GUESSER
+// ══════════════════════════════════════
+let cSecret=null,cUsed=0,cOver=false;
+const C_MAX=6,C_MAX_DIST=20000;
+
+function makeAC(inpId,ddId,onEnter){
+  const inp=document.getElementById(inpId),dd=document.getElementById(ddId);
+  inp.addEventListener('input',()=>{
+    const v=inp.value.trim().toLowerCase();
+    if(v.length<1){dd.style.display='none';return;}
+    const m=COUNTRIES.filter(c=>c.name.toLowerCase().startsWith(v)).slice(0,8);
+    if(!m.length){dd.style.display='none';return;}
+    dd.innerHTML=m.map(c=>`<div class="drop-item" data-name="${c.name}">${c.name}</div>`).join('');
+    dd.style.display='block';
+    dd.querySelectorAll('.drop-item').forEach(el=>el.addEventListener('mousedown',e=>{e.preventDefault();inp.value=el.dataset.name;dd.style.display='none';}));
+  });
+  inp.addEventListener('blur',()=>setTimeout(()=>{dd.style.display='none';},150));
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&onEnter){dd.style.display='none';onEnter();}});
+}
+makeAC('c-country-input','c-setup-dd',null);
+
+function cStart(){
+  const v=document.getElementById('c-country-input').value.trim();
+  const e=document.getElementById('c-err');
+  const f=COUNTRIES.find(c=>c.name.toLowerCase()===v.toLowerCase());
+  if(!f){e.textContent='Please select a country from the list.';return;}
+  e.textContent='';cSecret=f;cUsed=0;cOver=false;
+  document.getElementById('c-setup').style.display='none';
+  document.getElementById('c-game').style.display='flex';
+  document.getElementById('c-overlay').classList.remove('show');
+  document.getElementById('c-results').innerHTML='';
+  document.getElementById('c-msg').textContent="Guess a country — you'll get distance and direction clues!";
+  document.getElementById('c-msg').style.color='var(--text)';
+  document.getElementById('c-guess-input').value='';
+  document.getElementById('c-guess-input').disabled=false;
+  document.getElementById('c-submit').disabled=false;
+  // Show question mark map
+  const svg=document.getElementById('c-map-svg');
+  svg.innerHTML='<text x="100" y="120" text-anchor="middle" font-size="80" font-family="Nunito,sans-serif" fill="#2e4a6b" font-weight="900">?</text>';
+  document.getElementById('c-map-label').textContent='Revealed after correct guess';
+  cBadge();
+  makeAC('c-guess-input','c-game-dd',cSubmit);
+  document.getElementById('c-guess-input').focus();
+}
+
+function hav(la1,ln1,la2,ln2){const R=6371,dL=(la2-la1)*Math.PI/180,dN=(ln2-ln1)*Math.PI/180;const a=Math.sin(dL/2)**2+Math.cos(la1*Math.PI/180)*Math.cos(la2*Math.PI/180)*Math.sin(dN/2)**2;return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
+function bear(la1,ln1,la2,ln2){const dN=(ln2-ln1)*Math.PI/180,r1=la1*Math.PI/180,r2=la2*Math.PI/180;const y=Math.sin(dN)*Math.cos(r2),x=Math.cos(r1)*Math.sin(r2)-Math.sin(r1)*Math.cos(r2)*Math.cos(dN);return(Math.atan2(y,x)*180/Math.PI+360)%360;}
+function comp(d){const dirs=['N','NE','E','SE','S','SW','W','NW'],arr=['⬆️','↗️','➡️','↘️','⬇️','↙️','⬅️','↖️'];const i=Math.round(d/45)%8;return{l:dirs[i],a:arr[i]};}
+
+function cSubmit(){
+  if(cOver)return;
+  const inp=document.getElementById('c-guess-input');
+  const v=inp.value.trim();
+  const f=COUNTRIES.find(c=>c.name.toLowerCase()===v.toLowerCase());
+  if(!f){wFlashMsg('c-msg','⚠️ Please pick a country from the list!',true);return;}
+  cUsed++;
+  const dist=Math.round(hav(f.lat,f.lng,cSecret.lat,cSecret.lng));
+  const miles=Math.round(dist*0.621371);
+  const b=bear(f.lat,f.lng,cSecret.lat,cSecret.lng);
+  const c=comp(b);
+  const ok=f.name.toLowerCase()===cSecret.name.toLowerCase();
+  cRender(f.name,dist,miles,c,ok);
+  cBadge();inp.value='';
+  if(ok){
+    cOver=true;inp.disabled=true;document.getElementById('c-submit').disabled=true;
+    cShowMap();
+    setTimeout(()=>cModal(true),700);
+  }else if(cUsed>=C_MAX){
+    cOver=true;inp.disabled=true;document.getElementById('c-submit').disabled=true;
+    cShowMap();
+    setTimeout(()=>cModal(false),700);
+  }else{
+    const l=C_MAX-cUsed;
+    document.getElementById('c-msg').textContent=`Not quite! ${l} guess${l!==1?'es':''} left. Keep going!`;
+  }
+}
+
+function cShowMap(){
+  const svg=document.getElementById('c-map-svg');
+  const path=MAPS[cSecret.name];
+  if(path){
+    svg.innerHTML=`<path d="${path}" fill="#52b788" stroke="#00b4d8" stroke-width="3" stroke-linejoin="round"/>`;
+    document.getElementById('c-map-label').textContent=cSecret.name;
+  }else{
+    svg.innerHTML=`<text x="100" y="100" text-anchor="middle" font-size="14" font-family="Nunito,sans-serif" fill="#52b788" font-weight="800">${cSecret.name}</text>`;
+    document.getElementById('c-map-label').textContent='';
+  }
+}
+
+function cRender(name,dist,miles,c,ok){
+  const pct=Math.max(0,Math.min(100,Math.round((1-dist/C_MAX_DIST)*100)));
+  let bar,lbl;
+  if(ok){bar='#52b788';lbl='🎯 That\'s it!';}
+  else if(dist<500){bar='#52b788';lbl='🔥 Very close!';}
+  else if(dist<2000){bar='#f4d35e';lbl='🌡️ Getting warm!';}
+  else if(dist<5000){bar='#f77f00';lbl='🧊 Getting cooler';}
+  else{bar='#4895ef';lbl='❄️ Far away!';}
+  const card=document.createElement('div');
+  card.className='result-card'+(ok?' c-correct':'');
+  card.innerHTML=`
+    <div class="result-left">
+      <div class="r-country">${cUsed}. ${name}</div>
+      <div class="r-dist">${ok?'✅ Correct!':'📏 '+dist.toLocaleString()+' km / '+miles.toLocaleString()+' miles'}</div>
+    </div>
+    <div class="prox-wrap">
+      <div class="prox-label">${lbl}</div>
+      <div class="prox-bg"><div class="prox-fill" style="width:${pct}%;background:${bar}"></div></div>
+    </div>
+    <div class="dir-wrap">
+      ${ok?'<div class="dir-arrow">🎯</div>':`<div class="dir-arrow">${c.a}</div><div class="dir-label">${c.l}</div>`}
+    </div>`;
+  document.getElementById('c-results').prepend(card);
+}
+function cBadge(){const l=C_MAX-cUsed;document.getElementById('c-badge').textContent=l===1?'1 guess left!':`${l} guesses left`;}
+function cModal(won){
+  document.getElementById('c-emoji').textContent=won?(['🌟','🎉','⭐','🏆'][Math.min(cUsed-1,3)]):'🌍';
+  document.getElementById('c-title').textContent=won?(cUsed===1?'INCREDIBLE! First guess!':cUsed<=3?'Well done P4a!':'You got it!'):'Unlucky — nearly!';
+  document.getElementById('c-body').innerHTML=`The country was <span>${cSecret.name}</span>`;
+  document.getElementById('c-overlay').classList.add('show');
+}
+function cNew(){
+  document.getElementById('c-overlay').classList.remove('show');
+  document.getElementById('c-game').style.display='none';
+  document.getElementById('c-setup').style.display='flex';
+  document.getElementById('c-country-input').value='';
+  document.getElementById('c-err').textContent='';
+  document.getElementById('c-country-input').focus();
+}
+
+// ══════════════════════════════════════
+// SENTENCE FIX
+// Interactive click-to-fix version
+// aligned to WOT P4 progression
+// ══════════════════════════════════════
+const SENTENCES=[
+  {
+    broken:"the big fluffy dog runned down the street and chased it's tail.",
+    errors:[
+      {id:"e0",wrong:"the",fix:"The",type:"missing-capital",label:"Capital letter",
+       options:["The","the","THE","Thee"],explain:"Sentences start with a capital letter."},
+      {id:"e1",wrong:"runned",fix:"ran",type:"spelling",label:"Spelling",
+       options:["ran","runned","runed","running"],explain:"The past tense of run is ran."},
+      {id:"e2",wrong:"it's",fix:"its",type:"homophone",label:"Homophone",
+       options:["its","it's","its'","it"],explain:'"It\'s" means "it is". Use "its" to show possession.'}
+    ],
+    fixed:"The big fluffy dog ran down the street and chased its tail."
+  },
+  {
+    broken:"yesterday i saw to horses a cow and a sheep in the field.",
+    errors:[
+      {id:"e0",wrong:"i",fix:"I",type:"missing-capital",label:"Capital letter",
+       options:["I","i","Ii","me"],explain:'The word "I" is always a capital letter.'},
+      {id:"e1",wrong:"to",fix:"two",type:"homophone",label:"Homophone",
+       options:["two","to","too","2"],explain:'"To" is a preposition. "Two" is the number 2.'},
+      {id:"e2",wrong:"horses a",fix:"horses, a",type:"missing-comma",label:"Missing comma",
+       options:["horses, a","horses a","horses; a","horses - a"],explain:"Commas separate items in a list."}
+    ],
+    fixed:"Yesterday I saw two horses, a cow and a sheep in the field."
+  },
+  {
+    broken:"my frend has a knew bike witch is red and silver.",
+    errors:[
+      {id:"e0",wrong:"my",fix:"My",type:"missing-capital",label:"Capital letter",
+       options:["My","my","MY","Me"],explain:"Sentences start with a capital letter."},
+      {id:"e1",wrong:"frend",fix:"friend",type:"spelling",label:"Spelling",
+       options:["friend","frend","freind","frind"],explain:"Friend is spelled f-r-i-e-n-d."},
+      {id:"e2",wrong:"knew",fix:"new",type:"homophone",label:"Homophone",
+       options:["new","knew","nu","knew"],explain:'"Knew" is past tense of know. "New" means brand new.'},
+      {id:"e3",wrong:"witch",fix:"which",type:"homophone",label:"Homophone",
+       options:["which","witch","wich","whitch"],explain:'"Witch" is a person. "Which" is a conjunction.'}
+    ],
+    fixed:"My friend has a new bike which is red and silver."
+  },
+  {
+    broken:"on monday we went to the park and we brung sandwiches juice and biscits.",
+    errors:[
+      {id:"e0",wrong:"monday",fix:"Monday",type:"missing-capital",label:"Capital letter",
+       options:["Monday","monday","MONDAY","Munday"],explain:"Days of the week are proper nouns."},
+      {id:"e1",wrong:"brung",fix:"brought",type:"spelling",label:"Spelling",
+       options:["brought","brung","bringed","brunged"],explain:"The past tense of bring is brought."},
+      {id:"e2",wrong:"sandwiches juice",fix:"sandwiches, juice",type:"missing-comma",label:"Missing comma",
+       options:["sandwiches, juice","sandwiches juice","sandwiches; juice","sandwiches and juice"],explain:"Commas separate items in a list."},
+      {id:"e3",wrong:"biscits",fix:"biscuits",type:"spelling",label:"Spelling",
+       options:["biscuits","biscits","biscutes","biscuts"],explain:"Biscuit is spelled b-i-s-c-u-i-t."}
+    ],
+    fixed:"On Monday we went to the park and we brought sandwiches, juice and biscuits."
+  },
+  {
+    broken:"the whether was cold so we worn are coats.",
+    errors:[
+      {id:"e0",wrong:"the",fix:"The",type:"missing-capital",label:"Capital letter",
+       options:["The","the","Thee","A"],explain:"Sentences start with a capital letter."},
+      {id:"e1",wrong:"whether",fix:"weather",type:"homophone",label:"Homophone",
+       options:["weather","whether","wether","wheather"],explain:'"Whether" means if. "Weather" is rain, sun, snow etc.'},
+      {id:"e2",wrong:"worn",fix:"wore",type:"spelling",label:"Spelling",
+       options:["wore","worn","weared","wored"],explain:'"Worn" is a past participle. Simple past is wore.'},
+      {id:"e3",wrong:"are",fix:"our",type:"homophone",label:"Homophone",
+       options:["our","are","hour","or"],explain:'"Are" is a verb. "Our" shows possession.'}
+    ],
+    fixed:"The weather was cold so we wore our coats."
+  },
+  {
+    broken:"last weak i red a grate book about dinosaurs.",
+    errors:[
+      {id:"e0",wrong:"last",fix:"Last",type:"missing-capital",label:"Capital letter",
+       options:["Last","last","LAST","Past"],explain:"Sentences start with a capital letter."},
+      {id:"e1",wrong:"weak",fix:"week",type:"homophone",label:"Homophone",
+       options:["week","weak","weke","wiek"],explain:'"Weak" means not strong. "Week" is seven days.'},
+      {id:"e2",wrong:"i",fix:"I",type:"missing-capital",label:"Capital letter",
+       options:["I","i","me","Ii"],explain:'The word "I" is always a capital letter.'},
+      {id:"e3",wrong:"red",fix:"read",type:"homophone",label:"Homophone",
+       options:["read","red","reed","readed"],explain:'"Red" is a colour. "Read" (past tense) means you finished reading.'},
+      {id:"e4",wrong:"grate",fix:"great",type:"homophone",label:"Homophone",
+       options:["great","grate","greet","greate"],explain:'"Grate" is for cheese. "Great" means very good.'}
+    ],
+    fixed:"Last week I read a great book about dinosaurs."
+  },
+  {
+    broken:"she quickley ate her brekfast then runed to catch the bus.",
+    errors:[
+      {id:"e0",wrong:"she",fix:"She",type:"missing-capital",label:"Capital letter",
+       options:["She","she","Her","The"],explain:"Sentences start with a capital letter."},
+      {id:"e1",wrong:"quickley",fix:"quickly",type:"spelling",label:"Spelling",
+       options:["quickly","quickley","quicklie","quicklly"],explain:"The suffix -ly is added to quick."},
+      {id:"e2",wrong:"brekfast",fix:"breakfast",type:"spelling",label:"Spelling",
+       options:["breakfast","brekfast","brekfest","breakfest"],explain:"Breakfast = break + fast."},
+      {id:"e3",wrong:"runed",fix:"ran",type:"spelling",label:"Spelling",
+       options:["ran","runed","runned","ranned"],explain:"The past tense of run is ran."}
+    ],
+    fixed:"She quickly ate her breakfast then ran to catch the bus."
+  },
+  {
+    broken:"in winter the trees loose their leafs and the ground becums frosty.",
+    errors:[
+      {id:"e0",wrong:"in",fix:"In",type:"missing-capital",label:"Capital letter",
+       options:["In","in","IN","The"],explain:"Sentences start with a capital letter."},
+      {id:"e1",wrong:"loose",fix:"lose",type:"homophone",label:"Homophone",
+       options:["lose","loose","loss","loze"],explain:'"Loose" means not tight. "Lose" means to misplace.'},
+      {id:"e2",wrong:"leafs",fix:"leaves",type:"spelling",label:"Spelling",
+       options:["leaves","leafs","leafes","leavs"],explain:"The plural of leaf is leaves."},
+      {id:"e3",wrong:"becums",fix:"becomes",type:"spelling",label:"Spelling",
+       options:["becomes","becums","becoms","becames"],explain:"Becomes is spelled b-e-c-o-m-e-s."}
+    ],
+    fixed:"In winter the trees lose their leaves and the ground becomes frosty."
+  },
+  {
+    broken:"the teacher tolled us to right are names at the top.",
+    errors:[
+      {id:"e0",wrong:"the",fix:"The",type:"missing-capital",label:"Capital letter",
+       options:["The","the","A","Our"],explain:"Sentences start with a capital letter."},
+      {id:"e1",wrong:"tolled",fix:"told",type:"spelling",label:"Spelling",
+       options:["told","tolled","telled","toled"],explain:'"Tolled" means a bell rang. "Told" is past tense of tell.'},
+      {id:"e2",wrong:"right",fix:"write",type:"homophone",label:"Homophone",
+       options:["write","right","wright","rite"],explain:'"Right" means correct. "Write" means to put words on paper.'},
+      {id:"e3",wrong:"are",fix:"our",type:"homophone",label:"Homophone",
+       options:["our","are","hour","or"],explain:'"Are" is a verb. "Our" shows possession.'}
+    ],
+    fixed:"The teacher told us to write our names at the top."
+  },
+  {
+    broken:"glasgow is a grate sitty in scotland witch has a famous subway.",
+    errors:[
+      {id:"e0",wrong:"glasgow",fix:"Glasgow",type:"missing-capital",label:"Capital letter",
+       options:["Glasgow","glasgow","GLASGOW","Edinburgh"],explain:"Place names are proper nouns — they need capitals."},
+      {id:"e1",wrong:"grate",fix:"great",type:"homophone",label:"Homophone",
+       options:["great","grate","greet","grade"],explain:'"Grate" is for cheese. "Great" means very good.'},
+      {id:"e2",wrong:"sitty",fix:"city",type:"spelling",label:"Spelling",
+       options:["city","sitty","citty","sity"],explain:"City is spelled c-i-t-y."},
+      {id:"e3",wrong:"scotland",fix:"Scotland",type:"missing-capital",label:"Capital letter",
+       options:["Scotland","scotland","SCOTLAND","Britain"],explain:"Scotland is a proper noun."},
+      {id:"e4",wrong:"witch",fix:"which",type:"homophone",label:"Homophone",
+       options:["which","witch","wich","whitch"],explain:'"Witch" is a person. "Which" is a conjunction.'}
+    ],
+    fixed:"Glasgow is a great city in Scotland which has a famous subway."
+  },
+  {
+    broken:"the plant needed water sunlight soil and fresh heir to grow.",
+    errors:[
+      {id:"e0",wrong:"the",fix:"The",type:"missing-capital",label:"Capital letter",
+       options:["The","the","A","Each"],explain:"Sentences start with a capital letter."},
+      {id:"e1",wrong:"water sunlight",fix:"water, sunlight",type:"missing-comma",label:"Missing comma",
+       options:["water, sunlight","water sunlight","water and sunlight","water; sunlight"],explain:"Commas separate items in a list."},
+      {id:"e2",wrong:"heir",fix:"air",type:"homophone",label:"Homophone",
+       options:["air","heir","are","err"],explain:'"Heir" means someone who inherits. "Air" is what we breathe.'}
+    ],
+    fixed:"The plant needed water, sunlight, soil and fresh air to grow."
+  },
+  {
+    broken:"i cud here the thunder and see lightning in the dark sky.",
+    errors:[
+      {id:"e0",wrong:"i",fix:"I",type:"missing-capital",label:"Capital letter",
+       options:["I","i","me","We"],explain:'The word "I" is always a capital letter.'},
+      {id:"e1",wrong:"cud",fix:"could",type:"spelling",label:"Spelling",
+       options:["could","cud","cood","culd"],explain:"Could is spelled c-o-u-l-d — it has a silent l."},
+      {id:"e2",wrong:"here",fix:"hear",type:"homophone",label:"Homophone",
+       options:["hear","here","heer","her"],explain:'"Here" is a place. "Hear" means to detect sound.'}
+    ],
+    fixed:"I could hear the thunder and see lightning in the dark sky."
+  },
+  {
+    broken:"the hungry lion runned acros the grassland and caght its pray.",
+    errors:[
+      {id:"e0",wrong:"the",fix:"The",type:"missing-capital",label:"Capital letter",
+       options:["The","the","A","That"],explain:"Sentences start with a capital letter."},
+      {id:"e1",wrong:"runned",fix:"ran",type:"spelling",label:"Spelling",
+       options:["ran","runned","runed","running"],explain:"The past tense of run is ran."},
+      {id:"e2",wrong:"acros",fix:"across",type:"spelling",label:"Spelling",
+       options:["across","acros","accross","acrose"],explain:"Across ends in double-s: a-c-r-o-s-s."},
+      {id:"e3",wrong:"caght",fix:"caught",type:"spelling",label:"Spelling",
+       options:["caught","caght","caut","caugt"],explain:"Caught is spelled c-a-u-g-h-t."},
+      {id:"e4",wrong:"pray",fix:"prey",type:"homophone",label:"Homophone",
+       options:["prey","pray","pre","praye"],explain:'"Pray" means to say a prayer. "Prey" is an animal hunted for food.'}
+    ],
+    fixed:"The hungry lion ran across the grassland and caught its prey."
+  },
+  {
+    broken:"on friday we will visit the museum in glasgow too learn about transport.",
+    errors:[
+      {id:"e0",wrong:"friday",fix:"Friday",type:"missing-capital",label:"Capital letter",
+       options:["Friday","friday","FRIDAY","Saturday"],explain:"Days of the week are proper nouns."},
+      {id:"e1",wrong:"glasgow",fix:"Glasgow",type:"missing-capital",label:"Capital letter",
+       options:["Glasgow","glasgow","GLASGOW","Edinburgh"],explain:"Place names are proper nouns."},
+      {id:"e2",wrong:"too",fix:"to",type:"homophone",label:"Homophone",
+       options:["to","too","two","To"],explain:'"Too" means also or very. "To" shows purpose.'}
+    ],
+    fixed:"On Friday we will visit the museum in Glasgow to learn about transport."
+  },
+  {
+    broken:"the children chosed to read books play games and wach a film.",
+    errors:[
+      {id:"e0",wrong:"the",fix:"The",type:"missing-capital",label:"Capital letter",
+       options:["The","the","Those","Some"],explain:"Sentences start with a capital letter."},
+      {id:"e1",wrong:"chosed",fix:"chose",type:"spelling",label:"Spelling",
+       options:["chose","chosed","choosed","chosed"],explain:"The past tense of choose is chose."},
+      {id:"e2",wrong:"books play",fix:"books, play",type:"missing-comma",label:"Missing comma",
+       options:["books, play","books play","books and play","books; play"],explain:"Commas separate items in a list."},
+      {id:"e3",wrong:"wach",fix:"watch",type:"spelling",label:"Spelling",
+       options:["watch","wach","watsh","wotch"],explain:"Watch is spelled w-a-t-c-h."}
+    ],
+    fixed:"The children chose to read books, play games and watch a film."
+  },
+  {
+    broken:"their going to the shops to bye sum new stationery.",
+    errors:[
+      {id:"e0",wrong:"their",fix:"They're",type:"homophone",label:"Homophone",
+       options:["They're","Their","There","Theyre"],explain:'"Their" shows possession. "They\'re" means they are.'},
+      {id:"e1",wrong:"bye",fix:"buy",type:"homophone",label:"Homophone",
+       options:["buy","bye","by","bi"],explain:'"Bye" is a farewell. "Buy" means to purchase.'},
+      {id:"e2",wrong:"sum",fix:"some",type:"homophone",label:"Homophone",
+       options:["some","sum","sume","som"],explain:'"Sum" is a maths calculation. "Some" means a quantity.'}
+    ],
+    fixed:"They're going to the shops to buy some new stationery."
+  },
+  {
+    broken:"the wite clouds drifed slowley across the bloo sky.",
+    errors:[
+      {id:"e0",wrong:"the",fix:"The",type:"missing-capital",label:"Capital letter",
+       options:["The","the","Those","Some"],explain:"Sentences start with a capital letter."},
+      {id:"e1",wrong:"wite",fix:"white",type:"spelling",label:"Spelling",
+       options:["white","wite","whight","wight"],explain:"White is spelled w-h-i-t-e."},
+      {id:"e2",wrong:"drifed",fix:"drifted",type:"spelling",label:"Spelling",
+       options:["drifted","drifed","driffted","driffed"],explain:"Drifted is spelled d-r-i-f-t-e-d."},
+      {id:"e3",wrong:"slowley",fix:"slowly",type:"spelling",label:"Spelling",
+       options:["slowly","slowley","slowlie","slowlly"],explain:"Slowly is spelled s-l-o-w-l-y."},
+      {id:"e4",wrong:"bloo",fix:"blue",type:"spelling",label:"Spelling",
+       options:["blue","bloo","blew","blou"],explain:"Blue is spelled b-l-u-e."}
+    ],
+    fixed:"The white clouds drifted slowly across the blue sky."
+  },
+  {
+    broken:"we learned that plants need lite water and the write temperature.",
+    errors:[
+      {id:"e0",wrong:"we",fix:"We",type:"missing-capital",label:"Capital letter",
+       options:["We","we","They","Plants"],explain:"Sentences start with a capital letter."},
+      {id:"e1",wrong:"lite",fix:"light",type:"homophone",label:"Homophone",
+       options:["light","lite","lyght","lyte"],explain:'"Lite" is informal. The correct word is light.'},
+      {id:"e2",wrong:"write",fix:"right",type:"homophone",label:"Homophone",
+       options:["right","write","wright","rite"],explain:'"Write" means to form words. "Right" means correct.'}
+    ],
+    fixed:"We learned that plants need light, water and the right temperature."
+  },
+  {
+    broken:"my frend and i went too edinburgh last sommer to see the castel.",
+    errors:[
+      {id:"e0",wrong:"my",fix:"My",type:"missing-capital",label:"Capital letter",
+       options:["My","my","Me","Our"],explain:"Sentences start with a capital letter."},
+      {id:"e1",wrong:"frend",fix:"friend",type:"spelling",label:"Spelling",
+       options:["friend","frend","freind","frand"],explain:"Friend is spelled f-r-i-e-n-d."},
+      {id:"e2",wrong:"i",fix:"I",type:"missing-capital",label:"Capital letter",
+       options:["I","i","me","Ii"],explain:'The word "I" is always a capital letter.'},
+      {id:"e3",wrong:"too",fix:"to",type:"homophone",label:"Homophone",
+       options:["to","too","two","To"],explain:'"Too" means also. "To" shows destination.'},
+      {id:"e4",wrong:"edinburgh",fix:"Edinburgh",type:"missing-capital",label:"Capital letter",
+       options:["Edinburgh","edinburgh","EDINBURGH","Glasgow"],explain:"Edinburgh is a proper noun — a place name."},
+      {id:"e5",wrong:"sommer",fix:"summer",type:"spelling",label:"Spelling",
+       options:["summer","sommer","sumer","sommmer"],explain:"Summer is spelled s-u-m-m-e-r."},
+      {id:"e6",wrong:"castel",fix:"castle",type:"spelling",label:"Spelling",
+       options:["castle","castel","casttle","castil"],explain:"Castle is spelled c-a-s-t-l-e."}
+    ],
+    fixed:"My friend and I went to Edinburgh last summer to see the castle."
+  },
+  {
+    broken:"it was a brite morning the birds were singing and the flours were open.",
+    errors:[
+      {id:"e0",wrong:"it",fix:"It",type:"missing-capital",label:"Capital letter",
+       options:["It","it","The","A"],explain:"Sentences start with a capital letter."},
+      {id:"e1",wrong:"brite",fix:"bright",type:"spelling",label:"Spelling",
+       options:["bright","brite","briht","brigt"],explain:"Bright is spelled b-r-i-g-h-t."},
+      {id:"e2",wrong:"flours",fix:"flowers",type:"homophone",label:"Homophone",
+       options:["flowers","flours","flowres","flouwers"],explain:'"Flour" is for baking. "Flowers" are plants.'}
+    ],
+    fixed:"It was a bright morning, the birds were singing and the flowers were open."
+  }
+];
+
+// ── State ──
+let sIdx=0, sOrder=[], sErrState={};
+let sActiveWord=null, sActiveErrIdx=null;
+
+function sShuffle(){
+  sOrder=[...Array(SENTENCES.length).keys()].sort(()=>Math.random()-.5);
+  sIdx=0;
+  sLoad();
+}
+
+function sLoad(){
+  // Close popup
+  sClosePopup();
+  document.getElementById('s-fixed-banner').style.display='none';
+  document.getElementById('s-next-btn').style.display='none';
+  document.getElementById('s-skip-btn').style.display='inline-flex';
+  document.getElementById('s-msg').textContent='Tap the red words to fix them!';
+  document.getElementById('s-msg').style.color='var(--text)';
+
+  const q=SENTENCES[sOrder[sIdx]];
+  document.getElementById('s-progress').textContent=`Sentence ${sIdx+1} of ${SENTENCES.length}`;
+
+  // Build error state
+  sErrState={};
+  q.errors.forEach((e,i)=>{ sErrState[i]={solved:false,err:e}; });
+
+  // Render sentence
+  sRenderSentence(q);
+
+  // Render error type badges
+  const shown=new Set();
+  document.getElementById('s-error-tags').innerHTML=q.errors.map((e,i)=>{
+    const dup=shown.has(e.type);shown.add(e.type);
+    return `<div class="err-tag ${e.type}" id="stag-${i}">${tagLbl(e.type)}</div>`;
+  }).join('');
+}
+
+function sRenderSentence(q){
+  // Build HTML with clickable error spans
+  // We need to replace error words in order of appearance
+  // Sort errors by position in sentence
+  let text=q.broken;
+  // Build array of segments
+  let result='';
+  let remaining=text;
+
+  // Find each error's position in the remaining text
+  const errList=q.errors.map((e,i)=>({...e,idx:i}));
+
+  // Process text finding errors left-to-right
+  let processed=false;
+  let safety=0;
+  while(remaining.length>0&&safety<500){
+    safety++;
+    let earliest=-1, earliestErr=null;
+    for(const e of errList){
+      if(sErrState[e.idx].solved) continue;
+      // Find this wrong word in remaining text (word boundary sensitive)
+      const pat=e.wrong.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      const m=remaining.match(new RegExp('(^|\\s|,)'+pat+'(\\s|,|\\.|$)'));
+      if(m){
+        const pos=remaining.indexOf(m[0]);
+        const wordStart=pos+m[0].indexOf(e.wrong);
+        if(earliest===-1||wordStart<earliest){earliest=wordStart;earliestErr=e;}
+      }
+    }
+    if(earliestErr===null){result+=escHtml(remaining);break;}
+    // Add text before the error
+    result+=escHtml(remaining.slice(0,earliest));
+    // Add the error span
+    const e=earliestErr;
+    const colMap={'missing-capital':'#f4d35e','missing-comma':'#00b4d8','spelling':'#f77f00','homophone':'#a855f7'};
+    result+=`<span class="s-err-word" id="serr-${e.idx}" data-erridx="${e.idx}" style="border-color:${colMap[e.type]};background:${colMap[e.type]}22" onclick="sWordClick(${e.idx},event)">${escHtml(e.wrong)}</span>`;
+    remaining=remaining.slice(earliest+e.wrong.length);
+  }
+  document.getElementById('s-sentence').innerHTML=result;
+}
+
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function sWordClick(errIdx,event){
+  event.stopPropagation();
+  if(sErrState[errIdx].solved) return;
+  const e=sErrState[errIdx].err;
+  sActiveWord=errIdx;
+
+  // Position popup near the clicked word
+  const popup=document.getElementById('s-popup');
+  const rect=event.target.getBoundingClientRect();
+
+  // Build options (shuffled)
+  const opts=[...e.options].sort(()=>Math.random()-.5);
+  document.getElementById('s-popup-label').textContent=`Fix: "${e.wrong}"`;
+  document.getElementById('s-popup-options').innerHTML=opts.map(o=>
+    `<button class="s-option" onclick="sPickOption('${escOpt(o)}',${errIdx},this)">${escHtml(o)}</button>`
+  ).join('');
+
+  popup.style.display='block';
+
+  // Position: below the word, or above if near bottom
+  const vw=window.innerWidth, vh=window.innerHeight;
+  let top=rect.bottom+8, left=rect.left;
+  if(top+220>vh) top=rect.top-230;
+  if(left+290>vw) left=vw-300;
+  if(left<8) left=8;
+  popup.style.top=top+'px';
+  popup.style.left=left+'px';
+}
+
+function escOpt(s){return s.replace(/'/g,"\\'");}
+
+function sPickOption(chosen,errIdx,btn){
+  const e=sErrState[errIdx].err;
+  if(chosen===e.fix){
+    // Correct!
+    btn.classList.add('correct-anim');
+    setTimeout(()=>{
+      sClosePopup();
+      sMarkSolved(errIdx,e);
+    },400);
+  } else {
+    // Wrong - flash and let try again
+    btn.classList.add('wrong-anim');
+    const span=document.getElementById(`serr-${errIdx}`);
+    span.classList.add('wrong-flash');
+    setTimeout(()=>{
+      btn.classList.remove('wrong-anim');
+      span.classList.remove('wrong-flash');
+    },500);
+  }
+}
+
+function sMarkSolved(errIdx,e){
+  sErrState[errIdx].solved=true;
+  // Update the span to show fixed word
+  const span=document.getElementById(`serr-${errIdx}`);
+  if(span){
+    span.textContent=e.fix;
+    span.classList.add('solved');
+    span.onclick=null;
+  }
+  // Strike the badge
+  const tag=document.getElementById(`stag-${errIdx}`);
+  if(tag) tag.classList.add('done');
+
+  // Update message
+  const remaining=Object.values(sErrState).filter(s=>!s.solved).length;
+  if(remaining===0){
+    sAllSolved();
+  } else {
+    document.getElementById('s-msg').textContent=`✅ Correct! ${remaining} error${remaining!==1?'s':''} left to find.`;
+    document.getElementById('s-msg').style.color='var(--green)';
+  }
+}
+
+function sAllSolved(){
+  const q=SENTENCES[sOrder[sIdx]];
+  const banner=document.getElementById('s-fixed-banner');
+  banner.textContent='🎉 All fixed! '+q.fixed;
+  banner.style.display='block';
+  document.getElementById('s-msg').textContent='🌟 Amazing — every error found and fixed!';
+  document.getElementById('s-msg').style.color='var(--green)';
+  document.getElementById('s-next-btn').style.display='inline-flex';
+  document.getElementById('s-skip-btn').style.display='none';
+}
+
+function sClosePopup(){
+  document.getElementById('s-popup').style.display='none';
+  sActiveWord=null;
+}
+
+function sNext(){
+  sIdx=(sIdx+1)%SENTENCES.length;
+  sLoad();
+}
+
+function sSkip(){
+  // Show answers and move on
+  const q=SENTENCES[sOrder[sIdx]];
+  q.errors.forEach((e,i)=>{
+    if(!sErrState[i].solved) sMarkSolved(i,e);
+  });
+}
+
+function tagLbl(t){return{'missing-capital':'🔠 Capital letter','missing-comma':'， Comma','spelling':'🔤 Spelling','homophone':'👂 Homophone'}[t]||t;}
+
+// Close popup when clicking outside
+document.addEventListener('click',e=>{
+  const popup=document.getElementById('s-popup');
+  if(popup&&popup.style.display==='block'&&!popup.contains(e.target)){
+    sClosePopup();
+  }
+});
+
+
+// ══════════════════════════════════════
+// FACTOR HUNTER
+// CfE First Level MNU 1-03a
+// Times tables: 2,3,4,5,6,8,10
+// Three modes: support / core / challenge
+// ══════════════════════════════════════
+
+const F_PUZZLES = [
+  {
+    answer: 20,
+    core: [
+      {text:"I am a multiple of 5", tag:"mult"},
+      {text:"I am less than 30", tag:"mult"},
+      {text:"I am a multiple of 4", tag:"mult"},
+      {text:"I am not 10", tag:"elim"}
+    ],
+    challenge: [
+      {text:"When I am divided by 4, the answer is 5", tag:"inverse"},
+      {text:"I am double 10", tag:"factor"},
+      {text:"I am a multiple of 5 less than 30", tag:"mult"},
+      {text:"One of my factors is double 2", tag:"factor"}
+    ],
+    choices: [10, 20, 40]
+  },
+  {
+    answer: 36,
+    core: [
+      {text:"I am a multiple of 6", tag:"mult"},
+      {text:"I am less than 50", tag:"mult"},
+      {text:"9 is one of my factors", tag:"factor"},
+      {text:"I am not 18", tag:"elim"}
+    ],
+    challenge: [
+      {text:"When I am divided by 4, the answer is 9", tag:"inverse"},
+      {text:"One of my factors is double 3", tag:"factor"},
+      {text:"I am a multiple of 6 less than 50", tag:"mult"},
+      {text:"I am not 18 or 24", tag:"elim"}
+    ],
+    choices: [18, 36, 54]
+  },
+  {
+    answer: 24,
+    core: [
+      {text:"I am a multiple of 3", tag:"mult"},
+      {text:"I am less than 30", tag:"mult"},
+      {text:"I am also a multiple of 8", tag:"mult"},
+      {text:"I am not 3 or 6", tag:"elim"}
+    ],
+    challenge: [
+      {text:"When I am divided by 6, the answer is 4", tag:"inverse"},
+      {text:"I am 3 × 8", tag:"factor"},
+      {text:"I am less than 30 and a multiple of both 4 and 6", tag:"mult"},
+      {text:"I am not 12", tag:"elim"}
+    ],
+    choices: [12, 24, 48]
+  },
+  {
+    answer: 30,
+    core: [
+      {text:"I am a multiple of 10", tag:"mult"},
+      {text:"I am also a multiple of 5", tag:"mult"},
+      {text:"I am less than 40", tag:"mult"},
+      {text:"I am not 10 or 20", tag:"elim"}
+    ],
+    challenge: [
+      {text:"When I am divided by 5, the answer is 6", tag:"inverse"},
+      {text:"I am 10 × 3", tag:"factor"},
+      {text:"I have 6 as a factor", tag:"factor"},
+      {text:"I am not 60", tag:"elim"}
+    ],
+    choices: [20, 30, 50]
+  },
+  {
+    answer: 16,
+    core: [
+      {text:"I am a multiple of 4", tag:"mult"},
+      {text:"I am less than 20", tag:"mult"},
+      {text:"2 is one of my factors", tag:"factor"},
+      {text:"I am not 4 or 8", tag:"elim"}
+    ],
+    challenge: [
+      {text:"When I am divided by 4, the answer is 4", tag:"inverse"},
+      {text:"I am double 8", tag:"factor"},
+      {text:"I am a square number", tag:"factor"},
+      {text:"I am not 12", tag:"elim"}
+    ],
+    choices: [8, 16, 20]
+  },
+  {
+    answer: 18,
+    core: [
+      {text:"I am a multiple of 3", tag:"mult"},
+      {text:"I am less than 25", tag:"mult"},
+      {text:"I am also a multiple of 6", tag:"mult"},
+      {text:"I am not 6 or 12", tag:"elim"}
+    ],
+    challenge: [
+      {text:"When I am divided by 3, the answer is 6", tag:"inverse"},
+      {text:"I am 2 × 9", tag:"factor"},
+      {text:"I am less than 20 and a multiple of 6", tag:"mult"},
+      {text:"I am not 12", tag:"elim"}
+    ],
+    choices: [12, 18, 24]
+  },
+  {
+    answer: 40,
+    core: [
+      {text:"I am a multiple of 10", tag:"mult"},
+      {text:"I am also a multiple of 8", tag:"mult"},
+      {text:"I am less than 50", tag:"mult"},
+      {text:"I am not 10 or 20", tag:"elim"}
+    ],
+    challenge: [
+      {text:"When I am divided by 8, the answer is 5", tag:"inverse"},
+      {text:"I am 4 × 10", tag:"factor"},
+      {text:"I am a multiple of 5 and a multiple of 8", tag:"mult"},
+      {text:"I am not 80", tag:"elim"}
+    ],
+    choices: [20, 40, 80]
+  },
+  {
+    answer: 12,
+    core: [
+      {text:"I am a multiple of 4", tag:"mult"},
+      {text:"I am less than 15", tag:"mult"},
+      {text:"3 is one of my factors", tag:"factor"},
+      {text:"I am not 4", tag:"elim"}
+    ],
+    challenge: [
+      {text:"When I am divided by 3, the answer is 4", tag:"inverse"},
+      {text:"I am double 6", tag:"factor"},
+      {text:"I am a multiple of both 3 and 4", tag:"mult"},
+      {text:"I am less than 15", tag:"mult"}
+    ],
+    choices: [8, 12, 16]
+  },
+  {
+    answer: 50,
+    core: [
+      {text:"I am a multiple of 10", tag:"mult"},
+      {text:"I am also a multiple of 5", tag:"mult"},
+      {text:"I am less than 60", tag:"mult"},
+      {text:"I am not 10, 20, 30 or 40", tag:"elim"}
+    ],
+    challenge: [
+      {text:"When I am divided by 10, the answer is 5", tag:"inverse"},
+      {text:"I am 5 × 10", tag:"factor"},
+      {text:"I am between 40 and 60", tag:"mult"},
+      {text:"I am a multiple of 5 but not 100", tag:"elim"}
+    ],
+    choices: [40, 50, 100]
+  },
+  {
+    answer: 45,
+    core: [
+      {text:"I am a multiple of 5", tag:"mult"},
+      {text:"I am also a multiple of 9", tag:"mult"},
+      {text:"I am less than 50", tag:"mult"},
+      {text:"I am not 5 or 10", tag:"elim"}
+    ],
+    challenge: [
+      {text:"When I am divided by 9, the answer is 5", tag:"inverse"},
+      {text:"I am 5 × 9", tag:"factor"},
+      {text:"I have both 5 and 9 as factors", tag:"factor"},
+      {text:"I am not 90", tag:"elim"}
+    ],
+    choices: [35, 45, 90]
+  },
+  {
+    answer: 8,
+    core: [
+      {text:"I am a multiple of 2", tag:"mult"},
+      {text:"I am less than 10", tag:"mult"},
+      {text:"4 is one of my factors", tag:"factor"},
+      {text:"I am not 4", tag:"elim"}
+    ],
+    challenge: [
+      {text:"When I am divided by 2, the answer is 4", tag:"inverse"},
+      {text:"I am double 4", tag:"factor"},
+      {text:"I am less than 10 and a multiple of 4", tag:"mult"},
+      {text:"I am not 4", tag:"elim"}
+    ],
+    choices: [4, 8, 16]
+  },
+  {
+    answer: 60,
+    core: [
+      {text:"I am a multiple of 10", tag:"mult"},
+      {text:"I am also a multiple of 6", tag:"mult"},
+      {text:"I am less than 70", tag:"mult"},
+      {text:"I am not 30", tag:"elim"}
+    ],
+    challenge: [
+      {text:"When I am divided by 6, the answer is 10", tag:"inverse"},
+      {text:"I am 6 × 10", tag:"factor"},
+      {text:"I have both 6 and 10 as factors", tag:"factor"},
+      {text:"I am not 30", tag:"elim"}
+    ],
+    choices: [30, 60, 120]
+  },
+  {
+    answer: 32,
+    core: [
+      {text:"I am a multiple of 4", tag:"mult"},
+      {text:"I am also a multiple of 8", tag:"mult"},
+      {text:"I am less than 40", tag:"mult"},
+      {text:"I am not 8 or 16", tag:"elim"}
+    ],
+    challenge: [
+      {text:"When I am divided by 8, the answer is 4", tag:"inverse"},
+      {text:"I am double 16", tag:"factor"},
+      {text:"I am a multiple of 8 less than 40", tag:"mult"},
+      {text:"I am not 24", tag:"elim"}
+    ],
+    choices: [16, 32, 64]
+  },
+  {
+    answer: 15,
+    core: [
+      {text:"I am a multiple of 5", tag:"mult"},
+      {text:"I am also a multiple of 3", tag:"mult"},
+      {text:"I am less than 20", tag:"mult"},
+      {text:"I am not 5", tag:"elim"}
+    ],
+    challenge: [
+      {text:"When I am divided by 3, the answer is 5", tag:"inverse"},
+      {text:"I am 3 × 5", tag:"factor"},
+      {text:"I have both 3 and 5 as factors", tag:"factor"},
+      {text:"I am not 30", tag:"elim"}
+    ],
+    choices: [10, 15, 25]
+  },
+  {
+    answer: 48,
+    core: [
+      {text:"I am a multiple of 6", tag:"mult"},
+      {text:"I am also a multiple of 8", tag:"mult"},
+      {text:"I am less than 50", tag:"mult"},
+      {text:"I am not 24", tag:"elim"}
+    ],
+    challenge: [
+      {text:"When I am divided by 8, the answer is 6", tag:"inverse"},
+      {text:"I am 6 × 8", tag:"factor"},
+      {text:"I have both 6 and 8 as factors", tag:"factor"},
+      {text:"I am less than 50", tag:"mult"}
+    ],
+    choices: [24, 48, 96]
+  }
+];
+
+// Times table grid data (2,3,4,5,6,8,10)
+const F_TABLES = [2,3,4,5,6,8,10];
+
+let fMode = 'core';
+let fPuzzleOrder = [];
+let fPuzzleIdx = 0;
+let fClueIdx = 0;
+let fAnswerRevealed = false;
+
+function fSetMode(mode) {
+  fMode = mode;
+  const labels = {support:'🟢 Support', core:'🔵 Core', challenge:'🔴 Challenge'};
+  const classes = {support:'f-mode-support', core:'f-mode-core', challenge:'f-mode-challenge'};
+  const el = document.getElementById('f-mode-display');
+  el.textContent = labels[mode];
+  el.className = 'f-mode-badge ' + classes[mode];
+  fLoadPuzzle();
+}
+
+function fInit() {
+  fPuzzleOrder = [...Array(F_PUZZLES.length).keys()].sort(() => Math.random() - 0.5);
+  fPuzzleIdx = 0;
+  fLoadPuzzle();
+}
+
+function fLoadPuzzle() {
+  fClueIdx = 0;
+  fAnswerRevealed = false;
+
+  const p = F_PUZZLES[fPuzzleOrder[fPuzzleIdx]];
+  const clues = fMode === 'challenge' ? p.challenge : p.core;
+
+  // Reset mystery number
+  const numEl = document.getElementById('f-mystery-num');
+  numEl.textContent = '? ? ?';
+  numEl.className = 'hidden-num';
+  numEl.style.fontSize = '4rem';
+
+  // Badge
+  document.getElementById('f-puzzle-badge').textContent =
+    `Puzzle ${fPuzzleIdx + 1} of ${F_PUZZLES.length}`;
+
+  // Reset clues
+  document.getElementById('f-clues-col').innerHTML = '';
+
+  // Update clue counter
+  fUpdateCounter(clues);
+
+  // Support: show grid and choices
+  const gridBox = document.getElementById('f-grid-box');
+  const choicesBox = document.getElementById('f-choices-box');
+
+  if (fMode === 'support') {
+    gridBox.classList.add('show');
+    fBuildGrid();
+    choicesBox.classList.add('show');
+    fBuildChoices(p);
+  } else {
+    gridBox.classList.remove('show');
+    choicesBox.classList.remove('show');
+  }
+
+  // Message
+  document.getElementById('f-msg').textContent =
+    fMode === 'support'
+      ? '🟢 Support mode: use the times grid and choose from the options!'
+      : fMode === 'challenge'
+      ? '🔴 Challenge: use inverse operations to find the mystery number!'
+      : '🔵 Use the clues one at a time to work out the mystery number!';
+  document.getElementById('f-msg').style.color = 'var(--text)';
+
+  // Show/hide next clue btn
+  document.getElementById('f-next-clue-btn').style.display = 'inline-flex';
+  document.getElementById('f-reveal-answer-btn').style.display = 'inline-flex';
+}
+
+function fNextClue() {
+  const p = F_PUZZLES[fPuzzleOrder[fPuzzleIdx]];
+  const clues = fMode === 'challenge' ? p.challenge : p.core;
+
+  if (fClueIdx >= clues.length) {
+    document.getElementById('f-msg').textContent = 'All clues revealed! What is the mystery number?';
+    return;
+  }
+
+  const clue = clues[fClueIdx];
+  fClueIdx++;
+
+  const tagLabels = {
+    mult: 'Multiple', div: 'Division', factor: 'Factor',
+    elim: 'Eliminate', inverse: 'Inverse ÷'
+  };
+  const icons = { mult: '✖️', div: '➗', factor: '🔑', elim: '❌', inverse: '🔄' };
+
+  const el = document.createElement('div');
+  el.className = 'f-clue revealed';
+  el.innerHTML = `
+    <span class="f-clue-icon">${icons[clue.tag] || '💡'}</span>
+    <span class="f-clue-text">${clue.text}</span>
+    <span class="f-clue-tag ${clue.tag}">${tagLabels[clue.tag] || clue.tag}</span>`;
+  document.getElementById('f-clues-col').appendChild(el);
+
+  fUpdateCounter(clues);
+
+  if (fClueIdx >= clues.length) {
+    document.getElementById('f-msg').textContent = 'All clues shown! Can you name the mystery number?';
+    document.getElementById('f-next-clue-btn').style.display = 'none';
+  } else {
+    const left = clues.length - fClueIdx;
+    document.getElementById('f-msg').textContent =
+      `Clue ${fClueIdx} revealed! ${left} more clue${left !== 1 ? 's' : ''} available.`;
+  }
+}
+
+function fRevealAnswer() {
+  if (fAnswerRevealed) return;
+  fAnswerRevealed = true;
+  const p = F_PUZZLES[fPuzzleOrder[fPuzzleIdx]];
+  const numEl = document.getElementById('f-mystery-num');
+  numEl.textContent = p.answer;
+  numEl.className = '';
+  numEl.style.fontSize = '5rem';
+  document.getElementById('f-msg').textContent = `🎯 The mystery number is ${p.answer}!`;
+  document.getElementById('f-msg').style.color = '#f59e0b';
+  document.getElementById('f-reveal-answer-btn').style.display = 'none';
+
+  // Highlight grid cells if support mode
+  if (fMode === 'support') fHighlightGrid(p.answer);
+}
+
+function fNextPuzzle() {
+  fPuzzleIdx = (fPuzzleIdx + 1) % F_PUZZLES.length;
+  fLoadPuzzle();
+}
+
+function fUpdateCounter(clues) {
+  const left = clues.length - fClueIdx;
+  document.getElementById('f-clue-counter').textContent =
+    fClueIdx === 0 ? `${clues.length} clues ready`
+    : left === 0 ? 'All clues shown'
+    : `${left} clue${left !== 1 ? 's' : ''} left`;
+}
+
+function fBuildGrid() {
+  const grid = document.getElementById('f-mult-grid');
+  grid.innerHTML = '';
+  // Header row: ×, 1-10
+  const headers = ['×', ...Array.from({length:10},(_,i)=>i+1)];
+  headers.forEach(h => {
+    const c = document.createElement('div');
+    c.className = 'f-grid-cell header';
+    c.textContent = h;
+    grid.appendChild(c);
+  });
+  // Table rows for our tables
+  F_TABLES.forEach(t => {
+    const th = document.createElement('div');
+    th.className = 'f-grid-cell header';
+    th.textContent = t;
+    grid.appendChild(th);
+    for (let i = 1; i <= 10; i++) {
+      const c = document.createElement('div');
+      c.className = 'f-grid-cell';
+      c.textContent = t * i;
+      c.id = `fgc-${t}-${i}`;
+      grid.appendChild(c);
+    }
+  });
+  // Adjust grid columns: 11 cols (1 header + 10)
+  grid.style.gridTemplateColumns = 'repeat(11,1fr)';
+}
+
+function fHighlightGrid(answer) {
+  document.querySelectorAll('.f-grid-cell').forEach(c => {
+    if (parseInt(c.textContent) === answer) c.classList.add('highlight');
+  });
+}
+
+function fBuildChoices(p) {
+  const btns = document.getElementById('f-choice-btns');
+  const options = [...p.choices].sort(() => Math.random() - 0.5);
+  btns.innerHTML = options.map(o =>
+    `<button class="f-choice-btn" onclick="fPickChoice(${o}, this)">${o}</button>`
+  ).join('');
+}
+
+function fPickChoice(val, btn) {
+  const p = F_PUZZLES[fPuzzleOrder[fPuzzleIdx]];
+  if (val === p.answer) {
+    btn.classList.add('correct-pick');
+    fRevealAnswer();
+    document.getElementById('f-msg').textContent = `✅ Yes! The mystery number is ${p.answer}!`;
+    document.getElementById('f-msg').style.color = 'var(--green)';
+  } else {
+    btn.classList.add('wrong-pick');
+    setTimeout(() => btn.classList.remove('wrong-pick'), 500);
+    document.getElementById('f-msg').textContent = `Not quite — look at the clues again!`;
+    document.getElementById('f-msg').style.color = 'var(--red)';
+    setTimeout(() => {
+      document.getElementById('f-msg').style.color = 'var(--text)';
+    }, 1500);
+  }
+}
+
+// Init on load
+fInit();
+
+
+
+
+// ══════════════════════════════════════
+// LITERACY HUB — Router
+// ══════════════════════════════════════
+const LHUB_TITLES = {
+  wordle: '🔤 Word Guesser',
+  sentence: '✏️ Sentence Fix',
+  country: '🌍 Country Guesser'
+};
+
+function lhubOpen(game) {
+  document.getElementById('lhub-home').style.display = 'none';
+  const gw = document.getElementById('lhub-game');
+  gw.style.display = 'flex';
+  document.getElementById('lhub-game-title').textContent = LHUB_TITLES[game] || '';
+
+  // Hide all inner game containers, show the chosen one
+  ['w-setup','w-game','c-setup','c-game','s-game'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+
+  if (game === 'wordle') {
+    document.getElementById('w-setup').style.display = 'flex';
+    document.removeEventListener('keydown', wKey);
+  } else if (game === 'sentence') {
+    document.getElementById('s-game').style.display = 'flex';
+    sShuffle();
+  } else if (game === 'country') {
+    document.getElementById('c-setup').style.display = 'flex';
+  }
+}
+
+function lhubBack() {
+  // Hide all game screens
+  ['w-setup','w-game','c-setup','c-game','s-game'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+  document.getElementById('w-overlay').classList.remove('show');
+  document.getElementById('c-overlay').classList.remove('show');
+  document.removeEventListener('keydown', wKey);
+  document.getElementById('lhub-game').style.display = 'none';
+  document.getElementById('lhub-home').style.display = 'flex';
+}
+
+
+// ══════════════════════════════════════
+// NUMERACY HUB — Router
+// ══════════════════════════════════════
+const HUB_TITLES = {
+  fh:'🔍 Factor Hunter', inv:'⚡ Inverse It',
+  fm:'🔢 Fraction Match', fn:'🍕 Fraction of a Number',
+  tt:'⏰ Time Trap', sm:'🚨 Spot the Mistake'
+};
+
+function hubOpen(game) {
+  document.getElementById('hub-home').style.display = 'none';
+  document.getElementById('hub-game').style.display = 'flex';
+  document.getElementById('hub-game-title').textContent = HUB_TITLES[game] || '';
+  document.querySelectorAll('.hg-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('hg-'+game).classList.add('active');
+  // Init the game
+  const inits = {fh:fhInit, inv:invInit, fm:fmInit, fn:fnInit, tt:ttInit, sm:smInit};
+  if (inits[game]) inits[game]();
+}
+
+function hubBack() {
+  document.getElementById('hub-home').style.display = 'flex';
+  document.getElementById('hub-game').style.display = 'none';
+  // Stop any timers
+  if (invTimerInt) { clearInterval(invTimerInt); invTimerInt = null; }
+}
+
+// ══════════════════════════════════════
+// 1) FACTOR HUNTER (Hub version)
+// ══════════════════════════════════════
+const FH_PUZZLES = [
+  { answer:20, core:[{t:"I am a multiple of 5",tag:"mult"},{t:"I am less than 30",tag:"mult"},{t:"I am a multiple of 4",tag:"mult"},{t:"I am not 10",tag:"elim"}], challenge:[{t:"When divided by 4, the answer is 5",tag:"inv"},{t:"I am double 10",tag:"factor"},{t:"I am a multiple of 5 less than 30",tag:"mult"},{t:"⚠️ I am odd — True or False?",tag:"discuss"}], choices:[10,20,40] },
+  { answer:36, core:[{t:"I am a multiple of 6",tag:"mult"},{t:"I am less than 50",tag:"mult"},{t:"9 is one of my factors",tag:"factor"},{t:"I am not 18",tag:"elim"}], challenge:[{t:"When divided by 4, the answer is 9",tag:"inv"},{t:"One of my factors is double 3",tag:"factor"},{t:"I am a multiple of 6 less than 50",tag:"mult"},{t:"⚠️ I am a prime number — True or False?",tag:"discuss"}], choices:[18,36,54] },
+  { answer:24, core:[{t:"I am a multiple of 3",tag:"mult"},{t:"I am less than 30",tag:"mult"},{t:"I am also a multiple of 8",tag:"mult"},{t:"I am not 3 or 6",tag:"elim"}], challenge:[{t:"When divided by 6, the answer is 4",tag:"inv"},{t:"I am 3 × 8",tag:"factor"},{t:"I am less than 30 and a multiple of both 4 and 6",tag:"mult"},{t:"⚠️ I am odd — True or False?",tag:"discuss"}], choices:[12,24,48] },
+  { answer:30, core:[{t:"I am a multiple of 10",tag:"mult"},{t:"I am also a multiple of 5",tag:"mult"},{t:"I am less than 40",tag:"mult"},{t:"I am not 10 or 20",tag:"elim"}], challenge:[{t:"When divided by 5, the answer is 6",tag:"inv"},{t:"I am 10 × 3",tag:"factor"},{t:"I have 6 as a factor",tag:"factor"},{t:"⚠️ I am a square number — True or False?",tag:"discuss"}], choices:[20,30,50] },
+  { answer:16, core:[{t:"I am a multiple of 4",tag:"mult"},{t:"I am less than 20",tag:"mult"},{t:"2 is one of my factors",tag:"factor"},{t:"I am not 4 or 8",tag:"elim"}], challenge:[{t:"When divided by 4, the answer is 4",tag:"inv"},{t:"I am double 8",tag:"factor"},{t:"I am a square number",tag:"factor"},{t:"⚠️ I am a multiple of 3 — True or False?",tag:"discuss"}], choices:[8,16,20] },
+  { answer:18, core:[{t:"I am a multiple of 3",tag:"mult"},{t:"I am less than 25",tag:"mult"},{t:"I am also a multiple of 6",tag:"mult"},{t:"I am not 6 or 12",tag:"elim"}], challenge:[{t:"When divided by 3, the answer is 6",tag:"inv"},{t:"I am 2 × 9",tag:"factor"},{t:"I am less than 20 and a multiple of 6",tag:"mult"},{t:"⚠️ I am a multiple of 4 — True or False?",tag:"discuss"}], choices:[12,18,24] },
+  { answer:40, core:[{t:"I am a multiple of 10",tag:"mult"},{t:"I am also a multiple of 8",tag:"mult"},{t:"I am less than 50",tag:"mult"},{t:"I am not 10 or 20",tag:"elim"}], challenge:[{t:"When divided by 8, the answer is 5",tag:"inv"},{t:"I am 4 × 10",tag:"factor"},{t:"I am a multiple of 5 and a multiple of 8",tag:"mult"},{t:"⚠️ I am a multiple of 6 — True or False?",tag:"discuss"}], choices:[20,40,80] },
+  { answer:12, core:[{t:"I am a multiple of 4",tag:"mult"},{t:"I am less than 15",tag:"mult"},{t:"3 is one of my factors",tag:"factor"},{t:"I am not 4",tag:"elim"}], challenge:[{t:"When divided by 3, the answer is 4",tag:"inv"},{t:"I am double 6",tag:"factor"},{t:"I am a multiple of both 3 and 4",tag:"mult"},{t:"⚠️ I am less than 10 — True or False?",tag:"discuss"}], choices:[8,12,16] },
+  { answer:45, core:[{t:"I am a multiple of 5",tag:"mult"},{t:"I am also a multiple of 9",tag:"mult"},{t:"I am less than 50",tag:"mult"},{t:"I am not 5 or 10",tag:"elim"}], challenge:[{t:"When divided by 9, the answer is 5",tag:"inv"},{t:"I am 5 × 9",tag:"factor"},{t:"I have both 5 and 9 as factors",tag:"factor"},{t:"⚠️ I am even — True or False?",tag:"discuss"}], choices:[35,45,90] },
+  { answer:32, core:[{t:"I am a multiple of 4",tag:"mult"},{t:"I am also a multiple of 8",tag:"mult"},{t:"I am less than 40",tag:"mult"},{t:"I am not 8 or 16",tag:"elim"}], challenge:[{t:"When divided by 8, the answer is 4",tag:"inv"},{t:"I am double 16",tag:"factor"},{t:"I am a multiple of 8 less than 40",tag:"mult"},{t:"⚠️ I am a multiple of 6 — True or False?",tag:"discuss"}], choices:[16,32,64] },
+  { answer:15, core:[{t:"I am a multiple of 5",tag:"mult"},{t:"I am also a multiple of 3",tag:"mult"},{t:"I am less than 20",tag:"mult"},{t:"I am not 5",tag:"elim"}], challenge:[{t:"When divided by 3, the answer is 5",tag:"inv"},{t:"I am 3 × 5",tag:"factor"},{t:"I have both 3 and 5 as factors",tag:"factor"},{t:"⚠️ I am even — True or False?",tag:"discuss"}], choices:[10,15,25] },
+  { answer:48, core:[{t:"I am a multiple of 6",tag:"mult"},{t:"I am also a multiple of 8",tag:"mult"},{t:"I am less than 50",tag:"mult"},{t:"I am not 24",tag:"elim"}], challenge:[{t:"When divided by 8, the answer is 6",tag:"inv"},{t:"I am 6 × 8",tag:"factor"},{t:"I have both 6 and 8 as factors",tag:"factor"},{t:"⚠️ I am a multiple of 5 — True or False?",tag:"discuss"}], choices:[24,48,96] },
+  { answer:60, core:[{t:"I am a multiple of 10",tag:"mult"},{t:"I am also a multiple of 6",tag:"mult"},{t:"I am less than 70",tag:"mult"},{t:"I am not 30",tag:"elim"}], challenge:[{t:"When divided by 6, the answer is 10",tag:"inv"},{t:"I am 6 × 10",tag:"factor"},{t:"I have both 6 and 10 as factors",tag:"factor"},{t:"⚠️ I am a multiple of 4 — True or False?",tag:"discuss"}], choices:[30,60,120] },
+  { answer:8,  core:[{t:"I am a multiple of 2",tag:"mult"},{t:"I am less than 10",tag:"mult"},{t:"4 is one of my factors",tag:"factor"},{t:"I am not 4",tag:"elim"}], challenge:[{t:"When divided by 2, the answer is 4",tag:"inv"},{t:"I am double 4",tag:"factor"},{t:"I am less than 10 and a multiple of 4",tag:"mult"},{t:"⚠️ I am greater than 10 — True or False?",tag:"discuss"}], choices:[4,8,16] },
+  { answer:50, core:[{t:"I am a multiple of 10",tag:"mult"},{t:"I am also a multiple of 5",tag:"mult"},{t:"I am less than 60",tag:"mult"},{t:"I am not 10 or 20 or 30 or 40",tag:"elim"}], challenge:[{t:"When divided by 10, the answer is 5",tag:"inv"},{t:"I am 5 × 10",tag:"factor"},{t:"I am between 40 and 60",tag:"mult"},{t:"⚠️ I am a multiple of 6 — True or False?",tag:"discuss"}], choices:[40,50,100] },
+];
+
+let fhMode2='core', fhOrder=[], fhIdx=0, fhClueIdx=0, fhDone=false;
+const FH_TAG_ICONS = {mult:'✖️',factor:'🔑',elim:'❌',inv:'🔄',discuss:'🤔'};
+const FH_TAG_LABELS = {mult:'Multiple',factor:'Factor',elim:'Eliminate',inv:'Inverse',discuss:'Discuss!'};
+const FH_TAG_COLS = {mult:'#00b4d8',factor:'#f59e0b',elim:'#e94560',inv:'#52b788',discuss:'#a855f7'};
+
+function fhInit() {
+  fhOrder = [...Array(FH_PUZZLES.length).keys()].sort(() => Math.random()-.5);
+  fhIdx = 0; fhLoadPuzzle();
+}
+function fhSetMode(m,btn) {
+  fhMode2=m;
+  btn.closest('.mode-tabs').querySelectorAll('.mode-tab').forEach(b=>b.classList.remove('active-mode'));
+  btn.classList.add('active-mode');
+  fhLoadPuzzle();
+}
+function fhLoadPuzzle() {
+  fhClueIdx=0; fhDone=false;
+  const p=FH_PUZZLES[fhOrder[fhIdx]];
+  document.getElementById('fh-num').textContent='? ? ?';
+  document.getElementById('fh-num').style.fontSize='4rem';
+  document.getElementById('fh-clues').innerHTML='';
+  document.getElementById('fh-counter').textContent=`Puzzle ${fhIdx+1}/${FH_PUZZLES.length}`;
+  document.getElementById('fh-msg').textContent='Reveal clues one at a time — discuss each one!';
+  document.getElementById('fh-msg').style.color='var(--text)';
+  const sp = document.getElementById('fh-support-panel'); sp.innerHTML='';
+  if (fhMode2==='support') {
+    // choices
+    const opts = [...p.choices].sort(()=>Math.random()-.5);
+    sp.innerHTML = `<div style="background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:10px;">
+      <div style="font-size:.7rem;font-weight:900;color:var(--muted);text-align:center;margin-bottom:8px;text-transform:uppercase;">Could it be…?</div>
+      ${opts.map(o=>`<button class="f-choice-btn" onclick="fhPick(${o},this)">${o}</button>`).join('')}
+    </div>`;
+  }
+}
+function fhNextClue() {
+  const p=FH_PUZZLES[fhOrder[fhIdx]];
+  const clues = fhMode2==='challenge' ? p.challenge : p.core;
+  if (fhClueIdx>=clues.length) { document.getElementById('fh-msg').textContent='All clues shown!'; return; }
+  const c=clues[fhClueIdx++];
+  const col=FH_TAG_COLS[c.tag]||'#aaa';
+  const el=document.createElement('div');
+  el.className='f-clue revealed';
+  el.innerHTML=`<span class="f-clue-icon">${FH_TAG_ICONS[c.tag]||'💡'}</span>
+    <span class="f-clue-text">${c.t}</span>
+    <span class="f-clue-tag" style="background:${col}22;color:${col};border:1px solid ${col}">${FH_TAG_LABELS[c.tag]||''}</span>`;
+  document.getElementById('fh-clues').appendChild(el);
+  const left=clues.length-fhClueIdx;
+  document.getElementById('fh-msg').textContent = left>0 ? `Clue ${fhClueIdx} shown — ${left} more available.` : 'All clues revealed! What is the number?';
+}
+function fhReveal() {
+  const p=FH_PUZZLES[fhOrder[fhIdx]];
+  const el=document.getElementById('fh-num');
+  el.textContent=p.answer; el.style.fontSize='5rem'; el.style.color='#f59e0b';
+  document.getElementById('fh-msg').textContent=`🎯 The mystery number is ${p.answer}!`;
+  document.getElementById('fh-msg').style.color='#f59e0b';
+}
+function fhPick(val,btn) {
+  const p=FH_PUZZLES[fhOrder[fhIdx]];
+  if(val===p.answer){ btn.classList.add('correct-pick'); fhReveal(); }
+  else { btn.classList.add('wrong-pick'); setTimeout(()=>btn.classList.remove('wrong-pick'),500); }
+}
+function fhNext() { fhIdx=(fhIdx+1)%FH_PUZZLES.length; fhLoadPuzzle(); }
+
+// ══════════════════════════════════════
+// 2) INVERSE IT
+// ══════════════════════════════════════
+const INV_TABLES = [2,3,4,5,6,8,10];
+let invScore=0, invStreak=0, invTimerInt=null, invTimeLeft=30, invTimerOn=false;
+let invCurrent=null, invAnswered=false;
+
+function invInit() { invScore=0; invStreak=0; invTimerOn=false; invTimeLeft=30; invAnswered=false;
+  document.getElementById('inv-score').textContent='0';
+  document.getElementById('inv-streak').textContent='0';
+  document.getElementById('inv-timer').textContent='30s';
+  document.getElementById('inv-timer').classList.remove('urgent');
+  document.getElementById('inv-timer-btn').textContent='⏱ Start Timer';
+  invGen(); }
+
+function invGen() {
+  invAnswered=false;
+  document.getElementById('inv-reveal').style.display='none';
+  document.getElementById('inv-msg').textContent='What is the missing number?';
+  document.getElementById('inv-msg').style.color='var(--text)';
+  const a=INV_TABLES[Math.floor(Math.random()*INV_TABLES.length)];
+  const b=Math.ceil(Math.random()*10);
+  const c=a*b;
+  const type=Math.random()<0.5?'div':'mult';
+  let qText,answer,wrong1,wrong2,wrong3;
+  if(type==='div'){
+    qText=`${c} ÷ ${a} = ?`; answer=b;
+    wrong1=b+(Math.random()<0.5?1:-1)*Math.floor(Math.random()*3+1);
+    wrong2=b+(Math.random()<0.5?2:-2)*Math.floor(Math.random()*2+1);
+    wrong3=Math.max(1,b+Math.floor(Math.random()*4+3)*(Math.random()<0.5?1:-1));
+  } else {
+    const blank=Math.random()<0.5?'a':'b';
+    if(blank==='a'){ qText=`? × ${b} = ${c}`; answer=a; }
+    else { qText=`${a} × ? = ${c}`; answer=b; }
+    wrong1=answer+(Math.random()<0.5?1:-1)*(Math.floor(Math.random()*3)+1);
+    wrong2=answer+(Math.random()<0.5?2:-2)*(Math.floor(Math.random()*2)+1);
+    wrong3=Math.max(1,answer+Math.floor(Math.random()*4+3)*(Math.random()<0.5?1:-1));
+  }
+  const opts=[answer,wrong1,wrong2,wrong3].map(n=>Math.max(1,n));
+  // dedupe
+  const seen=new Set([answer]);
+  const finalOpts=[answer];
+  for(const o of [wrong1,wrong2,wrong3]){ if(!seen.has(o)&&o>0){seen.add(o);finalOpts.push(o);} if(finalOpts.length===4)break; }
+  while(finalOpts.length<4){ const n=answer+finalOpts.length+1; if(!seen.has(n)){seen.add(n);finalOpts.push(n);} }
+  finalOpts.sort(()=>Math.random()-.5);
+  invCurrent={answer,qText};
+  document.getElementById('inv-q').textContent=qText;
+  document.getElementById('inv-opts').innerHTML=finalOpts.map(o=>`<button class="hg-opt" onclick="invPick(${o},this)">${o}</button>`).join('');
+}
+
+function invPick(val,btn) {
+  if(invAnswered) return; invAnswered=true;
+  if(val===invCurrent.answer){
+    btn.classList.add('correct'); invScore++; invStreak++;
+    document.getElementById('inv-score').textContent=invScore;
+    document.getElementById('inv-streak').textContent=invStreak;
+    document.getElementById('inv-msg').textContent='✅ Correct!'; document.getElementById('inv-msg').style.color='var(--green)';
+    setTimeout(()=>invNext(),900);
+  } else {
+    btn.classList.add('wrong'); invStreak=0;
+    document.getElementById('inv-streak').textContent='0';
+    document.getElementById('inv-msg').textContent=`Not quite — the answer is ${invCurrent.answer}`; document.getElementById('inv-msg').style.color='var(--red)';
+    document.querySelectorAll('#inv-opts .hg-opt').forEach(b=>{ if(parseInt(b.textContent)===invCurrent.answer) b.classList.add('correct'); });
+  }
+}
+function invReveal() { if(!invCurrent)return; invAnswered=true; const r=document.getElementById('inv-reveal'); r.textContent=`Answer: ${invCurrent.answer}`; r.style.display='block'; document.querySelectorAll('#inv-opts .hg-opt').forEach(b=>{ if(parseInt(b.textContent)===invCurrent.answer) b.classList.add('correct'); }); }
+function invNext() { invGen(); }
+function invReset() { if(invTimerInt){clearInterval(invTimerInt);invTimerInt=null;} invInit(); }
+function invToggleTimer() {
+  if(invTimerOn){ clearInterval(invTimerInt); invTimerInt=null; invTimerOn=false; invTimeLeft=30; document.getElementById('inv-timer').textContent='30s'; document.getElementById('inv-timer').classList.remove('urgent'); document.getElementById('inv-timer-btn').textContent='⏱ Start Timer'; return; }
+  invTimerOn=true; invTimeLeft=30; document.getElementById('inv-timer-btn').textContent='⏹ Stop';
+  invTimerInt=setInterval(()=>{
+    invTimeLeft--;
+    document.getElementById('inv-timer').textContent=invTimeLeft+'s';
+    if(invTimeLeft<=10) document.getElementById('inv-timer').classList.add('urgent');
+    if(invTimeLeft<=0){ clearInterval(invTimerInt); invTimerInt=null; invTimerOn=false; document.getElementById('inv-timer').textContent='⏰ Done!'; document.getElementById('inv-msg').textContent=`Time's up! Final score: ${invScore}`; document.getElementById('inv-msg').style.color='#f59e0b'; document.getElementById('inv-timer-btn').textContent='⏱ Start Timer'; }
+  },1000);
+}
+
+// ══════════════════════════════════════
+// 3) FRACTION MATCH
+// ══════════════════════════════════════
+const FM_FRACS = [
+  { frac:'1/2', dec:0.5, label:'½', num:1, den:2, segs:2, filled:1 },
+  { frac:'1/4', dec:0.25, label:'¼', num:1, den:4, segs:4, filled:1 },
+  { frac:'3/4', dec:0.75, label:'¾', num:3, den:4, segs:4, filled:3 },
+  { frac:'1/3', dec:0.333, label:'⅓', num:1, den:3, segs:3, filled:1 },
+  { frac:'1/10', dec:0.1, label:'1/10', num:1, den:10, segs:10, filled:1 },
+  { frac:'2/10', dec:0.2, label:'2/10', num:2, den:10, segs:10, filled:2 },
+  { frac:'5/10', dec:0.5, label:'5/10 = ½', num:5, den:10, segs:10, filled:5 },
+];
+let fmMode='core', fmScore=0, fmStreak=0, fmCurrent=null, fmOrderSelected=[];
+
+function fmInit() { fmScore=0; fmStreak=0; document.getElementById('fm-score').textContent='0'; document.getElementById('fm-streak').textContent='0'; fmGen(); }
+function fmSetMode(m,btn) { fmMode=m; btn.closest('.mode-tabs').querySelectorAll('.mode-tab').forEach(b=>b.classList.remove('active-mode')); btn.classList.add('active-mode'); fmGen(); }
+
+function fmGen() {
+  document.getElementById('fm-reveal').style.display='none';
+  document.getElementById('fm-msg').textContent='Match the fraction to the correct equivalent!';
+  document.getElementById('fm-msg').style.color='var(--text)';
+  document.getElementById('fm-order-area').style.display='none';
+  document.getElementById('fm-num-line-wrap').style.display='none';
+  fmOrderSelected=[];
+
+  if(fmMode==='challenge') { fmGenOrder(); return; }
+
+  const f = FM_FRACS[Math.floor(Math.random()*FM_FRACS.length)];
+  fmCurrent = f;
+  // Randomly show: visual, decimal, or fraction label
+  const showType = ['visual','decimal','fraction'][Math.floor(Math.random()*3)];
+  const vis = document.getElementById('fm-visual'); vis.innerHTML='';
+  const qEl = document.getElementById('fm-question'); qEl.textContent='';
+  document.getElementById('fm-prompt').textContent = showType==='visual'?'What fraction is shown?':showType==='decimal'?'Which fraction matches this decimal?':'Which decimal matches this fraction?';
+
+  if(showType==='visual') {
+    vis.innerHTML = fmMakeBar(f.segs, f.filled);
+  } else if(showType==='decimal') {
+    qEl.textContent = f.dec===0.333?'0.33':f.dec.toString();
+  } else {
+    qEl.innerHTML = fmFracHTML(f.num, f.den);
+  }
+
+  // Build options
+  const correctLabel = showType==='decimal'?fmFracHTML(f.num,f.den):showType==='fraction'?(f.dec===0.333?'0.33':f.dec.toString()):fmFracHTML(f.num,f.den);
+  const correctVal = f.frac;
+  // Generate distractors
+  const others = FM_FRACS.filter(x=>x.frac!==f.frac);
+  const shuffled = others.sort(()=>Math.random()-.5);
+  const count = fmMode==='support'?1:2;
+  const distractors = shuffled.slice(0,count);
+  const allOpts = [f, ...distractors].sort(()=>Math.random()-.5);
+
+  const optsEl = document.getElementById('fm-opts');
+  optsEl.innerHTML = allOpts.map(o => {
+    let label;
+    if(showType==='decimal'||showType==='visual') label=`<span style="font-size:1.3rem">${fmFracHTMLInline(o.num,o.den)}</span>`;
+    else label = (o.dec===0.333?'0.33':o.dec.toString());
+    return `<button class="hg-opt" data-frac="${o.frac}" onclick="fmPick('${o.frac}',this)">${label}</button>`;
+  }).join('');
+
+  // Number line for support
+  if(fmMode==='support') {
+    document.getElementById('fm-num-line-wrap').style.display='block';
+    fmDrawNumberLine(f);
+  }
+}
+
+function fmGenOrder() {
+  // Pick 3 fractions, order smallest to largest
+  const pool = [FM_FRACS[0],FM_FRACS[1],FM_FRACS[2],FM_FRACS[3],FM_FRACS[4]];
+  const chosen = pool.sort(()=>Math.random()-.5).slice(0,3);
+  fmCurrent = chosen;
+  document.getElementById('fm-visual').innerHTML='';
+  document.getElementById('fm-question').textContent='';
+  document.getElementById('fm-prompt').textContent='Order these fractions: smallest → largest';
+  document.getElementById('fm-opts').innerHTML='';
+  document.getElementById('fm-order-area').style.display='block';
+  const shuffled=[...chosen].sort(()=>Math.random()-.5);
+  document.getElementById('fm-order-opts').innerHTML=shuffled.map((f,i)=>`<button class="hg-opt" onclick="fmSelectOrder(${i},this)" data-idx="${i}" data-frac="${f.frac}">${fmFracHTMLInline(f.num,f.den)}</button>`).join('');
+  fmUpdateSlots();
+}
+
+function fmSelectOrder(i,btn) {
+  if(fmOrderSelected.includes(i)) { fmOrderSelected=fmOrderSelected.filter(x=>x!==i); btn.classList.remove('selected-order'); }
+  else { fmOrderSelected.push(i); btn.classList.add('selected-order'); }
+  fmUpdateSlots();
+  if(fmOrderSelected.length===3) {
+    const sorted=[...fmCurrent].sort((a,b)=>a.dec-b.dec);
+    const btns=document.querySelectorAll('#fm-order-opts .hg-opt');
+    const chosen=fmOrderSelected.map(i=>({frac:btns[i].dataset.frac,idx:i}));
+    const correct=sorted.every((f,pos)=>chosen[pos]&&chosen[pos].frac===f.frac);
+    if(correct){ fmScore++;fmStreak++;document.getElementById('fm-score').textContent=fmScore;document.getElementById('fm-streak').textContent=fmStreak;document.getElementById('fm-msg').textContent='✅ Correct order!';document.getElementById('fm-msg').style.color='var(--green)';btns.forEach(b=>b.classList.add('correct'));}
+    else{fmStreak=0;document.getElementById('fm-streak').textContent='0';document.getElementById('fm-msg').textContent='Not quite — the correct order is: '+sorted.map(f=>fmFracHTMLInline(f.num,f.den)).join(' → ');document.getElementById('fm-msg').style.color='var(--red)';}
+  }
+}
+
+function fmUpdateSlots() {
+  const btns=document.querySelectorAll('#fm-order-opts .hg-opt');
+  document.getElementById('fm-order-slots').innerHTML=fmOrderSelected.map((i,pos)=>`<div style="background:rgba(245,158,11,.15);border:2px solid #f59e0b;border-radius:10px;padding:8px 14px;font-size:1.1rem;font-weight:900;color:#f59e0b;">${pos+1}. ${btns[i]?fmFracHTMLInline(JSON.parse('{"num":'+btns[i].dataset.frac.split('/')[0]+',"den":'+btns[i].dataset.frac.split('/')[1]+'}').num,JSON.parse('{"num":'+btns[i].dataset.frac.split('/')[0]+',"den":'+btns[i].dataset.frac.split('/')[1]+'}').den):''}</div>`).join('');
+}
+
+function fmPick(val,btn) {
+  if(!fmCurrent||Array.isArray(fmCurrent))return;
+  document.querySelectorAll('#fm-opts .hg-opt').forEach(b=>b.onclick=null);
+  if(val===fmCurrent.frac){ btn.classList.add('correct'); fmScore++;fmStreak++;document.getElementById('fm-score').textContent=fmScore;document.getElementById('fm-streak').textContent=fmStreak;document.getElementById('fm-msg').textContent='✅ Correct!';document.getElementById('fm-msg').style.color='var(--green)';}
+  else{btn.classList.add('wrong');fmStreak=0;document.getElementById('fm-streak').textContent='0';document.getElementById('fm-msg').textContent='Not quite!';document.getElementById('fm-msg').style.color='var(--red)';document.querySelectorAll('#fm-opts .hg-opt').forEach(b=>{if(b.dataset.frac===fmCurrent.frac)b.classList.add('correct');});}
+}
+function fmReveal() { if(!fmCurrent||Array.isArray(fmCurrent))return; const r=document.getElementById('fm-reveal'); r.innerHTML='Answer: '+fmFracHTML(fmCurrent.num,fmCurrent.den)+' = '+(fmCurrent.dec===0.333?'0.33':fmCurrent.dec); r.style.display='block'; }
+function fmNext() { fmGen(); }
+
+function fmMakeBar(segs,filled) {
+  const col=filled/segs>=0.5?'#00b4d8':'#a855f7';
+  return `<div class="frac-bar">${Array.from({length:segs},(_,i)=>`<div class="frac-seg${i<filled?' filled':''}" style="${i<filled?'background:'+col+';border-color:'+col:''}"></div>`).join('')}</div>`;
+}
+function fmFracHTML(n,d){ return `<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.1;vertical-align:middle;font-size:1em"><span>${n}</span><span style="border-top:3px solid white;width:100%"></span><span>${d}</span></span>`; }
+function fmFracHTMLInline(n,d){ return n+'/'+d; }
+function fmDrawNumberLine(f) {
+  const svg=document.getElementById('fm-num-line'); svg.innerHTML='';
+  const w=svg.clientWidth||340; const y=24;
+  svg.innerHTML=`<line x1="20" y1="${y}" x2="${w-20}" y2="${y}" stroke="#2e4a6b" stroke-width="3"/>
+    <text x="20" y="${y+14}" fill="#7a9abf" font-size="11" font-family="Nunito" font-weight="800">0</text>
+    <text x="${w-24}" y="${y+14}" fill="#7a9abf" font-size="11" font-family="Nunito" font-weight="800">1</text>`;
+  const pos=20+(w-40)*f.dec;
+  svg.innerHTML+=`<circle cx="${pos}" cy="${y}" r="7" fill="#00b4d8"/>
+    <text x="${pos}" y="${y-12}" fill="#00b4d8" font-size="12" font-family="Nunito" font-weight="900" text-anchor="middle">${f.num}/${f.den}</text>`;
+}
+
+// ══════════════════════════════════════
+// 4) FRACTION OF A NUMBER
+// ══════════════════════════════════════
+const FN_SUPPORT = [
+  {frac:'½',num:1,den:2,of:10,ans:5},{frac:'½',num:1,den:2,of:8,ans:4},{frac:'¼',num:1,den:4,of:12,ans:3},
+  {frac:'¼',num:1,den:4,of:20,ans:5},{frac:'⅓',num:1,den:3,of:9,ans:3},{frac:'⅓',num:1,den:3,of:12,ans:4},
+  {frac:'¾',num:3,den:4,of:8,ans:6},{frac:'¾',num:3,den:4,of:12,ans:9},
+];
+const FN_CORE = [
+  {frac:'½',num:1,den:2,of:18,ans:9},{frac:'½',num:1,den:2,of:24,ans:12},{frac:'¼',num:1,den:4,of:16,ans:4},
+  {frac:'¼',num:1,den:4,of:24,ans:6},{frac:'¾',num:3,den:4,of:20,ans:15},{frac:'¾',num:3,den:4,of:24,ans:18},
+  {frac:'⅓',num:1,den:3,of:15,ans:5},{frac:'⅓',num:1,den:3,of:21,ans:7},{frac:'½',num:1,den:2,of:30,ans:15},
+  {frac:'¼',num:1,den:4,of:32,ans:8},
+];
+const FN_CHALLENGE = [
+  {frac:'½',num:1,den:2,of:66,ans:33},{frac:'¼',num:1,den:4,of:60,ans:15},{frac:'¾',num:3,den:4,of:60,ans:45},
+  {frac:'⅓',num:1,den:3,of:48,ans:16},{frac:'¾',num:3,den:4,of:80,ans:60},{frac:'½',num:1,den:2,of:90,ans:45},
+  {frac:'¼',num:1,den:4,of:96,ans:24},{frac:'⅓',num:1,den:3,of:72,ans:24},{frac:'¾',num:3,den:4,of:96,ans:72},
+];
+
+let fnMode='core', fnScore=0, fnStreak=0, fnCurrent=null, fnRevealedAnswer=false, fnRevealedExplain=false;
+
+function fnInit() { fnScore=0;fnStreak=0;document.getElementById('fn-score').textContent='0';document.getElementById('fn-streak').textContent='0';fnGen(); }
+function fnSetMode(m,btn) { fnMode=m;btn.closest('.mode-tabs').querySelectorAll('.mode-tab').forEach(b=>b.classList.remove('active-mode'));btn.classList.add('active-mode');fnGen(); }
+
+function fnGen() {
+  fnRevealedAnswer=false; fnRevealedExplain=false;
+  document.getElementById('fn-reveal').style.display='none';
+  document.getElementById('fn-explain').style.display='none';
+  document.getElementById('fn-msg').textContent='Work it out — then check!';
+  document.getElementById('fn-msg').style.color='var(--text)';
+  const pool = fnMode==='support'?FN_SUPPORT:fnMode==='challenge'?FN_CHALLENGE:FN_CORE;
+  fnCurrent = pool[Math.floor(Math.random()*pool.length)];
+  const {frac,num,den,of,ans} = fnCurrent;
+  document.getElementById('fn-q').textContent=`Find ${frac} of ${of}`;
+  // Hint
+  document.getElementById('fn-hint').textContent = fnMode==='support'?`Hint: divide ${of} into ${den} equal groups`:fnMode==='challenge'?'Think: divide first, then multiply':'Use your times table knowledge';
+  // Visual for support mode
+  const vis=document.getElementById('fn-visual'); vis.innerHTML='';
+  if(fnMode==='support') {
+    const groups=Array.from({length:den},(_,g)=>{
+      const dotsPerGroup=of/den;
+      const highlight=g<num;
+      const dots=Array.from({length:dotsPerGroup},()=>`<div class="group-dot" style="${highlight?'':'background:#2e4a6b;'}"></div>`).join('');
+      return `<div class="group-box" style="${highlight?'border-color:#52b788;':''}">${dots}</div>`;
+    }).join('');
+    vis.innerHTML=`<div class="groups-wrap">${groups}</div>`;
+  }
+  // Options
+  const wrong1=ans+(Math.random()<0.5?1:-1)*(Math.floor(Math.random()*3)+1);
+  const wrong2=Math.max(1,ans+(Math.random()<0.5?2:-2)*(Math.floor(Math.random()*2)+1));
+  const wrong3=Math.max(1,ans+Math.floor(Math.random()*4+3));
+  const opts=[ans,wrong1,wrong2].map(n=>Math.max(1,n));
+  const seen=new Set([ans]);
+  const finalOpts=[ans];
+  for(const o of [wrong1,wrong2,wrong3]){if(!seen.has(o)&&o>0){seen.add(o);finalOpts.push(o);}if(finalOpts.length===3)break;}
+  while(finalOpts.length<3){const n=ans+finalOpts.length+1;if(!seen.has(n)){seen.add(n);finalOpts.push(n);}}
+  finalOpts.sort(()=>Math.random()-.5);
+  document.getElementById('fn-opts').innerHTML=finalOpts.map(o=>`<button class="hg-opt" onclick="fnPick(${o},this)">${o}</button>`).join('');
+}
+
+function fnPick(val,btn) {
+  document.querySelectorAll('#fn-opts .hg-opt').forEach(b=>b.onclick=null);
+  if(val===fnCurrent.ans){btn.classList.add('correct');fnScore++;fnStreak++;document.getElementById('fn-score').textContent=fnScore;document.getElementById('fn-streak').textContent=fnStreak;document.getElementById('fn-msg').textContent='✅ Correct!';document.getElementById('fn-msg').style.color='var(--green)';}
+  else{btn.classList.add('wrong');fnStreak=0;document.getElementById('fn-streak').textContent='0';document.getElementById('fn-msg').textContent='Not quite — try the explain button!';document.getElementById('fn-msg').style.color='var(--red)';document.querySelectorAll('#fn-opts .hg-opt').forEach(b=>{if(parseInt(b.textContent)===fnCurrent.ans)b.classList.add('correct');});}
+}
+function fnReveal() { const r=document.getElementById('fn-reveal'); r.textContent=`Answer: ${fnCurrent.frac} of ${fnCurrent.of} = ${fnCurrent.ans}`; r.style.display='block'; }
+function fnExplain() {
+  const {num,den,of,ans}=fnCurrent; const step1=of/den;
+  const el=document.getElementById('fn-explain');
+  el.innerHTML=`<strong>Step 1:</strong> Divide ${of} by ${den} → ${of} ÷ ${den} = ${step1}<br>`+
+    (num>1?`<strong>Step 2:</strong> Multiply by ${num} → ${step1} × ${num} = ${ans}`:'Each group = '+ans);
+  el.style.display='block';
+}
+function fnNext() { fnGen(); }
+
+// ══════════════════════════════════════
+// 5) TIME TRAP
+// ══════════════════════════════════════
+const TT_QUESTIONS = {
+  support: [
+    {type:'read',h:3,m:0,q:"What time does this clock show?",opts:["3:00","4:00","3:30","2:00"],ans:"3:00",explain:"The short hand points to 3 — that means 3 o'clock."},
+    {type:'read',h:7,m:30,q:"What time does this clock show?",opts:["7:30","6:30","7:00","8:30"],ans:"7:30",explain:"Short hand between 7 and 8, long hand on 6 = half past 7."},
+    {type:'read',h:1,m:15,q:"What time does this clock show?",opts:["1:15","1:45","12:15","2:15"],ans:"1:15",explain:"Long hand on 3 = quarter past. Short hand just past 1 = quarter past 1."},
+    {type:'read',h:5,m:45,q:"What time does this clock show?",opts:["5:45","6:45","5:15","4:45"],ans:"5:45",explain:"Long hand on 9 = quarter to. Short hand nearly at 6 = quarter to 6."},
+    {type:'read',h:2,m:20,q:"What time does this clock show?",opts:["2:20","2:40","3:20","1:20"],ans:"2:20",explain:"Long hand on 4 = 20 past. Short hand just past 2 = 20 past 2."},
+    {type:'read',h:9,m:0,q:"What time does this clock show?",opts:["9:00","8:00","10:00","9:30"],ans:"9:00",explain:"Both hands — short on 9, long on 12 = 9 o'clock."},
+    {type:'read',h:11,m:30,q:"What time does this clock show?",opts:["11:30","10:30","12:30","11:00"],ans:"11:30",explain:"Short hand between 11 and 12, long hand on 6 = half past 11."},
+    {type:'duration',start:{h:2,m:0},end:{h:2,m:30},q:"A film starts at 2:00. It lasts 30 minutes. When does it end?",opts:["2:30","3:00","2:15","1:30"],ans:"2:30",explain:"2:00 + 30 minutes = 2:30. We stay within the same hour."},
+    {type:'duration',start:{h:3,m:15},end:{h:3,m:45},q:"Lunch starts at 3:15 and lasts 30 minutes. When does it end?",opts:["3:45","4:15","3:30","4:45"],ans:"3:45",explain:"3:15 + 30 minutes = 3:45. Both within the 3 o'clock hour."},
+    {type:'duration',start:{h:10,m:0},end:{h:10,m:20},q:"PE starts at 10:00 and lasts 20 minutes. When does it end?",opts:["10:20","10:30","11:00","9:40"],ans:"10:20",explain:"10:00 + 20 minutes = 10:20."},
+  ],
+  core: [
+    {type:'duration',start:{h:2,m:45},end:{h:3,m:15},q:"It is 2:45. Maths ends at 3:15. How long is that?",opts:["30 mins","45 mins","20 mins","15 mins"],ans:"30 mins",explain:"2:45 → 3:00 = 15 mins. 3:00 → 3:15 = 15 mins. Total = 30 mins."},
+    {type:'duration',start:{h:1,m:50},end:{h:2,m:20},q:"Swimming starts at 1:50 and ends at 2:20. How long is that?",opts:["30 mins","20 mins","40 mins","25 mins"],ans:"30 mins",explain:"1:50 → 2:00 = 10 mins. 2:00 → 2:20 = 20 mins. Total = 30 mins."},
+    {type:'duration',start:{h:9,m:35},end:{h:10,m:5},q:"Assembly is from 9:35 to 10:05. How long does it last?",opts:["30 mins","25 mins","35 mins","40 mins"],ans:"30 mins",explain:"9:35 → 10:00 = 25 mins. 10:00 → 10:05 = 5 mins. Total = 30 mins."},
+    {type:'duration',start:{h:11,m:40},end:{h:12,m:10},q:"Reading started at 11:40 and ended at 12:10. How long?",opts:["30 mins","40 mins","20 mins","25 mins"],ans:"30 mins",explain:"11:40 → 12:00 = 20 mins. 12:00 → 12:10 = 10 mins. Total = 30 mins."},
+    {type:'duration',start:{h:2,m:35},end:{h:3,m:15},q:"It is 2:35pm. School ends at 3:15pm. How long until home time?",opts:["40 mins","30 mins","45 mins","50 mins"],ans:"40 mins",explain:"2:35 → 3:00 = 25 mins. 3:00 → 3:15 = 15 mins. Total = 40 mins."},
+    {type:'duration',start:{h:10,m:20},end:{h:11,m:5},q:"Art started at 10:20 and finished at 11:05. How long?",opts:["45 mins","40 mins","35 mins","50 mins"],ans:"45 mins",explain:"10:20 → 11:00 = 40 mins. 11:00 → 11:05 = 5 mins. Total = 45 mins."},
+    {type:'read',h:3,m:25,q:"What time does this clock show?",opts:["3:25","3:35","2:25","4:25"],ans:"3:25",explain:"Long hand on 5 = 25 past. Short hand just past 3 = 25 past 3."},
+    {type:'read',h:8,m:55,q:"What time does this clock show?",opts:["8:55","9:55","8:05","9:05"],ans:"8:55",explain:"Long hand on 11 = 55 past (or 5 to). Short hand nearly at 9 = 8:55."},
+  ],
+  challenge: [
+    {type:'timetable',q:"The train leaves at 8:15. The journey takes 1 hour 20 minutes. What time does it arrive?",opts:["9:35","9:15","9:45","10:15"],ans:"9:35",explain:"8:15 + 1 hour = 9:15. 9:15 + 20 minutes = 9:35."},
+    {type:'timetable',q:"School starts at 9:00. First break is after 1 hour 45 minutes. When is break?",opts:["10:45","10:15","11:00","10:30"],ans:"10:45",explain:"9:00 + 1 hour = 10:00. 10:00 + 45 minutes = 10:45."},
+    {type:'timetable',q:"A film starts at 1:40pm and lasts 1 hour 35 minutes. When does it end?",opts:["3:15pm","3:05pm","2:55pm","3:25pm"],ans:"3:15pm",explain:"1:40 + 1 hour = 2:40. 2:40 + 35 minutes = 3:15pm."},
+    {type:'timetable',q:"Mia arrives at the park at 11:25. She leaves at 1:10. How long was she there?",opts:["1 hr 45 mins","1 hr 35 mins","2 hrs 10 mins","1 hr 55 mins"],ans:"1 hr 45 mins",explain:"11:25 → 12:00 = 35 mins. 12:00 → 1:00 = 60 mins. 1:00 → 1:10 = 10 mins. Total = 105 mins = 1 hr 45 mins."},
+    {type:'timetable',q:"Bus A leaves at 9:10. Bus B leaves 25 minutes later. When does Bus B leave?",opts:["9:35","9:25","9:45","10:10"],ans:"9:35",explain:"9:10 + 25 minutes = 9:35."},
+    {type:'timetable',q:"A lesson lasts 55 minutes and ends at 11:30. When did it start?",opts:["10:35","10:45","10:30","10:55"],ans:"10:35",explain:"11:30 - 55 minutes: 11:30 - 30 = 11:00, 11:00 - 25 = 10:35."},
+  ]
+};
+
+let ttMode='core', ttScore=0, ttStreak=0, ttCurrent=null, ttOrder=[], ttIdx=0;
+
+function ttInit() { ttScore=0;ttStreak=0;document.getElementById('tt-score').textContent='0';document.getElementById('tt-streak').textContent='0';ttGen(); }
+function ttSetMode(m,btn) { ttMode=m;btn.closest('.mode-tabs').querySelectorAll('.mode-tab').forEach(b=>b.classList.remove('active-mode'));btn.classList.add('active-mode');ttGen(); }
+
+function ttGen() {
+  document.getElementById('tt-reveal').style.display='none';
+  document.getElementById('tt-explain').style.display='none';
+  document.getElementById('tt-msg').textContent='Read the clock — what\'s the answer?';
+  document.getElementById('tt-msg').style.color='var(--text)';
+  const pool=TT_QUESTIONS[ttMode]||TT_QUESTIONS.core;
+  ttCurrent=pool[Math.floor(Math.random()*pool.length)];
+  // Draw clock if needed
+  const cw=document.getElementById('tt-clock-wrap'); cw.innerHTML='';
+  if(ttCurrent.type==='read'||ttCurrent.type==='duration') {
+    const h=ttCurrent.h||ttCurrent.start?.h||0;
+    const m=ttCurrent.m!==undefined?ttCurrent.m:(ttCurrent.start?.m||0);
+    cw.innerHTML=ttMakeClock(h,m)+`<div class="digital-clock">${ttDigital(h,m)}</div>`;
+  }
+  document.getElementById('tt-q').textContent=ttCurrent.q;
+  const opts=[...ttCurrent.opts].sort(()=>Math.random()-.5);
+  document.getElementById('tt-opts').innerHTML=opts.map(o=>`<button class="hg-opt" onclick="ttPick('${o}',this)" data-val="${o}">${o}</button>`).join('');
+}
+
+function ttMakeClock(h,m) {
+  const size=130; const cx=size/2,cy=size/2,r=size/2-4;
+  const hAngle=((h%12)+m/60)*30-90;
+  const mAngle=m*6-90;
+  const toRad=a=>a*Math.PI/180;
+  const hx=cx+Math.cos(toRad(hAngle))*(r*0.5), hy=cy+Math.sin(toRad(hAngle))*(r*0.5);
+  const mx=cx+Math.cos(toRad(mAngle))*(r*0.75), my=cy+Math.sin(toRad(mAngle))*(r*0.75);
+  // Tick marks
+  let ticks='';
+  for(let i=0;i<12;i++){const a=i*30;const ri=(i%3===0)?r-8:r-5;const ro=r-1;const x1=cx+Math.cos(toRad(a-90))*ri,y1=cy+Math.sin(toRad(a-90))*ri,x2=cx+Math.cos(toRad(a-90))*ro,y2=cy+Math.sin(toRad(a-90))*ro;ticks+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#2e4a6b" stroke-width="${i%3===0?3:1}"/>`;}
+  // Numbers
+  let nums='';
+  for(let i=1;i<=12;i++){const a=(i*30-90)*Math.PI/180;const nx=cx+Math.cos(a)*(r-18),ny=cy+Math.sin(a)*(r-18);nums+=`<text x="${nx}" y="${ny+4}" text-anchor="middle" fill="#7a9abf" font-size="10" font-family="Nunito" font-weight="800">${i}</text>`;}
+  return `<svg class="clock-svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#0d1b2a" stroke="#2e4a6b" stroke-width="3"/>
+    ${ticks}${nums}
+    <line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="white" stroke-width="5" stroke-linecap="round"/>
+    <line x1="${cx}" y1="${cy}" x2="${mx}" y2="${my}" stroke="#00b4d8" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="${cx}" cy="${cy}" r="4" fill="#00b4d8"/>
+  </svg>`;
+}
+function ttDigital(h,m) { return `${h}:${m.toString().padStart(2,'0')}`; }
+function ttPick(val,btn) {
+  document.querySelectorAll('#tt-opts .hg-opt').forEach(b=>b.onclick=null);
+  if(val===ttCurrent.ans){btn.classList.add('correct');ttScore++;ttStreak++;document.getElementById('tt-score').textContent=ttScore;document.getElementById('tt-streak').textContent=ttStreak;document.getElementById('tt-msg').textContent='✅ Correct!';document.getElementById('tt-msg').style.color='var(--green)';}
+  else{btn.classList.add('wrong');ttStreak=0;document.getElementById('tt-streak').textContent='0';document.getElementById('tt-msg').textContent='Not quite!';document.getElementById('tt-msg').style.color='var(--red)';document.querySelectorAll('#tt-opts .hg-opt').forEach(b=>{if(b.dataset.val===ttCurrent.ans)b.classList.add('correct');});}
+}
+function ttReveal() { const r=document.getElementById('tt-reveal'); r.textContent='Answer: '+ttCurrent.ans; r.style.display='block'; }
+function ttExplain() { const e=document.getElementById('tt-explain'); e.textContent=ttCurrent.explain; e.style.display='block'; }
+function ttNext() { ttGen(); }
+
+// ══════════════════════════════════════
+// 6) SPOT THE MISTAKE
+// ══════════════════════════════════════
+const SM_QUESTIONS = {
+  support: [
+    {q:"2 × 5 = 12",correct:false,fix:"2 × 5 = 10",explain:"2 × 5 = 10, not 12. Count in 2s five times."},
+    {q:"10 ÷ 2 = 5",correct:true,fix:"",explain:"Correct! 10 ÷ 2 = 5. Five groups of 2 make 10."},
+    {q:"3 × 4 = 14",correct:false,fix:"3 × 4 = 12",explain:"3 × 4 = 12. Three groups of four, or four groups of three."},
+    {q:"½ of 10 = 5",correct:true,fix:"",explain:"Correct! Half of 10 is 5. 10 ÷ 2 = 5."},
+    {q:"5 × 5 = 20",correct:false,fix:"5 × 5 = 25",explain:"5 × 5 = 25. The fifth number in the 5 times table."},
+    {q:"¼ of 8 = 2",correct:true,fix:"",explain:"Correct! 8 ÷ 4 = 2. Split 8 into 4 equal groups."},
+    {q:"½ of 12 = 24",correct:false,fix:"½ of 12 = 6",explain:"½ of 12 means 12 ÷ 2 = 6, not 24. Never multiply when finding a half."},
+    {q:"20 ÷ 4 = 5",correct:true,fix:"",explain:"Correct! 20 ÷ 4 = 5. Five groups of 4 make 20."},
+    {q:"¼ of 16 = 8",correct:false,fix:"¼ of 16 = 4",explain:"¼ of 16 = 16 ÷ 4 = 4, not 8. ½ of 16 would be 8."},
+    {q:"3 × 3 = 9",correct:true,fix:"",explain:"Correct! 3 × 3 = 9. This is a square number."},
+  ],
+  core: [
+    {q:"24 ÷ 4 = 8",correct:false,fix:"24 ÷ 4 = 6",explain:"24 ÷ 4 = 6. Check: 6 × 4 = 24. The answer 8 would mean 8 × 4 = 32."},
+    {q:"¾ of 20 = 15",correct:true,fix:"",explain:"Correct! ¼ of 20 = 5. ¾ = 5 × 3 = 15."},
+    {q:"6 × 7 = 48",correct:false,fix:"6 × 7 = 42",explain:"6 × 7 = 42. Check using the inverse: 42 ÷ 6 = 7. 6 × 8 = 48."},
+    {q:"36 ÷ 9 = 4",correct:true,fix:"",explain:"Correct! 36 ÷ 9 = 4. Check: 4 × 9 = 36."},
+    {q:"⅓ of 18 = 9",correct:false,fix:"⅓ of 18 = 6",explain:"⅓ of 18 = 18 ÷ 3 = 6. 9 would be ½ of 18."},
+    {q:"8 × 6 = 48",correct:true,fix:"",explain:"Correct! 8 × 6 = 48. Check: 48 ÷ 8 = 6."},
+    {q:"45 ÷ 5 = 8",correct:false,fix:"45 ÷ 5 = 9",explain:"45 ÷ 5 = 9. Count in 5s: 5,10,15,20,25,30,35,40,45 — that's 9 steps."},
+    {q:"¾ of 12 = 9",correct:true,fix:"",explain:"Correct! ¼ of 12 = 3. ¾ = 3 × 3 = 9."},
+    {q:"7 × 8 = 54",correct:false,fix:"7 × 8 = 56",explain:"7 × 8 = 56. A common error — 54 = 6 × 9."},
+    {q:"½ of 36 = 18",correct:true,fix:"",explain:"Correct! 36 ÷ 2 = 18."},
+    {q:"¼ of 24 = 8",correct:false,fix:"¼ of 24 = 6",explain:"¼ of 24 = 24 ÷ 4 = 6. The answer 8 would mean 24 ÷ 3."},
+    {q:"9 × 4 = 36",correct:true,fix:"",explain:"Correct! 9 × 4 = 36. Check: 36 ÷ 9 = 4."},
+  ],
+  challenge: [
+    {q:"¾ of 60 = 40",correct:false,fix:"¾ of 60 = 45",explain:"¼ of 60 = 15. ¾ = 15 × 3 = 45. The answer 40 = ⅔ of 60."},
+    {q:"56 ÷ 8 = 6",correct:false,fix:"56 ÷ 8 = 7",explain:"56 ÷ 8 = 7. Check: 7 × 8 = 56. A common confusion with 48 ÷ 8 = 6."},
+    {q:"⅓ of 48 = 16",correct:true,fix:"",explain:"Correct! 48 ÷ 3 = 16. Check: 16 × 3 = 48."},
+    {q:"¾ of 96 = 64",correct:false,fix:"¾ of 96 = 72",explain:"¼ of 96 = 24. ¾ = 24 × 3 = 72. The answer 64 = ⅔ of 96."},
+    {q:"63 ÷ 9 = 8",correct:false,fix:"63 ÷ 9 = 7",explain:"63 ÷ 9 = 7. Check: 7 × 9 = 63. 8 × 9 = 72."},
+    {q:"½ of 90 = 45",correct:true,fix:"",explain:"Correct! 90 ÷ 2 = 45. Check: 45 + 45 = 90."},
+    {q:"¼ of 72 = 18",correct:true,fix:"",explain:"Correct! 72 ÷ 4 = 18. Check: 18 × 4 = 72."},
+    {q:"9 × 8 = 72",correct:true,fix:"",explain:"Correct! 9 × 8 = 72. One of the most commonly confused times table facts."},
+    {q:"¾ of 80 = 60",correct:true,fix:"",explain:"Correct! ¼ of 80 = 20. ¾ = 20 × 3 = 60."},
+    {q:"6 × 9 = 54",correct:true,fix:"",explain:"Correct! 6 × 9 = 54. Check: 54 ÷ 9 = 6."},
+    {q:"⅓ of 72 = 28",correct:false,fix:"⅓ of 72 = 24",explain:"72 ÷ 3 = 24. The answer 28 would mean 72 ÷ about 2.57 — not a clean division."},
+    {q:"48 ÷ 6 = 9",correct:false,fix:"48 ÷ 6 = 8",explain:"48 ÷ 6 = 8. Check: 8 × 6 = 48. The answer 9 would mean 9 × 6 = 54."},
+  ]
+};
+
+let smMode='core', smScore2=0, smWrong=0, smIdx=0, smOrder=[], smCurrent=null;
+
+function smInit() {
+  smScore2=0;smWrong=0;document.getElementById('sm-score').textContent='0';document.getElementById('sm-wrong').textContent='0';
+  const pool=SM_QUESTIONS[smMode]||SM_QUESTIONS.core;
+  smOrder=[...Array(pool.length).keys()].sort(()=>Math.random()-.5);
+  smIdx=0; smLoad();
+}
+function smSetMode(m,btn) { smMode=m;btn.closest('.mode-tabs').querySelectorAll('.mode-tab').forEach(b=>b.classList.remove('active-mode'));btn.classList.add('active-mode');smInit(); }
+
+function smLoad() {
+  document.getElementById('sm-reveal').style.display='none';
+  document.getElementById('sm-explain').style.display='none';
+  document.getElementById('sm-msg').textContent='Is this calculation correct or wrong?';
+  document.getElementById('sm-msg').style.color='var(--text)';
+  // Reset option buttons
+  document.querySelectorAll('#sm-opts .hg-opt').forEach(b=>{b.classList.remove('correct','wrong');b.onclick=b.dataset.correct?()=>smPick(true,b):()=>smPick(false,b);});
+  const pool=SM_QUESTIONS[smMode]||SM_QUESTIONS.core;
+  smCurrent=pool[smOrder[smIdx%smOrder.length]];
+  smIdx++;
+  document.getElementById('sm-q').textContent=smCurrent.q;
+  document.getElementById('sm-counter').textContent=`${smIdx}/${pool.length}`;
+  // Re-wire onclick on the 2 fixed buttons
+  const btns=document.querySelectorAll('#sm-opts .hg-opt');
+  btns[0].onclick=()=>smPick(true,btns[0]);
+  btns[1].onclick=()=>smPick(false,btns[1]);
+}
+function smPick(isCorrect,btn) {
+  document.querySelectorAll('#sm-opts .hg-opt').forEach(b=>b.onclick=null);
+  if(isCorrect===smCurrent.correct){btn.classList.add('correct');smScore2++;document.getElementById('sm-score').textContent=smScore2;document.getElementById('sm-msg').textContent=smCurrent.correct?'✅ Yes — correct calculation!':'✅ Right — there IS a mistake!';document.getElementById('sm-msg').style.color='var(--green)';}
+  else{btn.classList.add('wrong');smWrong++;document.getElementById('sm-wrong').textContent=smWrong;document.getElementById('sm-msg').textContent=smCurrent.correct?'Not quite — this one IS correct!':'Not quite — there IS a mistake here!';document.getElementById('sm-msg').style.color='var(--red)';}
+}
+function smRevealAnswer() { const r=document.getElementById('sm-reveal'); r.textContent=smCurrent.correct?'✅ This is CORRECT.':'❌ WRONG. '+smCurrent.fix; r.style.display='block'; }
+function smRevealExplain() { const e=document.getElementById('sm-explain'); e.textContent=smCurrent.explain; e.style.display='block'; }
+function smNext() { smLoad(); }
+
+
+// ══════════════════════════════════════
+// SHARED UTIL
+// ══════════════════════════════════════
+function wFlashMsg(id,msg,warn){
+  const b=document.getElementById(id);b.textContent=msg;b.style.color=warn?'var(--red)':'var(--text)';
+  if(warn)setTimeout(()=>{b.style.color='var(--text)';},1300);
+}
+
+// ── INIT ──
+sShuffle();
+</script>
+</body>
+</html>
