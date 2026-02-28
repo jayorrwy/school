@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
 import { ChevronLeft, Home, RotateCcw, ChevronRight } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import confetti from "canvas-confetti";
 
 /* ─── COLOURS ─── */
 const C = {
@@ -1621,13 +1623,560 @@ function GuessTheFlagGame() {
 }
 
 /* ═══════════════════════════════════════════════════════════
+   TIMELINE: YEAR GUESSER
+═══════════════════════════════════════════════════════════ */
+
+type TLEvent = { id: string; year: number; title: string; desc: string; cat: string; cc: string };
+
+const TL_EVENTS: TLEvent[] = [
+  // 🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland
+  { id:"s01", year:843,  cat:"🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland", cc:"#a855f7", title:"Kingdom of Scotland Forms",           desc:"Scotland unites under one king for the very first time." },
+  { id:"s02", year:1314, cat:"🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland", cc:"#a855f7", title:"Battle of Bannockburn",               desc:"Robert the Bruce leads Scotland to a famous victory over a much larger English army." },
+  { id:"s03", year:1542, cat:"🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland", cc:"#a855f7", title:"Mary Queen of Scots is Born",         desc:"Mary becomes Queen of Scotland when she is just six days old." },
+  { id:"s04", year:1603, cat:"🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland", cc:"#a855f7", title:"Union of the Crowns",                 desc:"Scotland's King James VI also becomes James I of England." },
+  { id:"s05", year:1707, cat:"🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland", cc:"#a855f7", title:"Acts of Union — Great Britain Created", desc:"Scotland and England join together to create the Kingdom of Great Britain." },
+  { id:"s06", year:1745, cat:"🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland", cc:"#a855f7", title:"Bonnie Prince Charlie's Jacobite Rising", desc:"Prince Charles Edward Stuart leads an uprising to try to win back the throne." },
+  { id:"s07", year:1759, cat:"🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland", cc:"#a855f7", title:"Robert Burns is Born",                 desc:"Scotland's most famous poet, who wrote Auld Lang Syne, is born in Alloway." },
+  { id:"s08", year:1890, cat:"🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland", cc:"#a855f7", title:"The Forth Bridge Opens",               desc:"The iconic railway bridge over the Firth of Forth opens in Scotland." },
+  { id:"s09", year:1896, cat:"🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland", cc:"#a855f7", title:"Glasgow Subway Opens",                 desc:"The world's third oldest underground railway opens its doors in Glasgow." },
+  { id:"s10", year:1999, cat:"🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland", cc:"#a855f7", title:"Scottish Parliament Meets Again",       desc:"Scotland gets its own parliament back for the first time in nearly 300 years." },
+  { id:"s11", year:2014, cat:"🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland", cc:"#a855f7", title:"Commonwealth Games Come to Glasgow",   desc:"Athletes from 71 countries compete in Glasgow's spectacular summer games." },
+  { id:"s12", year:2021, cat:"🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland", cc:"#a855f7", title:"COP26 Climate Summit in Glasgow",      desc:"World leaders meet in Glasgow to discuss how to tackle climate change." },
+  // 🌍 World
+  { id:"w01", year:-776, cat:"🌍 World", cc:"#00b4d8", title:"First Olympic Games in Ancient Greece",   desc:"Athletes from across Greece race, wrestle and throw at the first ever Olympics." },
+  { id:"w02", year:122,  cat:"🌍 World", cc:"#00b4d8", title:"Hadrian's Wall Begins to Be Built",       desc:"The Romans build a huge stone wall across northern England." },
+  { id:"w03", year:1066, cat:"🌍 World", cc:"#00b4d8", title:"Battle of Hastings",                     desc:"William the Conqueror defeats King Harold and transforms England forever." },
+  { id:"w04", year:1215, cat:"🌍 World", cc:"#00b4d8", title:"Magna Carta is Agreed",                  desc:"For the first time, a document limits the king's power and gives people rights." },
+  { id:"w05", year:1492, cat:"🌍 World", cc:"#00b4d8", title:"Columbus Reaches the Americas",           desc:"Christopher Columbus sails west from Spain and arrives in the Caribbean." },
+  { id:"w06", year:1666, cat:"🌍 World", cc:"#00b4d8", title:"Great Fire of London",                   desc:"A fire starting in a bakery destroys most of the city of London." },
+  { id:"w07", year:1776, cat:"🌍 World", cc:"#00b4d8", title:"USA Declares Independence",               desc:"The American colonies declare they are free from British rule." },
+  { id:"w08", year:1815, cat:"🌍 World", cc:"#00b4d8", title:"Battle of Waterloo",                     desc:"Napoleon is defeated and the long European wars finally come to an end." },
+  { id:"w09", year:1837, cat:"🌍 World", cc:"#00b4d8", title:"Queen Victoria Becomes Queen",            desc:"18-year-old Victoria is crowned Queen of Britain and rules for over 63 years." },
+  { id:"w10", year:1840, cat:"🌍 World", cc:"#00b4d8", title:"The Penny Black — World's First Stamp",  desc:"Britain creates the world's first ever sticky postage stamp." },
+  { id:"w11", year:1912, cat:"🌍 World", cc:"#00b4d8", title:"The Titanic Sinks",                      desc:"The huge ocean liner hits an iceberg and sinks on its very first voyage." },
+  { id:"w12", year:1939, cat:"🌍 World", cc:"#00b4d8", title:"World War II Begins",                    desc:"Germany invades Poland and the world's biggest ever war begins." },
+  { id:"w13", year:1945, cat:"🌍 World", cc:"#00b4d8", title:"World War II Ends",                      desc:"After six years of fighting, peace is declared across the world." },
+  { id:"w14", year:1948, cat:"🌍 World", cc:"#00b4d8", title:"The NHS is Created in the UK",           desc:"Free healthcare for everyone in Britain begins — the NHS is born." },
+  { id:"w15", year:1953, cat:"🌍 World", cc:"#00b4d8", title:"Queen Elizabeth II is Crowned",          desc:"A young queen is crowned in a grand ceremony at Westminster Abbey." },
+  { id:"w16", year:2020, cat:"🌍 World", cc:"#00b4d8", title:"COVID-19 Lockdown Begins in the UK",    desc:"People across Britain are asked to stay at home to stop a spreading virus." },
+  { id:"w17", year:2022, cat:"🌍 World", cc:"#00b4d8", title:"Queen Elizabeth II Passes Away",         desc:"Britain's longest-reigning monarch dies at age 96 at Balmoral Castle in Scotland." },
+  // 🔬 Science
+  { id:"sc01", year:1687, cat:"🔬 Science", cc:"#06b6d4", title:"Newton Publishes His Laws of Gravity",    desc:"Isaac Newton explains how gravity and forces work — changing science forever." },
+  { id:"sc02", year:1817, cat:"🔬 Science", cc:"#06b6d4", title:"The First Bicycle is Invented",           desc:"A wooden 'running machine' with no pedals is invented — you push with your feet!" },
+  { id:"sc03", year:1825, cat:"🔬 Science", cc:"#06b6d4", title:"First Public Steam Railway Opens",         desc:"The Stockton and Darlington Railway opens and travel by train begins." },
+  { id:"sc04", year:1863, cat:"🔬 Science", cc:"#06b6d4", title:"London Underground Opens",                desc:"The world's first underground railway opens beneath the streets of London." },
+  { id:"sc05", year:1876, cat:"🔬 Science", cc:"#06b6d4", title:"Alexander Graham Bell Patents the Telephone", desc:"The Scottish-born inventor makes the very first ever telephone call." },
+  { id:"sc06", year:1879, cat:"🔬 Science", cc:"#06b6d4", title:"Electric Light Bulb is Demonstrated",     desc:"Thomas Edison shows that electricity can power a light bulb." },
+  { id:"sc07", year:1903, cat:"🔬 Science", cc:"#06b6d4", title:"Wright Brothers' First Powered Flight",   desc:"The brothers fly for 12 seconds in a home-built plane — the world's first!" },
+  { id:"sc08", year:1926, cat:"🔬 Science", cc:"#06b6d4", title:"Television is Demonstrated for the First Time", desc:"Scottish inventor John Logie Baird shows moving pictures on a screen." },
+  { id:"sc09", year:1928, cat:"🔬 Science", cc:"#06b6d4", title:"Penicillin is Discovered",                desc:"Scottish scientist Alexander Fleming accidentally finds the world's first antibiotic." },
+  { id:"sc10", year:1957, cat:"🔬 Science", cc:"#06b6d4", title:"Sputnik 1 — First Ever Satellite",         desc:"The Soviet Union launches the first man-made object to orbit the Earth." },
+  { id:"sc11", year:1961, cat:"🔬 Science", cc:"#06b6d4", title:"First Human in Space (Yuri Gagarin)",     desc:"Soviet cosmonaut Yuri Gagarin orbits the Earth — the first person ever in space." },
+  { id:"sc12", year:1969, cat:"🔬 Science", cc:"#06b6d4", title:"Apollo 11 — First Moon Landing",          desc:"Neil Armstrong and Buzz Aldrin walk on the Moon on 20 July 1969." },
+  { id:"sc13", year:1989, cat:"🔬 Science", cc:"#06b6d4", title:"World Wide Web is Invented",              desc:"Tim Berners-Lee proposes a system for sharing information online — the web begins." },
+  { id:"sc14", year:1990, cat:"🔬 Science", cc:"#06b6d4", title:"Hubble Space Telescope Launches",         desc:"A giant telescope in space begins sending stunning pictures of far-away galaxies." },
+  { id:"sc15", year:2012, cat:"🔬 Science", cc:"#06b6d4", title:"Curiosity Rover Lands on Mars",           desc:"A car-sized robot lands on Mars and begins exploring the red planet." },
+  { id:"sc16", year:2019, cat:"🔬 Science", cc:"#06b6d4", title:"First-Ever Photo of a Black Hole",        desc:"Scientists capture the first real image of a black hole, millions of light years away." },
+  { id:"sc17", year:2022, cat:"🔬 Science", cc:"#06b6d4", title:"James Webb Telescope First Images",        desc:"The most powerful space telescope ever shows incredible pictures of the early universe." },
+  // ⚽ Sport
+  { id:"sp01", year:1872, cat:"⚽ Sport", cc:"#22c55e", title:"First International Football Match",   desc:"Scotland play England in the world's very first international football game." },
+  { id:"sp02", year:1888, cat:"⚽ Sport", cc:"#22c55e", title:"Celtic FC is Founded",                 desc:"Celtic Football Club is formed in Glasgow to help the poor Irish community." },
+  { id:"sp03", year:1896, cat:"⚽ Sport", cc:"#22c55e", title:"Modern Olympic Games Begin",            desc:"The first modern Olympics is held in Athens, Greece with 14 countries taking part." },
+  { id:"sp04", year:1930, cat:"⚽ Sport", cc:"#22c55e", title:"First FIFA World Cup",                 desc:"Uruguay wins the very first football World Cup, held in South America." },
+  { id:"sp05", year:1966, cat:"⚽ Sport", cc:"#22c55e", title:"England Wins the FIFA World Cup",      desc:"England beat West Germany 4-2 at Wembley — the only time England have won!" },
+  { id:"sp06", year:1992, cat:"⚽ Sport", cc:"#22c55e", title:"The Premier League Begins",            desc:"England's top football division is relaunched as the Premier League." },
+  { id:"sp07", year:2012, cat:"⚽ Sport", cc:"#22c55e", title:"London Hosts the Olympic Games",       desc:"The UK hosts a spectacular summer Olympics, with Mo Farah winning gold on the track." },
+  { id:"sp08", year:2024, cat:"⚽ Sport", cc:"#22c55e", title:"Paris Hosts the Olympic Games",        desc:"France hosts the summer Olympics with the opening ceremony on the River Seine." },
+  // 📚 Stories
+  { id:"b01", year:1865, cat:"📚 Stories", cc:"#f77f00", title:"Alice's Adventures in Wonderland",    desc:"Lewis Carroll's magical story of Alice falling down a rabbit hole is published." },
+  { id:"b02", year:1883, cat:"📚 Stories", cc:"#f77f00", title:"Treasure Island is Published",        desc:"Robert Louis Stevenson's exciting pirate adventure story is published." },
+  { id:"b03", year:1902, cat:"📚 Stories", cc:"#f77f00", title:"The Tale of Peter Rabbit",            desc:"Beatrix Potter's little rabbit squeezes under Mr McGregor's fence for the first time." },
+  { id:"b04", year:1926, cat:"📚 Stories", cc:"#f77f00", title:"Winnie-the-Pooh is Published",        desc:"A. A. Milne's honey-loving bear and friends in the Hundred Acre Wood appear." },
+  { id:"b05", year:1937, cat:"📚 Stories", cc:"#f77f00", title:"The Hobbit is Published",             desc:"J. R. R. Tolkien's adventure of Bilbo Baggins and a dragon's treasure." },
+  { id:"b06", year:1943, cat:"📚 Stories", cc:"#f77f00", title:"The Little Prince is Published",      desc:"Antoine de Saint-Exupéry's story of a boy who lives on a tiny planet." },
+  { id:"b07", year:1950, cat:"📚 Stories", cc:"#f77f00", title:"The Lion, the Witch and the Wardrobe", desc:"C. S. Lewis sends four children through a wardrobe into the magical land of Narnia." },
+  { id:"b08", year:1964, cat:"📚 Stories", cc:"#f77f00", title:"Charlie and the Chocolate Factory",   desc:"Roald Dahl's golden-ticket adventure inside Willy Wonka's amazing factory." },
+  { id:"b09", year:1969, cat:"📚 Stories", cc:"#f77f00", title:"The Very Hungry Caterpillar",         desc:"Eric Carle's colourful caterpillar munches through a week of food before becoming a butterfly." },
+  { id:"b10", year:1982, cat:"📚 Stories", cc:"#f77f00", title:"The BFG is Published",               desc:"Roald Dahl's Big Friendly Giant takes Sophie to Dream Country." },
+  { id:"b11", year:1988, cat:"📚 Stories", cc:"#f77f00", title:"Matilda is Published",               desc:"Roald Dahl writes about a brilliant girl who discovers she has magical powers." },
+  { id:"b12", year:1997, cat:"📚 Stories", cc:"#f77f00", title:"Harry Potter and the Philosopher's Stone", desc:"J. K. Rowling's boy wizard arrives at Hogwarts School of Witchcraft and Wizardry." },
+  { id:"b13", year:1999, cat:"📚 Stories", cc:"#f77f00", title:"The Gruffalo is Published",           desc:"Julia Donaldson's mouse tricks the forest animals with a made-up monster — that turns out to be real!" },
+  // 🎮 Tech & Culture
+  { id:"t01", year:1928, cat:"🎮 Culture", cc:"#ec4899", title:"Mickey Mouse Appears in Steamboat Willie", desc:"Walt Disney's famous cartoon mouse makes his very first appearance on screen." },
+  { id:"t02", year:1955, cat:"🎮 Culture", cc:"#ec4899", title:"Disneyland Opens in California",          desc:"Walt Disney opens his famous magical theme park in California, USA." },
+  { id:"t03", year:1958, cat:"🎮 Culture", cc:"#ec4899", title:"The Modern LEGO Brick is Patented",       desc:"The famous plastic bricks that click together are officially registered as an invention." },
+  { id:"t04", year:1959, cat:"🎮 Culture", cc:"#ec4899", title:"The Barbie Doll is Launched",             desc:"Mattel introduces Barbie at the American International Toy Fair in New York." },
+  { id:"t05", year:1963, cat:"🎮 Culture", cc:"#ec4899", title:"Doctor Who First Airs on TV",             desc:"The BBC's time-travelling alien in a blue police box makes his exciting TV debut." },
+  { id:"t06", year:1977, cat:"🎮 Culture", cc:"#ec4899", title:"The First Star Wars Film is Released",    desc:"George Lucas creates an epic space adventure with Jedi knights and a dark villain." },
+  { id:"t07", year:1985, cat:"🎮 Culture", cc:"#ec4899", title:"Super Mario Bros. is Released",           desc:"Nintendo's famous plumber hops and runs through the Mushroom Kingdom." },
+  { id:"t08", year:1989, cat:"🎮 Culture", cc:"#ec4899", title:"Nintendo Game Boy is Released",           desc:"Children everywhere can now play video games on the move for the first time." },
+  { id:"t09", year:1989, cat:"🎮 Culture", cc:"#ec4899", title:"The Simpsons First Airs on TV",           desc:"Homer, Marge, Bart, Lisa and Maggie appear on television for the very first time." },
+  { id:"t10", year:1995, cat:"🎮 Culture", cc:"#ec4899", title:"Toy Story is Released",                   desc:"The world's first fully computer-animated film brings Woody and Buzz Lightyear to life." },
+  { id:"t11", year:1996, cat:"🎮 Culture", cc:"#ec4899", title:"First Pokémon Games Released",            desc:"Pokémon Red and Blue launch in Japan — 'Gotta catch 'em all!' begins." },
+  { id:"t12", year:2001, cat:"🎮 Culture", cc:"#ec4899", title:"First Harry Potter Film Released",        desc:"Harry Potter and the Philosopher's Stone comes to cinemas around the world." },
+  { id:"t13", year:2004, cat:"🎮 Culture", cc:"#ec4899", title:"Facebook is Founded",                    desc:"Mark Zuckerberg launches a social network from his university room in America." },
+  { id:"t14", year:2005, cat:"🎮 Culture", cc:"#ec4899", title:"YouTube Launches",                       desc:"A website where anyone can upload and watch videos goes live for the first time." },
+  { id:"t15", year:2007, cat:"🎮 Culture", cc:"#ec4899", title:"The First iPhone is Released",           desc:"Apple's Steve Jobs unveils a phone with a touchscreen and no buttons — a revolution!" },
+  { id:"t16", year:2011, cat:"🎮 Culture", cc:"#ec4899", title:"Minecraft is Officially Released",       desc:"The blocky, world-building game that lets you build anything becomes a worldwide hit." },
+  { id:"t17", year:2013, cat:"🎮 Culture", cc:"#ec4899", title:"Frozen is Released",                     desc:"Elsa and Anna star in Disney's magical ice-princess adventure — 'Let It Go!'" },
+  { id:"t18", year:2017, cat:"🎮 Culture", cc:"#ec4899", title:"Nintendo Switch is Released",            desc:"Nintendo's new console lets you play at home or take it anywhere with you." },
+];
+
+// ── helpers ──────────────────────────────────────────────
+function tlTolerance(year: number): number {
+  const age = 2026 - year;
+  return Math.min(Math.max(2 + Math.floor(age / 25), 2), 100);
+}
+function tlPoints(guess: number, actual: number): number {
+  const err = Math.abs(guess - actual);
+  if (err === 0) return 100;
+  return Math.max(0, Math.round(100 * (1 - err / tlTolerance(actual))));
+}
+function tlLcg<T>(arr: T[], seed: number): T[] {
+  const a = arr.slice();
+  let s = seed >>> 0;
+  for (let i = a.length - 1; i > 0; i--) {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    const j = s % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function tlDateSeed(): number {
+  const d = new Date();
+  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+}
+function tlTodayStr(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+}
+function tlDailyEvents(): TLEvent[] { return tlLcg([...TL_EVENTS], tlDateSeed()).slice(0, 6); }
+function tlPracticeEvents(): TLEvent[] { return tlLcg([...TL_EVENTS], Math.floor(Math.random() * 1e7)).slice(0, 6); }
+function tlYearStr(y: number): string { return y < 0 ? `${Math.abs(y)} BC` : String(y); }
+function tlHeat(pts: number): string { return pts >= 80 ? "#22c55e" : pts >= 40 ? "#f59e0b" : "#ef4444"; }
+function tlEmoji(pts: number): string { return pts >= 80 ? "🟩" : pts >= 40 ? "🟨" : "🟥"; }
+function tlDateLabel(): string {
+  return new Date().toLocaleDateString("en-GB", { day:"numeric", month:"short" });
+}
+const TL_MIN = -900, TL_MAX = 2025, TL_MID = 1100;
+
+// ── daily save/load ───────────────────────────────────────
+const TL_KEY = "timeline_daily_v2";
+type TLSave = { date: string; ids: string[]; guesses: number[]; scores: number[]; round: number; complete: boolean };
+
+function tlLoad(): TLSave | null {
+  try { const r = localStorage.getItem(TL_KEY); if (!r) return null; const s = JSON.parse(r); return s.date === tlTodayStr() ? s : null; } catch { return null; }
+}
+function tlSave(s: TLSave) { localStorage.setItem(TL_KEY, JSON.stringify(s)); }
+
+// ── slider CSS injected once ──────────────────────────────
+const TL_SLIDER_CSS = `
+.tl-slider{width:100%;height:10px;border-radius:999px;cursor:pointer;accent-color:#3b82f6;background:linear-gradient(90deg,#3b82f6 var(--pct),#2e4a6b var(--pct));appearance:none;-webkit-appearance:none;outline:none}
+.tl-slider::-webkit-slider-thumb{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#93c5fd,#2563eb);box-shadow:0 0 0 4px rgba(59,130,246,.3),0 4px 12px rgba(0,0,0,.5);-webkit-appearance:none;cursor:grab;transition:transform .1s,box-shadow .1s}
+.tl-slider::-webkit-slider-thumb:active{transform:scale(1.15);cursor:grabbing;box-shadow:0 0 0 6px rgba(59,130,246,.4),0 4px 16px rgba(0,0,0,.6)}
+.tl-slider::-moz-range-thumb{width:26px;height:26px;border:none;border-radius:50%;background:radial-gradient(circle at 40% 35%,#93c5fd,#2563eb);box-shadow:0 0 0 4px rgba(59,130,246,.3);cursor:grab}
+input[data-testid="input-timeline-year"]::-webkit-outer-spin-button,
+input[data-testid="input-timeline-year"]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[data-testid="input-timeline-year"]{-moz-appearance:textfield}
+`;
+
+// ── component ─────────────────────────────────────────────
+function TimelineYearGame() {
+  const [screen, setScreen] = useState<"start"|"round"|"feedback"|"results">("start");
+  const [events, setEvents]   = useState<TLEvent[]>([]);
+  const [roundIdx, setRoundIdx] = useState(0);
+  const [guesses, setGuesses]   = useState<number[]>([]);
+  const [scores, setScores]     = useState<number[]>([]);
+  const [slider, setSlider]     = useState(TL_MID);
+  const [isPractice, setIsPractice] = useState(false);
+  const [cardKey, setCardKey]   = useState(0);
+  const [copied, setCopied]     = useState(false);
+  const [pts, setPts]           = useState(0);
+  const [savedComplete, setSavedComplete] = useState<TLSave | null>(null);
+
+  useEffect(() => {
+    const s = tlLoad();
+    if (s?.complete) setSavedComplete(s);
+    // inject slider CSS once
+    if (!document.getElementById("tl-slider-css")) {
+      const el = document.createElement("style");
+      el.id = "tl-slider-css";
+      el.textContent = TL_SLIDER_CSS;
+      document.head.appendChild(el);
+    }
+  }, []);
+
+  function startDaily() {
+    const saved = tlLoad();
+    if (saved?.complete) {
+      const evts = TL_EVENTS.filter(e => saved.ids.includes(e.id));
+      setEvents(evts);
+      setGuesses(saved.guesses);
+      setScores(saved.scores);
+      setRoundIdx(6);
+      setIsPractice(false);
+      setScreen("results");
+      return;
+    }
+    if (saved && !saved.complete) {
+      const evts = TL_EVENTS.filter(e => saved.ids.includes(e.id));
+      setEvents(evts);
+      setGuesses(saved.guesses);
+      setScores(saved.scores);
+      setRoundIdx(saved.round);
+      setSlider(TL_MID);
+      setIsPractice(false);
+      setScreen("round");
+      return;
+    }
+    const evts = tlDailyEvents();
+    setEvents(evts);
+    setGuesses([]);
+    setScores([]);
+    setRoundIdx(0);
+    setSlider(TL_MID);
+    setIsPractice(false);
+    setScreen("round");
+  }
+
+  function startPractice() {
+    const evts = tlPracticeEvents();
+    setEvents(evts);
+    setGuesses([]);
+    setScores([]);
+    setRoundIdx(0);
+    setSlider(TL_MID);
+    setIsPractice(true);
+    setScreen("round");
+  }
+
+  function submit() {
+    if (!events[roundIdx]) return;
+    const actual = events[roundIdx].year;
+    const p = tlPoints(slider, actual);
+    const ng = [...guesses, slider];
+    const ns = [...scores, p];
+    setPts(p);
+    setGuesses(ng);
+    setScores(ns);
+    if (!isPractice) {
+      const complete = ng.length >= 6;
+      tlSave({ date: tlTodayStr(), ids: events.map(e=>e.id), guesses: ng, scores: ns, round: ng.length, complete });
+    }
+    if (p === 100) confetti({ particleCount: 180, spread: 90, origin: { y: 0.55 }, colors: ["#f4d35e","#22c55e","#3b82f6","#ec4899","#a855f7"] });
+    setScreen("feedback");
+  }
+
+  function next() {
+    const ni = roundIdx + 1;
+    setRoundIdx(ni);
+    setSlider(TL_MID);
+    setCardKey(k => k + 1);
+    setScreen(ni >= 6 ? "results" : "round");
+  }
+
+  function copyShare() {
+    const total = scores.reduce((a,b)=>a+b,0);
+    const row = scores.map(tlEmoji).join("");
+    const text = `📅 TIMELINE ${tlDateLabel()} — ${total}/600\n${row}\nPlay at Ashpark P4!`;
+    navigator.clipboard.writeText(text).then(() => { setCopied(true); setTimeout(()=>setCopied(false), 2000); });
+  }
+
+  const ev     = events[roundIdx];
+  const lastEv = guesses.length > 0 ? (events[guesses.length - 1] ?? null) : null;
+  const total  = scores.reduce((a,b)=>a+b,0);
+  const pct    = ((slider - TL_MIN) / (TL_MAX - TL_MIN) * 100).toFixed(1);
+
+  const wrap: React.CSSProperties = {
+    width:"100%", maxWidth:680, margin:"0 auto", display:"flex", flexDirection:"column", gap:14,
+    padding:"0 4px", fontFamily:"Nunito,sans-serif",
+  };
+  const card: React.CSSProperties = {
+    background:C.surface, border:`1px solid ${C.border}`, borderRadius:20,
+    padding:"18px 22px", boxShadow:"0 8px 32px rgba(0,0,0,.35)",
+  };
+  const btn = (bg: string, big?: boolean): React.CSSProperties => ({
+    background:bg, border:"none", borderRadius:14, padding: big ? "14px 32px" : "10px 22px",
+    fontFamily:FONT, fontSize: big ? "1.3rem" : "1.1rem", color:"#fff",
+    cursor:"pointer", transition:"filter .15s, transform .1s", display:"inline-block",
+  });
+
+  // ── Start Screen ─────────────────────────────────────────
+  if (screen === "start") return (
+    <div style={wrap}>
+      <motion.div initial={{opacity:0,y:-20}} animate={{opacity:1,y:0}} transition={{duration:.5}} style={{ textAlign:"center", paddingTop:8 }}>
+        <div style={{ fontSize:"3.5rem", lineHeight:1 }}>📅</div>
+        <h2 style={{ fontFamily:FONT, fontSize:"2.2rem", color:C.yellow, margin:"6px 0 2px" }}>Timeline</h2>
+        <p style={{ color:C.muted, fontSize:"1rem", margin:0 }}>Guess the year — how close can you get?</p>
+      </motion.div>
+
+      {savedComplete && (
+        <motion.div initial={{opacity:0,scale:.9}} animate={{opacity:1,scale:1}} transition={{delay:.2}} style={{ ...card, textAlign:"center", background:"rgba(34,197,94,.1)", borderColor:"#22c55e" }}>
+          <div style={{ fontSize:"1.1rem", color:"#86efac", fontWeight:800 }}>✅ Today's game complete!</div>
+          <div style={{ fontSize:"1.6rem", fontFamily:FONT, color:C.yellow, margin:"4px 0" }}>
+            {savedComplete.scores.reduce((a,b)=>a+b,0)}/600
+          </div>
+          <div style={{ fontSize:"1.6rem", letterSpacing:4 }}>{savedComplete.scores.map(tlEmoji).join("")}</div>
+          <button style={{ ...btn("#22c55e"), marginTop:10 }} onClick={() => { startDaily(); }}>See Results →</button>
+        </motion.div>
+      )}
+
+      <motion.div initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{delay:.25}} style={{ ...card }}>
+        <div style={{ fontFamily:FONT, fontSize:"1rem", color:C.muted, marginBottom:8 }}>How to play</div>
+        <div style={{ display:"flex", flexDirection:"column", gap:6, fontSize:".95rem", color:C.text }}>
+          {["📖 You'll see 6 historical events, one at a time.",
+            "🎚️ Drag the slider to your best guess for the year.",
+            "✅ Score up to 100 points per event — older events are more forgiving!",
+            "📊 See your total score and share it at the end."].map((t,i) => (
+            <div key={i} style={{ display:"flex", gap:8, alignItems:"flex-start" }}>
+              <span>{t}</span>
+            </div>
+          ))}
+        </div>
+      </motion.div>
+
+      <motion.div initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{delay:.35}} style={{ display:"flex", gap:12, justifyContent:"center" }}>
+        <button data-testid="btn-timeline-daily" style={{ ...btn("#3b82f6", true), boxShadow:"0 4px 16px rgba(59,130,246,.4)" }}
+          onMouseEnter={e=>(e.currentTarget as HTMLElement).style.filter="brightness(1.15)"}
+          onMouseLeave={e=>(e.currentTarget as HTMLElement).style.filter=""}
+          onClick={startDaily}>📅 Today's Game</button>
+        <button data-testid="btn-timeline-practice" style={{ ...btn(C.surface, true), border:`1px solid ${C.border}` }}
+          onMouseEnter={e=>(e.currentTarget as HTMLElement).style.filter="brightness(1.2)"}
+          onMouseLeave={e=>(e.currentTarget as HTMLElement).style.filter=""}
+          onClick={startPractice}>🔀 Practice</button>
+      </motion.div>
+    </div>
+  );
+
+  // ── Round Screen ─────────────────────────────────────────
+  if (screen === "round" && ev) return (
+    <div style={wrap}>
+      {/* Progress dots */}
+      <div style={{ display:"flex", justifyContent:"center", gap:8, paddingTop:4 }}>
+        {Array.from({length:6}).map((_,i) => {
+          const done = i < guesses.length;
+          const active = i === roundIdx;
+          return (
+            <motion.div key={i}
+              animate={active ? { scale:[1,1.25,1] } : {}}
+              transition={active ? { duration:1.2, repeat:Infinity } : {}}
+              style={{ width:active?14:10, height:active?14:10, borderRadius:"50%",
+                background: done ? tlHeat(scores[i]) : active ? "#3b82f6" : C.border,
+                boxShadow: active ? "0 0 10px #3b82f6" : "none",
+                transition:"all .3s" }}
+            />
+          );
+        })}
+      </div>
+
+      {/* Event card */}
+      <AnimatePresence mode="wait">
+        <motion.div key={cardKey}
+          initial={{ x: 60, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          exit={{ x: -60, opacity: 0 }}
+          transition={{ type:"spring", stiffness:300, damping:28 }}
+          style={{ ...card }}>
+          <div style={{ display:"flex", alignItems:"center", gap:10, marginBottom:10 }}>
+            <span style={{ background: ev.cc+"22", color: ev.cc, border:`1px solid ${ev.cc}66`,
+              borderRadius:999, padding:"4px 12px", fontSize:".85rem", fontWeight:800, whiteSpace:"nowrap" }}>
+              {ev.cat}
+            </span>
+            <span style={{ color:C.muted, fontSize:".85rem" }}>Event {roundIdx+1} of 6</span>
+          </div>
+          <h3 style={{ fontFamily:FONT, fontSize:"1.5rem", color:"#fff", margin:"0 0 8px", lineHeight:1.25 }}>{ev.title}</h3>
+          <p style={{ color:C.muted, fontSize:".95rem", margin:0, lineHeight:1.5 }}>{ev.desc}</p>
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Slider area */}
+      <motion.div initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} transition={{delay:.2}} style={{ ...card, paddingBottom:20 }}>
+        {/* Type-in year input */}
+        <div style={{ textAlign:"center", marginBottom:14 }}>
+          <div style={{ color:C.muted, fontSize:".8rem", marginBottom:6, fontWeight:700, letterSpacing:1 }}>TYPE THE YEAR</div>
+          <div style={{ display:"inline-flex", alignItems:"center", gap:8, background:"rgba(0,0,0,.3)", border:`2px solid ${C.border}`, borderRadius:16, padding:"6px 16px", transition:"border-color .2s" }}
+            onFocusCapture={e => (e.currentTarget as HTMLElement).style.borderColor="#3b82f6"}
+            onBlurCapture={e => (e.currentTarget as HTMLElement).style.borderColor=C.border}>
+            <input
+              data-testid="input-timeline-year"
+              type="number"
+              min={TL_MIN} max={TL_MAX}
+              value={slider}
+              onChange={e => {
+                const v = parseInt(e.target.value, 10);
+                if (!isNaN(v)) setSlider(Math.min(TL_MAX, Math.max(TL_MIN, v)));
+              }}
+              onFocus={e => e.target.select()}
+              style={{ fontFamily:FONT, fontSize:"2.4rem", color:"#f4d35e", background:"transparent",
+                border:"none", outline:"none", width:140, textAlign:"center",
+                MozAppearance:"textfield" } as React.CSSProperties}
+            />
+            <span style={{ fontFamily:FONT, fontSize:"1rem", color:C.muted, minWidth:28 }}>
+              {slider < 0 ? "BC" : "AD"}
+            </span>
+          </div>
+          <div style={{ color:C.muted, fontSize:".75rem", marginTop:4 }}>
+            Use negative numbers for BC (e.g. −776)
+          </div>
+        </div>
+        {/* Slider */}
+        <div style={{ color:C.muted, fontSize:".78rem", textAlign:"center", marginBottom:6, fontWeight:700, letterSpacing:1 }}>OR DRAG THE SLIDER</div>
+        <input type="range" className="tl-slider"
+          min={TL_MIN} max={TL_MAX} value={slider}
+          style={{ "--pct": `${pct}%` } as React.CSSProperties}
+          onChange={e => setSlider(Number(e.target.value))}
+        />
+        <div style={{ display:"flex", justifyContent:"space-between", marginTop:6, color:C.muted, fontSize:".78rem" }}>
+          <span>900 BC</span><span>500 AD</span><span>1000 AD</span><span>1500 AD</span><span>2025 AD</span>
+        </div>
+      </motion.div>
+
+      <motion.div initial={{opacity:0}} animate={{opacity:1}} transition={{delay:.3}} style={{ textAlign:"center" }}>
+        <button data-testid="btn-timeline-submit" style={{ ...btn("#3b82f6", true), boxShadow:"0 4px 20px rgba(59,130,246,.5)", minWidth:200 }}
+          onMouseEnter={e=>(e.currentTarget as HTMLElement).style.filter="brightness(1.15)"}
+          onMouseLeave={e=>(e.currentTarget as HTMLElement).style.filter=""}
+          onClick={submit}>Submit my guess ✓</button>
+      </motion.div>
+    </div>
+  );
+
+  // ── Feedback Screen ───────────────────────────────────────
+  if (screen === "feedback" && lastEv) {
+    const guess = guesses[guesses.length - 1];
+    const actual = lastEv.year;
+    const error = Math.abs(guess - actual);
+    const heat = tlHeat(pts);
+
+    return (
+      <div style={wrap}>
+        {/* Event title recap */}
+        <motion.div initial={{opacity:0,y:-10}} animate={{opacity:1,y:0}} style={{ ...card }}>
+          <span style={{ background: lastEv.cc+"22", color: lastEv.cc, border:`1px solid ${lastEv.cc}66`,
+            borderRadius:999, padding:"3px 10px", fontSize:".8rem", fontWeight:800 }}>{lastEv.cat}</span>
+          <h3 style={{ fontFamily:FONT, fontSize:"1.3rem", color:"#fff", margin:"8px 0 4px" }}>{lastEv.title}</h3>
+          <div style={{ display:"flex", gap:24, flexWrap:"wrap", marginTop:10 }}>
+            <div style={{ textAlign:"center" }}>
+              <div style={{ color:C.muted, fontSize:".75rem", fontWeight:800, letterSpacing:1 }}>YOUR GUESS</div>
+              <div style={{ fontFamily:FONT, fontSize:"1.5rem", color:C.text }}>{tlYearStr(guess)}</div>
+            </div>
+            <div style={{ textAlign:"center" }}>
+              <div style={{ color:C.muted, fontSize:".75rem", fontWeight:800, letterSpacing:1 }}>ACTUAL YEAR</div>
+              <div style={{ fontFamily:FONT, fontSize:"1.5rem", color:"#fff" }}>{tlYearStr(actual)}</div>
+            </div>
+            <div style={{ textAlign:"center" }}>
+              <div style={{ color:C.muted, fontSize:".75rem", fontWeight:800, letterSpacing:1 }}>OFF BY</div>
+              <div style={{ fontFamily:FONT, fontSize:"1.5rem", color: error === 0 ? "#22c55e" : C.text }}>
+                {error === 0 ? "Exact! 🎯" : `${error} year${error===1?"":"s"}`}
+              </div>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Points */}
+        <motion.div initial={{scale:0.5,opacity:0}} animate={{scale:1,opacity:1}} transition={{type:"spring",stiffness:350,damping:20,delay:.1}}
+          style={{ ...card, textAlign:"center", borderColor: heat, background: heat+"18" }}>
+          <motion.div
+            initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type:"spring", stiffness:400, damping:18, delay:.2 }}
+            style={{ fontFamily:FONT, fontSize:"3.5rem", color: heat, lineHeight:1 }}>
+            +{pts}
+          </motion.div>
+          <div style={{ color:C.muted, fontSize:".9rem" }}>points{pts===100?" — PERFECT! 🎯":pts>=80?" — Excellent! 🌟":pts>=40?" — Good guess! 👍":" — Keep trying! 💪"}</div>
+          {/* heat bar */}
+          <div style={{ height:10, background:C.border, borderRadius:999, marginTop:12, overflow:"hidden" }}>
+            <motion.div
+              initial={{ width:0 }} animate={{ width:`${pts}%` }}
+              transition={{ duration:.8, ease:"easeOut", delay:.3 }}
+              style={{ height:"100%", borderRadius:999, background:`linear-gradient(90deg,${heat}99,${heat})` }}
+            />
+          </div>
+          <div style={{ display:"flex", justifyContent:"space-between", fontSize:".75rem", color:C.muted, marginTop:4 }}>
+            <span>0</span><span>50</span><span>100</span>
+          </div>
+        </motion.div>
+
+        {/* Round progress */}
+        <div style={{ display:"flex", justifyContent:"center", gap:8 }}>
+          {Array.from({length:6}).map((_,i) => (
+            <div key={i} style={{ width:10, height:10, borderRadius:"50%",
+              background: i < scores.length ? tlHeat(scores[i]) : C.border,
+              boxShadow: i < scores.length ? `0 0 8px ${tlHeat(scores[i])}` : "none" }}
+            />
+          ))}
+        </div>
+
+        <motion.div initial={{opacity:0}} animate={{opacity:1}} transition={{delay:.5}} style={{ textAlign:"center" }}>
+          <button data-testid="btn-timeline-next" style={{ ...btn(guesses.length >= 6 ? "#22c55e" : "#3b82f6", true), minWidth:180 }}
+            onMouseEnter={e=>(e.currentTarget as HTMLElement).style.filter="brightness(1.15)"}
+            onMouseLeave={e=>(e.currentTarget as HTMLElement).style.filter=""}
+            onClick={next}>{guesses.length >= 6 ? "See Results 🏆" : "Next Event →"}</button>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // ── Results Screen ────────────────────────────────────────
+  if (screen === "results") return (
+    <div style={{ ...wrap, gap:10 }}>
+      <motion.div initial={{opacity:0,y:-16}} animate={{opacity:1,y:0}} style={{ textAlign:"center" }}>
+        <div style={{ fontFamily:FONT, fontSize:"1.1rem", color:C.muted }}>
+          {isPractice ? "🔀 Practice" : `📅 ${tlDateLabel()}`}
+        </div>
+        <motion.div initial={{scale:0.5}} animate={{scale:1}} transition={{type:"spring",stiffness:260,damping:20,delay:.15}}
+          style={{ fontFamily:FONT, fontSize:"3rem", color:C.yellow, lineHeight:1 }}>{total}<span style={{fontSize:"1.5rem",color:C.muted}}>/600</span></motion.div>
+        <div style={{ fontSize:"1.8rem", letterSpacing:6, margin:"4px 0" }}>{scores.map(tlEmoji).join("")}</div>
+      </motion.div>
+
+      {/* Round-by-round */}
+      <div style={{ ...card, padding:"12px 16px" }}>
+        <div style={{ display:"grid", gridTemplateColumns:"1fr auto auto auto", gap:"6px 12px", fontSize:".8rem" }}>
+          <div style={{ color:C.muted, fontWeight:800 }}>Event</div>
+          <div style={{ color:C.muted, fontWeight:800 }}>Guess</div>
+          <div style={{ color:C.muted, fontWeight:800 }}>Actual</div>
+          <div style={{ color:C.muted, fontWeight:800 }}>Pts</div>
+          {events.map((e, i) => {
+            const g = guesses[i];
+            const s = scores[i];
+            if (g === undefined) return null;
+            return [
+              <motion.div key={`t${i}`} initial={{opacity:0,x:-10}} animate={{opacity:1,x:0}} transition={{delay:.1*i}}
+                style={{ color:C.text, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis", maxWidth:300, fontWeight:700 }}>{e.title}</motion.div>,
+              <motion.div key={`g${i}`} initial={{opacity:0}} animate={{opacity:1}} transition={{delay:.1*i+.05}}
+                style={{ color:C.muted, textAlign:"right" }}>{tlYearStr(g)}</motion.div>,
+              <motion.div key={`a${i}`} initial={{opacity:0}} animate={{opacity:1}} transition={{delay:.1*i+.05}}
+                style={{ color:"#fff", textAlign:"right", fontWeight:800 }}>{tlYearStr(e.year)}</motion.div>,
+              <motion.div key={`p${i}`} initial={{opacity:0,scale:.5}} animate={{opacity:1,scale:1}} transition={{delay:.1*i+.1}}
+                style={{ color: tlHeat(s), fontFamily:FONT, textAlign:"right" }}>{s}</motion.div>,
+            ];
+          })}
+        </div>
+      </div>
+
+      {/* Share + buttons */}
+      <motion.div initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} transition={{delay:.4}} style={{ display:"flex", gap:12, justifyContent:"center", flexWrap:"wrap" }}>
+        <button data-testid="btn-timeline-share" style={{ ...btn(copied ? "#22c55e" : "#1d4ed8", true) }}
+          onMouseEnter={e=>(e.currentTarget as HTMLElement).style.filter="brightness(1.15)"}
+          onMouseLeave={e=>(e.currentTarget as HTMLElement).style.filter=""}
+          onClick={copyShare}>{copied ? "✅ Copied!" : "📋 Share Result"}</button>
+        <button data-testid="btn-timeline-again" style={{ ...btn(C.surface, true), border:`1px solid ${C.border}` }}
+          onMouseEnter={e=>(e.currentTarget as HTMLElement).style.filter="brightness(1.2)"}
+          onMouseLeave={e=>(e.currentTarget as HTMLElement).style.filter=""}
+          onClick={startPractice}>🔀 Play Again (Practice)</button>
+      </motion.div>
+    </div>
+  );
+
+  return null;
+}
+
+/* ═══════════════════════════════════════════════════════════
    HUB & NAVIGATION
 ═══════════════════════════════════════════════════════════ */
 const LIT_GAMES = [
-  { id: "wordle", name: "Wordle", icon: "🔤", desc: "Teacher sets the word — class guesses in 6 tries", color: C.red },
-  { id: "flags", name: "Guess the Flag", icon: "🏳️", desc: "Look at the flag and pick the right country!", color: C.green },
-  { id: "country", name: "Country Guesser", icon: "🌍", desc: "Guess the secret country — distance and direction clues!", color: C.blue },
-  { id: "sentence", name: "Sentence Fix", icon: "✏️", desc: "Tap the red error words and fix the sentence", color: C.purple },
+  { id: "wordle",   name: "Wordle",           icon: "🔤", desc: "Teacher sets the word — class guesses in 6 tries",         color: C.red    },
+  { id: "flags",    name: "Guess the Flag",   icon: "🏳️", desc: "Look at the flag and pick the right country!",             color: C.green  },
+  { id: "country",  name: "Country Guesser",  icon: "🌍", desc: "Guess the secret country — distance and direction clues!", color: C.blue   },
+  { id: "sentence", name: "Sentence Fix",     icon: "✏️", desc: "Tap the red error words and fix the sentence",             color: C.purple },
+  { id: "timeline", name: "Timeline",         icon: "📅", desc: "Guess the year — how close can you get?",                  color: C.orange },
 ];
 const NUM_GAMES = [
   { id: "factor", name: "Factor Hunter", icon: "🔍", desc: "Reveal clues to find the mystery number", color: C.purple },
@@ -1650,7 +2199,7 @@ function GameCard({ game, onClick }: { game: typeof LIT_GAMES[0]; onClick: () =>
   );
 }
 
-type GameId = "wordle"|"flags"|"country"|"sentence"|"factor"|"inverse"|"fracnum"|"spotmistake"|"timeread"|null;
+type GameId = "wordle"|"flags"|"country"|"sentence"|"timeline"|"factor"|"inverse"|"fracnum"|"spotmistake"|"timeread"|null;
 
 export default function GamesHub() {
   const [, setLocation] = useLocation();
@@ -1662,6 +2211,7 @@ export default function GamesHub() {
     if (activeGame === "flags") return <GuessTheFlagGame />;
     if (activeGame === "country") return <CountryGuesserGame />;
     if (activeGame === "sentence") return <SentenceFixer />;
+    if (activeGame === "timeline") return <TimelineYearGame />;
     if (activeGame === "factor") return <FactorHunterGame />;
     if (activeGame === "inverse") return <InverseItGame />;
     if (activeGame === "fracnum") return <FractionOfNumberGame />;
