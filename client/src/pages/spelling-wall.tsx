@@ -130,14 +130,52 @@ async function commonsSearch(query: string, offset: number, signal: AbortSignal)
   } catch { return null; }
 }
 
+// Better search terms for words whose bare word gives poor Wikipedia/Commons results
+const WORD_IMAGE_SEARCH: Record<string, string> = {
+  patient:"patient hospital",       station:"train station",          position:"football player position",
+  fraction:"fraction mathematics",  national:"national flag",         nation:"country world map",
+  action:"action sports",           option:"choice decision",         mention:"people talking conversation",
+  section:"book library section",   out:"outdoors playground",        shout:"crowd cheering",
+  cloud:"clouds sky",               down:"hill sliding",              town:"town square market",
+  mansion:"mansion house stately",  expansion:"building construction",dimension:"3D cube geometry",
+  television:"television set",      occasion:"celebration party",     session:"classroom learning",
+  mission:"space mission rocket",   vision:"eye optician sight",      pension:"retirement elderly",
+  tension:"tug of war",             know:"learning knowledge",        knock:"door knocker",
+  wrap:"gift wrapping present",     lamb:"baby lamb sheep",           sign:"road sign street",
+  neighbour:"neighbours friendly",  freight:"freight train cargo",    reindeer:"reindeer antlers",
+  eighteen:"18th birthday",         eighty:"80 birthday milestone",   eight:"number 8",
+  weigh:"weighing scales balance",  sleigh:"christmas sleigh snow",   neigh:"horse",
+  weight:"dumbbell weightlifting",  catch:"catching ball cricket",    match:"football match stadium",
+  fetch:"dog fetch stick",          witch:"witch broom halloween",    hutch:"rabbit hutch",
+  adventure:"hiking adventure mountains", temperature:"thermometer",  architecture:"architecture building",
+  manufacture:"factory manufacturing",   literature:"books library",  picture:"painting artwork canvas",
+  nature:"countryside landscape",   creature:"wildlife animal",       mixture:"cooking mixing bowl",
+  capture:"photography camera",     write:"handwriting pen paper",    wrong:"mistake erasing",
+  wrist:"wrist hand anatomy",       wrote:"letter writing pen",       stomach:"digestive stomach anatomy",
+  accomplish:"achievement trophy",  comfort:"sofa comfortable cosy",  frontier:"frontier wilderness landscape",
+  government:"parliament building", come:"welcome arrival door",      some:"handful",
+  mother:"mother child family",     other:"crossroads choice",        brother:"siblings brothers",
+  head:"human head portrait",       bread:"bread loaf baking",        dead:"autumn dead leaves",
+  ready:"starting line runner",     heavy:"weightlifting heavy",      achieve:"trophy success achievement",
+  retrieve:"golden retriever dog",  believe:"hope stars sky",         relieve:"medicine relief",
+  grief:"comfort sadness flowers",  chief:"fire chief leader",        field:"green meadow",
+  shield:"knight shield armour",    yield:"yield road sign",          brief:"briefcase",
+  want:"wish birthday candles",     wash:"handwashing soap water",    water:"water river lake",
+  watch:"wristwatch clock",         wasp:"wasp insect",               have:"possessions toys",
+  give:"gift giving present",       live:"village home",              love:"heart family",
+  move:"moving boxes house",        gem:"gemstone ruby precious",     giraffe:"giraffe",
+  gentle:"kindness gentle touch",   general:"general military officer",giant:"giant tall beanstalk",
+};
+
 async function fetchCandidateImage(word: string, offset: number, signal: AbortSignal): Promise<string | null> {
-  const t = word.trim();
-  const T = t.charAt(0).toUpperCase() + t.slice(1);
+  const t = word.trim().toLowerCase();
+  const search = WORD_IMAGE_SEARCH[t] || word.trim();
+  const T = search.charAt(0).toUpperCase() + search.slice(1);
   if (!offset) {
-    const url = await wikiSummaryThumb(t, signal) || (T !== t ? await wikiSummaryThumb(T, signal) : null);
+    const url = await wikiSummaryThumb(T, signal) || await wikiSummaryThumb(search, signal);
     if (url) return url;
   }
-  return commonsSearch(word, offset || 0, signal);
+  return commonsSearch(search, offset || 0, signal);
 }
 
 // ─────────────────────────────────────────────────────────────────
@@ -226,8 +264,115 @@ function seededShuffle(word: string, week: number): string[] {
   return letters;
 }
 
+const WORD_STEMS: Record<string, string[]> = {
+  patient:      ["I was patient while I waited for ________.", "Being patient means you ________.", "It was hard to be patient when ________."],
+  station:      ["I arrived at the station and saw ________.", "The train station was full of ________.", "We met at the station because ________."],
+  position:     ["My favourite position in the game is ________.", "He moved into position and then ________.", "The best position to sit is ________."],
+  fraction:     ["A fraction shows part of a ________.", "Half is a fraction because ________.", "If I ate a fraction of the pizza, I ate ________."],
+  national:     ["A national event happens across the whole ________.", "Our national sport in Scotland is ________.", "A national holiday means that ________."],
+  nation:       ["A nation is a country with its own ________.", "Our nation is proud of ________.", "Every nation has its own ________."],
+  action:       ["The action in the film was ________.", "I took action by ________.", "The best action I can think of is ________."],
+  option:       ["I had the option to choose ________.", "The best option was ________.", "When I have an option, I always choose ________."],
+  mention:      ["She didn't mention ________.", "I must mention that ________.", "He forgot to mention ________."],
+  section:      ["My favourite section of the book is ________.", "We sat in the section near ________.", "The section about ________ was interesting."],
+  out:          ["I went out to play ________.", "The ball flew out of ________.", "When I go out, I always ________."],
+  shout:        ["I heard a shout coming from ________.", "We gave a big shout when ________.", "You should never shout in ________."],
+  cloud:        ["The cloud in the sky looked like ________.", "A dark cloud means ________.", "I watched a cloud float over ________."],
+  down:         ["The ball rolled down ________.", "I felt down when ________.", "Going down the hill, I could see ________."],
+  town:         ["Our town is known for ________.", "In the town centre, there is ________.", "I walked through the town and saw ________."],
+  mansion:      ["A mansion is a very large ________.", "The mansion had many rooms including ________.", "Inside the mansion, I found ________."],
+  expansion:    ["Expansion means becoming ________.", "The expansion of the school allowed ________.", "When things heat up, expansion causes ________."],
+  dimension:    ["A dimension is a measurement of ________.", "The third dimension means we can see ________.", "In a different dimension, everything might ________."],
+  television:   ["I watched television and saw ________.", "My favourite television programme is ________.", "Television is useful because ________."],
+  occasion:     ["A special occasion is a time when ________.", "On this occasion, we decided to ________.", "We dressed up for the occasion because ________."],
+  session:      ["In our reading session, we ________.", "A session is a period of time spent ________.", "The training session helped me to ________."],
+  mission:      ["Our mission was to ________.", "A mission means you have a goal to ________.", "I felt proud when I completed my mission because ________."],
+  vision:       ["My vision for the future is ________.", "Good vision helps you to ________.", "She had a vision of ________."],
+  pension:      ["A pension is money paid to people who ________.", "When you retire, a pension helps you to ________.", "Saving for a pension is important because ________."],
+  tension:      ["There was tension in the room when ________.", "I could feel the tension when ________.", "Tension can build up before ________."],
+  know:         ["I know how to ________.", "Did you know that ________?", "It is important to know ________."],
+  knock:        ["I heard a knock at the ________.", "I will knock on the door when ________.", "A knock on the door can mean ________."],
+  wrap:         ["I will wrap the present in ________.", "To wrap something, you need to ________.", "She began to wrap up ________."],
+  lamb:         ["A lamb is a young ________.", "In spring, you can often see ________.", "The lamb was small and ________."],
+  sign:         ["The sign on the door said ________.", "I saw a sign that showed ________.", "We followed the sign to ________."],
+  neighbour:    ["My neighbour is ________.", "A good neighbour always ________.", "I helped my neighbour when ________."],
+  freight:      ["Freight is goods that are ________.", "The freight was carried by ________.", "Heavy freight is transported by ________."],
+  reindeer:     ["A reindeer has large ________.", "Reindeer live in ________.", "I saw a reindeer with ________."],
+  eighteen:     ["Eighteen is the number after ________.", "When you are eighteen, you can ________.", "There were eighteen ________ in the room."],
+  eighty:       ["Eighty is the same as eight ________.", "If you count in tens, eighty comes after ________.", "My great-grandparent is eighty, which means ________."],
+  eight:        ["Eight is the number after ________.", "I can count eight ________.", "Eight multiplied by two is ________."],
+  weigh:        ["To weigh something, you use ________.", "We need to weigh the ________ before we start.", "I weigh ________ kilograms."],
+  sleigh:       ["A sleigh travels over ________.", "Father Christmas uses a sleigh to ________.", "A sleigh is pulled by ________."],
+  neigh:        ["A horse makes a sound called a ________.", "I heard the horse neigh when ________.", "The neigh of a horse means it is ________."],
+  weight:       ["The weight of the bag was ________.", "Weight can be measured in ________.", "I picked up the weight and ________."],
+  catch:        ["I managed to catch the ________.", "To catch a ball, you need to ________.", "She ran to catch ________."],
+  match:        ["We won the football match against ________.", "A match can start a ________.", "I watched the match between ________."],
+  fetch:        ["I was asked to fetch ________.", "Our dog loves to fetch the ________.", "Can you fetch ________ for me?"],
+  witch:        ["The witch in the story was ________.", "A witch always carries a ________.", "In the fairy tale, the witch ________."],
+  hutch:        ["A hutch is a home for ________.", "Our rabbit lives in a hutch with ________.", "Inside the hutch, you can find ________."],
+  adventure:    ["I went on an adventure to ________.", "An adventure always makes me feel ________.", "The best adventure I can imagine would be ________."],
+  temperature:  ["The temperature today is ________.", "We measure temperature using a ________.", "When the temperature drops, it means ________."],
+  architecture: ["Architecture is the art of designing ________.", "I admire the architecture of ________.", "The architecture of that building looks ________."],
+  manufacture:  ["To manufacture something means to ________.", "Factories manufacture things like ________.", "The company manufactures ________ for people to buy."],
+  literature:   ["Literature includes books like ________.", "Reading literature helps you to ________.", "My favourite piece of literature is ________."],
+  picture:      ["I drew a picture of ________.", "The picture on the wall shows ________.", "Taking a picture helps you remember ________."],
+  nature:       ["In nature, you can find ________.", "I love being in nature because ________.", "Nature is important because ________."],
+  creature:     ["A creature is any living ________.", "The creature I found in the garden was ________.", "My favourite creature is ________."],
+  mixture:      ["A mixture is made by combining ________.", "I made a mixture of ________ and ________.", "When you mix ________ together, you get a mixture."],
+  capture:      ["To capture something means to ________.", "The photographer tried to capture ________.", "We tried to capture ________ on camera."],
+  write:        ["I like to write about ________.", "Writing is important because ________.", "I write best when ________."],
+  wrong:        ["I got the answer wrong because ________.", "It is wrong to ________.", "When something goes wrong, I ________."],
+  wrist:        ["My wrist helps me to ________.", "I wear my watch on my ________.", "I hurt my wrist when ________."],
+  wrote:        ["I wrote a story about ________.", "She wrote in her diary that ________.", "Yesterday I wrote ________."],
+  stomach:      ["My stomach felt strange when ________.", "The stomach helps to ________.", "When I am nervous, my stomach ________."],
+  accomplish:   ["I was proud to accomplish ________.", "To accomplish a goal, you need to ________.", "The team managed to accomplish ________."],
+  comfort:      ["Comfort means feeling ________.", "I find comfort in ________.", "A warm blanket gives me comfort when ________."],
+  frontier:     ["A frontier is the edge of ________.", "Explorers pushed the frontier further by ________.", "The new frontier for scientists is ________."],
+  government:   ["The government is responsible for ________.", "Our government makes laws about ________.", "A government helps its people by ________."],
+  come:         ["Please come and ________.", "I will come back when ________.", "Come with me to ________."],
+  some:         ["I would like some ________.", "Some of the children ________.", "Could I have some ________ please?"],
+  mother:       ["My mother helps me by ________.", "A mother looks after ________.", "My mother always says ________."],
+  other:        ["The other children were ________.", "I chose the other ________ because ________.", "On the other hand, ________."],
+  brother:      ["My brother likes to ________.", "Having a brother means ________.", "My brother and I always ________."],
+  head:         ["I nodded my head when ________.", "At the head of the table sat ________.", "My head hurt because ________."],
+  bread:        ["I love eating fresh bread with ________.", "Bread is made from ________.", "My favourite type of bread is ________."],
+  dead:         ["The leaves turned dead and ________.", "In autumn, dead leaves ________.", "The batteries were dead so ________."],
+  ready:        ["I felt ready because ________.", "Getting ready for school means ________.", "Are you ready to ________?"],
+  heavy:        ["The bag felt heavy because ________.", "Something heavy is hard to ________.", "I struggled to carry it because it was so ________."],
+  achieve:      ["I was proud to achieve ________.", "To achieve your goals, you need to ________.", "I hope to achieve ________ this year."],
+  retrieve:     ["To retrieve something means to ________.", "I had to retrieve the ball from ________.", "The dog retrieved the ________ from the water."],
+  believe:      ["I believe that ________.", "It is hard to believe that ________.", "I believe in ________."],
+  relieve:      ["The medicine helped to relieve my ________.", "To relieve stress, you can ________.", "It was a relief to ________."],
+  grief:        ["Grief is the feeling of ________.", "When we feel grief, it helps to ________.", "Grief can make you feel ________."],
+  chief:        ["The chief was in charge of ________.", "A fire chief makes sure that ________.", "The chief made a decision to ________."],
+  field:        ["I played in the field where ________.", "A field is a large area of ________.", "Across the field, I could see ________."],
+  shield:       ["A shield is used to ________.", "The knight raised his shield to ________.", "A shield protects you from ________."],
+  yield:        ["To yield means to ________.", "The yield sign tells drivers to ________.", "The farmer was pleased with the yield of ________."],
+  brief:        ["The teacher gave a brief explanation of ________.", "A brief message means it is ________.", "In brief, the story was about ________."],
+  want:         ["I want to ________.", "The thing I want most is ________.", "When I want something, I ________."],
+  wash:         ["I wash my hands before ________.", "It is important to wash your ________ every day.", "We wash our clothes to ________."],
+  water:        ["Water is important because ________.", "I drink water when ________.", "Without water, plants ________."],
+  watch:        ["I like to watch ________.", "A watch tells you ________.", "I watched carefully as ________."],
+  wasp:         ["A wasp has a sting that ________.", "I saw a wasp near ________.", "A wasp builds its nest from ________."],
+  have:         ["I have a ________.", "It is good to have ________.", "I would love to have ________."],
+  give:         ["I like to give ________.", "To give is better than ________.", "I will give ________ to my friend."],
+  live:         ["I live in ________.", "I love to live near ________.", "Living near ________ would be amazing."],
+  love:         ["I love ________ because ________.", "Showing love means ________.", "The thing I love most about school is ________."],
+  move:         ["I need to move to ________.", "The best way to move is ________.", "We had to move the ________ because ________."],
+  gem:          ["A gem is a precious ________.", "The most beautiful gem is ________.", "I found a gem that was ________."],
+  giraffe:      ["A giraffe has a very long ________.", "Giraffes live in ________.", "A giraffe uses its long neck to ________."],
+  gentle:       ["A gentle touch means ________.", "It is important to be gentle with ________.", "She spoke in a gentle voice when ________."],
+  general:      ["In general, I like to ________.", "A general is in charge of ________.", "The general gave an order to ________."],
+  giant:        ["A giant is something that is very ________.", "In the fairy tale, the giant ________.", "If I were a giant, I would ________."],
+};
+
 function defaultStems(word: string): string[] {
-  return [`I can see the ${word}.`, `The ${word} was ________.`, `I went to the ${word} because ________.`];
+  const w = word.toLowerCase();
+  return WORD_STEMS[w] || [
+    `I can use the word '${word}' in a sentence: ________.`,
+    `${word.charAt(0).toUpperCase() + word.slice(1)} means ________.`,
+    `I know that ${word} is ________.`,
+  ];
 }
 
 function openPrint(week: number, wd: Record<string, { words: string[]; dictation: string }>, notes: Record<string, { meaning?: string; trap?: string }>) {
