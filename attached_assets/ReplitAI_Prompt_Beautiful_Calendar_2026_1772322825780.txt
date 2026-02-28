@@ -1,0 +1,87 @@
+REPLIT AI PROMPT — BEAUTIFUL EDUCATIONAL CALENDAR (2026)
+
+You are Replit AI inside my existing React + TypeScript (Vite) whiteboard teaching app.
+
+GOAL
+Upgrade the Calendar view to be:
+- Beautiful (kid-friendly), modern, uncluttered
+- Whiteboard friendly (large fonts, big tap targets)
+- Teacher-led controls
+- Educational: time/date, weeks, months, patterns, counting, real events
+- Includes Glasgow (GCC) school term blocks for Jan–Jun 2026 + Glasgow mid-term/in-service + Scotland bank holidays + key school days for 2026
+- Smooth animations (Framer Motion) and lovely colours (Tailwind gradients)
+
+IMPORTANT: The app currently shows Feb 2026, so build this around 2026 (not 2025).
+
+CONTENT FILE
+Create:
+- src/content/calendarQuestions2026.ts (or .json)
+Populate it from the included marker list + questions from my content pack:
+- Calendar_Questions_2026_Glasgow_Scotland.txt
+
+FEATURES TO BUILD
+
+1) BEAUTIFUL UI REDESIGN
+- Page background: soft gradient
+- Calendar sits in a rounded-2xl card with shadow
+- Month header bar: big month title + year + left/right arrows
+- Day cells are mini-cards with:
+  - date number (large)
+  - subtle hover/tap animation
+  - special styling for:
+    - today (ring)
+    - selected day (filled gradient)
+    - weekends (tinted)
+    - marked dates (small coloured dot + tooltip)
+- Add a Legend panel (coloured chips) showing marker types:
+  - Glasgow term time
+  - Glasgow school break / in-service
+  - Scotland bank holiday
+  - Special event day
+
+2) PREMIUM ANIMATIONS (Framer Motion)
+- Month change: slide left/right + fade
+- Day select: gentle pop
+- Tooltip: fade/scale in
+- “Reveal Answer”: flip-card animation (front → back answer + explanation)
+- Optional confetti toggle for correct answers (OFF by default)
+- Calm Mode toggle: reduces animation + hides confetti/timers
+
+3) EDUCATIONAL “CALENDAR CHALLENGE” PANEL
+Right panel becomes “🧠 Calendar Challenge”.
+- New Question button pulls from 2026 question bank based on selected month (or random across year).
+- Difficulty chips: Support/Core/Challenge:
+  - Support: show hint (e.g., ‘Count the Wednesdays’)
+  - Core: no hint
+  - Challenge: add an extra step (e.g., ‘exclude marked holidays’)
+- When a day is clicked, show:
+  - Day of week
+  - Date in words (e.g., “Wednesday 18th February 2026”)
+  - Week number within the month
+  - “Days until…” mini prompt (auto)
+
+4) HIGHLIGHT MODE BUTTONS (pattern teaching)
+Buttons under calendar:
+- Highlight weekends
+- Highlight multiples of 2 / 3 / 5
+- Highlight dates containing a chosen digit
+- Highlight Scotland bank holidays
+- Highlight Glasgow school breaks / in-service
+Clear highlights button.
+
+5) DATE MARKERS (MAKE THEM OBVIOUS)
+- Use coloured dots + optional small label chips on key dates:
+  - Glasgow Feb mid-term + in-service (Feb 16–18, 2026)
+  - Scotland bank holidays (including Good Friday 3 Apr 2026)
+  - World Book Day (5 Mar 2026), Safer Internet Day (10 Feb 2026), Red Nose Day (20 Mar 2026), Children in Need (20 Nov 2026), Book Week Scotland (15–21 Nov 2026)
+  - Glasgow public holidays (e.g., Glasgow Fair 20 Jul 2026)
+- On tap/hover: tooltip with full label
+- In month view: “This month’s dates” list
+
+6) DATA QUALITY
+- Must not break if content file missing; show friendly empty-state
+- Components: CalendarGrid, DayCell, Legend, ChallengePanel, FlipReveal, MarkerTooltip
+- Smooth performance on Replit
+
+DELIVERABLE
+Refactor the existing Calendar page to implement all above using 2026 content.
