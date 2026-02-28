@@ -10,6 +10,8 @@ import WritingWhiteboard from "@/pages/writing-whiteboard";
 import FlashRecall from "@/pages/flash-recall";
 import SpellingWall from "@/pages/spelling-wall";
 import GrammarToolkit from "@/pages/grammar";
+import GamesHub from "@/pages/games";
+import NumeracyToolkit from "@/pages/numeracy";
 
 function Router() {
   return (
@@ -20,6 +22,8 @@ function Router() {
       <Route path="/flash-recall" component={FlashRecall} />
       <Route path="/spelling-wall" component={SpellingWall} />
       <Route path="/grammar" component={GrammarToolkit} />
+      <Route path="/games" component={GamesHub} />
+      <Route path="/numeracy" component={NumeracyToolkit} />
       <Route component={NotFound} />
     </Switch>
   );

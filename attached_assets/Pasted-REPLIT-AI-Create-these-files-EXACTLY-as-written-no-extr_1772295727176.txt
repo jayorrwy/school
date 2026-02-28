@@ -1,0 +1,821 @@
+REPLIT AI: Create these files EXACTLY as written (no extra features, no refactors, no explanations). Then run `node server.js`.
+
+FILES TO CREATE:
+
+1) server.js
+----------------
+const express = require("express");
+const path = require("path");
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(express.static(path.join(__dirname, "public")));
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
+app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+
+
+2) public/index.html
+----------------
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Guess the Flag (P4)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="title">Guess the Flag</div>
+    <button id="btnHow" class="btn small">How to Play</button>
+    <button id="btnSettings" class="btn small">Teacher</button>
+  </header>
+
+  <main class="wrap">
+    <section id="screenStart" class="card">
+      <h1>Time for Flags!</h1>
+      <p class="lead">Look at the flag and pick the correct country.</p>
+
+      <div class="row">
+        <button id="btnPlay" class="btn primary big">Play</button>
+        <button id="btnPractice" class="btn big">Practice</button>
+      </div>
+
+      <div class="mini">
+        <div><b>Mode:</b> <span id="modeLabel">Easy</span></div>
+        <div><b>Questions:</b> <span id="qCountLabel">10</span></div>
+        <div><b>Region:</b> <span id="regionLabel">Europe</span></div>
+      </div>
+
+      <p class="tiny">Tip: Use the Teacher button to change difficulty and region.</p>
+    </section>
+
+    <section id="screenGame" class="card hidden">
+      <div class="hud">
+        <div class="pill">Question: <span id="qNum">1</span>/<span id="qTotal">10</span></div>
+        <div class="pill">Score: <span id="score">0</span></div>
+        <div class="pill hidden" id="timerPill">Time: <span id="timeLeft">10</span>s</div>
+      </div>
+
+      <div class="flagBox">
+        <img id="flagImg" alt="Flag" />
+      </div>
+
+      <h2 class="question">Which country is this?</h2>
+
+      <div id="answers" class="answers"></div>
+
+      <div id="feedback" class="feedback hidden"></div>
+
+      <div class="row">
+        <button id="btnNext" class="btn primary big hidden">Next</button>
+        <button id="btnQuit" class="btn big">Quit</button>
+      </div>
+    </section>
+
+    <section id="screenEnd" class="card hidden">
+      <h1>Well done!</h1>
+      <p class="lead">Your score:</p>
+      <div class="scoreBig"><span id="finalScore">0</span>/<span id="finalTotal">10</span></div>
+
+      <div class="row">
+        <button id="btnAgain" class="btn primary big">Play Again</button>
+        <button id="btnHome" class="btn big">Home</button>
+      </div>
+
+      <div id="missedBox" class="mini hidden"></div>
+    </section>
+  </main>
+
+  <!-- HOW TO PLAY MODAL -->
+  <div id="modalHow" class="modal hidden">
+    <div class="modalCard">
+      <h2>How to play</h2>
+      <ol>
+        <li>Look at the flag.</li>
+        <li>Tap the country name.</li>
+        <li>See if you were right!</li>
+      </ol>
+      <p class="tiny">Keyboard: press 1–6 to choose an answer.</p>
+      <button class="btn primary big" id="btnCloseHow">Close</button>
+    </div>
+  </div>
+
+  <!-- TEACHER SETTINGS MODAL -->
+  <div id="modalSettings" class="modal hidden">
+    <div class="modalCard">
+      <h2>Teacher Settings</h2>
+
+      <label class="lab">Mode</label>
+      <select id="setMode" class="select">
+        <option value="easy">Easy (3 choices)</option>
+        <option value="core">Core (4 choices)</option>
+        <option value="challenge">Challenge (6 choices + timer)</option>
+      </select>
+
+      <label class="lab">Questions per game</label>
+      <select id="setCount" class="select">
+        <option>5</option>
+        <option selected>10</option>
+        <option>15</option>
+        <option>20</option>
+      </select>
+
+      <label class="lab">Region</label>
+      <select id="setRegion" class="select">
+        <option value="Europe" selected>Europe</option>
+        <option value="Americas">Americas</option>
+        <option value="Asia">Asia</option>
+        <option value="Africa">Africa</option>
+        <option value="Oceania">Oceania</option>
+        <option value="World">World (mixed)</option>
+      </select>
+
+      <div class="tickRow">
+        <input type="checkbox" id="setTimer" />
+        <label for="setTimer">Timer on (Challenge only)</label>
+      </div>
+
+      <div class="tickRow">
+        <input type="checkbox" id="setRepeat" checked />
+        <label for="setRepeat">Repeat missed flags at the end</label>
+      </div>
+
+      <div class="row">
+        <button id="btnSaveSettings" class="btn primary big">Save</button>
+        <button id="btnCloseSettings" class="btn big">Close</button>
+      </div>
+
+      <p class="tiny">This game uses free data from REST Countries and free flag images from FlagCDN.</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
+
+3) public/styles.css
+----------------
+:root{
+  --bg:#0b1220;
+  --card:#111a2e;
+  --text:#f6f7fb;
+  --muted:#b8c0d9;
+  --pill:#1a2642;
+  --btn:#223056;
+  --btn2:#2b3c6b;
+  --ok:#1b6e3a;
+  --bad:#7a1d2a;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  background: linear-gradient(180deg, #070b14, var(--bg));
+  color:var(--text);
+}
+
+.topbar{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px 16px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.title{
+  font-weight:800;
+  font-size:22px;
+  letter-spacing:.2px;
+  margin-right:auto;
+}
+
+.wrap{
+  max-width:1000px;
+  margin:0 auto;
+  padding:16px;
+}
+
+.card{
+  background: rgba(17,26,46,.9);
+  border:1px solid rgba(255,255,255,.08);
+  border-radius:18px;
+  padding:18px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35);
+}
+
+.hidden{display:none !important;}
+
+h1{font-size:40px; margin:8px 0 8px}
+h2{font-size:30px; margin:10px 0}
+.lead{font-size:22px; color:var(--muted); margin:8px 0 18px}
+.tiny{font-size:16px; color:var(--muted); margin-top:12px}
+.mini{margin-top:16px; padding:12px; background:rgba(255,255,255,.05); border-radius:14px; font-size:18px; color:var(--muted)}
+
+.row{display:flex; gap:12px; flex-wrap:wrap; margin-top:14px}
+
+.btn{
+  background: var(--btn);
+  color: var(--text);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius:14px;
+  padding:14px 18px;
+  font-size:22px;
+  font-weight:700;
+  cursor:pointer;
+}
+.btn:hover{background:var(--btn2)}
+.btn.primary{background:#2d4aa3}
+.btn.primary:hover{filter:brightness(1.1)}
+.btn.big{font-size:26px; padding:16px 22px}
+.btn.small{font-size:18px; padding:10px 12px; border-radius:12px}
+
+.hud{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.pill{
+  background:var(--pill);
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:999px;
+  padding:10px 14px;
+  font-size:20px;
+  font-weight:800;
+}
+
+.flagBox{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:12px;
+  margin:12px 0 8px;
+}
+#flagImg{
+  width:min(520px, 92vw);
+  height:auto;
+  border-radius:14px;
+  border: 2px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.04);
+}
+
+.answers{
+  display:grid;
+  grid-template-columns: 1fr;
+  gap:12px;
+  margin-top:12px;
+}
+@media (min-width: 700px){
+  .answers{grid-template-columns: 1fr 1fr;}
+}
+
+.answerBtn{
+  text-align:left;
+  width:100%;
+  background: var(--btn);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius:16px;
+  padding:18px 16px;
+  font-size:24px;
+  font-weight:800;
+  cursor:pointer;
+}
+.answerBtn:hover{background:var(--btn2)}
+.answerBtn.correct{background: rgba(27,110,58,.85)}
+.answerBtn.wrong{background: rgba(122,29,42,.85)}
+
+.feedback{
+  margin-top:14px;
+  padding:14px;
+  border-radius:14px;
+  font-size:22px;
+  font-weight:800;
+}
+.feedback.ok{background: rgba(27,110,58,.25); border:1px solid rgba(27,110,58,.5)}
+.feedback.bad{background: rgba(122,29,42,.25); border:1px solid rgba(122,29,42,.5)}
+
+.scoreBig{
+  font-size:54px;
+  font-weight:900;
+  padding:14px 0;
+}
+
+.modal{
+  position:fixed;
+  inset:0;
+  background: rgba(0,0,0,.6);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  z-index:50;
+}
+.modalCard{
+  width:min(720px, 96vw);
+  background: var(--card);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:18px;
+  padding:18px;
+}
+.lab{display:block; margin-top:10px; margin-bottom:6px; font-size:18px; color:var(--muted); font-weight:700}
+.select{
+  width:100%;
+  padding:14px;
+  border-radius:14px;
+  font-size:20px;
+  font-weight:700;
+  border:1px solid rgba(255,255,255,.12);
+  background:#0c1324;
+  color:var(--text);
+}
+.tickRow{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  margin-top:12px;
+  font-size:20px;
+  color:var(--muted);
+}
+.tickRow input{transform:scale(1.4)}
+
+
+4) public/app.js
+----------------
+/*
+  Guess the Flag (P4)
+  - Free data: REST Countries (minimal fields)
+  - Free images: FlagCDN
+  - Cache countries list in localStorage (30 days)
+  - Cache flags with service worker
+*/
+
+const REST_URL = "https://restcountries.com/v3.1/all?fields=name,cca2,region";
+const CACHE_KEY = "gtf_countries_v1";
+const CACHE_TIME_KEY = "gtf_countries_time_v1";
+const CACHE_MAX_AGE = 1000 * 60 * 60 * 24 * 30; // 30 days
+
+const screens = {
+  start: document.getElementById("screenStart"),
+  game: document.getElementById("screenGame"),
+  end: document.getElementById("screenEnd"),
+};
+
+const el = {
+  modeLabel: document.getElementById("modeLabel"),
+  qCountLabel: document.getElementById("qCountLabel"),
+  regionLabel: document.getElementById("regionLabel"),
+
+  qNum: document.getElementById("qNum"),
+  qTotal: document.getElementById("qTotal"),
+  score: document.getElementById("score"),
+  flagImg: document.getElementById("flagImg"),
+  answers: document.getElementById("answers"),
+  feedback: document.getElementById("feedback"),
+  btnNext: document.getElementById("btnNext"),
+  btnQuit: document.getElementById("btnQuit"),
+
+  finalScore: document.getElementById("finalScore"),
+  finalTotal: document.getElementById("finalTotal"),
+  missedBox: document.getElementById("missedBox"),
+
+  timerPill: document.getElementById("timerPill"),
+  timeLeft: document.getElementById("timeLeft"),
+
+  // buttons
+  btnPlay: document.getElementById("btnPlay"),
+  btnPractice: document.getElementById("btnPractice"),
+  btnAgain: document.getElementById("btnAgain"),
+  btnHome: document.getElementById("btnHome"),
+  btnHow: document.getElementById("btnHow"),
+  btnSettings: document.getElementById("btnSettings"),
+
+  // modals
+  modalHow: document.getElementById("modalHow"),
+  btnCloseHow: document.getElementById("btnCloseHow"),
+  modalSettings: document.getElementById("modalSettings"),
+  btnCloseSettings: document.getElementById("btnCloseSettings"),
+  btnSaveSettings: document.getElementById("btnSaveSettings"),
+
+  // settings inputs
+  setMode: document.getElementById("setMode"),
+  setCount: document.getElementById("setCount"),
+  setRegion: document.getElementById("setRegion"),
+  setTimer: document.getElementById("setTimer"),
+  setRepeat: document.getElementById("setRepeat"),
+};
+
+let countries = [];
+let game = null;
+let timerId = null;
+
+const settings = loadSettings();
+
+registerSW();
+updateStartLabels();
+
+// ---------------- SETTINGS ----------------
+function loadSettings(){
+  const raw = localStorage.getItem("gtf_settings_v1");
+  if (raw){
+    try { return JSON.parse(raw); } catch {}
+  }
+  return { mode:"easy", count:10, region:"Europe", timer:false, repeat:true };
+}
+function saveSettings(){
+  localStorage.setItem("gtf_settings_v1", JSON.stringify(settings));
+}
+function applySettingsFromUI(){
+  settings.mode = el.setMode.value;
+  settings.count = parseInt(el.setCount.value, 10);
+  settings.region = el.setRegion.value;
+  settings.timer = !!el.setTimer.checked;
+  settings.repeat = !!el.setRepeat.checked;
+  saveSettings();
+  updateStartLabels();
+}
+function updateStartLabels(){
+  const modeNice = settings.mode === "easy" ? "Easy" : settings.mode === "core" ? "Core" : "Challenge";
+  el.modeLabel.textContent = modeNice;
+  el.qCountLabel.textContent = settings.count;
+  el.regionLabel.textContent = settings.region;
+  el.setMode.value = settings.mode;
+  el.setCount.value = String(settings.count);
+  el.setRegion.value = settings.region;
+  el.setTimer.checked = settings.timer;
+  el.setRepeat.checked = settings.repeat;
+}
+
+// ---------------- UI NAV ----------------
+function showScreen(which){
+  Object.values(screens).forEach(s => s.classList.add("hidden"));
+  screens[which].classList.remove("hidden");
+}
+function openModal(modal){ modal.classList.remove("hidden"); }
+function closeModal(modal){ modal.classList.add("hidden"); }
+
+// ---------------- DATA LOAD ----------------
+async function loadCountries(){
+  // localStorage cache
+  const cached = localStorage.getItem(CACHE_KEY);
+  const cachedTime = parseInt(localStorage.getItem(CACHE_TIME_KEY) || "0", 10);
+
+  if (cached && cachedTime && (Date.now() - cachedTime) < CACHE_MAX_AGE){
+    try {
+      const parsed = JSON.parse(cached);
+      if (Array.isArray(parsed) && parsed.length){
+        return parsed;
+      }
+    } catch {}
+  }
+
+  // Fetch fresh
+  const res = await fetch(REST_URL);
+  if (!res.ok) throw new Error("Could not load country list.");
+  const data = await res.json();
+
+  const cleaned = data
+    .filter(c => c && c.cca2 && c.name && c.name.common)
+    .map(c => ({
+      name: c.name.common,
+      code: c.cca2,
+      region: c.region || "Other",
+      flagUrl: `https://flagcdn.com/w320/${String(c.cca2).toLowerCase()}.png`
+    }))
+    .sort((a,b) => a.name.localeCompare(b.name));
+
+  localStorage.setItem(CACHE_KEY, JSON.stringify(cleaned));
+  localStorage.setItem(CACHE_TIME_KEY, String(Date.now()));
+  return cleaned;
+}
+
+// ---------------- GAME LOGIC ----------------
+function newGame(isPractice){
+  const choiceCount = settings.mode === "easy" ? 3 : settings.mode === "core" ? 4 : 6;
+  const total = settings.count;
+
+  game = {
+    isPractice,
+    choiceCount,
+    total,
+    index: 0,
+    score: 0,
+    missed: [],
+    queue: buildQuestionQueue(total),
+    repeatingMissed: false,
+  };
+
+  el.qTotal.textContent = String(total);
+  el.score.textContent = "0";
+  showScreen("game");
+  nextQuestion();
+}
+
+function buildQuestionQueue(n){
+  const pool = filterByRegion(countries, settings.region);
+  const queue = [];
+  const used = new Set();
+  while (queue.length < n && pool.length){
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    const key = pick.code;
+    if (used.has(key)) continue;
+    used.add(key);
+    queue.push(pick);
+  }
+  // if not enough (small region), fall back to world
+  while (queue.length < n){
+    const pick = countries[Math.floor(Math.random() * countries.length)];
+    const key = pick.code;
+    if (used.has(key)) continue;
+    used.add(key);
+    queue.push(pick);
+  }
+  return queue;
+}
+
+function filterByRegion(list, region){
+  if (region === "World") return list.slice();
+  return list.filter(c => c.region === region);
+}
+
+function nextQuestion(){
+  clearFeedback();
+  stopTimer();
+
+  // Repeat missed at end if enabled
+  if (game.index >= game.queue.length){
+    if (settings.repeat && game.missed.length && !game.repeatingMissed){
+      game.repeatingMissed = true;
+      // add missed as extra questions (unique by code)
+      const missedUnique = [];
+      const seen = new Set();
+      for (const m of game.missed){
+        if (!seen.has(m.code)){
+          missedUnique.push(m);
+          seen.add(m.code);
+        }
+      }
+      game.queue = game.queue.concat(missedUnique);
+    } else {
+      return endGame();
+    }
+  }
+
+  const correct = game.queue[game.index];
+  renderQuestion(correct);
+  game.index += 1;
+}
+
+function renderQuestion(correct){
+  el.qNum.textContent = String(game.index + 1);
+  el.flagImg.src = correct.flagUrl;
+  el.flagImg.alt = `Flag of ${correct.name}`;
+
+  const choices = buildChoices(correct);
+  el.answers.innerHTML = "";
+
+  choices.forEach((c, i) => {
+    const btn = document.createElement("button");
+    btn.className = "answerBtn";
+    btn.textContent = `${i+1}. ${c.name}`;
+    btn.dataset.correct = c.code === correct.code ? "1" : "0";
+    btn.onclick = () => checkAnswer(btn, correct, c);
+    el.answers.appendChild(btn);
+  });
+
+  // keyboard 1-6
+  window.onkeydown = (e) => {
+    const k = parseInt(e.key, 10);
+    if (!k) return;
+    const idx = k - 1;
+    const btns = [...document.querySelectorAll(".answerBtn")];
+    if (btns[idx]) btns[idx].click();
+  };
+
+  // timer only if challenge + teacher toggle
+  const useTimer = settings.mode === "challenge" && settings.timer;
+  el.timerPill.classList.toggle("hidden", !useTimer);
+  if (useTimer) startTimer(10, () => timeout(correct));
+}
+
+function buildChoices(correct){
+  const n = game.choiceCount;
+  const pool = countries.slice();
+  // try to choose wrong answers from same region in core/challenge
+  let wrongPool = pool.filter(c => c.code !== correct.code);
+  if (settings.mode !== "easy"){
+    const sameRegion = wrongPool.filter(c => c.region === correct.region);
+    if (sameRegion.length >= (n-1)) wrongPool = sameRegion;
+  }
+
+  const wrongs = [];
+  const used = new Set([correct.code]);
+  while (wrongs.length < (n-1) && wrongPool.length){
+    const pick = wrongPool[Math.floor(Math.random() * wrongPool.length)];
+    if (used.has(pick.code)) continue;
+    used.add(pick.code);
+    wrongs.push(pick);
+  }
+  // fallback if needed
+  while (wrongs.length < (n-1)){
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (used.has(pick.code)) continue;
+    used.add(pick.code);
+    wrongs.push(pick);
+  }
+
+  const all = [correct, ...wrongs];
+  return shuffle(all);
+}
+
+function checkAnswer(btn, correct, chosen){
+  stopTimer();
+  disableAnswers();
+
+  const isCorrect = chosen.code === correct.code;
+
+  // mark buttons
+  [...document.querySelectorAll(".answerBtn")].forEach(b => {
+    const ok = b.dataset.correct === "1";
+    if (ok) b.classList.add("correct");
+  });
+  if (!isCorrect) btn.classList.add("wrong");
+
+  if (isCorrect){
+    game.score += 1;
+    el.score.textContent = String(game.score);
+    showFeedback(true, `✅ Correct! That is ${correct.name}.`);
+  } else {
+    game.missed.push(correct);
+    showFeedback(false, `❌ Good try! That was ${correct.name}.`);
+  }
+
+  el.btnNext.classList.remove("hidden");
+}
+
+function timeout(correct){
+  disableAnswers();
+  game.missed.push(correct);
+  showFeedback(false, `⏰ Time’s up! That was ${correct.name}.`);
+  el.btnNext.classList.remove("hidden");
+}
+
+function disableAnswers(){
+  [...document.querySelectorAll(".answerBtn")].forEach(b => b.disabled = true);
+  window.onkeydown = null;
+}
+
+function showFeedback(ok, msg){
+  el.feedback.textContent = msg;
+  el.feedback.classList.remove("hidden","ok","bad");
+  el.feedback.classList.add(ok ? "ok" : "bad");
+}
+function clearFeedback(){
+  el.feedback.classList.add("hidden");
+  el.feedback.textContent = "";
+  el.btnNext.classList.add("hidden");
+}
+
+function endGame(){
+  stopTimer();
+  showScreen("end");
+  el.finalScore.textContent = String(game.score);
+  el.finalTotal.textContent = String(game.queue.length);
+
+  if (game.missed.length){
+    el.missedBox.classList.remove("hidden");
+    const names = [...new Set(game.missed.map(m => m.name))].slice(0, 12);
+    el.missedBox.innerHTML = `<b>Flags to practise:</b><br>${names.join(", ")}${game.missed.length>12 ? "…" : ""}`;
+  } else {
+    el.missedBox.classList.add("hidden");
+    el.missedBox.textContent = "";
+  }
+}
+
+// ---------------- TIMER ----------------
+function startTimer(seconds, onDone){
+  let left = seconds;
+  el.timeLeft.textContent = String(left);
+  timerId = setInterval(() => {
+    left -= 1;
+    el.timeLeft.textContent = String(left);
+    if (left <= 0){
+      stopTimer();
+      onDone();
+    }
+  }, 1000);
+}
+function stopTimer(){
+  if (timerId){
+    clearInterval(timerId);
+    timerId = null;
+  }
+}
+
+// ---------------- HELPERS ----------------
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i=a.length-1; i>0; i--){
+    const j = Math.floor(Math.random() * (i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ---------------- SERVICE WORKER ----------------
+function registerSW(){
+  if ("serviceWorker" in navigator){
+    navigator.serviceWorker.register("/sw.js").catch(()=>{});
+  }
+}
+
+// ---------------- BUTTONS ----------------
+el.btnPlay.onclick = async () => {
+  await ensureLoaded();
+  newGame(false);
+};
+el.btnPractice.onclick = async () => {
+  await ensureLoaded();
+  newGame(true);
+};
+el.btnNext.onclick = () => nextQuestion();
+el.btnQuit.onclick = () => showScreen("start");
+el.btnAgain.onclick = () => newGame(false);
+el.btnHome.onclick = () => showScreen("start");
+
+el.btnHow.onclick = () => openModal(el.modalHow);
+el.btnCloseHow.onclick = () => closeModal(el.modalHow);
+
+el.btnSettings.onclick = () => openModal(el.modalSettings);
+el.btnCloseSettings.onclick = () => closeModal(el.modalSettings);
+el.btnSaveSettings.onclick = () => {
+  applySettingsFromUI();
+  closeModal(el.modalSettings);
+};
+
+// initial
+showScreen("start");
+
+async function ensureLoaded(){
+  if (countries.length) return;
+  // small loading hint
+  el.btnPlay.disabled = true;
+  el.btnPractice.disabled = true;
+  el.btnPlay.textContent = "Loading…";
+  el.btnPractice.textContent = "Loading…";
+  try{
+    countries = await loadCountries();
+  } catch (e){
+    alert("Could not load countries. Try again.");
+    throw e;
+  } finally{
+    el.btnPlay.disabled = false;
+    el.btnPractice.disabled = false;
+    el.btnPlay.textContent = "Play";
+    el.btnPractice.textContent = "Practice";
+  }
+}
+
+
+5) public/sw.js
+----------------
+const CACHE_NAME = "gtf-flags-cache-v1";
+
+self.addEventListener("install", (event) => {
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  const url = new URL(req.url);
+
+  // Cache only flag images from flagcdn.com
+  if (url.hostname.includes("flagcdn.com")){
+    event.respondWith(cacheFirst(req));
+  }
+});
+
+async function cacheFirst(req){
+  const cache = await caches.open(CACHE_NAME);
+  const cached = await cache.match(req);
+  if (cached) return cached;
+
+  const fresh = await fetch(req);
+  // only cache good responses
+  if (fresh && fresh.ok){
+    cache.put(req, fresh.clone());
+  }
+  return fresh;
+}
+
+END. Create the files exactly and run.

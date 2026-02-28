@@ -2,13 +2,15 @@
 
 ## Overview
 
-P4 Teaching Hub is an interactive whiteboard application built for Ashpark Primary School, designed to support classroom teaching for P4 (Primary 4) students. It provides five main learning tools:
+P4 Teaching Hub is an interactive whiteboard application built for Ashpark Primary School, designed to support classroom teaching for P4 (Primary 4) students. It provides seven main learning tools:
 
 1. **Mental Maths** (`/mental-maths`) — Dynamically generated maths questions covering multiplication, division, fractions, time, inverse operations, and quick reasoning. Supports three difficulty levels (support/core/challenge) and a 5-day weekly grid mode.
 2. **Flash & Recall** (`/flash-recall`) — Timed flashcard tool for P3 and P4 common words, with example sentences, sentence highlighting, pastel-coloured cards, configurable countdown timer (2s/3s/5s/10s or Hold mode), and scoring.
 3. **Spelling Wall** (`/spelling-wall`) — Multi-mode spelling tool with Look & Learn, Dictation, Build the Word, Spot the Mistake, and other activities, organized by week and ability group.
 4. **Writing Whiteboard** (`/writing`) — Writing prompts and scaffolds for 4 genres (Have-a-Go Prompts, Report, Discussion, Explanation). 10 curriculum packs per genre with Model Text, Annotate, Writing Frame and Live Canvas tabs. Support/Core/Challenge level selector.
 5. **Grammar Toolkit** (`/grammar`) — 18 Write On Track grammar lessons across 7 categories (Sentence Basics, Nouns, Adjectives, Verbs, Conjunctions, Punctuation, Adverbs, Structure). 4-phase teaching flow: LI → I Do → We Do → You Do. Category filter tabs, starred favourites (localStorage), tap-to-reveal We Do, side-by-side broken/fixed I Do panel.
+6. **P4 Games Hub** (`/games`) — Dark-navy interactive games page with two sub-hubs: Literacy Hub (Wordle, Country Guesser with SVG world map + heat-colour proximity, Sentence Fix with tap-to-correct error words) and Numeracy Hub (Factor Hunter, Inverse It, Fraction of a Number, Spot the Mistake, Time Trap). All game data is embedded client-side.
+7. **Numeracy Teaching Toolkit** (`/numeracy`) — 6-module teaching tool: Daily Starter Generator (5 auto-generated questions per session), Arrays + Inverse Builder (interactive SVG dot grid with fact family), Fractions Lab (SVG Fraction Wall 8-row, SVG Fraction Pizzas, Fractions of Quantity with grouped dot display), Time Lab (large colour-coded SVG analogue clock with PAST/TO zones, random time generator, read/set pupil tasks), Calendar + Timetable Explorer, and Quick Checks (6 strand mini assessments). Support/Core/Challenge level saved to localStorage.
 
 Game scores are saved to a PostgreSQL database via a REST API.
 
