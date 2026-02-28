@@ -1,0 +1,868 @@
+LEVEL: "CfE First Level (Primary 4)"
+NOTES:
+  - "Report = facts, headings, present tense, third person."
+  - "Discussion = both sides, balanced connectives, recommendation."
+  - "Explanation = ordered steps + cause/effect (because/so/as a result)."
+  - "Use the same 4 modes every lesson: Model Text (reveal) → Annotate → Writing Frame → Live Canvas."
+
+# =========================================================
+# REPORT WRITING: 10 TOPIC PACKS
+# =========================================================
+REPORT_PACKS:
+
+  - id: "R1"
+    topic: "The Glasgow Subway"
+    image_keywords: ["Glasgow Subway train", "subway station platform", "underground tunnel", "Glasgow transport map"]
+    annotate_focus_tags: ["Title", "Heading", "Fact", "Present tense", "Third person", "Generaliser", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "The Glasgow Subway\n\nThis report is about the Glasgow Subway. It explains what it is and how it helps people travel."
+      - label: "Heading 1"
+        text: "What is it?\nThe Subway is an underground train system in Glasgow. It travels on a route with stations where people can get on and off."
+      - label: "Heading 2"
+        text: "Why is it useful?\nThe Subway helps people reach places around the city. Many people use it to travel to school, work and shops."
+      - label: "Conclusion"
+        text: "In summary, the Glasgow Subway is an important way for people to travel around Glasgow."
+    writing_frame:
+      Support:
+        - "Title: ________"
+        - "Intro: This report is about ________. It tells you ________."
+        - "Heading 1 (What is it?): One fact is ________. Another fact is ________."
+        - "Heading 2 (Why useful?): It helps because ________. It also ________."
+        - "Conclusion: Overall, ________."
+      Core:
+        - "Title"
+        - "Intro: general statement + what sections cover"
+        - "Heading 1: 3 facts (include 1 generaliser: usually/often/many)"
+        - "Heading 2: 3 facts (include a comma list)"
+        - "Conclusion: 2 sentences (summary + final interesting point)"
+      Challenge:
+        - "As Core, plus a mini glossary (2 words: word = meaning)."
+        - "Add a ‘Did you know?’ sentence (still factual, not opinion)."
+    word_bank:
+      Support: ["subway", "train", "station", "tunnel", "city", "travel", "people", "route"]
+      Core: ["underground", "platform", "passengers", "connects", "usually", "often", "for example", "also"]
+      Challenge: ["system", "network", "in addition", "therefore", "in summary", "as a result"]
+
+  - id: "R2"
+    topic: "Transport in Glasgow: Past and Present"
+    image_keywords: ["horse and cart Glasgow", "old Glasgow street", "modern bus Glasgow", "bicycle lane", "train station"]
+    annotate_focus_tags: ["Heading", "Fact", "Compare", "Time words (past/present)", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "Transport in Glasgow: Past and Present\n\nThis report is about how travel in Glasgow has changed over time."
+      - label: "Heading 1"
+        text: "Travel in the past\nIn the past, people travelled by walking, horses and carts, and early trains. Journeys could take longer."
+      - label: "Heading 2"
+        text: "Travel today\nToday, people use buses, trains, the Subway and cars. Travel can be faster, and more places are connected."
+      - label: "Conclusion"
+        text: "In summary, transport has changed and this has affected how people move around the city."
+    writing_frame:
+      Support:
+        - "Title"
+        - "Intro: This report is about ________."
+        - "Heading: Past — One fact is ________. Another fact is ________."
+        - "Heading: Present — One fact is ________. Another fact is ________."
+        - "Conclusion: Overall, travel has ________."
+      Core:
+        - "Intro + 2 headings (Past / Present) + conclusion"
+        - "Include: 1 compare word (but/whereas) and 1 generaliser (many/most)"
+      Challenge:
+        - "Add a third heading: ‘How change affects people’ (cause/effect sentence)."
+    word_bank:
+      Support: ["past", "present", "travel", "people", "walk", "horse", "bus", "train"]
+      Core: ["whereas", "however", "changed", "journey", "connected", "often", "usually", "for example"]
+      Challenge: ["therefore", "as a result", "development", "improvement", "in summary", "impact"]
+
+  - id: "R3"
+    topic: "Riverside Museum: Visitor Report"
+    image_keywords: ["Riverside Museum Glasgow", "transport museum exhibits", "old cars museum", "steam train exhibit", "museum gallery"]
+    annotate_focus_tags: ["Heading", "Fact", "Formal tone", "Third person", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "Riverside Museum: Visitor Report\n\nThis report gives information about the Riverside Museum and what visitors can see there."
+      - label: "Heading 1"
+        text: "What is in the museum?\nVisitors can see many types of transport, such as old cars, bikes and trains. There are displays about the past."
+      - label: "Heading 2"
+        text: "Why is it helpful for learning?\nThe museum helps people understand how transport has changed. It shows how inventions affect daily life."
+      - label: "Conclusion"
+        text: "In summary, the Riverside Museum is a useful place to learn about transport and history."
+    writing_frame:
+      Support:
+        - "Title"
+        - "Intro: This report gives information about ________."
+        - "Heading 1: Visitors can see ________ and ________."
+        - "Heading 2: It helps because ________."
+        - "Conclusion: Overall, ________."
+      Core:
+        - "Add 2 headings + 1 short bullet list (3 items) called ‘Examples’."
+      Challenge:
+        - "Add a ‘Top tip for visitors’ sentence (still factual/helpful)."
+    word_bank:
+      Support: ["museum", "visitors", "see", "old", "new", "transport", "history", "display"]
+      Core: ["exhibit", "information", "examples", "learn", "shows", "often", "usually", "also"]
+      Challenge: ["therefore", "in addition", "in summary", "impact", "invented", "developed"]
+
+  - id: "R4"
+    topic: "What Plants Need to Grow"
+    image_keywords: ["seedling", "watering plants", "sunlight plants", "soil close up", "roots diagram"]
+    annotate_focus_tags: ["Heading", "Definition", "Fact", "Present tense", "Generaliser", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "What Plants Need to Grow\n\nThis report is about what plants need so they can grow well."
+      - label: "Heading 1"
+        text: "Water and light\nPlants need water and light. Water helps plants stay healthy and light helps them grow."
+      - label: "Heading 2"
+        text: "Soil and space\nPlants also need soil with nutrients and enough space. Roots spread out to take in water."
+      - label: "Conclusion"
+        text: "In summary, plants need the right conditions to grow strong."
+    writing_frame:
+      Support:
+        - "Intro: This report is about ________."
+        - "Heading: Water/Light — Plants need ________ because ________."
+        - "Heading: Soil/Space — Plants need ________ and ________."
+        - "Conclusion: Overall, ________."
+      Core:
+        - "Use 2 headings + 1 definition sentence: ‘Nutrients are…’"
+      Challenge:
+        - "Add ‘Problems plants can face’ heading (too little water/light)."
+    word_bank:
+      Support: ["plants", "grow", "water", "light", "soil", "roots", "healthy", "need"]
+      Core: ["nutrients", "conditions", "usually", "often", "because", "also", "for example", "strong"]
+      Challenge: ["as a result", "therefore", "in addition", "in summary", "absorb", "support"]
+
+  - id: "R5"
+    topic: "Food Chains in Our Garden"
+    image_keywords: ["garden birds", "caterpillar leaf", "sun and plants", "fox in park", "simple food chain diagram"]
+    annotate_focus_tags: ["Heading", "Fact", "Technical word", "Present tense", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "Food Chains in Our Garden\n\nThis report is about simple food chains and how living things depend on each other."
+      - label: "Heading 1"
+        text: "What is a food chain?\nA food chain shows who eats what. It often starts with the sun helping plants grow."
+      - label: "Heading 2"
+        text: "Examples\nA plant can be eaten by an insect, and the insect can be eaten by a bird. Animals need energy to survive."
+      - label: "Conclusion"
+        text: "In summary, food chains explain how energy moves between living things."
+    writing_frame:
+      Support:
+        - "Intro: This report is about ________."
+        - "Heading 1: A food chain is ________."
+        - "Heading 2: Example — ________ → ________ → ________."
+        - "Conclusion: Overall, ________."
+      Core:
+        - "Include 2 examples and 1 ‘This means…’ sentence."
+      Challenge:
+        - "Add a heading: ‘What happens if one part changes?’ (cause/effect)."
+    word_bank:
+      Support: ["food chain", "plant", "animal", "eat", "energy", "sun", "garden", "needs"]
+      Core: ["depends", "example", "survive", "often", "because", "this means", "also", "shows"]
+      Challenge: ["as a result", "therefore", "in summary", "predator", "prey", "balance"]
+
+  - id: "R6"
+    topic: "Medicines Safety"
+    image_keywords: ["medicine bottle safety", "pharmacist", "first aid kit", "adult helping child", "warning label"]
+    annotate_focus_tags: ["Heading", "Fact", "Formal warning", "Third person", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "Medicines Safety\n\nThis report is about how to stay safe around medicines and why rules are important."
+      - label: "Heading 1"
+        text: "Why rules matter\nMedicines can help people when they are ill, but they can be dangerous if used the wrong way."
+      - label: "Heading 2"
+        text: "Staying safe\nA trusted adult should give medicine. Medicines should be stored safely and never shared."
+      - label: "Conclusion"
+        text: "In summary, medicine rules help keep everyone safe."
+    writing_frame:
+      Support:
+        - "Intro: This report is about ________."
+        - "Heading 1: Medicines can ________, but ________."
+        - "Heading 2: To stay safe, ________."
+        - "Conclusion: Overall, ________."
+      Core:
+        - "Add a 3-bullet ‘Safety rules’ box."
+      Challenge:
+        - "Add a glossary word: ‘trusted adult’ / ‘stored’ / ‘dose’ (simple definition)."
+    word_bank:
+      Support: ["medicine", "safe", "rules", "adult", "help", "dangerous", "never", "store"]
+      Core: ["trusted", "instructions", "share", "careful", "because", "also", "usually", "important"]
+      Challenge: ["as a result", "therefore", "in summary", "dose", "warning", "responsible"]
+
+  - id: "R7"
+    topic: "Rights and Responsibilities in Our Class"
+    image_keywords: ["classroom rules poster", "children cooperating", "respect in classroom", "sharing resources", "UNCRC rights children"]
+    annotate_focus_tags: ["Heading", "Fact", "Formal tone", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "Rights and Responsibilities in Our Class\n\nThis report explains what rights and responsibilities can look like in a classroom."
+      - label: "Heading 1"
+        text: "Rights\nChildren have the right to feel safe and to learn. People should be treated fairly and with respect."
+      - label: "Heading 2"
+        text: "Responsibilities\nResponsibilities are actions we take to help others learn. For example, we listen, share resources, and use kind words."
+      - label: "Conclusion"
+        text: "In summary, rights and responsibilities help our class work well together."
+    writing_frame:
+      Support:
+        - "Intro: This report is about ________."
+        - "Heading: Rights — One right is ________."
+        - "Heading: Responsibilities — One responsibility is ________."
+        - "Conclusion: Overall, ________."
+      Core:
+        - "Include 2 rights + 2 responsibilities + 1 example sentence."
+      Challenge:
+        - "Add a ‘Why it matters’ heading (cause/effect)."
+    word_bank:
+      Support: ["right", "responsibility", "safe", "learn", "fair", "kind", "listen", "share"]
+      Core: ["respect", "cooperate", "example", "because", "also", "everyone", "rules", "helpful"]
+      Challenge: ["as a result", "therefore", "in summary", "equal", "community", "support"]
+
+  - id: "R8"
+    topic: "Skipping in PE: A Fact Report"
+    image_keywords: ["skipping rope PE", "child skipping", "PE warm up", "sports hall", "fitness"]
+    annotate_focus_tags: ["Heading", "Fact", "Present tense", "Generaliser", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "Skipping in PE: A Fact Report\n\nThis report is about skipping and why it is used in PE lessons."
+      - label: "Heading 1"
+        text: "What is skipping?\nSkipping uses a rope that turns while a person jumps. It is a fitness activity and a skill."
+      - label: "Heading 2"
+        text: "Benefits\nSkipping can improve timing and coordination. It can also help people warm up before other activities."
+      - label: "Conclusion"
+        text: "In summary, skipping is a useful PE activity that supports fitness and coordination."
+    writing_frame:
+      Support:
+        - "Intro: This report is about ________."
+        - "Heading 1: Skipping is ________."
+        - "Heading 2: It helps because ________."
+        - "Conclusion: Overall, ________."
+      Core:
+        - "Add a small ‘Equipment’ box (rope, space, trainers)."
+      Challenge:
+        - "Add ‘Common mistakes’ heading (jump too high, rope too long)."
+    word_bank:
+      Support: ["skipping", "rope", "jump", "PE", "warm up", "timing", "practice", "skill"]
+      Core: ["coordination", "fitness", "usually", "often", "also", "because", "for example", "improve"]
+      Challenge: ["as a result", "therefore", "in summary", "technique", "control", "consistent"]
+
+  - id: "R9"
+    topic: "Extreme Earth: Volcanoes"
+    image_keywords: ["volcano eruption", "lava", "earth layers diagram", "ash cloud", "volcano mountain"]
+    annotate_focus_tags: ["Heading", "Fact", "Technical word", "Present tense", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "Extreme Earth: Volcanoes\n\nThis report gives information about volcanoes and what happens when they erupt."
+      - label: "Heading 1"
+        text: "What is a volcano?\nA volcano is an opening in the Earth where hot material can come out. This material can be called lava."
+      - label: "Heading 2"
+        text: "What can happen?\nAn eruption can produce lava, ash and rocks. Volcanoes can change the land around them."
+      - label: "Conclusion"
+        text: "In summary, volcanoes are natural features that can cause big changes."
+    writing_frame:
+      Support:
+        - "Intro: This report is about ________."
+        - "Heading 1: A volcano is ________."
+        - "Heading 2: An eruption can ________."
+        - "Conclusion: Overall, ________."
+      Core:
+        - "Include 1 definition sentence and 1 list with commas."
+      Challenge:
+        - "Add ‘Staying safe’ heading (moving away, listening to warnings)."
+    word_bank:
+      Support: ["volcano", "Earth", "lava", "ash", "rocks", "eruption", "hot", "land"]
+      Core: ["opening", "natural", "dangerous", "can", "also", "because", "for example", "changes"]
+      Challenge: ["as a result", "therefore", "in summary", "magma", "surface", "warning"]
+
+  - id: "R10"
+    topic: "Celebrations and Traditions"
+    image_keywords: ["Scottish celebration", "birthday tradition", "festival", "family gathering", "special clothes"]
+    annotate_focus_tags: ["Heading", "Fact", "Compare", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "Celebrations and Traditions\n\nThis report is about celebrations and traditions and why they are important to people."
+      - label: "Heading 1"
+        text: "What are celebrations?\nCelebrations are special times people share. Families and communities often celebrate together."
+      - label: "Heading 2"
+        text: "Traditions\nTraditions are actions people repeat. For example, some people eat special foods or sing songs at certain times."
+      - label: "Conclusion"
+        text: "In summary, celebrations and traditions help people feel connected."
+    writing_frame:
+      Support:
+        - "Intro: This report is about ________."
+        - "Heading 1: A celebration is ________."
+        - "Heading 2: A tradition is ________. For example, ________."
+        - "Conclusion: Overall, ________."
+      Core:
+        - "Include 1 compare sentence: ‘Some people…, whereas others…’"
+      Challenge:
+        - "Add a heading: ‘Why they matter’ (feelings + belonging)."
+    word_bank:
+      Support: ["celebration", "tradition", "family", "friends", "special", "together", "food", "songs"]
+      Core: ["community", "often", "usually", "whereas", "for example", "also", "important", "connected"]
+      Challenge: ["as a result", "therefore", "in summary", "culture", "beliefs", "respectful"]
+
+# =========================================================
+# DISCUSSION WRITING: 10 TOPIC PACKS
+# =========================================================
+DISCUSSION_PACKS:
+
+  - id: "D1"
+    topic: "Should the Glasgow Subway be improved?"
+    image_keywords: ["Glasgow Subway train", "subway map", "busy station", "wheelchair access ramp"]
+    annotate_focus_tags: ["Issue", "For point", "Against point", "Balanced connective", "Modal verb (could/should)", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "Should the Glasgow Subway be improved?\n\nSome people think the Subway should be improved. Others think it is good enough already. This discussion looks at both sides."
+      - label: "For"
+        text: "On the one hand, improvements could help more people travel easily. For example, clearer signs and better access could support passengers."
+      - label: "Against"
+        text: "On the other hand, improvements could cost a lot of money and cause disruption. Work might make journeys harder for a while."
+      - label: "Conclusion"
+        text: "In conclusion, there are good points on both sides. A careful plan could improve travel without causing too much disruption."
+    writing_frame:
+      Support:
+        - "Intro: Some people think ____, but others think ____."
+        - "For: One reason is ____ because ____."
+        - "Against: On the other hand, ____."
+        - "Conclusion: I think ____ because ____."
+      Core:
+        - "Intro + 1 FOR paragraph + 1 AGAINST paragraph + balanced conclusion"
+        - "Include 2 modal verbs (could/should/might)."
+      Challenge:
+        - "Add a counter-argument sentence: ‘Some people might say…, however…’"
+    word_bank:
+      Support: ["should", "could", "help", "problem", "better", "safe", "but", "because"]
+      Core: ["on the one hand", "on the other hand", "however", "disruption", "cost", "passengers", "improve", "access"]
+      Challenge: ["it could be argued", "therefore", "recommendation", "balanced", "in conclusion", "as a result"]
+
+  - id: "D2"
+    topic: "Should we have a longer playtime?"
+    image_keywords: ["school playground", "children playing", "playground games", "classroom learning"]
+    annotate_focus_tags: ["For point", "Against point", "Evidence/example", "Balanced connective", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "Should we have a longer playtime?\n\nSome pupils want more time to play. Others think learning time is too important to change. This discussion looks at both sides."
+      - label: "For"
+        text: "On the one hand, a longer playtime could help children exercise and calm down. It could also help friendships and teamwork."
+      - label: "Against"
+        text: "On the other hand, it might reduce learning time. Some children could also find it harder to settle after a longer break."
+      - label: "Conclusion"
+        text: "In conclusion, playtime is important, but learning time matters too. A small change could be tested and reviewed."
+    writing_frame:
+      Support:
+        - "Intro: Some people think ____. Others think ____."
+        - "For: This would help because ____."
+        - "Against: A problem is ____."
+        - "Conclusion: I think ____."
+      Core:
+        - "Add 1 example sentence in each paragraph."
+      Challenge:
+        - "Add a recommendation: ‘I recommend… because…’"
+    word_bank:
+      Support: ["playtime", "learn", "help", "but", "problem", "good", "important", "because"]
+      Core: ["exercise", "friendships", "settle", "reduce", "however", "on the other hand", "another reason", "example"]
+      Challenge: ["recommend", "review", "therefore", "balanced", "in conclusion", "it could be argued"]
+
+  - id: "D3"
+    topic: "Should we have a class pet?"
+    image_keywords: ["class hamster cage", "fish tank classroom", "pet care", "children feeding pet"]
+    annotate_focus_tags: ["For point", "Against point", "Modal verb", "Balanced connective", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "Should we have a class pet?\n\nSome classes keep a pet to help learning. Other people worry it could be difficult. This discussion looks at both sides."
+      - label: "For"
+        text: "On the one hand, a class pet could teach responsibility. Pupils could learn how to care for a living thing."
+      - label: "Against"
+        text: "On the other hand, pets need daily care and quiet space. It might be stressful for an animal in a busy classroom."
+      - label: "Conclusion"
+        text: "In conclusion, a class pet could help learning, but only if adults can support good care and wellbeing."
+    writing_frame:
+      Support:
+        - "For: A class pet could ____."
+        - "Against: On the other hand, ____."
+        - "Conclusion: I think ____ because ____."
+      Core:
+        - "Include 2 reasons for + 2 reasons against."
+      Challenge:
+        - "Add: ‘Some people might say…, however…’"
+    word_bank:
+      Support: ["pet", "care", "responsibility", "could", "should", "help", "but", "worry"]
+      Core: ["wellbeing", "stressful", "daily", "quiet", "on the other hand", "however", "another reason", "example"]
+      Challenge: ["it could be argued", "recommendation", "therefore", "in conclusion", "balanced"]
+
+  - id: "D4"
+    topic: "Should homework be optional?"
+    image_keywords: ["child doing homework", "family reading", "after school club", "relaxing at home"]
+    annotate_focus_tags: ["Issue", "For point", "Against point", "Balanced connective", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "Should homework be optional?\n\nSome people think homework helps learning. Others think children need more rest and family time. This discussion looks at both sides."
+      - label: "For"
+        text: "On the one hand, homework could help pupils practise skills. It can also show families what learning is happening."
+      - label: "Against"
+        text: "On the other hand, not all children have the same time or support at home. Homework might feel unfair or stressful."
+      - label: "Conclusion"
+        text: "In conclusion, homework can help, but it should be manageable. Optional tasks could support different families."
+    writing_frame:
+      Support:
+        - "For: Homework helps because ____."
+        - "Against: A problem is ____."
+        - "Conclusion: I think ____."
+      Core:
+        - "Add a balanced sentence using ‘however’."
+      Challenge:
+        - "Add a recommendation with ‘could’ + ‘should’."
+    word_bank:
+      Support: ["homework", "practise", "help", "stress", "fair", "unfair", "but", "because"]
+      Core: ["optional", "manageable", "support", "however", "on the other hand", "another reason", "example", "different"]
+      Challenge: ["recommend", "therefore", "in conclusion", "it could be argued", "balanced"]
+
+  - id: "D5"
+    topic: "Should we have a quiet zone in the playground?"
+    image_keywords: ["quiet corner playground", "bench area school", "children talking calmly", "playground games"]
+    annotate_focus_tags: ["For point", "Against point", "Balanced connective", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "Should we have a quiet zone in the playground?\n\nSome children like loud games. Others want a calm place to relax. This discussion looks at reasons for and against a quiet zone."
+      - label: "For"
+        text: "On the one hand, a quiet zone could help children who feel overwhelmed. It could support friendships and calm conversations."
+      - label: "Against"
+        text: "On the other hand, it might be hard to keep the area quiet. Some children could disagree about how it should be used."
+      - label: "Conclusion"
+        text: "In conclusion, a quiet zone could be helpful if clear rules are agreed by everyone."
+    writing_frame:
+      Support:
+        - "For: It could help because ____."
+        - "Against: It might be hard because ____."
+        - "Conclusion: I think ____."
+      Core:
+        - "Include 1 rule suggestion in conclusion."
+      Challenge:
+        - "Add a counter-argument sentence."
+    word_bank:
+      Support: ["quiet", "calm", "rules", "help", "feelings", "but", "problem", "agree"]
+      Core: ["overwhelmed", "support", "however", "on the other hand", "disagree", "clear", "shared", "respect"]
+      Challenge: ["recommend", "therefore", "in conclusion", "it could be argued", "balanced"]
+
+  - id: "D6"
+    topic: "Should we ban single-use plastic in school?"
+    image_keywords: ["plastic bottle", "recycling bin", "litter", "reusable bottle", "school lunch"]
+    annotate_focus_tags: ["For point", "Against point", "Evidence/example", "Balanced connective", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "Should we ban single-use plastic in school?\n\nSome people want less plastic to protect the environment. Others think it could be difficult to change quickly. This discussion looks at both sides."
+      - label: "For"
+        text: "On the one hand, using less plastic could reduce litter. Reusable bottles and containers could help the school stay cleaner."
+      - label: "Against"
+        text: "On the other hand, some families might find replacements expensive. It could take time for everyone to remember new habits."
+      - label: "Conclusion"
+        text: "In conclusion, reducing plastic is a good goal. A gradual change could be fairer for families."
+    writing_frame:
+      Support:
+        - "For: This helps because ____."
+        - "Against: A problem is ____."
+        - "Conclusion: I think ____."
+      Core:
+        - "Add 1 example in each paragraph."
+      Challenge:
+        - "Add a recommendation that includes a timeline (gradual change)."
+    word_bank:
+      Support: ["plastic", "litter", "recycle", "clean", "help", "but", "cost", "change"]
+      Core: ["environment", "reusable", "reduce", "however", "on the other hand", "another reason", "example", "fair"]
+      Challenge: ["gradual", "recommend", "therefore", "in conclusion", "it could be argued", "balanced"]
+
+  - id: "D7"
+    topic: "Should we have more outdoor learning?"
+    image_keywords: ["outdoor classroom", "garden learning", "children observing plants", "forest school", "clipboards outside"]
+    annotate_focus_tags: ["For point", "Against point", "Modal verb", "Balanced connective", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "Should we have more outdoor learning?\n\nSome people think outdoor lessons make learning exciting. Others worry about weather and distractions. This discussion looks at both sides."
+      - label: "For"
+        text: "On the one hand, outdoor learning could help children explore real examples, such as plants and habitats. It could also support wellbeing."
+      - label: "Against"
+        text: "On the other hand, weather could make learning difficult. Some children might find it harder to focus outside."
+      - label: "Conclusion"
+        text: "In conclusion, outdoor learning can be valuable. It should be planned carefully so learning stays calm and focused."
+    writing_frame:
+      Support:
+        - "For: Outdoor learning could ____."
+        - "Against: A problem is ____."
+        - "Conclusion: I think ____."
+      Core:
+        - "Include 2 reasons each side."
+      Challenge:
+        - "Add a suggestion: ‘We could…’ to solve the problem."
+    word_bank:
+      Support: ["outdoor", "learning", "weather", "focus", "help", "but", "could", "plan"]
+      Core: ["explore", "examples", "wellbeing", "however", "on the other hand", "distraction", "carefully", "valuable"]
+      Challenge: ["recommend", "therefore", "in conclusion", "it could be argued", "balanced"]
+
+  - id: "D8"
+    topic: "Should we change the lunch menu to be healthier?"
+    image_keywords: ["school lunch tray", "fruit and veg", "healthy meal", "school canteen", "water bottle"]
+    annotate_focus_tags: ["For point", "Against point", "Evidence/example", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "Should we change the lunch menu to be healthier?\n\nSome people want healthier lunches at school. Others think pupils should have more choice. This discussion looks at both sides."
+      - label: "For"
+        text: "On the one hand, healthier lunches could help pupils have energy for learning. Fruit and vegetables can support health."
+      - label: "Against"
+        text: "On the other hand, if food choices are limited, pupils might waste food. Some children may not like sudden changes."
+      - label: "Conclusion"
+        text: "In conclusion, healthier options are important. A mix of healthy choices and pupil choice could work best."
+    writing_frame:
+      Support:
+        - "For: It could help because ____."
+        - "Against: A problem is ____."
+        - "Conclusion: I think ____."
+      Core:
+        - "Add 1 example in each paragraph."
+      Challenge:
+        - "Add a recommendation: ‘I recommend… because…’"
+    word_bank:
+      Support: ["healthy", "lunch", "choice", "energy", "help", "but", "waste", "change"]
+      Core: ["options", "support", "however", "on the other hand", "sudden", "limited", "example", "mix"]
+      Challenge: ["recommend", "therefore", "in conclusion", "balanced", "it could be argued"]
+
+  - id: "D9"
+    topic: "Should we have more bins in the playground?"
+    image_keywords: ["school bin", "litter in playground", "recycling bin", "children tidying", "clean playground"]
+    annotate_focus_tags: ["For point", "Against point", "Because/so", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "Should we have more bins in the playground?\n\nSome people think more bins would reduce litter. Others think children should simply try harder to use the bins already there. This discussion looks at both sides."
+      - label: "For"
+        text: "On the one hand, more bins could make it easier to throw rubbish away. This could keep the playground cleaner and safer."
+      - label: "Against"
+        text: "On the other hand, extra bins might cost money and still not solve the problem if some children drop litter anyway."
+      - label: "Conclusion"
+        text: "In conclusion, more bins could help, but good habits matter too. A plan for both could work best."
+    writing_frame:
+      Support:
+        - "For: More bins help because ____."
+        - "Against: A problem is ____."
+        - "Conclusion: I think ____."
+      Core:
+        - "Include 1 solution sentence in conclusion."
+      Challenge:
+        - "Add a counter-argument sentence."
+    word_bank:
+      Support: ["bins", "litter", "clean", "safe", "help", "but", "money", "habits"]
+      Core: ["reduce", "easier", "however", "on the other hand", "solve", "plan", "example", "best"]
+      Challenge: ["recommend", "therefore", "in conclusion", "it could be argued", "balanced"]
+
+  - id: "D10"
+    topic: "Should school trips be more frequent?"
+    image_keywords: ["school trip museum", "children on coach", "learning outside classroom", "Riverside Museum"]
+    annotate_focus_tags: ["For point", "Against point", "Evidence/example", "Conclusion"]
+    model_text_reveal:
+      - label: "Title + Introduction"
+        text: "Should school trips be more frequent?\n\nSome people think trips help learning. Others worry they can be expensive and take time. This discussion looks at both sides."
+      - label: "For"
+        text: "On the one hand, trips can make learning real. For example, visiting a museum can help pupils understand history and transport."
+      - label: "Against"
+        text: "On the other hand, trips can cost money and need lots of planning. Some pupils may feel nervous about travelling."
+      - label: "Conclusion"
+        text: "In conclusion, trips can be valuable when they link to learning. A few well-planned trips could be a good balance."
+    writing_frame:
+      Support:
+        - "For: Trips help because ____."
+        - "Against: A problem is ____."
+        - "Conclusion: I think ____."
+      Core:
+        - "Add 1 example sentence (For example, …)."
+      Challenge:
+        - "Add a recommendation sentence using ‘could’ and ‘should’."
+    word_bank:
+      Support: ["trip", "learn", "help", "money", "plan", "but", "example", "nervous"]
+      Core: ["valuable", "real", "link", "however", "on the other hand", "frequent", "balance", "carefully"]
+      Challenge: ["recommend", "therefore", "in conclusion", "it could be argued", "balanced"]
+
+# =========================================================
+# EXPLANATION WRITING: 10 TOPIC PACKS
+# =========================================================
+EXPLANATION_PACKS:
+
+  - id: "E1"
+    topic: "How a Seed Germinates"
+    image_keywords: ["seed germination stages", "seed root shoot", "seedling diagram", "watering seeds", "soil close up"]
+    annotate_focus_tags: ["General statement", "Time connective", "Cause/effect", "Technical word", "Summary"]
+    model_text_reveal:
+      - label: "Title + General statement"
+        text: "How a Seed Germinates\n\nThis explains how a seed begins to grow into a new plant."
+      - label: "Step 1"
+        text: "First, the seed absorbs water. Because it takes in water, the seed coat starts to split."
+      - label: "Step 2"
+        text: "Next, a root grows down into the soil so the plant can take in more water."
+      - label: "Summary"
+        text: "In summary, seeds grow when they have the right conditions, such as water and warmth."
+    writing_frame:
+      Support:
+        - "General statement: This explains how ____."
+        - "First, ____ because ____."
+        - "Next, ____ so ____."
+        - "Finally, ____."
+        - "Summary: In summary, ____."
+      Core:
+        - "General statement (2 sentences) + 3–5 steps"
+        - "Include at least 2 cause/effect connectives (because/so/as a result)."
+      Challenge:
+        - "Add 1 technical word with a simple meaning in brackets."
+    word_bank:
+      Support: ["seed", "water", "soil", "root", "grow", "first", "next", "finally"]
+      Core: ["absorb", "warmth", "conditions", "because", "so", "as a result", "shoot", "seedling"]
+      Challenge: ["germination", "therefore", "in summary", "nutrients", "anchor", "develop"]
+
+  - id: "E2"
+    topic: "How Plants Get Water to Their Leaves"
+    image_keywords: ["plant stem close up", "watering can", "roots diagram", "leaf veins", "plant in pot"]
+    annotate_focus_tags: ["Time connective", "Cause/effect", "Present tense", "Summary"]
+    model_text_reveal:
+      - label: "Title + General statement"
+        text: "How Plants Get Water to Their Leaves\n\nThis explains how water moves through a plant."
+      - label: "Step 1"
+        text: "First, roots take in water from the soil. The water goes into the plant’s stem."
+      - label: "Step 2"
+        text: "Next, water travels upwards inside the stem. Because the leaves need water, the plant moves it to the top."
+      - label: "Summary"
+        text: "In summary, roots, stems and leaves work together to keep a plant healthy."
+    writing_frame:
+      Support:
+        - "This explains how ____."
+        - "First, ____."
+        - "Next, ____ because ____."
+        - "Finally, ____."
+        - "In summary, ____."
+      Core:
+        - "Include 3–4 steps and 2 cause/effect sentences."
+      Challenge:
+        - "Add a labelled caption sentence: ‘The stem is…’"
+    word_bank:
+      Support: ["roots", "stem", "leaves", "water", "soil", "first", "next", "healthy"]
+      Core: ["travels", "upwards", "because", "so", "needs", "moves", "keep", "together"]
+      Challenge: ["transport", "therefore", "in summary", "nutrients", "absorb", "system"]
+
+  - id: "E3"
+    topic: "How a Food Chain Works"
+    image_keywords: ["sun plants animals", "caterpillar bird", "simple food chain arrows", "garden ecosystem", "fox bird"]
+    annotate_focus_tags: ["General statement", "Time connective", "Cause/effect", "Technical word", "Summary"]
+    model_text_reveal:
+      - label: "Title + General statement"
+        text: "How a Food Chain Works\n\nThis explains how energy moves between living things."
+      - label: "Step 1"
+        text: "First, the sun helps plants grow. Plants make food using sunlight."
+      - label: "Step 2"
+        text: "Next, an animal eats the plant. Because it eats the plant, it gets energy to survive."
+      - label: "Summary"
+        text: "In summary, food chains show how living things depend on each other."
+    writing_frame:
+      Support:
+        - "This explains how ____."
+        - "First, ____."
+        - "Next, ____ because ____."
+        - "Then, ____."
+        - "In summary, ____."
+      Core:
+        - "Include one example chain using arrows (____ → ____ → ____)."
+      Challenge:
+        - "Add a ‘What if…?’ sentence (cause/effect)."
+    word_bank:
+      Support: ["sun", "plant", "animal", "eat", "energy", "first", "next", "survive"]
+      Core: ["depends", "because", "so", "example", "moves", "between", "living", "chain"]
+      Challenge: ["as a result", "therefore", "in summary", "predator", "prey", "balance"]
+
+  - id: "E4"
+    topic: "How Transport Changes People’s Lives"
+    image_keywords: ["old Glasgow street", "modern bus", "train station", "people commuting", "city map"]
+    annotate_focus_tags: ["Cause/effect", "Because/so", "General statement", "Summary"]
+    model_text_reveal:
+      - label: "Title + General statement"
+        text: "How Transport Changes People’s Lives\n\nThis explains how better transport can change what people can do each day."
+      - label: "Step 1"
+        text: "First, transport helps people travel to different places. Because journeys are easier, people can reach work, school and shops."
+      - label: "Step 2"
+        text: "Next, transport connects communities. As a result, people can visit friends and family more easily."
+      - label: "Summary"
+        text: "In summary, transport can change daily life by making travel quicker and easier."
+    writing_frame:
+      Support:
+        - "This explains how ____."
+        - "First, ____ because ____."
+        - "Next, ____ as a result ____."
+        - "Summary: In summary, ____."
+      Core:
+        - "Include 2–3 cause/effect sentences (because/so/as a result)."
+      Challenge:
+        - "Add a ‘problem’ sentence (traffic/pollution) and explain why."
+    word_bank:
+      Support: ["transport", "travel", "people", "places", "easier", "because", "so", "daily life"]
+      Core: ["connect", "communities", "as a result", "journey", "reach", "therefore", "quicker", "change"]
+      Challenge: ["impact", "in summary", "consequently", "pollution", "traffic", "balance"]
+
+  - id: "E5"
+    topic: "How the Glasgow Subway Helps People Travel"
+    image_keywords: ["subway station", "ticket barrier", "platform", "subway train inside", "Glasgow map"]
+    annotate_focus_tags: ["General statement", "Time connective", "Cause/effect", "Summary"]
+    model_text_reveal:
+      - label: "Title + General statement"
+        text: "How the Glasgow Subway Helps People Travel\n\nThis explains how the Subway supports travel around Glasgow."
+      - label: "Step 1"
+        text: "First, people go to a station and get ready to travel. Stations are placed in different areas of the city."
+      - label: "Step 2"
+        text: "Next, trains carry people between stations. Because the train stays on its route, travel can be quicker than walking."
+      - label: "Summary"
+        text: "In summary, the Subway helps people move around the city by connecting places."
+    writing_frame:
+      Support:
+        - "This explains how ____."
+        - "First, ____."
+        - "Next, ____ because ____."
+        - "Finally, ____."
+        - "In summary, ____."
+      Core:
+        - "Include 3–4 steps and 2 cause/effect sentences."
+      Challenge:
+        - "Add: ‘This means…’ sentence (link to jobs/school)."
+    word_bank:
+      Support: ["Subway", "station", "train", "city", "travel", "first", "next", "help"]
+      Core: ["connect", "route", "because", "quicker", "between", "as a result", "passengers", "journey"]
+      Challenge: ["therefore", "in summary", "system", "access", "reliable", "efficient"]
+
+  - id: "E6"
+    topic: "Why We Have Day and Night"
+    image_keywords: ["Earth sun diagram", "day night globe", "Earth rotation", "sunrise sunset"]
+    annotate_focus_tags: ["General statement", "Cause/effect", "Because", "Summary"]
+    model_text_reveal:
+      - label: "Title + General statement"
+        text: "Why We Have Day and Night\n\nThis explains why the sky changes from day to night."
+      - label: "Step 1"
+        text: "First, the Earth turns slowly. Because it turns, different parts of the Earth face the sun at different times."
+      - label: "Step 2"
+        text: "When our part faces the sun, it is day. When our part turns away from the sun, it becomes night."
+      - label: "Summary"
+        text: "In summary, day and night happen because the Earth turns."
+    writing_frame:
+      Support:
+        - "This explains why ____."
+        - "First, ____ because ____."
+        - "Then, ____."
+        - "Summary: In summary, ____."
+      Core:
+        - "Add 1 time connective (first/then/finally) + 2 cause/effect sentences."
+      Challenge:
+        - "Add 1 extra detail sentence: sunrise/sunset."
+    word_bank:
+      Support: ["Earth", "sun", "turn", "day", "night", "because", "face", "away"]
+      Core: ["rotation", "different", "parts", "then", "as a result", "sky", "changes", "time"]
+      Challenge: ["therefore", "in summary", "sunrise", "sunset", "horizon", "cycle"]
+
+  - id: "E7"
+    topic: "How a Volcano Erupts"
+    image_keywords: ["volcano diagram magma", "lava flow", "ash cloud", "volcano cross section"]
+    annotate_focus_tags: ["Time connective", "Cause/effect", "Technical word", "Summary"]
+    model_text_reveal:
+      - label: "Title + General statement"
+        text: "How a Volcano Erupts\n\nThis explains what can happen when a volcano erupts."
+      - label: "Step 1"
+        text: "First, hot melted rock builds up under the ground. Because pressure increases, the material looks for a way out."
+      - label: "Step 2"
+        text: "Next, the material can burst out of an opening. As a result, lava and ash can spread around the volcano."
+      - label: "Summary"
+        text: "In summary, eruptions happen when pressure pushes hot material to the surface."
+    writing_frame:
+      Support:
+        - "This explains how ____."
+        - "First, ____ because ____."
+        - "Next, ____ as a result ____."
+        - "In summary, ____."
+      Core:
+        - "Include 2 time connectives and 2 cause/effect connectives."
+      Challenge:
+        - "Add a safety sentence: ‘This is why…’"
+    word_bank:
+      Support: ["volcano", "hot", "rock", "pressure", "opening", "lava", "ash", "surface"]
+      Core: ["builds up", "increases", "because", "as a result", "next", "spread", "ground", "eruption"]
+      Challenge: ["magma", "therefore", "in summary", "dangerous", "warning", "evacuate"]
+
+  - id: "E8"
+    topic: "How Germs Spread and How Handwashing Helps"
+    image_keywords: ["handwashing steps", "soap bubbles", "germs illustration", "sneeze cough droplets", "clean hands"]
+    annotate_focus_tags: ["Cause/effect", "Because/so", "Time connective", "Summary"]
+    model_text_reveal:
+      - label: "Title + General statement"
+        text: "How Germs Spread and How Handwashing Helps\n\nThis explains how germs can spread and how washing hands can reduce them."
+      - label: "Step 1"
+        text: "First, germs can move from surfaces to hands. Because hands touch many things, germs can spread easily."
+      - label: "Step 2"
+        text: "Next, washing hands with soap removes germs. As a result, fewer germs are passed to other people."
+      - label: "Summary"
+        text: "In summary, handwashing helps reduce the spread of germs."
+    writing_frame:
+      Support:
+        - "This explains how ____."
+        - "First, ____ because ____."
+        - "Next, ____ as a result ____."
+        - "In summary, ____."
+      Core:
+        - "Add 1 example: door handle / table / pencil."
+      Challenge:
+        - "Add a ‘when to wash’ sentence (before eating/after toilet)."
+    word_bank:
+      Support: ["germs", "spread", "hands", "soap", "wash", "because", "touch", "clean"]
+      Core: ["surfaces", "reduce", "as a result", "fewer", "example", "passed", "easily", "important"]
+      Challenge: ["therefore", "in summary", "hygiene", "prevent", "infection", "routine"]
+
+  - id: "E9"
+    topic: "How Feelings Can Change"
+    image_keywords: ["emotions faces", "Inside Out emotions", "calm breathing", "talking to trusted adult", "emotion wheel kids"]
+    annotate_focus_tags: ["General statement", "Because/so", "Cause/effect", "Summary"]
+    model_text_reveal:
+      - label: "Title + General statement"
+        text: "How Feelings Can Change\n\nThis explains how feelings can change throughout a day."
+      - label: "Step 1"
+        text: "First, something happens and we react. Because we all have different experiences, people can feel different emotions."
+      - label: "Step 2"
+        text: "Next, strategies can help feelings change. For example, talking to a trusted adult can help someone feel calmer."
+      - label: "Summary"
+        text: "In summary, feelings can change, and strategies can help us manage them."
+    writing_frame:
+      Support:
+        - "This explains how ____."
+        - "First, ____ because ____."
+        - "Next, ____ for example ____."
+        - "In summary, ____."
+      Core:
+        - "Add 2 strategies (breathing, talk, break, drink water)."
+      Challenge:
+        - "Add a cause/effect sentence with ‘therefore’."
+    word_bank:
+      Support: ["feelings", "change", "happy", "sad", "angry", "calm", "because", "help"]
+      Core: ["strategy", "trusted adult", "for example", "manage", "overwhelmed", "as a result", "react", "different"]
+      Challenge: ["therefore", "in summary", "regulate", "response", "support", "improve"]
+
+  - id: "E10"
+    topic: "How Recycling Works in Our Community"
+    image_keywords: ["recycling bins UK", "sorting recycling", "recycling truck", "plastic paper metal", "recycling symbol"]
+    annotate_focus_tags: ["Time connective", "Cause/effect", "Because/so/as a result", "Summary"]
+    model_text_reveal:
+      - label: "Title + General statement"
+        text: "How Recycling Works in Our Community\n\nThis explains what happens to recycling after it is put in the correct bin."
+      - label: "Step 1"
+        text: "First, people sort materials such as paper, plastic and cans. Because sorting is important, different bins are used."
+      - label: "Step 2"
+        text: "Next, recycling is collected and sorted again. As a result, materials can be made into new products."
+      - label: "Summary"
+        text: "In summary, recycling works best when people sort items correctly."
+    writing_frame:
+      Support:
+        - "This explains how ____."
+        - "First, ____ because ____."
+        - "Next, ____ as a result ____."
+        - "In summary, ____."
+      Core:
+        - "Add 1 example: bottle → new bottle / paper → new paper."
+      Challenge:
+        - "Add a final sentence about reducing waste."
+    word_bank:
+      Support: ["recycle", "bin", "paper", "plastic", "cans", "sort", "because", "new"]
+      Core: ["materials", "collected", "sorted", "as a result", "products", "correctly", "reduce", "waste"]
+      Challenge: ["therefore", "in summary", "environment", "reusable", "process", "responsibility"]

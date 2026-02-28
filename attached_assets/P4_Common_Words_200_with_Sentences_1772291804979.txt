@@ -1,0 +1,200 @@
+the	I put the book on my desk.
+and	I packed my pencil and my ruler.
+a	We saw a bird in a tree.
+to	We walked to the hall quietly.
+said	My mum said it was bedtime.
+in	My lunch is in my bag.
+he	He finished his work early.
+I	I am proud of my writing.
+of	A bowl of fruit was on the table.
+it	It was my turn to answer.
+was	It was cold at playtime.
+you	You can try again if you need to.
+they	They shared the crayons fairly.
+on	My jotter is on the desk.
+she	She read the story out loud.
+is	The answer is twelve.
+for	This pencil is for my homework.
+at	Meet me at the door.
+his	His coat was on the hook.
+but	I wanted to run, but I had to walk.
+that	I think that idea will work.
+with	I wrote with a sharp pencil.
+all	All the children listened carefully.
+we	We worked as a team today.
+can	I can use a capital letter.
+are	We are ready to learn.
+up	Please pick up your litter.
+had	I had a banana at break.
+my	My water bottle is full.
+her	Her drawing was very neat.
+what	What time is lunch?
+there	Put your bag over there.
+out	We went out to the playground.
+this	This question is tricky.
+have	I have two pencils.
+went	We went to the library.
+be	Be kind to everyone.
+like	I like learning about space.
+some	Can I have some water, please?
+so	I was tired, so I sat down.
+no	No shouting in the corridor.
+then	First we planned, then we wrote.
+were	We were early for assembly.
+go	Go back to your seat.
+little	We needed a little more time.
+as	Use the ruler as a straight edge.
+not	Do not forget your jacket.
+one	One answer was different.
+mum	Mum helped me practise my spellings.
+them	Please give them the worksheets.
+do	Do your best work today.
+me	Can you help me, please?
+down	Sit down and listen.
+dad	Dad walked me to school.
+big	The big poster filled the wall.
+when	When it rains, we stay inside.
+it's	It's time to tidy up.
+see	I can see the board clearly.
+looked	We looked at the map of Glasgow.
+very	The water was very cold.
+look	Look at the heading first.
+don't	Don't rush your writing.
+come	Come back to your seat, please.
+will	I will finish my sentence.
+into	Put the sheet into your folder.
+back	Push your chair back carefully.
+from	I learned that fact from a book.
+children	The children wrote a report.
+him	I gave him the note.
+Mr	Mr and Mrs watched the show.
+get	Get your jotter and pencil ready.
+just	I just need one minute.
+now	Now we can start the task.
+came	The bus came early today.
+oh	Oh no, I dropped my ruler!
+about	We learned about volcanoes.
+got	I got full marks on the quiz.
+their	Their coats were wet after the rain.
+people	People use trains to travel.
+your	Your answer is correct.
+put	Put the date at the top.
+could	I could try the challenge question.
+house	The house on the corner is old.
+old	The old bridge is still strong.
+too	This bag is too heavy.
+by	I sat by the window to read.
+day	It was a bright day outside.
+made	We made a class poster.
+time	Time to pack up our things.
+I'm	I'm ready to learn.
+if	If you finish, read a book.
+help	I asked for help with my spelling.
+Mrs	Mr and Mrs came to parents' night.
+called	I called my mum after school.
+here	Leave your bag here.
+off	Take your coat off carefully.
+asked	I asked a sensible question.
+saw	I saw a robin in the garden.
+make	Make your writing neat and clear.
+an	I ate an apple at break.
+accidentally	I accidentally spilled my water.
+actually	I actually finished my work early.
+address	We wrote our address on the envelope.
+answer	I checked my answer with the inverse.
+appear	Dark clouds appear before rain.
+arrive	We arrive at school on time.
+believe	I believe I can improve with practice.
+bicycle	I rode my bicycle in the park.
+breath	Take a deep breath and count to five.
+breathe	Breathe in slowly, then breathe out.
+build	We can build a model bridge in class.
+business	The café is a busy business.
+calendar	I looked at the calendar for March.
+caught	I caught the ball with two hands.
+centre	The office is in the centre of the school.
+century	The Glasgow Subway opened in the 19th century.
+certain	I am certain my name is on my jotter.
+circle	Draw a circle around the key word.
+complete	Complete the task before you pack up.
+consider	Consider both sides of the argument.
+continue	Continue your writing on the next line.
+decide	Decide which title fits best.
+describe	Describe what you can see in the picture.
+different	My idea is different from yours.
+difficult	This problem is difficult, but I will try.
+disappear	The sun can disappear behind clouds.
+early	I woke up early on Monday.
+earth	The Earth moves around the sun.
+eighth	My birthday is on the eighth of May.
+enough	I have enough time to finish.
+exercise	We did exercise in PE.
+experience	The museum trip was a great experience.
+experiment	We did an experiment with seeds.
+extreme	The wind was extreme on the coast.
+famous	The Clyde is a famous river in Glasgow.
+favourite	My favourite book makes me laugh.
+February	February is a short month.
+forwards	Step forwards one space.
+fruit	I ate fruit at playtime.
+grammar	Grammar helps our sentences make sense.
+group	Work with your group quietly.
+guard	A guard stood near the gate.
+guide	Use the guide to find information.
+heard	I heard a loud bang outside.
+heart	My heart beat fast after skipping.
+height	We measured the height of the plant.
+history	We learned about Glasgow's history.
+imagine	Imagine the scene in your mind.
+increase	We can increase the number by ten.
+important	It is important to be kind.
+interest	I have an interest in space.
+island	Arran is an island in Scotland.
+knowledge	My knowledge grows each day.
+learn	We learn new words every week.
+length	Find the length of the table.
+library	We borrowed books from the library.
+material	This material feels soft and warm.
+medicine	Only adults should give medicine.
+mention	Please mention the title in your report.
+minute	Wait one minute, please.
+natural	Rain is a natural process.
+naughty	It is naughty to push in line.
+notice	Notice the capital letter at the start.
+occasionally	We occasionally have a quiz.
+often	I often read before bed.
+opposite	The opposite of hot is cold.
+ordinary	It was an ordinary school day.
+particular	This particular fact is important.
+peculiar	That is a peculiar sound.
+perhaps	Perhaps it will snow tomorrow.
+popular	Football is popular at playtime.
+position	Put the label in the correct position.
+possession	Keep your possession safe in your bag.
+possible	It is possible to improve with practice.
+potatoes	We had potatoes with dinner.
+pressure	Pressure can push air out of a balloon.
+probably	It will probably rain later.
+promise	I promise to try my best.
+purpose	The purpose of a report is to inform.
+quarter	A quarter past nine is 9:15.
+question	Ask a question if you are stuck.
+recent	Our recent lesson was about time.
+regular	I do regular reading at home.
+reign	A queen can reign for many years.
+remember	Remember to put your name on.
+sentence	Write a clear sentence with a full stop.
+separate	Separate your ideas into paragraphs.
+special	Today is a special day.
+straight	Draw a straight line with a ruler.
+strange	That is a strange shape.
+strength	Skipping builds strength in your legs.
+suppose	I suppose we can try again.
+surprise	The birthday card was a surprise.
+therefore	It was raining; therefore, we stayed inside.
+although	Although it was cold, we played outside.
+thought	I thought carefully before I answered.
+through	We walked through the corridor quietly.
+various	We used various colours in art.
+weight	We checked the weight of the bag.
+women	Women can be scientists and engineers.
