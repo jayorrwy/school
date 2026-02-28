@@ -2169,6 +2169,621 @@ function TimelineYearGame() {
 }
 
 /* ═══════════════════════════════════════════════════════════
+   CONVINCE THE CLASS — DATA
+═══════════════════════════════════════════════════════════ */
+const CTC_TOPICS: { cat: string; emoji: string; motion: string }[] = [
+  { cat:"School & Learning",    emoji:"🏫", motion:"Homework should be banned." },
+  { cat:"School & Learning",    emoji:"🏫", motion:"School should start later in the morning." },
+  { cat:"School & Learning",    emoji:"🏫", motion:"School uniform should be optional." },
+  { cat:"School & Learning",    emoji:"🏫", motion:"PE should happen every day." },
+  { cat:"School & Learning",    emoji:"🏫", motion:"Every class should have a class pet." },
+  { cat:"School & Learning",    emoji:"🏫", motion:"Playtime should be longer every day." },
+  { cat:"School & Learning",    emoji:"🏫", motion:"Spelling tests should be replaced with spelling games." },
+  { cat:"School & Learning",    emoji:"🏫", motion:"Group work is better than working alone." },
+  { cat:"School & Learning",    emoji:"🏫", motion:"Schools should have more learning through games." },
+  { cat:"School & Learning",    emoji:"🏫", motion:"Pupils should choose their own reading books." },
+  { cat:"School & Learning",    emoji:"🏫", motion:"Schools should have no detentions." },
+  { cat:"School & Learning",    emoji:"🏫", motion:"Class rewards are better than individual rewards." },
+  { cat:"Reading & Writing",    emoji:"📖", motion:"Books are better than films." },
+  { cat:"Reading & Writing",    emoji:"📖", motion:"Short sentences can be more powerful than long ones." },
+  { cat:"Reading & Writing",    emoji:"📖", motion:"Comics are real reading." },
+  { cat:"Reading & Writing",    emoji:"📖", motion:"Poetry should be taught every week." },
+  { cat:"Reading & Writing",    emoji:"📖", motion:"Writing by hand is better than typing." },
+  { cat:"Reading & Writing",    emoji:"📖", motion:"Ideas matter more than spelling in writing." },
+  { cat:"Reading & Writing",    emoji:"📖", motion:"Children should learn to debate in P4." },
+  { cat:"Reading & Writing",    emoji:"📖", motion:"Listening is the most important communication skill." },
+  { cat:"Reading & Writing",    emoji:"📖", motion:"Everyone should read a book every night." },
+  { cat:"Reading & Writing",    emoji:"📖", motion:"Children should practise speaking in front of others every week." },
+  { cat:"HWB & Emotions",       emoji:"💛", motion:"It's okay to feel angry." },
+  { cat:"HWB & Emotions",       emoji:"💛", motion:"Actions matter more than apologies." },
+  { cat:"HWB & Emotions",       emoji:"💛", motion:"Competition can help people try their best." },
+  { cat:"HWB & Emotions",       emoji:"💛", motion:"Being kind is more important than being right." },
+  { cat:"HWB & Emotions",       emoji:"💛", motion:"Friends should always forgive each other." },
+  { cat:"HWB & Emotions",       emoji:"💛", motion:"Embarrassment helps us learn." },
+  { cat:"HWB & Emotions",       emoji:"💛", motion:"Sometimes it's okay to take a break from friends." },
+  { cat:"HWB & Emotions",       emoji:"💛", motion:"Competition makes people unkind." },
+  { cat:"HWB & Emotions",       emoji:"💛", motion:"People should say what they feel, even if it's hard." },
+  { cat:"HWB & Emotions",       emoji:"💛", motion:"Jealousy is a useful feeling." },
+  { cat:"Digital Life",          emoji:"📱", motion:"Video games are a good hobby." },
+  { cat:"Digital Life",          emoji:"📱", motion:"Social media does more harm than good." },
+  { cat:"Digital Life",          emoji:"📱", motion:"Children should not have phones until high school." },
+  { cat:"Digital Life",          emoji:"📱", motion:"AI tools can help learning." },
+  { cat:"Digital Life",          emoji:"📱", motion:"YouTube is better than TV." },
+  { cat:"Digital Life",          emoji:"📱", motion:"Children should have screen time limits every day." },
+  { cat:"Digital Life",          emoji:"📱", motion:"Influencers have too much power." },
+  { cat:"Digital Life",          emoji:"📱", motion:"Online bullying should have stronger consequences." },
+  { cat:"Digital Life",          emoji:"📱", motion:"Children should learn to spot fake news in P4." },
+  { cat:"Digital Life",          emoji:"📱", motion:"Apps should not be allowed to collect children's data." },
+  { cat:"Environment",           emoji:"🌿", motion:"Single-use plastic should be banned." },
+  { cat:"Environment",           emoji:"🌿", motion:"Wild animals should not be kept in zoos." },
+  { cat:"Environment",           emoji:"🌿", motion:"Planting trees is one of the best ways to help the planet." },
+  { cat:"Environment",           emoji:"🌿", motion:"Everyone should have a meat-free day each week." },
+  { cat:"Environment",           emoji:"🌿", motion:"Cars should be banned near school gates at pick-up time." },
+  { cat:"Environment",           emoji:"🌿", motion:"Fast fashion does more harm than good." },
+  { cat:"Environment",           emoji:"🌿", motion:"Fizzy drinks should be banned in schools." },
+  { cat:"Environment",           emoji:"🌿", motion:"Animals should never be used for entertainment." },
+  { cat:"Environment",           emoji:"🌿", motion:"Everyone should pick up litter once a week." },
+  { cat:"Animals & Pets",        emoji:"🐾", motion:"Every family should have a pet." },
+  { cat:"Animals & Pets",        emoji:"🐾", motion:"Animal testing should be banned completely." },
+  { cat:"Animals & Pets",        emoji:"🐾", motion:"People should adopt pets instead of buying them." },
+  { cat:"Animals & Pets",        emoji:"🐾", motion:"Cats should be kept indoors to protect wildlife." },
+  { cat:"Animals & Pets",        emoji:"🐾", motion:"Wild animals should never be kept as pets." },
+  { cat:"Animals & Pets",        emoji:"🐾", motion:"Dogs should be on leads in parks." },
+  { cat:"Animals & Pets",        emoji:"🐾", motion:"Horses should not be used for racing." },
+  { cat:"Animals & Pets",        emoji:"🐾", motion:"Animals should have the same rights as humans." },
+  { cat:"Food & Health",         emoji:"🍎", motion:"Breakfast is the most important meal of the day." },
+  { cat:"Food & Health",         emoji:"🍎", motion:"School meals should always include a vegetarian option." },
+  { cat:"Food & Health",         emoji:"🍎", motion:"Children should drink water during lessons." },
+  { cat:"Food & Health",         emoji:"🍎", motion:"Energy drinks should be banned for children." },
+  { cat:"Food & Health",         emoji:"🍎", motion:"Advertising junk food to children should be banned." },
+  { cat:"Food & Health",         emoji:"🍎", motion:"Packed lunches are better than school dinners." },
+  { cat:"Food & Health",         emoji:"🍎", motion:"Sleep is more important than screen time." },
+  { cat:"Food & Health",         emoji:"🍎", motion:"Sports clubs should be free for all children." },
+  { cat:"Sports & Play",         emoji:"⚽", motion:"Competitive sports are good for children." },
+  { cat:"Sports & Play",         emoji:"⚽", motion:"Outdoor play is better than indoor play." },
+  { cat:"Sports & Play",         emoji:"⚽", motion:"Art is as important as maths and literacy." },
+  { cat:"Sports & Play",         emoji:"⚽", motion:"Rain should not stop outdoor play." },
+  { cat:"Sports & Play",         emoji:"⚽", motion:"Music lessons should be free for everyone." },
+  { cat:"Sports & Play",         emoji:"⚽", motion:"Board games should be part of learning time." },
+  { cat:"Sports & Play",         emoji:"⚽", motion:"Sports stars should be paid less than nurses and teachers." },
+  { cat:"Sports & Play",         emoji:"⚽", motion:"Risky play is important for learning." },
+  { cat:"Community & Scotland",  emoji:"🏴󠁧󠁢󠁳󠁣󠁴󠁿", motion:"Libraries are one of the most important places in a town." },
+  { cat:"Community & Scotland",  emoji:"🏴󠁧󠁢󠁳󠁣󠁴󠁿", motion:"People should learn more Scots words in school." },
+  { cat:"Community & Scotland",  emoji:"🏴󠁧󠁢󠁳󠁣󠁴󠁿", motion:"Children should have a say in local decisions." },
+  { cat:"Community & Scotland",  emoji:"🏴󠁧󠁢󠁳󠁣󠁴󠁿", motion:"Rules are important even when no one is watching." },
+  { cat:"Community & Scotland",  emoji:"🏴󠁧󠁢󠁳󠁣󠁴󠁿", motion:"Everyone should do a random act of kindness each week." },
+  { cat:"Community & Scotland",  emoji:"🏴󠁧󠁢󠁳󠁣󠁴󠁿", motion:"Scotland should have more renewable energy like wind and tidal." },
+  { cat:"Community & Scotland",  emoji:"🏴󠁧󠁢󠁳󠁣󠁴󠁿", motion:"People should say hello to neighbours more often." },
+  { cat:"Science & Curiosity",   emoji:"🔬", motion:"Space exploration is worth the money." },
+  { cat:"Science & Curiosity",   emoji:"🔬", motion:"Animals can feel emotions like humans do." },
+  { cat:"Science & Curiosity",   emoji:"🔬", motion:"Robots will help people more than they harm them." },
+  { cat:"Science & Curiosity",   emoji:"🔬", motion:"Dinosaurs are more interesting than modern animals." },
+  { cat:"Science & Curiosity",   emoji:"🔬", motion:"Aliens might exist." },
+  { cat:"Science & Curiosity",   emoji:"🔬", motion:"Robots should never replace human jobs." },
+  { cat:"Science & Curiosity",   emoji:"🔬", motion:"We should spend more money on saving oceans than exploring space." },
+  { cat:"Science & Curiosity",   emoji:"🔬", motion:"Science experiments are the best way to learn science." },
+];
+
+const CTC_CATS = ["All", ...Array.from(new Set(CTC_TOPICS.map(t => t.cat)))];
+
+const CTC_STEMS: Record<string,string> = {
+  support:   "I agree because ___.",
+  core:      "I think ___ because ___.",
+  challenge: "I believe ___ because ___, which means ___.",
+};
+
+const CTC_UPGRADES = [
+  { emoji:"⭐", label:"Strong adjective",           hint:'Add a powerful describing word — swap "bad" for "devastating"' },
+  { emoji:"🧠", label:"More detail",                hint:"Explain your reason further — zoom in and go deeper!" },
+  { emoji:"🔗", label:"Connective",                 hint:'Add: "so" / "therefore" / "which means" / "as a result"' },
+  { emoji:"👀", label:"Real-life example",          hint:"Give a real example that proves your point — name it!" },
+  { emoji:"🎯", label:"Counterargument + rebuttal", hint:'Start: "Some people think ___, but actually ___"' },
+];
+
+const CTC_POWERUPS = [
+  { emoji:"🃏", label:"Example Boost",  desc:"Must add a real-life example right now!" },
+  { emoji:"🧱", label:"Stronger Word",  desc:"Swap one weak word for a much more powerful one!" },
+  { emoji:"🔄", label:"Flip It",        desc:"Take the opponent's reason and make it YOUR reason!" },
+  { emoji:"🛡",  label:"Respect Shield", desc:'Must begin: "I understand that ___, but…"' },
+];
+
+const CTC_POINT_TYPES = [
+  { key:"reason",     label:"Clear reason" },
+  { key:"evidence",   label:"Evidence / example" },
+  { key:"connective", label:"Uses connective" },
+  { key:"rebuttal",   label:"Respectful rebuttal" },
+  { key:"upgrade",    label:"Best upgrade" },
+];
+
+const CTC_QUIET_IDEAS = [
+  "One reason might be…",
+  "This matters because…",
+  "An example is…",
+  "Some people think… but…",
+];
+
+/* ═══════════════════════════════════════════════════════════
+   CONVINCE THE CLASS — COMPONENT
+═══════════════════════════════════════════════════════════ */
+function ConvinceTheClass() {
+  type CtcScreen = "topic"|"vote1"|"reason"|"upgrade"|"steal"|"vote2"|"writing";
+  type StemLevel = "support"|"core"|"challenge";
+
+  const [screen,          setScreen]         = useState<CtcScreen>("topic");
+  const [selectedMotion,  setSelectedMotion] = useState("");
+  const [customMotion,    setCustomMotion]   = useState("");
+  const [catFilter,    setCatFilter]   = useState("All");
+  const [vote1,        setVote1]       = useState({agree:0,disagree:0,unsure:0});
+  const [vote2,        setVote2]       = useState({agree:0,disagree:0,unsure:0});
+  const [stemLevel,    setStemLevel]   = useState<StemLevel>("core");
+  const [agreeScore,   setAgreeScore]  = useState(0);
+  const [disagreeScore,setDisagreeScore]=useState(0);
+  const [agreePU,      setAgreePU]     = useState([2,2,2,2]);
+  const [disagreePU,   setDisagreePU]  = useState([2,2,2,2]);
+  const [quietOpen,    setQuietOpen]   = useState(false);
+  const [thinkRunning, setThinkRunning]= useState(false);
+  const [thinkSecs,    setThinkSecs]   = useState(30);
+  const [overlay,      setOverlay]     = useState<string|null>(null);
+
+  const thinkRef   = useRef<ReturnType<typeof setInterval>|null>(null);
+  const overlayRef = useRef<ReturnType<typeof setTimeout>|null>(null);
+
+  const activeMotion = customMotion.trim() || selectedMotion;
+  const mindChanges  = Math.abs(vote2.agree-vote1.agree) + Math.abs(vote2.disagree-vote1.disagree) + Math.abs(vote2.unsure-vote1.unsure);
+
+  useEffect(() => {
+    if (thinkRunning) {
+      thinkRef.current = setInterval(() => {
+        setThinkSecs(s => {
+          if (s <= 1) { setThinkRunning(false); return 30; }
+          return s - 1;
+        });
+      }, 1000);
+    } else {
+      if (thinkRef.current) clearInterval(thinkRef.current);
+    }
+    return () => { if (thinkRef.current) clearInterval(thinkRef.current); };
+  }, [thinkRunning]);
+
+  function showOverlay(text: string) {
+    setOverlay(text);
+    if (overlayRef.current) clearTimeout(overlayRef.current);
+    overlayRef.current = setTimeout(() => setOverlay(null), 3500);
+  }
+
+  function resetAll() {
+    setScreen("topic"); setSelectedMotion(""); setCustomMotion(""); setCatFilter("All");
+    setVote1({agree:0,disagree:0,unsure:0}); setVote2({agree:0,disagree:0,unsure:0});
+    setStemLevel("core"); setAgreeScore(0); setDisagreeScore(0);
+    setAgreePU([2,2,2,2]); setDisagreePU([2,2,2,2]);
+    setQuietOpen(false); setThinkRunning(false); setThinkSecs(30); setOverlay(null);
+  }
+
+  const filteredTopics = catFilter === "All" ? CTC_TOPICS : CTC_TOPICS.filter(t => t.cat === catFilter);
+
+  /* ── shared styles ── */
+  const wrap:  React.CSSProperties = { width:"100%", height:"100%", overflow:"hidden", display:"flex", flexDirection:"column", position:"relative" };
+  const card:  React.CSSProperties = { background:C.surface, border:`1px solid ${C.border}`, borderRadius:18, padding:"12px 18px" };
+  const bCard: React.CSSProperties = { ...card, borderColor:"#f4d35e", borderWidth:2 };
+
+  const roundBadge = (label: string) => (
+    <div style={{ flexShrink:0, marginBottom:8 }}>
+      <span style={{ background:`${C.blue}22`, color:C.blue, border:`1px solid ${C.blue}55`, borderRadius:999, padding:"3px 16px", fontFamily:FONT, fontSize:"1rem" }}>{label}</span>
+    </div>
+  );
+
+  const motionBar = (
+    <div style={{ ...bCard, marginBottom:10, flexShrink:0 }}>
+      <p style={{ fontFamily:FONT, fontSize:"1.6rem", color:"#f4d35e", margin:0, lineHeight:1.25 }}>{activeMotion}</p>
+    </div>
+  );
+
+  const nextBtn = (label: string, cb: () => void, tid?: string) => (
+    <button data-testid={tid} onClick={cb}
+      style={{ background:C.blue, border:"none", borderRadius:14, padding:"11px 28px", fontFamily:FONT, fontSize:"1.25rem", color:"#fff", cursor:"pointer", flexShrink:0, marginLeft:"auto", display:"block", boxShadow:`0 4px 16px ${C.blue}44` }}
+      onMouseEnter={e => (e.currentTarget as HTMLElement).style.filter="brightness(1.18)"}
+      onMouseLeave={e => (e.currentTarget as HTMLElement).style.filter=""}>
+      {label}
+    </button>
+  );
+
+  /* ── Points panel (screens 3-5) ── */
+  const renderPointsPanel = () => (
+    <div style={{ display:"flex", flexDirection:"column", gap:8, height:"100%", overflow:"hidden" }}>
+      {/* Scores */}
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, flexShrink:0 }}>
+        <div style={{ ...card, textAlign:"center", borderColor:C.green }}>
+          <div style={{ fontFamily:FONT, fontSize:".8rem", color:C.green }}>✅ AGREE</div>
+          <motion.div key={agreeScore} initial={{scale:1.3}} animate={{scale:1}}
+            style={{ fontFamily:FONT, fontSize:"3rem", color:C.green, lineHeight:1.1 }}>{agreeScore}</motion.div>
+        </div>
+        <div style={{ ...card, textAlign:"center", borderColor:C.red }}>
+          <div style={{ fontFamily:FONT, fontSize:".8rem", color:C.red }}>❌ DISAGREE</div>
+          <motion.div key={disagreeScore} initial={{scale:1.3}} animate={{scale:1}}
+            style={{ fontFamily:FONT, fontSize:"3rem", color:C.red, lineHeight:1.1 }}>{disagreeScore}</motion.div>
+        </div>
+      </div>
+      {/* Point buttons */}
+      <div style={{ ...card, flexShrink:0 }}>
+        <div style={{ fontFamily:FONT, fontSize:".78rem", color:C.muted, marginBottom:6, textAlign:"center", letterSpacing:.5 }}>AWARD POINTS</div>
+        {CTC_POINT_TYPES.map(pt => (
+          <div key={pt.key} style={{ display:"grid", gridTemplateColumns:"44px 1fr 44px", alignItems:"center", gap:4, marginBottom:5 }}>
+            <button data-testid={`btn-agree-${pt.key}`} onClick={() => setAgreeScore(s => s+1)}
+              style={{ background:`${C.green}22`, border:`1px solid ${C.green}55`, borderRadius:8, padding:"5px 0", color:C.green, fontFamily:FONT, fontSize:".9rem", cursor:"pointer" }}>+1</button>
+            <span style={{ fontFamily:"Nunito,sans-serif", fontSize:".78rem", color:C.muted, textAlign:"center", lineHeight:1.2 }}>{pt.label}</span>
+            <button data-testid={`btn-disagree-${pt.key}`} onClick={() => setDisagreeScore(s => s+1)}
+              style={{ background:`${C.red}22`, border:`1px solid ${C.red}55`, borderRadius:8, padding:"5px 0", color:C.red, fontFamily:FONT, fontSize:".9rem", cursor:"pointer" }}>+1</button>
+          </div>
+        ))}
+      </div>
+      {/* Power-ups */}
+      <div style={{ ...card, flex:1, overflowY:"auto" }}>
+        <div style={{ fontFamily:FONT, fontSize:".78rem", color:C.muted, marginBottom:6, textAlign:"center", letterSpacing:.5 }}>⚡ POWER-UPS (tap to activate)</div>
+        {CTC_POWERUPS.map((pu,i) => (
+          <div key={i} style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:5, marginBottom:5 }}>
+            <button disabled={agreePU[i]===0} data-testid={`btn-agree-pu-${i}`}
+              onClick={() => { setAgreePU(p => p.map((v,j) => j===i ? Math.max(0,v-1) : v)); showOverlay(`${pu.emoji} ${pu.label}\n${pu.desc}`); }}
+              style={{ background:`${C.green}18`, border:`1px solid ${agreePU[i]>0?C.green+"55":C.border}`, borderRadius:8, padding:"4px 6px", color:agreePU[i]>0?C.green:C.muted, fontFamily:"Nunito,sans-serif", fontSize:".72rem", cursor:agreePU[i]>0?"pointer":"not-allowed", opacity:agreePU[i]>0?1:.4 }}>
+              {pu.emoji} {pu.label} <span style={{ background:`${C.green}33`, borderRadius:999, padding:"0 5px" }}>{agreePU[i]}</span>
+            </button>
+            <button disabled={disagreePU[i]===0} data-testid={`btn-disagree-pu-${i}`}
+              onClick={() => { setDisagreePU(p => p.map((v,j) => j===i ? Math.max(0,v-1) : v)); showOverlay(`${pu.emoji} ${pu.label}\n${pu.desc}`); }}
+              style={{ background:`${C.red}18`, border:`1px solid ${disagreePU[i]>0?C.red+"55":C.border}`, borderRadius:8, padding:"4px 6px", color:disagreePU[i]>0?C.red:C.muted, fontFamily:"Nunito,sans-serif", fontSize:".72rem", cursor:disagreePU[i]>0?"pointer":"not-allowed", opacity:disagreePU[i]>0?1:.4 }}>
+              {pu.emoji} {pu.label} <span style={{ background:`${C.red}33`, borderRadius:999, padding:"0 5px" }}>{disagreePU[i]}</span>
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  /* ── Upgrade ladder buttons ── */
+  const renderUpgradeBtns = () => (
+    <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
+      {CTC_UPGRADES.map((u,i) => (
+        <button key={i} data-testid={`btn-upgrade-${i}`}
+          onClick={() => showOverlay(`${u.emoji} ${u.label}\n👉 ${u.hint}`)}
+          style={{ ...card, display:"flex", alignItems:"center", gap:14, cursor:"pointer", textAlign:"left", transition:"border-color .15s,background .15s" }}
+          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor=C.blue; (e.currentTarget as HTMLElement).style.background="#1a3050"; }}
+          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor=C.border; (e.currentTarget as HTMLElement).style.background=C.surface; }}>
+          <span style={{ fontSize:"2rem", flexShrink:0 }}>{u.emoji}</span>
+          <div>
+            <div style={{ fontFamily:FONT, fontSize:"1.25rem", color:"#fff" }}>{u.label}</div>
+            <div style={{ fontFamily:"Nunito,sans-serif", fontSize:".82rem", color:C.muted }}>{u.hint}</div>
+          </div>
+        </button>
+      ))}
+    </div>
+  );
+
+  /* ── Screen: Topic Picker ── */
+  const renderTopic = () => (
+    <div style={{ ...wrap }}>
+      <div style={{ textAlign:"center", marginBottom:10, flexShrink:0 }}>
+        <div style={{ fontSize:"2.8rem", lineHeight:1 }}>🗣</div>
+        <h2 style={{ fontFamily:FONT, fontSize:"2.2rem", color:C.blue, margin:"2px 0 0" }}>Convince the Class</h2>
+        <p style={{ fontFamily:"Nunito,sans-serif", color:C.muted, margin:"2px 0 0", fontSize:"1rem" }}>Pick a motion — then debate it with the whole class!</p>
+      </div>
+      <div style={{ display:"flex", flexWrap:"wrap", gap:5, marginBottom:8, flexShrink:0 }}>
+        {CTC_CATS.map(cat => (
+          <button key={cat} data-testid={`btn-cat-${cat}`} onClick={() => setCatFilter(cat)}
+            style={{ background:catFilter===cat?C.blue:"transparent", border:`1px solid ${catFilter===cat?C.blue:C.border}`, borderRadius:999, padding:"4px 12px", fontFamily:"Nunito,sans-serif", fontSize:".82rem", color:catFilter===cat?"#fff":C.muted, cursor:"pointer" }}>
+            {cat}
+          </button>
+        ))}
+      </div>
+      <div style={{ flex:1, minHeight:0, overflowY:"auto", display:"flex", flexDirection:"column", gap:5, marginBottom:8 }}>
+        {filteredTopics.map((t,i) => (
+          <button key={i} data-testid={`btn-motion-${i}`}
+            onClick={() => { setSelectedMotion(t.motion); setCustomMotion(""); }}
+            style={{ background:selectedMotion===t.motion&&!customMotion?"#1c3a5e":C.surface, border:`2px solid ${selectedMotion===t.motion&&!customMotion?"#f4d35e":C.border}`, borderRadius:14, padding:"10px 16px", cursor:"pointer", textAlign:"left", display:"flex", alignItems:"center", gap:12, flexShrink:0, transition:"border-color .12s,background .12s" }}>
+            <span style={{ fontSize:"1.4rem" }}>{t.emoji}</span>
+            <span style={{ fontFamily:FONT, fontSize:"1.2rem", color:"#fff", lineHeight:1.3 }}>{t.motion}</span>
+          </button>
+        ))}
+      </div>
+      <div style={{ flexShrink:0, display:"flex", flexDirection:"column", gap:7 }}>
+        <input data-testid="input-custom-motion" type="text" value={customMotion}
+          onChange={e => { setCustomMotion(e.target.value); if (e.target.value) setSelectedMotion(""); }}
+          placeholder="Or type your own motion here…"
+          style={{ background:C.surface, border:`2px solid ${customMotion?"#f4d35e":C.border}`, borderRadius:14, padding:"11px 16px", fontFamily:FONT, fontSize:"1.15rem", color:"#fff", outline:"none", width:"100%", boxSizing:"border-box" }} />
+        <div style={{ display:"flex", gap:8 }}>
+          <button data-testid="btn-random-motion"
+            onClick={() => { const r=CTC_TOPICS[Math.floor(Math.random()*CTC_TOPICS.length)]; setSelectedMotion(r.motion); setCustomMotion(""); setCatFilter("All"); }}
+            style={{ background:C.surface, border:`1px solid ${C.border}`, borderRadius:12, padding:"10px 16px", fontFamily:FONT, fontSize:"1.1rem", color:C.muted, cursor:"pointer" }}>
+            🎲 Random
+          </button>
+          <button data-testid="btn-start-debate" disabled={!activeMotion} onClick={() => setScreen("vote1")}
+            style={{ flex:1, background:activeMotion?C.green:"transparent", border:"none", borderRadius:12, padding:"10px 20px", fontFamily:FONT, fontSize:"1.3rem", color:activeMotion?"#fff":C.muted, cursor:activeMotion?"pointer":"not-allowed", opacity:activeMotion?1:.5, transition:"background .15s" }}>
+            Start Debate →
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  /* ── Screen: Vote 1 ── */
+  const renderVote1 = () => {
+    const vBtn = (label: string, k: "agree"|"disagree"|"unsure", col: string, tid: string) => (
+      <button data-testid={tid} onClick={() => setVote1(v => ({...v,[k]:v[k]+1}))}
+        style={{ background:`${col}22`, border:`2px solid ${col}44`, borderRadius:20, padding:"14px 10px", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:4, flex:1, transition:"background .12s,border-color .12s" }}
+        onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background=col+"44"; (e.currentTarget as HTMLElement).style.borderColor=col; }}
+        onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background=col+"22"; (e.currentTarget as HTMLElement).style.borderColor=col+"44"; }}>
+        <span style={{ fontFamily:FONT, fontSize:"2.2rem" }}>{label}</span>
+        <motion.span key={vote1[k]} initial={{scale:1.4,color:"#fff"}} animate={{scale:1,color:col}}
+          style={{ fontFamily:FONT, fontSize:"4rem", lineHeight:1 }}>{vote1[k]}</motion.span>
+        <span style={{ fontFamily:"Nunito,sans-serif", fontSize:".85rem", color:col, opacity:.8 }}>votes</span>
+      </button>
+    );
+    return (
+      <div style={{ ...wrap, gap:8 }}>
+        {roundBadge("Round 1 of 5 · Pick a Side")}
+        {motionBar}
+        <p style={{ fontFamily:"Nunito,sans-serif", color:C.muted, fontSize:".92rem", margin:0, flexShrink:0 }}>Ask for hands — tap to count each vote</p>
+        <div style={{ display:"flex", gap:10, flex:1, minHeight:0 }}>
+          {vBtn("✅ Agree","agree",C.green,"btn-vote1-agree")}
+          {vBtn("❌ Disagree","disagree",C.red,"btn-vote1-disagree")}
+          {vBtn("🤔 Unsure","unsure",C.amber,"btn-vote1-unsure")}
+        </div>
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", flexShrink:0 }}>
+          <span style={{ fontFamily:"Nunito,sans-serif", color:C.muted, fontSize:".9rem" }}>
+            Total: <strong style={{color:C.text}}>{vote1.agree+vote1.disagree+vote1.unsure}</strong>
+          </span>
+          {nextBtn("Round 2 →", () => setScreen("reason"), "btn-vote1-next")}
+        </div>
+      </div>
+    );
+  };
+
+  /* ── Screen: Reason (Round 2) ── */
+  const renderReason = () => {
+    const stemCols: Record<string,string> = { support:C.green, core:C.blue, challenge:C.purple };
+    const sc = stemCols[stemLevel];
+    return (
+      <div style={{ ...wrap }}>
+        {roundBadge("Round 2 of 5 · Build One Reason")}
+        <div style={{ flex:1, minHeight:0, display:"grid", gridTemplateColumns:"56% 44%", gap:10 }}>
+          {/* Left */}
+          <div style={{ display:"flex", flexDirection:"column", gap:7, overflow:"hidden" }}>
+            <p style={{ fontFamily:FONT, fontSize:".9rem", color:"#f4d35e", margin:0, flexShrink:0 }}>"{activeMotion}"</p>
+            {/* Stem level selector */}
+            <div style={{ display:"flex", gap:7, flexShrink:0 }}>
+              {(["support","core","challenge"] as const).map(lvl => (
+                <button key={lvl} data-testid={`btn-stem-${lvl}`} onClick={() => setStemLevel(lvl)}
+                  style={{ flex:1, background:stemLevel===lvl?`${stemCols[lvl]}33`:"transparent", border:`2px solid ${stemLevel===lvl?stemCols[lvl]:C.border}`, borderRadius:12, padding:"8px 4px", fontFamily:FONT, fontSize:".9rem", color:stemLevel===lvl?stemCols[lvl]:C.muted, cursor:"pointer", transition:"all .12s" }}>
+                  {lvl==="support"?"⭐ Support":lvl==="core"?"🌟 Core":"💫 Challenge"}
+                </button>
+              ))}
+            </div>
+            {/* Stem display */}
+            <div style={{ ...card, background:`${sc}15`, border:`2px solid ${sc}66`, flexShrink:0 }}>
+              <p style={{ fontFamily:FONT, fontSize:"1.7rem", color:sc, margin:0, lineHeight:1.45 }}>
+                {CTC_STEMS[stemLevel].split("___").map((part,i,arr) => (
+                  <span key={i}>{part}{i<arr.length-1&&<span style={{color:"#fff888",textDecoration:"underline dotted"}}> ___ </span>}</span>
+                ))}
+              </p>
+            </div>
+            <p style={{ fontFamily:"Nunito,sans-serif", fontSize:".88rem", color:C.muted, margin:0, flexShrink:0 }}>
+              One sentence only · Must include <strong style={{color:"#f4d35e"}}>"because"</strong>
+            </p>
+            {/* Quiet Ideas */}
+            <div style={{ flexShrink:0 }}>
+              <button data-testid="btn-quiet-ideas" onClick={() => setQuietOpen(q => !q)}
+                style={{ ...card, background:"transparent", borderRadius:10, padding:"7px 14px", fontFamily:FONT, fontSize:".95rem", color:C.muted, cursor:"pointer", width:"auto" }}>
+                {quietOpen?"▲ Hide Quiet Ideas":"👂 Quiet Ideas — show starters"}
+              </button>
+              {quietOpen && (
+                <div style={{ display:"flex", flexDirection:"column", gap:5, marginTop:6 }}>
+                  {CTC_QUIET_IDEAS.map((s,i) => (
+                    <div key={i} style={{ ...card, padding:"8px 14px", background:"#152840" }}>
+                      <span style={{ fontFamily:FONT, fontSize:"1.1rem", color:"#a8d8f0" }}>{s}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            {/* Think Time */}
+            <div style={{ ...card, display:"flex", alignItems:"center", gap:14, flexShrink:0, marginTop:"auto" }}>
+              <button data-testid="btn-think-time"
+                onClick={() => { if (thinkRunning) { setThinkRunning(false); setThinkSecs(30); } else setThinkRunning(true); }}
+                style={{ background:thinkRunning?`${C.red}33`:`${C.blue}33`, border:`2px solid ${thinkRunning?C.red:C.blue}`, borderRadius:10, padding:"8px 14px", fontFamily:FONT, fontSize:"1rem", color:thinkRunning?C.red:C.blue, cursor:"pointer" }}>
+                {thinkRunning?"⏹ Stop":"⏱ Think Time"}
+              </button>
+              <motion.span
+                animate={{ color: thinkSecs<=10&&thinkRunning ? C.red : C.blue }}
+                style={{ fontFamily:FONT, fontSize:"2.8rem", minWidth:56, lineHeight:1 }}>
+                {thinkRunning ? thinkSecs : "30"}s
+              </motion.span>
+              {!thinkRunning && <span style={{ fontFamily:"Nunito,sans-serif", color:C.muted, fontSize:".85rem" }}>30 seconds silent think</span>}
+            </div>
+          </div>
+          {/* Right — points */}
+          {renderPointsPanel()}
+        </div>
+        <div style={{ marginTop:8, flexShrink:0 }}>{nextBtn("Round 3 →", () => setScreen("upgrade"), "btn-reason-next")}</div>
+      </div>
+    );
+  };
+
+  /* ── Screen: Upgrade (Round 3) ── */
+  const renderUpgrade = () => (
+    <div style={{ ...wrap }}>
+      {roundBadge("Round 3 of 5 · Upgrade the Reason")}
+      <div style={{ flex:1, minHeight:0, display:"grid", gridTemplateColumns:"56% 44%", gap:10 }}>
+        <div style={{ display:"flex", flexDirection:"column", gap:8, overflow:"hidden" }}>
+          <p style={{ fontFamily:FONT, fontSize:".9rem", color:"#f4d35e", margin:0, flexShrink:0 }}>"{activeMotion}"</p>
+          <div style={{ ...card, background:"#0f2540", border:`2px solid ${C.blue}55`, flexShrink:0 }}>
+            <p style={{ fontFamily:FONT, fontSize:"1.25rem", color:C.blue, margin:"0 0 3px" }}>🚀 Make your reason EVEN BETTER!</p>
+            <p style={{ fontFamily:"Nunito,sans-serif", fontSize:".85rem", color:C.muted, margin:0 }}>Tap an upgrade — the class adds it to their reason</p>
+          </div>
+          <div style={{ ...card, padding:"8px 14px", background:"#0d1f14", flexShrink:0 }}>
+            <p style={{ fontFamily:"Nunito,sans-serif", fontSize:".82rem", color:C.muted, margin:0 }}>
+              e.g. "Homework should be banned because it is boring."<br/>
+              → <span style={{color:"#a8f0b4"}}>"…because it can be stressful after a long school day, so children feel tired and fed up."</span>
+            </p>
+          </div>
+          <div style={{ flex:1, minHeight:0, overflowY:"auto" }}>
+            {renderUpgradeBtns()}
+          </div>
+        </div>
+        {renderPointsPanel()}
+      </div>
+      <div style={{ marginTop:8, flexShrink:0 }}>{nextBtn("Round 4 →", () => setScreen("steal"), "btn-upgrade-next")}</div>
+    </div>
+  );
+
+  /* ── Screen: Steal & Improve (Round 4) ── */
+  const renderSteal = () => (
+    <div style={{ ...wrap }}>
+      {roundBadge("Round 4 of 5 · Steal & Improve")}
+      <div style={{ flex:1, minHeight:0, display:"grid", gridTemplateColumns:"56% 44%", gap:10 }}>
+        <div style={{ display:"flex", flexDirection:"column", gap:8, overflow:"hidden" }}>
+          <div style={{ ...card, border:`2px solid #f4d35e`, background:"#1a2008", flexShrink:0 }}>
+            <p style={{ fontFamily:FONT, fontSize:"1.7rem", color:"#f4d35e", margin:"0 0 5px", lineHeight:1.3 }}>🔄 The AGREE SIDE must take the DISAGREE side's best reason…</p>
+            <p style={{ fontFamily:FONT, fontSize:"1.3rem", color:"#c8f59a", margin:"0 0 4px" }}>…and make it EVEN STRONGER! 💪</p>
+            <p style={{ fontFamily:"Nunito,sans-serif", fontSize:".9rem", color:C.muted, margin:0 }}>Even if you disagree — be fair and improve the argument!</p>
+          </div>
+          <p style={{ fontFamily:FONT, fontSize:"1rem", color:C.muted, margin:0, flexShrink:0 }}>Use these upgrades for reference:</p>
+          <div style={{ flex:1, minHeight:0, overflowY:"auto" }}>
+            {renderUpgradeBtns()}
+          </div>
+        </div>
+        {renderPointsPanel()}
+      </div>
+      <div style={{ marginTop:8, flexShrink:0 }}>{nextBtn("Round 5 →", () => setScreen("vote2"), "btn-steal-next")}</div>
+    </div>
+  );
+
+  /* ── Screen: Final Vote (Round 5) ── */
+  const renderVote2 = () => {
+    const vBtn2 = (label: string, k: "agree"|"disagree"|"unsure", col: string, tid: string) => (
+      <button data-testid={tid} onClick={() => setVote2(v => ({...v,[k]:v[k]+1}))}
+        style={{ background:`${col}22`, border:`2px solid ${col}44`, borderRadius:18, padding:"12px 8px", cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:3, flex:1, transition:"background .12s" }}
+        onMouseEnter={e => { (e.currentTarget as HTMLElement).style.background=col+"44"; (e.currentTarget as HTMLElement).style.borderColor=col; }}
+        onMouseLeave={e => { (e.currentTarget as HTMLElement).style.background=col+"22"; (e.currentTarget as HTMLElement).style.borderColor=col+"44"; }}>
+        <span style={{ fontFamily:FONT, fontSize:"1.8rem" }}>{label}</span>
+        <motion.span key={vote2[k]} initial={{scale:1.4,color:"#fff"}} animate={{scale:1,color:col}}
+          style={{ fontFamily:FONT, fontSize:"3.5rem", lineHeight:1 }}>{vote2[k]}</motion.span>
+      </button>
+    );
+    return (
+      <div style={{ ...wrap, gap:8 }}>
+        {roundBadge("Round 5 of 5 · Final Vote")}
+        {motionBar}
+        <div style={{ display:"flex", gap:10, flex:1, minHeight:0 }}>
+          <div style={{ display:"flex", flexDirection:"column", gap:7, flex:"0 0 54%" }}>
+            <div style={{ display:"flex", gap:8, flex:1 }}>
+              {vBtn2("✅ Agree","agree",C.green,"btn-vote2-agree")}
+              {vBtn2("❌ Disagree","disagree",C.red,"btn-vote2-disagree")}
+              {vBtn2("🤔 Unsure","unsure",C.amber,"btn-vote2-unsure")}
+            </div>
+            <span style={{ fontFamily:"Nunito,sans-serif", color:C.muted, fontSize:".88rem" }}>
+              Total: <strong style={{color:C.text}}>{vote2.agree+vote2.disagree+vote2.unsure}</strong>
+            </span>
+          </div>
+          <div style={{ flex:1, display:"flex", flexDirection:"column", gap:8 }}>
+            <div style={{ ...card, flex:1, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:6 }}>
+              <motion.div key={mindChanges} initial={{scale:1.35}} animate={{scale:1}}
+                style={{ fontFamily:FONT, fontSize:"3.5rem", color:C.yellow, lineHeight:1 }}>🔄 {mindChanges}</motion.div>
+              <div style={{ fontFamily:FONT, fontSize:"1.2rem", color:C.muted }}>minds changed!</div>
+              <div style={{ fontFamily:"Nunito,sans-serif", fontSize:".85rem", color:C.muted, textAlign:"center" }}>Most mind-changes wins — not loudness! 🧠</div>
+              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8, width:"100%", marginTop:4 }}>
+                <div style={{ ...card, padding:"8px", textAlign:"center" }}>
+                  <div style={{ fontFamily:"Nunito,sans-serif", fontSize:".72rem", color:C.muted }}>Start</div>
+                  <div style={{ fontFamily:FONT, fontSize:".9rem", color:C.text }}>✅{vote1.agree} ❌{vote1.disagree} 🤔{vote1.unsure}</div>
+                </div>
+                <div style={{ ...card, padding:"8px", textAlign:"center" }}>
+                  <div style={{ fontFamily:"Nunito,sans-serif", fontSize:".72rem", color:C.muted }}>Final</div>
+                  <div style={{ fontFamily:FONT, fontSize:".9rem", color:C.text }}>✅{vote2.agree} ❌{vote2.disagree} 🤔{vote2.unsure}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {nextBtn("See Writing Frame →", () => setScreen("writing"), "btn-vote2-next")}
+      </div>
+    );
+  };
+
+  /* ── Screen: Writing Frame ── */
+  const renderWriting = () => {
+    const frameRows = [
+      { color:"#3b82f6", label:"POINT",           text: activeMotion },
+      { color:C.green,   label:"REASON",          text: CTC_STEMS[stemLevel].replace("___","…") },
+      { color:"#f4d35e", label:"EXAMPLE",         text: "For example, …" },
+      { color:C.orange,  label:"COUNTERARGUMENT", text: "Some people think …, but …" },
+      { color:C.red,     label:"CONCLUSION",      text: "Therefore, …" },
+    ];
+    const copyFrame = () => {
+      const txt = `📝 CONVINCE THE CLASS\n\nMotion: ${activeMotion}\n\n` +
+        frameRows.map(r => `${r.label}: ${r.text}`).join("\n") +
+        `\n\n✅ Agree: ${agreeScore} pts  ❌ Disagree: ${disagreeScore} pts  🔄 ${mindChanges} minds changed`;
+      navigator.clipboard.writeText(txt).catch(() => {});
+    };
+    return (
+      <div style={{ ...wrap }}>
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:8, flexShrink:0 }}>
+          <h2 style={{ fontFamily:FONT, fontSize:"2rem", color:C.blue, margin:0 }}>📝 Debate to Writing</h2>
+          <div style={{ display:"flex", gap:14, fontFamily:FONT, fontSize:".95rem" }}>
+            <span style={{color:C.green}}>✅ {agreeScore} pts</span>
+            <span style={{color:C.red}}>❌ {disagreeScore} pts</span>
+            <span style={{color:C.yellow}}>🔄 {mindChanges} changed</span>
+          </div>
+        </div>
+        <p style={{ fontFamily:"Nunito,sans-serif", fontSize:".9rem", color:C.muted, margin:"0 0 8px", flexShrink:0 }}>Use this persuasive paragraph frame with the class:</p>
+        <div style={{ flex:1, minHeight:0, display:"flex", flexDirection:"column", gap:8, marginBottom:10 }}>
+          {frameRows.map((row,i) => (
+            <motion.div key={i} initial={{opacity:0,x:-18}} animate={{opacity:1,x:0}} transition={{delay:i*.08}}
+              style={{ display:"flex", alignItems:"center", gap:14, padding:"12px 16px", background:`${row.color}11`, borderRadius:16, border:`1px solid ${row.color}44`, flex:1 }}>
+              <span style={{ fontFamily:FONT, fontSize:".82rem", color:row.color, minWidth:148, background:`${row.color}22`, padding:"4px 10px", borderRadius:999, textAlign:"center", flexShrink:0 }}>{row.label}</span>
+              <span style={{ fontFamily:FONT, fontSize:"1.35rem", color:"#fff", lineHeight:1.3 }}>{row.text}</span>
+            </motion.div>
+          ))}
+        </div>
+        <div style={{ display:"flex", gap:10, flexShrink:0 }}>
+          <button data-testid="btn-copy-frame" onClick={copyFrame}
+            style={{ background:`${C.blue}22`, border:`1px solid ${C.blue}`, borderRadius:12, padding:"10px 20px", fontFamily:FONT, fontSize:"1.1rem", color:C.blue, cursor:"pointer" }}>
+            📋 Copy Frame
+          </button>
+          <button data-testid="btn-play-again-ctc" onClick={resetAll}
+            style={{ background:`${C.green}22`, border:`1px solid ${C.green}`, borderRadius:12, padding:"10px 20px", fontFamily:FONT, fontSize:"1.1rem", color:C.green, cursor:"pointer" }}>
+            🔄 Play Again
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  /* ── Render ── */
+  return (
+    <div style={{ width:"100%", height:"100%", overflow:"hidden", position:"relative" }}>
+      <div style={{ width:"100%", height:"100%", overflow:"hidden", display:"flex", flexDirection:"column", padding:"0 4px" }}>
+        {screen==="topic"   && renderTopic()}
+        {screen==="vote1"   && renderVote1()}
+        {screen==="reason"  && renderReason()}
+        {screen==="upgrade" && renderUpgrade()}
+        {screen==="steal"   && renderSteal()}
+        {screen==="vote2"   && renderVote2()}
+        {screen==="writing" && renderWriting()}
+      </div>
+      {/* Full-screen overlay for power-up / upgrade prompts */}
+      {overlay && (
+        <div onClick={() => setOverlay(null)}
+          style={{ position:"absolute", inset:0, background:"rgba(0,0,0,.82)", display:"flex", alignItems:"center", justifyContent:"center", zIndex:999, cursor:"pointer" }}>
+          <motion.div initial={{scale:.85,opacity:0}} animate={{scale:1,opacity:1}} transition={{type:"spring",stiffness:280,damping:22}}
+            style={{ ...card, maxWidth:620, textAlign:"center", padding:"44px 52px", border:`2px solid ${C.yellow}` }}>
+            {overlay.split("\n").map((line,i) => (
+              <p key={i} style={{ fontFamily:FONT, fontSize:i===0?"2.2rem":"1.6rem", color:i===0?"#f4d35e":C.text, margin:"0 0 8px", lineHeight:1.3 }}>{line}</p>
+            ))}
+            <p style={{ fontFamily:"Nunito,sans-serif", color:C.muted, fontSize:".85rem", margin:"14px 0 0" }}>Tap anywhere to dismiss</p>
+          </motion.div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
    HUB & NAVIGATION
 ═══════════════════════════════════════════════════════════ */
 const LIT_GAMES = [
@@ -2176,7 +2791,8 @@ const LIT_GAMES = [
   { id: "flags",    name: "Guess the Flag",   icon: "🏳️", desc: "Look at the flag and pick the right country!",             color: C.green  },
   { id: "country",  name: "Country Guesser",  icon: "🌍", desc: "Guess the secret country — distance and direction clues!", color: C.blue   },
   { id: "sentence", name: "Sentence Fix",     icon: "✏️", desc: "Tap the red error words and fix the sentence",             color: C.purple },
-  { id: "timeline", name: "Timeline",         icon: "📅", desc: "Guess the year — how close can you get?",                  color: C.orange },
+  { id: "timeline", name: "Timeline",          icon: "📅", desc: "Guess the year — how close can you get?",                  color: C.orange },
+  { id: "convince", name: "Convince the Class",icon: "🗣", desc: "Pick a motion and debate it — persuasive oracy for the whole class!", color: C.green  },
 ];
 const NUM_GAMES = [
   { id: "factor", name: "Factor Hunter", icon: "🔍", desc: "Reveal clues to find the mystery number", color: C.purple },
@@ -2199,7 +2815,7 @@ function GameCard({ game, onClick }: { game: typeof LIT_GAMES[0]; onClick: () =>
   );
 }
 
-type GameId = "wordle"|"flags"|"country"|"sentence"|"timeline"|"factor"|"inverse"|"fracnum"|"spotmistake"|"timeread"|null;
+type GameId = "wordle"|"flags"|"country"|"sentence"|"timeline"|"convince"|"factor"|"inverse"|"fracnum"|"spotmistake"|"timeread"|null;
 
 export default function GamesHub() {
   const [, setLocation] = useLocation();
@@ -2212,6 +2828,7 @@ export default function GamesHub() {
     if (activeGame === "country") return <CountryGuesserGame />;
     if (activeGame === "sentence") return <SentenceFixer />;
     if (activeGame === "timeline") return <TimelineYearGame />;
+    if (activeGame === "convince") return <ConvinceTheClass />;
     if (activeGame === "factor") return <FactorHunterGame />;
     if (activeGame === "inverse") return <InverseItGame />;
     if (activeGame === "fracnum") return <FractionOfNumberGame />;
