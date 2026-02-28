@@ -12,6 +12,8 @@ import SpellingWall from "@/pages/spelling-wall";
 import GrammarToolkit from "@/pages/grammar";
 import GamesHub from "@/pages/games";
 import NumeracyToolkit from "@/pages/numeracy";
+import OracyHub from "@/pages/oracy";
+import ReadingHub from "@/pages/reading";
 
 function Router() {
   return (
@@ -24,6 +26,8 @@ function Router() {
       <Route path="/grammar" component={GrammarToolkit} />
       <Route path="/games" component={GamesHub} />
       <Route path="/numeracy" component={NumeracyToolkit} />
+      <Route path="/oracy" component={OracyHub} />
+      <Route path="/reading" component={ReadingHub} />
       <Route component={NotFound} />
     </Switch>
   );
