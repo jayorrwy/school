@@ -757,6 +757,59 @@ function WordleGame() {
 /* ═══════════════════════════════════════════════════════════
    GAME 2 — COUNTRY GUESSER
 ═══════════════════════════════════════════════════════════ */
+const COUNTRY_GUESSER_LIST = [
+  { name: "United Kingdom",   lat: 55.4,  lng: -3.4  },
+  { name: "France",           lat: 46.2,  lng:  2.2  },
+  { name: "Germany",          lat: 51.2,  lng: 10.4  },
+  { name: "Spain",            lat: 40.5,  lng: -3.7  },
+  { name: "Italy",            lat: 41.9,  lng: 12.6  },
+  { name: "Portugal",         lat: 39.4,  lng: -8.2  },
+  { name: "Netherlands",      lat: 52.1,  lng:  5.3  },
+  { name: "Belgium",          lat: 50.5,  lng:  4.5  },
+  { name: "Sweden",           lat: 60.1,  lng: 18.6  },
+  { name: "Norway",           lat: 60.5,  lng:  8.5  },
+  { name: "Denmark",          lat: 56.3,  lng:  9.5  },
+  { name: "Finland",          lat: 64.0,  lng: 26.0  },
+  { name: "Poland",           lat: 51.9,  lng: 19.1  },
+  { name: "Greece",           lat: 39.1,  lng: 21.8  },
+  { name: "Switzerland",      lat: 46.8,  lng:  8.2  },
+  { name: "Austria",          lat: 47.5,  lng: 14.6  },
+  { name: "Ireland",          lat: 53.4,  lng: -8.2  },
+  { name: "Russia",           lat: 61.5,  lng: 105.3 },
+  { name: "Ukraine",          lat: 48.4,  lng: 31.2  },
+  { name: "Turkey",           lat: 38.9,  lng: 35.2  },
+  { name: "United States",    lat: 37.1,  lng: -95.7 },
+  { name: "Canada",           lat: 56.1,  lng: -106.3},
+  { name: "Mexico",           lat: 23.6,  lng: -102.6},
+  { name: "Brazil",           lat: -14.2, lng: -51.9 },
+  { name: "Argentina",        lat: -38.4, lng: -63.6 },
+  { name: "Colombia",         lat:  4.6,  lng: -74.3 },
+  { name: "Chile",            lat: -35.7, lng: -71.5 },
+  { name: "Peru",             lat: -9.2,  lng: -75.0 },
+  { name: "Venezuela",        lat:  6.4,  lng: -66.6 },
+  { name: "China",            lat: 35.9,  lng: 104.2 },
+  { name: "Japan",            lat: 36.2,  lng: 138.3 },
+  { name: "India",            lat: 20.6,  lng: 79.1  },
+  { name: "South Korea",      lat: 35.9,  lng: 127.8 },
+  { name: "Indonesia",        lat: -0.8,  lng: 113.9 },
+  { name: "Pakistan",         lat: 30.4,  lng: 69.3  },
+  { name: "Bangladesh",       lat: 23.7,  lng: 90.4  },
+  { name: "Vietnam",          lat: 14.1,  lng: 108.3 },
+  { name: "Thailand",         lat: 15.9,  lng: 100.9 },
+  { name: "Philippines",      lat: 12.9,  lng: 121.8 },
+  { name: "Saudi Arabia",     lat: 23.9,  lng: 45.1  },
+  { name: "Egypt",            lat: 26.8,  lng: 30.8  },
+  { name: "Nigeria",          lat:  9.1,  lng:  8.7  },
+  { name: "South Africa",     lat: -30.6, lng: 22.9  },
+  { name: "Kenya",            lat:  0.0,  lng: 37.9  },
+  { name: "Ethiopia",         lat:  9.1,  lng: 40.5  },
+  { name: "Ghana",            lat:  7.9,  lng: -1.0  },
+  { name: "Morocco",          lat: 31.8,  lng: -7.1  },
+  { name: "Tanzania",         lat: -6.4,  lng: 34.9  },
+  { name: "Australia",        lat: -25.3, lng: 133.8 },
+  { name: "New Zealand",      lat: -40.9, lng: 174.9 },
+];
+
 function haversine(lat1: number, lng1: number, lat2: number, lng2: number) {
   const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLng = (lng2 - lng1) * Math.PI / 180;
   const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
@@ -782,7 +835,7 @@ function project(lat: number, lng: number, w = 800, h = 400) {
 interface Guess { name: string; dist: number; dir: string; correct: boolean }
 
 function CountryGuesserGame() {
-  const [secret, setSecret] = useState<typeof COUNTRIES[0] | null>(null);
+  const [secret, setSecret] = useState<typeof COUNTRY_GUESSER_LIST[0] | null>(null);
   const [guesses, setGuesses] = useState<Guess[]>([]);
   const [input, setInput] = useState("");
   const [ac, setAc] = useState<string[]>([]);
@@ -791,7 +844,7 @@ function CountryGuesserGame() {
   const MAX = 6;
 
   function newGame() {
-    setSecret(COUNTRIES[Math.floor(Math.random() * COUNTRIES.length)]);
+    setSecret(COUNTRY_GUESSER_LIST[Math.floor(Math.random() * COUNTRY_GUESSER_LIST.length)]);
     setGuesses([]); setInput(""); setAc([]); setOver(false); setMsg("");
   }
 
@@ -800,12 +853,12 @@ function CountryGuesserGame() {
   function onInput(v: string) {
     setInput(v);
     if (v.length < 1) { setAc([]); return; }
-    setAc(COUNTRIES.map(c => c.name).filter(n => n.toLowerCase().startsWith(v.toLowerCase())).slice(0, 6));
+    setAc(COUNTRY_GUESSER_LIST.map(c => c.name).filter(n => n.toLowerCase().startsWith(v.toLowerCase())).slice(0, 6));
   }
 
   function submitGuess(name: string) {
     if (!secret || over || guesses.length >= MAX) return;
-    const country = COUNTRIES.find(c => c.name.toLowerCase() === name.toLowerCase());
+    const country = COUNTRY_GUESSER_LIST.find(c => c.name.toLowerCase() === name.toLowerCase());
     if (!country) { setMsg("Country not found — try again!"); return; }
     if (guesses.some(g => g.name === country.name)) { setMsg("Already guessed!"); setInput(""); setAc([]); return; }
     const dist = Math.round(haversine(secret.lat, secret.lng, country.lat, country.lng));
@@ -844,14 +897,14 @@ function CountryGuesserGame() {
           <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "100%" }}>
             <rect width={W} height={H} fill="#0a1828" />
             <ellipse cx={W/2} cy={H/2} rx={W*0.45} ry={H*0.42} fill="#1a3a5c" opacity={0.5} />
-            {COUNTRIES.map(c => {
+            {COUNTRY_GUESSER_LIST.map(c => {
               const p = project(c.lat, c.lng, W, H);
               const isGuess = guesses.find(g => g.name === c.name);
               const isSecret = over && secret?.name === c.name;
               return <circle key={c.name} cx={p.x} cy={p.y} r={isGuess ? 6 : 3} fill={isSecret ? C.green : isGuess ? (isGuess.correct ? C.green : heatColor(isGuess.dist)) : "#2e4a6b"} opacity={isGuess || isSecret ? 1 : 0.6} />;
             })}
             {guesses.map((g, i) => {
-              const c = COUNTRIES.find(x => x.name === g.name);
+              const c = COUNTRY_GUESSER_LIST.find(x => x.name === g.name);
               if (!c) return null;
               const p = project(c.lat, c.lng, W, H);
               return <circle key={i} cx={p.x} cy={p.y} r={6 + i * 1.5} fill={heatColor(g.dist)} opacity={0.3} />;
