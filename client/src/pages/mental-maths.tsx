@@ -14,6 +14,19 @@ const ALL_CATEGORIES: Category[] = [
 
 type GameState = 'setup' | 'grid' | 'playing';
 
+const Q_COLORS = [
+  { bg: "bg-rose-100",    num: "bg-rose-500",    ans: "bg-rose-400",    text: "text-rose-700"    },
+  { bg: "bg-sky-100",     num: "bg-sky-500",     ans: "bg-sky-400",     text: "text-sky-700"     },
+  { bg: "bg-amber-100",   num: "bg-amber-500",   ans: "bg-amber-400",   text: "text-amber-700"   },
+  { bg: "bg-violet-100",  num: "bg-violet-500",  ans: "bg-violet-400",  text: "text-violet-700"  },
+  { bg: "bg-emerald-100", num: "bg-emerald-500", ans: "bg-emerald-400", text: "text-emerald-700" },
+  { bg: "bg-orange-100",  num: "bg-orange-500",  ans: "bg-orange-400",  text: "text-orange-700"  },
+  { bg: "bg-fuchsia-100", num: "bg-fuchsia-500", ans: "bg-fuchsia-400", text: "text-fuchsia-700" },
+  { bg: "bg-teal-100",    num: "bg-teal-500",    ans: "bg-teal-400",    text: "text-teal-700"    },
+  { bg: "bg-lime-100",    num: "bg-lime-500",    ans: "bg-lime-400",    text: "text-lime-700"    },
+  { bg: "bg-indigo-100",  num: "bg-indigo-500",  ans: "bg-indigo-400",  text: "text-indigo-700"  },
+];
+
 export default function MentalMaths() {
   const [gameState, setGameState] = useState<GameState>('setup');
   
@@ -290,32 +303,32 @@ export default function MentalMaths() {
                   </button>
                 </div>
               </div>
-              <div className="p-6 space-y-3 flex-1 overflow-y-auto custom-scrollbar">
+              <div className="p-4 flex-1 min-h-0 grid grid-cols-2 gap-2 content-start">
                 {days[activeDayIndex]?.map((q, qIndex) => {
                   const revealed = revealedAnswers[`${activeDayIndex}-${qIndex}`];
+                  const col = Q_COLORS[qIndex % Q_COLORS.length];
                   return (
-                    <motion.div 
+                    <motion.div
                       key={q.id}
-                      initial={{ opacity: 0, y: 10 }}
+                      initial={{ opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: qIndex * 0.03 }}
+                      transition={{ delay: qIndex * 0.025 }}
+                      className={`flex items-center gap-3 ${col.bg} rounded-2xl px-4 py-3 shadow-sm`}
                     >
-                      <div className="flex items-center gap-4 group">
-                        <span className="text-3xl text-slate-200 font-black min-w-[3rem] text-right group-hover:text-emerald-200 transition-colors">{qIndex + 1}</span>
-                        <div className="flex-1 flex items-center justify-between gap-4 bg-slate-50/30 p-3 rounded-2xl border border-slate-100 hover:border-emerald-200 hover:bg-white transition-all shadow-sm">
-                          <p className="text-2xl md:text-3xl font-medium text-slate-800 font-display flex-1">{q.text}</p>
-                          <button 
-                            onClick={() => toggleReveal(activeDayIndex, qIndex)}
-                            className={`px-6 py-2 rounded-xl cursor-pointer transition-all border-2 text-center font-bold min-w-[160px] text-xl ${
-                              revealed 
-                                ? 'bg-emerald-50 border-emerald-500 text-emerald-700 shadow-inner' 
-                                : 'bg-white border-dashed border-slate-300 text-slate-300 hover:border-emerald-400 hover:text-emerald-400'
-                            }`}
-                          >
-                            {revealed ? q.answer : 'Reveal'}
-                          </button>
-                        </div>
-                      </div>
+                      <span className={`${col.num} text-white font-black font-display text-lg w-8 h-8 rounded-full flex items-center justify-center shrink-0`}>
+                        {qIndex + 1}
+                      </span>
+                      <p className="text-2xl font-bold font-display text-slate-800 flex-1 leading-tight">{q.text}</p>
+                      <button
+                        onClick={() => toggleReveal(activeDayIndex, qIndex)}
+                        className={`shrink-0 min-w-[110px] px-4 py-2.5 rounded-xl font-black font-display text-2xl transition-all text-center ${
+                          revealed
+                            ? `${col.ans} text-white shadow-inner`
+                            : `bg-white/60 ${col.text} border-2 border-white/80 hover:bg-white`
+                        }`}
+                      >
+                        {revealed ? q.answer : '?'}
+                      </button>
                     </motion.div>
                   );
                 })}
