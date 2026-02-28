@@ -1,0 +1,306 @@
+PRIMARY 4 (P4) EVENT BANK — HUGE LIST OF DATES (TEACHER USE)
+Format: YEAR — EVENT (short, child-friendly).
+
+How to use quickly:
+1) Pick a topic (Scotland / Space / Books / Sport / Tech).
+2) For EASY mode, turn each event into 4 choices (1 correct + 3 nearby years).
+3) Keep it gentle and age-appropriate.
+
+--- EVENTS ---
+-3500 — Early writing develops in Mesopotamia (very long ago)
+-2560 — Great Pyramid of Giza is built (Ancient Egypt, approximate)
+-776 — Traditional date of the first Olympic Games in Ancient Greece
+43 — Romans begin conquering Britain
+122 — Hadrian’s Wall begins being built in Britain (Roman times)
+410 — Romans leave Britain (end of Roman rule)
+597 — Christian mission led by Augustine arrives in England (early church history)
+793 — Vikings raid Lindisfarne (start of Viking Age stories in Britain)
+843 — Traditional date for the Kingdom of Scotland forming
+1066 — Battle of Hastings (Norman Conquest begins in England)
+1128 — King David I of Scotland founds the Abbey at Holyrood (early Edinburgh history)
+1215 — Magna Carta is agreed in England (rules about fairness and power)
+1296 — Wars of Scottish Independence begin (William Wallace era)
+1314 — Battle of Bannockburn (Robert the Bruce, Scottish history)
+1348 — Black Death reaches Britain (big disease outbreak, mention gently)
+1455 — Gutenberg Bible era: printing press helps books spread (mid-1400s)
+1488 — James IV becomes King of Scots
+1492 — Christopher Columbus reaches the Americas (European exploration era)
+1513 — Battle of Flodden (Scottish history)
+1560 — Scottish Reformation Parliament (big change in church history)
+1603 — Union of the Crowns: James VI of Scotland also becomes James I of England
+1642 — English Civil War begins (parliament vs king)
+1665 — Great Plague of London (mention gently: serious illness spread)
+1666 — Great Fire of London
+1687 — Isaac Newton publishes ideas about forces and gravity
+1707 — Acts of Union create the Kingdom of Great Britain
+1715 — Jacobite rising (Scotland and Britain history)
+1722 — Edinburgh’s New Town planning begins (18th century city building era)
+1745 — Jacobite rising reaches its peak (Bonnie Prince Charlie)
+1759 — Robert Burns is born
+1761 — The Forth and Clyde Canal begins construction (Scotland)
+1768 — First edition of Encyclopaedia Britannica is published in Scotland (Edinburgh)
+1776 — United States declares independence
+1789 — French Revolution begins
+1790 — Forth and Clyde Canal opens (Scotland, late 1700s)
+1800 — Battery (early electric battery) is invented by Alessandro Volta (around 1800)
+1800 — New decade begins: the 1800s start
+1804 — First steam locomotive runs on rails (early trains)
+1810 — New decade begins: the 1810s start
+1815 — Battle of Waterloo (Napoleon is defeated)
+1817 — The first bicycle (early 'dandy horse') is invented
+1820 — New decade begins: the 1820s start
+1825 — First public steam railway opens (Stockton and Darlington Railway)
+1830 — Liverpool and Manchester Railway opens (important early passenger railway)
+1830 — New decade begins: the 1830s start
+1831 — The first modern lawnmower is invented (early gardening tech)
+1837 — Queen Victoria becomes queen
+1838 — First transatlantic steamship crossing (SS Great Western era)
+1840 — Penny Black: first adhesive postage stamp is used (UK)
+1840 — New decade begins: the 1840s start
+1847 — Edinburgh–Glasgow railway line opens (early Scottish rail link)
+1850 — New decade begins: the 1850s start
+1851 — The Great Exhibition opens in London (Crystal Palace event)
+1856 — Plastic-like material 'Parkesine' is invented (early plastics)
+1858 — First transatlantic telegraph message era (big communications step)
+1860 — New decade begins: the 1860s start
+1863 — London Underground opens (first underground railway)
+1865 — Transatlantic telegraph cable is completed (faster messages)
+1865 — Alice’s Adventures in Wonderland is published
+1868 — The first traffic lights are installed (London, early safety idea)
+1869 — Suez Canal opens (major shipping route)
+1870 — New decade begins: the 1870s start
+1872 — First international football match is played (Scotland vs England)
+1876 — Alexander Graham Bell patents the telephone
+1879 — A practical electric light bulb is demonstrated (Edison era)
+1880 — New decade begins: the 1880s start
+1883 — The first Orient Express runs (famous train)
+1883 — Treasure Island is published
+1886 — The first successful petrol car is built (early cars)
+1888 — Celtic Football Club is founded
+1890 — New decade begins: the 1890s start
+1890 — The Forth Bridge opens (Scotland)
+1891 — Basketball is invented
+1895 — Volleyball is invented
+1896 — The Glasgow Subway opens (Opened 14 December 1896)
+1896 — Summer Olympic Games are held (global sports event)
+1900 — Summer Olympic Games are held (global sports event)
+1900 — New decade begins: the 1900s start
+1900 — The Wonderful Wizard of Oz is published
+1901 — First Nobel Prizes are awarded
+1902 — The Tale of Peter Rabbit is published
+1903 — Wright brothers make the first powered flight
+1904 — Summer Olympic Games are held (global sports event)
+1905 — Albert Einstein publishes special relativity (big science idea)
+1907 — First Scout camp is held (start of Scouting)
+1908 — Summer Olympic Games are held (global sports event)
+1908 — The Model T Ford is introduced (cars become more common)
+1909 — The first known use of the word 'aeroplane' becomes common (early flight era)
+1910 — New decade begins: the 1910s start
+1911 — The Secret Garden is published
+1912 — The Titanic sinks (famous ship story)
+1912 — Summer Olympic Games are held (global sports event)
+1912 — The Wind in the Willows is published
+1913 — The first moving assembly line is used in car factories
+1914 — World War I begins
+1918 — World War I ends
+1919 — The first nonstop transatlantic flight takes place (Alcock & Brown)
+1920 — Summer Olympic Games are held (global sports event)
+1920 — New decade begins: the 1920s start
+1920 — The first radio broadcasts begin to grow (early radio era)
+1920 — The pop-up toaster is invented (breakfast tech!)
+1922 — BBC begins radio broadcasting in the UK (BBC founded)
+1924 — First Winter Olympic Games are held
+1924 — Summer Olympic Games are held (global sports event)
+1926 — The first public demonstration of television (early TV ideas)
+1926 — Winnie-the-Pooh is published
+1928 — Penicillin is discovered by Alexander Fleming
+1928 — Summer Olympic Games are held (global sports event)
+1928 — Mickey Mouse appears in Steamboat Willie (early cartoons)
+1929 — The Great Depression begins (worldwide money crisis)
+1930 — First FIFA World Cup is held
+1930 — FIFA World Cup is held (big football tournament)
+1930 — New decade begins: the 1930s start
+1932 — Summer Olympic Games are held (global sports event)
+1934 — FIFA World Cup is held (big football tournament)
+1935 — Nylon is invented
+1936 — First regular high-definition TV broadcasts begin (BBC TV early era)
+1936 — Summer Olympic Games are held (global sports event)
+1936 — The first high-speed train ideas appear (streamlined rail era)
+1937 — The first modern helicopter flight (early helicopter era)
+1937 — The Hobbit is published
+1938 — FIFA World Cup is held (big football tournament)
+1938 — The Empire State Building is already famous by now (opened 1931) - use building timelines carefully
+1939 — World War II begins
+1939 — The Wizard of Oz film is released
+1940 — The Battle of Britain (air battle) happens (mention gently)
+1940 — New decade begins: the 1940s start
+1941 — The first programmable computer concepts are developed (early computing)
+1943 — The Little Prince is published
+1943 — The first modern computer designs are developed (wartime computing)
+1945 — World War II ends
+1946 — The National Health Service is planned after the war (NHS begins 1948)
+1947 — The transistor is invented (helps make computers possible)
+1948 — The NHS is created in the UK
+1948 — Summer Olympic Games are held (global sports event)
+1950 — The Stone of Destiny is taken from Westminster Abbey (famous Scottish story)
+1950 — FIFA World Cup is held (big football tournament)
+1950 — New decade begins: the 1950s start
+1950 — The Lion, the Witch and the Wardrobe is published
+1951 — The first National Park in the UK is created (Peak District, 1951)
+1951 — The Festival of Britain is held (UK celebration of design and science)
+1952 — Summer Olympic Games are held (global sports event)
+1952 — Charlotte’s Web is published
+1953 — Queen Elizabeth II is crowned
+1954 — The first Eurovision Song Contest is planned (first held 1956)
+1954 — FIFA World Cup is held (big football tournament)
+1954 — The first solar cell is demonstrated (solar power begins)
+1955 — Disneyland opens in California
+1956 — The first Eurovision Song Contest takes place
+1956 — Summer Olympic Games are held (global sports event)
+1957 — Sputnik 1 launches (first satellite)
+1958 — LEGO brick patent is filed (modern LEGO system begins)
+1958 — FIFA World Cup is held (big football tournament)
+1959 — Barbie doll is launched
+1959 — Asterix comics begin
+1959 — First photos of the far side of the Moon are taken (Luna 3)
+1960 — The first working laser is demonstrated
+1960 — Summer Olympic Games are held (global sports event)
+1960 — The first successful weather satellite is launched (early weather from space)
+1960 — New decade begins: the 1960s start
+1960 — The first episode of Coronation Street airs
+1961 — First human in space (Yuri Gagarin)
+1962 — FIFA World Cup is held (big football tournament)
+1962 — The first communications satellite broadcasts TV across the Atlantic (Telstar era)
+1962 — John Glenn orbits Earth (early human spaceflight)
+1963 — Martin Luther King Jr. gives his 'I Have a Dream' speech
+1963 — Doctor Who first airs on TV (UK)
+1963 — Where the Wild Things Are is published
+1964 — Summer Olympic Games are held (global sports event)
+1964 — Charlie and the Chocolate Factory is published
+1964 — Mary Poppins film is released
+1965 — First spacewalk (Alexei Leonov)
+1965 — Kevlar is invented (strong material)
+1966 — England wins the FIFA World Cup (held in England)
+1966 — FIFA World Cup is held (big football tournament)
+1967 — The first heart transplant is performed
+1968 — Summer Olympic Games are held (global sports event)
+1969 — Apollo 11 Moon landing (20 July 1969)
+1969 — ARPANET begins (early internet network)
+1969 — The Very Hungry Caterpillar is published
+1969 — First people walk on the Moon (Apollo 11)
+1970 — FIFA World Cup is held (big football tournament)
+1970 — New decade begins: the 1970s start
+1971 — The first microprocessor is released (tiny computer 'brain')
+1971 — The first Glastonbury Festival is held (UK music festival)
+1971 — Willy Wonka & the Chocolate Factory film is released
+1971 — First space station (Salyut 1) launches
+1972 — The first email is sent (early internet milestone)
+1972 — Summer Olympic Games are held (global sports event)
+1973 — The UK and Ireland join the European Economic Community (EEC)
+1973 — The UK joins the EEC (European Economic Community)
+1974 — Rubik’s Cube is invented
+1974 — FIFA World Cup is held (big football tournament)
+1975 — The first personal computer kits become popular (home computing starts)
+1976 — Apple is founded
+1976 — Summer Olympic Games are held (global sports event)
+1977 — The first Star Wars film is released
+1977 — Voyager 1 launches to explore the outer Solar System
+1978 — FIFA World Cup is held (big football tournament)
+1979 — The first mobile phone call is made in the UK (early mobile era)
+1979 — Sony Walkman popularises portable music
+1979 — The first Sony Walkman is released (portable music)
+1980 — The Glasgow Subway reopens after modernisation (new era of trains)
+1980 — Summer Olympic Games are held (global sports event)
+1980 — New decade begins: the 1980s start
+1981 — The first Space Shuttle flight launches (Columbia)
+1982 — CDs (compact discs) are released commercially
+1982 — FIFA World Cup is held (big football tournament)
+1982 — The BFG is published
+1982 — Falklands War occurs (keep details minimal)
+1982 — The first CD player is sold
+1983 — The internet adopts TCP/IP (big step to the modern internet)
+1984 — The first Apple Macintosh computer is released
+1984 — Summer Olympic Games are held (global sports event)
+1985 — Super Mario Bros. is released (video games grow)
+1986 — The first 'Pokémon' idea begins (later becomes games/TV in the 1990s)
+1986 — FIFA World Cup is held (big football tournament)
+1988 — Summer Olympic Games are held (global sports event)
+1988 — Matilda is published
+1989 — The World Wide Web is proposed by Tim Berners-Lee (March 1989)
+1989 — The first Nintendo Game Boy is released
+1989 — The Simpsons first airs (TV show begins)
+1990 — Hubble Space Telescope is launched
+1990 — FIFA World Cup is held (big football tournament)
+1990 — New decade begins: the 1990s start
+1990 — The Forth Road Bridge is already a key Scottish crossing (opened 1964)
+1991 — The World Wide Web becomes available to more people (early public web era)
+1992 — The Premier League begins
+1992 — Summer Olympic Games are held (global sports event)
+1993 — The Rainbow Fish is published
+1994 — FIFA World Cup is held (big football tournament)
+1994 — The first PlayStation is released
+1995 — Toy Story is released (first full-length computer animated film)
+1995 — Harry Potter series begins being written (first book published 1997)
+1995 — Toy Story is released
+1996 — Summer Olympic Games are held (global sports event)
+1996 — The first Pokémon games are released
+1997 — Harry Potter and the Philosopher’s Stone is published
+1998 — Google is founded
+1998 — FIFA World Cup is held (big football tournament)
+1998 — International Space Station construction begins
+1999 — The Scottish Parliament meets again (First meeting 12 May 1999)
+1999 — The Gruffalo is published
+2000 — The London Eye opens to the public
+2000 — Summer Olympic Games are held (global sports event)
+2000 — New decade begins: the 2000s start
+2000 — Captain Underpants becomes very popular (series started in late 1990s)
+2001 — Wikipedia is launched
+2001 — The first Harry Potter film is released
+2002 — FIFA World Cup is held (big football tournament)
+2002 — The Queen celebrates her Golden Jubilee
+2003 — The Human Genome Project is completed (big science map of DNA)
+2003 — Finding Nemo is released
+2004 — Facebook is launched
+2004 — Summer Olympic Games are held (global sports event)
+2005 — YouTube launches
+2006 — FIFA World Cup is held (big football tournament)
+2006 — Twitter launches
+2006 — The Nintendo Wii is released
+2007 — The first iPhone is released (smartphones become popular)
+2007 — Diary of a Wimpy Kid becomes a major book series
+2008 — Large Hadron Collider starts (big science experiment)
+2008 — Summer Olympic Games are held (global sports event)
+2008 — The first Android phone is released (smartphone variety grows)
+2010 — Instagram launches
+2010 — FIFA World Cup is held (big football tournament)
+2010 — New decade begins: the 2010s start
+2011 — The first iPad is used widely in schools (tablet era grows)
+2011 — The Scottish Parliament elections continue (modern Scottish politics)
+2012 — London hosts the Olympic Games
+2012 — Summer Olympic Games are held (global sports event)
+2012 — Curiosity rover lands on Mars
+2013 — Frozen is released
+2014 — The Commonwealth Games are held in Glasgow
+2014 — FIFA World Cup is held (big football tournament)
+2015 — The UK’s first 'emoji' culture boom in texting continues (digital communication grows)
+2016 — Olympic Games are held in Rio de Janeiro
+2016 — Summer Olympic Games are held (global sports event)
+2016 — The Wild Robot is published
+2017 — The Nintendo Switch is released
+2018 — The first computer to run at 'exascale' planning era begins (supercomputers get huge)
+2018 — FIFA World Cup is held (big football tournament)
+2019 — First image of a black hole is released
+2019 — Frozen II is released
+2020 — The UK leaves the European Union (Brexit takes effect)
+2020 — Summer Olympic Games are held (global sports event)
+2020 — New decade begins: the 2020s start
+2020 — SpaceX Crew Dragon carries astronauts to the ISS (new spaceflight era)
+2021 — Perseverance rover lands on Mars (space exploration)
+2021 — The COP26 climate conference is held in Glasgow (world leaders meet)
+2022 — James Webb Space Telescope releases its first full-colour images
+2022 — FIFA World Cup is held (big football tournament)
+2023 — The Glasgow Subway introduces new trains (modern fleet rollout era)
+2024 — Paris hosts the Olympic Games
+2024 — Summer Olympic Games are held (global sports event)
+2025 — New discoveries continue in space and technology (use teacher-chosen current events)
+2026 — This year: pupils can add ‘Our class timeline’ events (school trip, learning moments)

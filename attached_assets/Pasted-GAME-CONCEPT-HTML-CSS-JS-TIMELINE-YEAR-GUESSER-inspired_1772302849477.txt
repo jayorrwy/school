@@ -1,0 +1,180 @@
+GAME CONCEPT (HTML/CSS/JS): “TIMELINE: YEAR GUESSER” (inspired by the FromTheThink Timeline daily game)
+
+OVERVIEW
+A quick daily (or “play anytime”) guessing game: the player is shown 6 historical events, one at a time, and must guess the year each event happened. Each round awards up to 100 points. The scoring is “more forgiving” for older events and stricter for more recent ones. At the end, the player gets a total score out of 600 plus a shareable results grid. 
+(These core rules mirror what Timeline describes: 6 events, guess the year, up to 100 points, older events more forgiving / recent events need more precision.)  :contentReference[oaicite:0]{index=0}
+
+TARGET EXPERIENCE
+- Feels like a Wordle-style daily: one “puzzle” per day, fast, satisfying feedback, share results.
+- Works great on a classroom whiteboard OR on phones.
+- No login needed; save progress in the browser (localStorage).  :contentReference[oaicite:1]{index=1}
+
+CORE GAME LOOP (DAILY MODE)
+1) Start Screen
+   - Title + “Play Today’s Game”
+   - Small “How to Play” panel (collapsed by default)
+   - Button: “Practice Mode” (optional)
+   - Toggle: “Show hints” (optional)
+
+2) Round Screen (Rounds 1–6)
+   - Event card (big and readable)
+     - Event title (e.g., “First Moon Landing”)
+     - 1–2 sentence description (kid-friendly optional)
+     - Optional image/illustration (small, non-distracting)
+     - Category tag (Science / UK / World / Sport etc.)
+   - Input area (choose one):
+     A) Number input (4 digits) + “Submit”
+     B) Slider timeline (e.g., 0–2026) + live year display + “Submit”
+     C) Hybrid: slider + text box for precision
+   - After submit: immediate feedback
+     - Shows: “Your guess: 1965 | Actual: 1969 | Off by: 4 years”
+     - Points awarded (0–100)
+     - Visual feedback bar (closer = fuller bar)
+     - “Next event” button
+
+3) Results Screen
+   - Total score: X / 600
+   - Round-by-round breakdown (table or list)
+     - Event title + your year + actual year + error + points
+   - Share block:
+     - Copy-to-clipboard summary (emoji grid or colored squares)
+     - Example format:
+       “TIMELINE #2026-02-28 497/600
+        🟩🟩🟨🟩🟩🟩
+        Errors: 0,1,4,1,2,0”
+   - Stats (optional):
+     - Current streak, best score, average error, games played
+
+DAILY PUZZLE STRUCTURE
+- The game selects 6 events for the day.
+- Deterministic daily selection:
+  - Use today’s date (YYYY-MM-DD) as a seed so everyone gets the same 6 events.
+- Store progress locally so a player can refresh and continue.
+  - Save: current round index, guesses, scores, completion status in localStorage.  :contentReference[oaicite:2]{index=2}
+
+DATA MODEL (EVENTS JSON)
+Store events in a JSON file the HTML app loads.
+Each event object:
+- id: string (unique)
+- title: string
+- description: string (1–2 lines)
+- year: number (integer; allow BCE as negative if you want)
+- month/day: optional (for extra-hard mode)
+- category: string
+- difficulty: 1–5 (optional)
+- imageUrl: optional (local asset or hosted)
+- source: optional citation text (not required in gameplay UI)
+
+Example event record:
+{
+  "id": "moon_landing",
+  "title": "Apollo 11 lands on the Moon",
+  "description": "Humans land on the Moon for the first time.",
+  "year": 1969,
+  "category": "Science",
+  "imageUrl": "images/moon.png"
+}
+
+SCORING (KEY FEATURE)
+Goal: max 100 points per event; older events are more forgiving, recent events require tighter accuracy.  :contentReference[oaicite:3]{index=3}
+
+Implement via a “tolerance window” that grows as the event gets older.
+
+Definitions:
+- actualYear = event.year
+- guessYear = player input
+- error = abs(guessYear - actualYear)
+- age = (currentYear - actualYear)  (if BCE, treat as very old)
+
+Tolerance design (simple + feels fair):
+- baseTolerance = 2 years
+- extraTolerance = floor(age / 25)   (every 25 years older adds 1 year tolerance)
+- tolerance = clamp(baseTolerance + extraTolerance, min=2, max=50)
+
+Points design:
+- If error == 0: 100 points
+- Else points = round(100 * max(0, 1 - (error / tolerance)))
+- Cap at 0–100
+
+What this achieves:
+- A 5-year miss on a 1500 event still scores something.
+- A 5-year miss on a 2018 event scores very low.
+
+FEEDBACK & “FEELS GOOD” UI
+- After each guess:
+  - Show points + error
+  - Show a “heat” indicator:
+    - Green if within tolerance/very close
+    - Yellow if medium miss
+    - Red if large miss
+- Optional “Hint” button (costs points):
+  - “Century hint” (e.g., “1900s”)
+  - “Decade hint” (e.g., “1960s”)
+  - “Before/After X event” hint (more advanced)
+
+MODES (OPTIONAL BUT EASY IN HTML)
+1) Daily Mode (default)
+   - One set per day; once completed, show results only
+
+2) Practice Mode
+   - Random events
+   - Endless or “6 rounds” like daily
+   - Lets kids replay
+
+3) Classroom/Teacher Mode
+   - Upload a custom JSON pack (e.g., “Scotland History”, “Space”, “Inside Out feelings timeline”, etc.)
+   - Choose:
+     - number of rounds (3/6/10)
+     - year range (e.g., 1800–2026)
+     - difficulty (easy = narrower range, more hints)
+
+STATE / STORAGE (LOCAL)
+Use localStorage to persist:
+- gameDate (daily identifier)
+- currentRound (0–5)
+- guesses: array of numbers
+- scores: array of numbers
+- completed: boolean
+- stats: streak, gamesPlayed, bestScore
+(FromTheThink’s Timeline explicitly stores game state + a pseudonymous client session ID in localStorage, which is a sensible pattern.)  :contentReference[oaicite:4]{index=4}
+
+PAGE/COMPONENT BREAKDOWN (SINGLE-FILE HTML FRIENDLY)
+- <header> title + small buttons: How to Play | Stats | Settings
+- <main> swaps views:
+  - startView
+  - roundView
+  - resultView
+- Components (JS functions):
+  - renderStart()
+  - renderRound(roundIndex)
+  - renderFeedback()
+  - renderResults()
+  - computeTolerance(actualYear)
+  - computePoints(error, tolerance)
+  - loadEvents()
+  - pickDailyEvents(seed, events, count=6)
+  - saveState()/loadState()
+
+POLISH / DETAILS THAT MAKE IT FEEL “REAL”
+- Input validation: accept only integers; handle BCE with “-”
+- Keyboard support: Enter submits; arrows adjust slider
+- Confetti animation on perfect round / high score (optional)
+- Share button:
+  - copies results text to clipboard
+- “Reveal all answers” button on results (optional)
+- Performance: no framework needed, just vanilla JS
+
+ART STYLE (SIMPLE)
+- Clean cards, big typography
+- Subtle animations (card flip / fade)
+- Works at whiteboard scale:
+  - minimum font sizes
+  - high contrast mode toggle
+
+WHAT YOU CAN BUILD FROM THIS SPEC (DELIVERABLE)
+A static website (just HTML/CSS/JS + events.json + optional images folder) that:
+- Loads an events bank
+- Picks 6 events deterministically for the day
+- Runs the 6-round guess-the-year game
+- Scores up to 100 points per event with “older = more forgiving”
+- Saves progress locally and shows an end-of-game shareable summary
