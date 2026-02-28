@@ -1,0 +1,136 @@
+You are Replit AI working inside my existing React + TypeScript (Vite) classroom whiteboard app.
+
+GOAL
+Add two new top-level modules with beautiful UI + animations, and wire in editable content packs that save to localStorage.
+
+ABSOLUTE RULE: DO NOT OVERLAP WITH MY EXISTING “CONVINCE THE CLASS” GAME.
+- No debate motions (“This house…”, “Homework should…”, etc.)
+- No agree/disagree/unsure voting as the main mechanic
+- No persuasion scoring or “mind-changes” win condition
+- No argument upgrade ladder or “steal & improve”
+These new modules are skills games only (oracy + comprehension).
+
+FILES I HAVE ADDED TO THE PROJECT
+They are already in:
+- src/content/P4_Speaking_Listening_Content_Pack.json
+- src/content/P4_Comprehension_Depth_Content_Pack.json
+
+WHAT YOU MUST BUILD
+
+1) CONTENT LOADING + SAVING (IMPORTANT)
+Create:
+- src/content/loadContent.ts
+
+It must:
+- import both JSON files
+- expose functions:
+  - loadOracyPack()
+  - saveOracyPack(nextPack)
+  - loadCompPack()
+  - saveCompPack(nextPack)
+- On first run, if localStorage is empty or corrupted, fall back to the imported JSON defaults.
+- Store using localStorage keys:
+  - "p4_oracy_pack_v1"
+  - "p4_comp_pack_v1"
+- Add a “Reset to Defaults” button in each module that overwrites localStorage with the default imported JSON.
+
+2) UI STYLE (MAKE IT BEAUTIFUL)
+Use Tailwind + Framer Motion.
+- Bright kid-friendly gradients, rounded-2xl cards, soft shadows
+- Micro animations: hover/press, card transitions, progress badges
+- Optional confetti toggle for “perfect round” moments (OFF by default)
+- Calm Mode toggle that reduces motion and hides timers
+- Make it full-screen friendly for whiteboard
+- Keep layouts uncluttered and readable (big fonts)
+
+3) NEW TOP-LEVEL NAV BUTTONS
+Add these two modules to the main navigation:
+- 🗣 Speaking & Listening (Oracy Skills)
+- 📖 Comprehension Depth (Reading)
+
+Do NOT redesign the rest of the app — just add these modules consistently.
+
+MODULE A: 🗣 Speaking & Listening (Oracy Skills)
+Content must come from the Oracy JSON pack and be editable.
+
+Games inside:
+A1) Listening Ladder Live
+- Show listening move buttons from pack.listening_moves
+- When a move is selected, show its stem
+- Track “moves used this round” with little animated badges
+- Teacher controls: reset round, random move, show stems (support/core/challenge), 30s think-time countdown (gentle animation)
+
+A2) Paraphrase Pass
+- Pull sentences from pack.game_prompts["Paraphrase Pass"]
+- Screen shows 3 stacked cards: Original → Paraphrase (teacher types) → Add-on detail (teacher types)
+- Teacher controls: next sentence, reset, optional “example paraphrase” button (auto-generate a simple paraphrase)
+
+A3) Question Boss
+- Pull scenarios from pack.game_prompts["Question Boss"]
+- Pupils generate questions (not answers)
+- Buttons for question types: Who/What/Where, How/Why, What if, How do you know
+- Teacher can pin up to 4 best questions on board
+- End badge: “Top Question” (teacher selects)
+
+A4) Barrier Talk (Describe & Draw)
+- Pull prompts from pack.game_prompts["Barrier Talk: Describe & Draw"]
+- Show prompt for 5 seconds then hide (teacher adjustable)
+- Reveal/hide toggle, timer toggle
+- Display a vocabulary strip: left/right/above/below/next to/between/behind/in front
+
+A5) Clarity Challenge (Instructions)
+- Pull prompts from pack.game_prompts["Clarity Challenge (Instructions)"]
+- Teacher ticks a rubric meter: clear steps, order words, safety/kindness, missing details
+- Show animated “clarity score” meter
+
+Each game must have:
+- Support/Core/Challenge tab for sentence stems only (pack.sentence_stems)
+- Edit content button (opens a simple editor modal to edit prompts/stems and Save → localStorage)
+
+MODULE B: 📖 Comprehension Depth (Reading)
+Content comes from the Comprehension JSON pack and is editable.
+
+Games inside:
+B1) Fact / Inference / Opinion Sort
+- Choose a text from pack.texts (with filter by tags + random + favourite)
+- Show that text + 6 statements from text.fio_sort
+- Drag/sort into FACT / INFERENCE / OPINION
+- Reveal answers + short explanations
+
+B2) Evidence Hunt
+- Show a question from text.evidence_hunt_questions
+- Let teacher click/tap to highlight a sentence or phrase in the text
+- Store chosen evidence in an “Evidence Box” card
+
+B3) Sequence Surgery
+- Use text.sequence_cards
+- Shuffle and drag to reorder
+- Reveal correct order
+
+B4) Missing Sentence
+- Use text.missing_sentence.text_with_gap + options
+- Pupils choose option; reveal correct and explain cohesion clues
+
+B5) Word Choice Zoom
+- Use text.word_choice_zoom (focus_word + questions)
+- Include a mini “word swap” tool with 3 editable alternatives
+
+B6) Prediction With Proof
+- Split text into 3 chunks (by sentences)
+- Reveal chunk by chunk
+- After chunk 1 and 2: pupils record prediction + select a clue sentence (teacher taps)
+- Reward “proof selected” with a gentle badge (not competitive)
+
+Editor Requirements:
+- Teacher can edit any text, statements, and questions
+- Save edits to localStorage
+- Reset to defaults button
+
+TECH REQUIREMENTS
+- No broken/blank screens even if localStorage is empty/corrupt.
+- All modules should work without any external APIs.
+- Keep state manageable (use hooks, small components).
+- Add small unit-like helpers for shuffle, chunking, safe JSON parse.
+
+DELIVERABLE
+Implement all above in code, integrate into existing navigation, and ensure it runs cleanly on Replit.

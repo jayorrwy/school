@@ -1,0 +1,433 @@
+import json, random, os, textwrap, datetime, re
+
+random.seed(7)
+
+# -----------------------------
+# SPEAKING & LISTENING PACK
+# -----------------------------
+oracy_pack = {
+    "meta": {
+        "title": "P4 Speaking & Listening Games — Content Pack (Non-Debate)",
+        "level": "Primary 4 (Scotland, First Level)",
+        "note_no_overlap": "No debate motions, no agree/disagree voting, no persuasion scoring. These are oracy skill drills only.",
+        "created": str(datetime.date.today())
+    },
+    "sentence_stems": {
+        "support": [
+            "I noticed ___.",
+            "I think ___ because ___.",
+            "An example is ___.",
+            "In my own words, that means ___.",
+            "Can you explain ___?",
+            "I would like to add ___.",
+            "I agree with that idea because ___.",
+            "One step is ___."
+        ],
+        "core": [
+            "In my own words, you are saying ___.",
+            "I agree with ___ because ___.",
+            "I want to add ___ because ___.",
+            "A good example is ___.",
+            "A question I have is ___.",
+            "That links to ___ because ___.",
+            "First ___, then ___, finally ___.",
+            "I’m not sure yet because ___."
+        ],
+        "challenge": [
+            "I can summarise that in one sentence: ___.",
+            "I’d like to challenge one part respectfully: ___.",
+            "That connects to ___; the link is ___.",
+            "A stronger example would be ___.",
+            "If ___ happens, then ___ might happen because ___.",
+            "The clearest instruction would be ___ because ___.",
+            "One assumption here is ___; the evidence is ___.",
+            "My conclusion is ___, therefore ___."
+        ]
+    },
+    "listening_moves": [
+        {"id":"repeat_back","label":"Repeat back","stem":"So you’re saying… ___"},
+        {"id":"summarise","label":"Summarise","stem":"In short… ___"},
+        {"id":"clarify","label":"Clarify","stem":"Do you mean… ___?"},
+        {"id":"question","label":"Ask a question","stem":"My question is… ___"},
+        {"id":"build_on","label":"Build on it","stem":"I’d like to add… ___"},
+        {"id":"example","label":"Give an example","stem":"For example… ___"},
+        {"id":"connect","label":"Connect ideas","stem":"That links to… ___ because ___"},
+        {"id":"conclude","label":"Conclude","stem":"So we think… ___ because ___"}
+    ],
+    "roles": [
+        {"role":"Chair", "job":"Keeps turns fair. Chooses next speaker. Reminds: ‘One voice at a time.’"},
+        {"role":"Summariser", "job":"After 2–3 speakers, says one-sentence summary."},
+        {"role":"Questioner", "job":"Asks one helpful question each round (not a trick)."},
+        {"role":"Connector", "job":"Links two ideas: ‘That connects to…’"},
+        {"role":"Clarity Coach", "job":"Checks if ideas are clear: ‘Can you say that more clearly?’"},
+        {"role":"Kind Communicator", "job":"Models respectful tone and language."}
+    ],
+    "game_prompts": {
+        "Explain It to a P2": [
+            "Explain how to line up calmly.",
+            "Explain how to borrow something politely.",
+            "Explain how to use a dictionary to find a word.",
+            "Explain how to stay safe when using the internet.",
+            "Explain how to check your work before you hand it in.",
+            "Explain how to calm down when you feel angry.",
+            "Explain how to include someone who feels left out.",
+            "Explain how to pack your bag so you don’t forget things.",
+            "Explain how to use ‘first, next, then, finally’ in an explanation.",
+            "Explain how to improve a boring sentence."
+        ],
+        "Paraphrase Pass": [
+            "The playground was noisy after lunch.",
+            "I was relieved when the problem was solved.",
+            "The character felt nervous but tried to look brave.",
+            "The rain was heavy, so the path became muddy.",
+            "The instructions were confusing, so we asked a question.",
+            "The team worked together and finished on time.",
+            "The clue helped us understand what happened next.",
+            "The word ‘stomped’ shows the character was angry.",
+            "The classroom felt calm during quiet reading.",
+            "We should check evidence before we assume."
+        ],
+        "Question Boss": [
+            "A new pupil joins your class tomorrow. What questions could you ask to help them feel welcome?",
+            "You find a lost jumper with no name. What questions help you solve it fairly?",
+            "You are reading a story and the character makes a strange choice. What questions would you ask?",
+            "A science experiment didn’t work. What questions help you investigate?",
+            "You see litter near the school gate. What questions could you ask to find a solution?",
+            "You are learning a new topic. What questions help you learn deeply?",
+            "A friend seems upset. What questions could you ask kindly?",
+            "You watched a short video. What questions help you check if it is true?",
+            "You are given a new classroom rule. What questions help you understand it?",
+            "You have a timetable problem. What questions help you work out what to do next?"
+        ],
+        "Barrier Talk: Describe & Draw": [
+            {"type":"shape","prompt":"Describe a rectangle above a circle, with a small triangle to the right of the circle."},
+            {"type":"shape","prompt":"Describe a big square. Inside it, put a small circle in the top-left corner."},
+            {"type":"shape","prompt":"Describe three stars in a row. Under the middle star, draw a heart."},
+            {"type":"shape","prompt":"Describe a house: a square with a triangle roof and a door in the middle."},
+            {"type":"scene","prompt":"Describe a playground scene with a slide on the left, two trees on the right, and a bench in the middle."},
+            {"type":"scene","prompt":"Describe a beach: a sun in the top-right, waves at the bottom, and a boat in the middle."},
+            {"type":"scene","prompt":"Describe a classroom: board at the front, two tables, and a reading corner with a rug."},
+            {"type":"map","prompt":"Describe a simple treasure map: an X, a path, a river, and a bridge."},
+            {"type":"pattern","prompt":"Describe a repeating pattern: circle, square, circle, square, then continue it."},
+            {"type":"pattern","prompt":"Describe a pattern using colours: red, blue, blue, red, blue, blue…"}
+        ],
+        "Clarity Challenge (Instructions)": [
+            "Give clear instructions for: sharpening a pencil safely.",
+            "Give clear instructions for: tidying your tray quickly.",
+            "Give clear instructions for: logging into an iPad and opening one app.",
+            "Give clear instructions for: lining up for PE without pushing.",
+            "Give clear instructions for: borrowing a book and returning it.",
+            "Give clear instructions for: solving a disagreement with words.",
+            "Give clear instructions for: using a ruler properly.",
+            "Give clear instructions for: washing hands correctly.",
+            "Give clear instructions for: joining a group game politely.",
+            "Give clear instructions for: asking for help at the right time."
+        ],
+        "Retell in 20 Seconds": [
+            "Retell what happened at playtime today (in order).",
+            "Retell the start of a story you read this week.",
+            "Retell a time you learned something new.",
+            "Retell the steps of a class routine (morning routine / tidy-up).",
+            "Retell a moment when you solved a problem.",
+            "Retell a moment from a film or book (no spoilers!).",
+            "Retell how to make a sandwich (steps in order).",
+            "Retell what you did in PE (first/next/then).",
+            "Retell how to get ready for school.",
+            "Retell a science experiment you’ve done (what you did and what you saw)."
+        ]
+    }
+}
+
+# -----------------------------
+# COMPREHENSION DEPTH PACK
+# -----------------------------
+def make_text(title, body, tags):
+    return {"title": title, "body": body.strip(), "tags": tags}
+
+base_texts = [
+make_text("The Mixed-Up Lunchbox",
+"""At lunchtime, Rory opened his bag and froze. The lunchbox inside was bright green, but his was blue.
+He looked around the table. Nobody else seemed worried.
+Rory felt a hot rush in his cheeks. If he had taken someone’s lunch, that would be unfair.
+He didn’t shout, and he didn’t hide it. He put the lunchbox on the teacher’s desk and asked quietly, “Can we do a quick check?”
+A minute later, a pupil called Isla sighed with relief. “That’s mine!”
+Rory smiled. He hadn’t taken the wrong lunchbox on purpose—but he was glad he fixed it honestly.""",
+["school","honesty","problem-solving"]),
+make_text("The Windy Shortcut",
+"""On the way home, Ava and Ben tried a shortcut behind the shops. The path was quicker, but it was windy and full of litter.
+Ben kicked a can and it rolled into a puddle. “This place is gross,” he said.
+Ava stopped and looked at the bins near the corner. “If the bin is overflowing, people might drop rubbish on the ground,” she said.
+Ben shrugged. “So what?”
+Ava took a photo and wrote down the location. “We could tell the council. Complaining doesn’t fix it. Reporting it might.”
+Ben glanced back at the path. “Okay. I’ll help.”""",
+["community","environment","responsibility"]),
+make_text("The Pencil Snap",
+"""Liam pressed too hard and his pencil snapped in half. He stared at the broken piece like it had betrayed him.
+His stomach tightened. He wanted to slam his tray, but he remembered the class rule: ‘Pause, breathe, choose.’
+Liam counted three slow breaths. Then he lifted his hand and asked for a new pencil.
+When he returned to his work, his letters were still messy—but his voice stayed calm.""",
+["emotions","self-regulation","school"]),
+make_text("The Streetlight Moth",
+"""A small moth fluttered around a streetlight in tight circles. It looked trapped, but it wasn’t.
+Moths use the moon to travel. The moon is far away, so it stays in one direction.
+A streetlight is close. If a moth tries to keep it at the same angle, it ends up spiralling.
+Skye watched and wondered: if lights confuse moths, what else changes for animals at night?""",
+["science","nature","explanation"]),
+]
+
+# generate additional original texts
+names = ["Maya","Noor","Ethan","Kara","Jay","Ellie","Asha","Luca","Poppy","Harris","Skye","Rory","Isla","Ben","Ava","Liam","Grace","Omar","Tara","Jude"]
+places = ["playground","classroom","library","park gate","art table","science corner","bus stop","school corridor","football pitch","reading corner"]
+problems = ["a missing book","a lost water bottle","a rumour","a broken ruler","a spilled paint pot","a mixed-up jumper","a forgotten note","a snapped pencil","a noisy line-up","a tricky instruction"]
+lessons = ["ask before blaming","use evidence","stay calm","be honest","include others","use kind words","take turns","check carefully","ask a good question","fix mistakes"]
+feelings = ["worried","embarrassed","relieved","annoyed","proud","nervous","curious","disappointed","grateful","confident"]
+
+def gen_text(i):
+    n = random.choice(names)
+    n2 = random.choice([x for x in names if x!=n])
+    place = random.choice(places)
+    prob = random.choice(problems)
+    lesson = random.choice(lessons)
+    feel = random.choice(feelings)
+    title = f"Mini Text {i:02d}: {prob.title()}"
+    body = f"""{n} noticed {prob} in the {place}. At first, {n} felt {feel}.
+{n2} was nearby and said, “Let’s not guess. Let’s check.” That made {n} pause.
+They looked for a clue and asked one careful question. The answer surprised them.
+In the end, {n} chose to {lesson}. The problem didn’t feel as big anymore."""
+    tags = ["mini","comprehension","first-level"]
+    return make_text(title, body, tags)
+
+texts = base_texts[:]
+for i in range(1, 41):  # 40 more
+    texts.append(gen_text(i))
+
+# helper: build statement sets for Fact/Inference/Opinion sort
+def build_fio_statements(text_body):
+    # Create generic statements based on patterns; keep safe and plausible.
+    # We'll craft 6 statements; 2 fact, 2 inference, 2 opinion templates.
+    lines = [l.strip() for l in text_body.splitlines() if l.strip()]
+    # pick a line for fact
+    fact1 = lines[0].rstrip(".") + "."
+    fact2 = (lines[-1].rstrip(".") + ".") if len(lines) > 2 else lines[1].rstrip(".") + "."
+    inf1 = "The main character is trying to do the right thing."
+    inf2 = "The character might have felt nervous about what others would think."
+    op1 = "The best choice is always to tell an adult straight away."
+    op2 = "This story is more interesting than most stories."
+    return [
+        {"type":"FACT", "statement": fact1},
+        {"type":"FACT", "statement": fact2},
+        {"type":"INFERENCE", "statement": inf1},
+        {"type":"INFERENCE", "statement": inf2},
+        {"type":"OPINION", "statement": op1},
+        {"type":"OPINION", "statement": op2},
+    ]
+
+# sequencing cards: split into 4 events
+def build_sequence(text_body):
+    sents = re.split(r'(?<=[.!?])\s+', text_body.strip().replace("\n"," "))
+    sents = [s.strip() for s in sents if s.strip()]
+    if len(sents) < 4:
+        return sents
+    # choose 4 sentences spread out
+    idxs = [0, len(sents)//3, (2*len(sents))//3, len(sents)-1]
+    events = [sents[i] for i in idxs]
+    return events
+
+# missing sentence: remove one mid sentence and provide 3 options
+def build_missing_sentence(text_body):
+    sents = re.split(r'(?<=[.!?])\s+', text_body.strip().replace("\n"," "))
+    sents = [s.strip() for s in sents if s.strip()]
+    if len(sents) < 5:
+        missing_index = max(1, len(sents)//2)
+    else:
+        missing_index = 2
+    missing = sents[missing_index]
+    remaining = sents[:missing_index] + ["[MISSING SENTENCE]"] + sents[missing_index+1:]
+    correct = missing
+    wrong1 = "Suddenly, a dragon landed on the playground and everyone cheered."
+    wrong2 = "The character went home and forgot everything that happened at school."
+    return {
+        "text_with_gap": " ".join(remaining),
+        "options": [correct, wrong1, wrong2],
+        "answer": correct
+    }
+
+# word choice zoom: pick a verb/adjective-ish from text; fallback to a generic
+def build_word_choice(text_body):
+    # pick a word to zoom if present
+    candidates = ["froze","paused","whispered","snapped","spiralling","shrugged","relief","honestly","curious","calm"]
+    word = next((w for w in candidates if w in text_body.lower()), "carefully")
+    return {
+        "focus_word": word,
+        "questions": [
+            f"What does the word “{word}” make you picture?",
+            f"What does “{word}” tell you about the character’s feelings or actions?",
+            f"Choose a weaker word to replace it. What changes?"
+        ]
+    }
+
+comp_pack = {
+    "meta": {
+        "title": "P4 Comprehension Depth Games — Content Pack (Original Texts)",
+        "level": "Primary 4 (Scotland, First Level)",
+        "note_no_overlap": "No debate/motion content. Tasks focus on evidence, inference, sequencing, vocabulary, and proof.",
+        "created": str(datetime.date.today())
+    },
+    "texts": []
+}
+
+for t in texts:
+    entry = dict(t)
+    entry["fio_sort"] = build_fio_statements(t["body"])
+    entry["sequence_cards"] = build_sequence(t["body"])
+    entry["missing_sentence"] = build_missing_sentence(t["body"])
+    entry["word_choice_zoom"] = build_word_choice(t["body"])
+    entry["evidence_hunt_questions"] = [
+        "How do we know the character’s feeling? Find a clue.",
+        "What is the problem? Which words show it?",
+        "Why did the character do that? Use a clue from the text.",
+        "What might happen next? Use a clue.",
+        "What lesson could be learned? Use evidence."
+    ]
+    comp_pack["texts"].append(entry)
+
+# -----------------------------
+# CLAUDE / REPLIT BUILD PROMPT
+# -----------------------------
+claude_prompt = """You are updating my existing PRIMARY 4 (Scotland, First Level) whiteboard teaching web app. This is running on REPLIT.
+
+ABSOLUTE RULE: DO NOT OVERLAP WITH MY EXISTING “CONVINCE THE CLASS” GAME.
+- No debate motions (“This house…”, “Homework should…”, etc.)
+- No agree/disagree/unsure voting as the main mechanic
+- No persuasion scoring, no “mind-changes” win condition
+- No argument upgrade ladder, no “steal & improve”
+These new modules are SKILLS GAMES (oracy + deep comprehension) only.
+
+TECH STACK (Replit-friendly):
+- React + TypeScript (Vite)
+- TailwindCSS for styling
+- Framer Motion for animations
+- Optional: use a light sound toggle (OFF by default) and confetti for “perfect rounds” (teacher toggle).
+
+DESIGN REQUIREMENTS (make it BEAUTIFUL):
+- Bright, modern, kid-friendly but not cluttered
+- Soft gradients, rounded cards (2xl), subtle shadows
+- Micro-animations: button hover/press, card transitions, progress meters, celebratory confetti (toggle)
+- Large readable fonts, high contrast
+- Calm mode toggle: reduces animation + removes timer pressure
+- Teacher control panel always visible (reset, next, reveal, timer toggle)
+- Support/Core/Challenge tabs for scaffolding language ONLY (not difficulty racing)
+- Everything must work full-screen on a classroom whiteboard
+
+ADD TWO NEW TOP-LEVEL MODULES:
+1) 🗣 Speaking & Listening (Oracy Skills)
+2) 📖 Comprehension Depth (Reading)
+
+IMPORT DEFAULT CONTENT:
+Use the two JSON content packs I will paste into the project:
+- P4_Speaking_Listening_Content_Pack.json
+- P4_Comprehension_Depth_Content_Pack.json
+They must be editable in-app (teacher can edit prompts/texts and save to localStorage).
+
+────────────────────────────────────────────────────────────
+MODULE 1: 🗣 Speaking & Listening (Oracy Skills)
+Games (NO debating):
+
+GAME A — LISTENING LADDER LIVE
+- The board shows “Listening Moves” buttons (Repeat back, Summarise, Clarify, Ask a question, Build on, Example, Connect, Conclude).
+- To take a turn, pupils must tap a move first, then speak using the stem shown.
+- The app tracks variety: shows which moves have been used this round (little badges).
+- Teacher controls: Reset round, Random move, Choose move, Show stems (Support/Core/Challenge).
+- Add a calm “think time” button (30s silent thinking with a gentle animation).
+
+GAME B — PARAPHRASE PASS
+- Show a sentence from the content pack.
+- Step 1: Pupils paraphrase it in new words (teacher selects a “good paraphrase” and types it in).
+- Step 2: Next pupil adds ONE extra detail (teacher types).
+- The app shows the original + paraphrase + add-on as 3 stacked cards with animated transitions.
+- Teacher controls: Next sentence, Reveal example paraphrase (auto-generated simple example), Reset.
+
+GAME C — QUESTION BOSS
+- Show a scenario prompt from the content pack.
+- Pupils must generate the BEST questions (not answers).
+- Buttons for question type: Who/What/Where, How/Why, What if, How do you know.
+- Teacher can “pin” up to 4 best questions on the board.
+- End screen: “Top Question” badge (teacher chooses) with confetti toggle.
+
+GAME D — BARRIER TALK (DESCRIBE & DRAW)
+- Show a prompt briefly (5 seconds), then hide it (teacher can adjust time).
+- Pupil describes; class draws on paper/mini boards.
+- Reveal prompt again; quick self-check.
+- Include a vocabulary strip: left/right/above/below/next to/between/behind/in front.
+- Teacher controls: Reveal/Hide, Timer, Next prompt.
+
+GAME E — CLARITY CHALLENGE (INSTRUCTIONS)
+- Prompt: “Give clear instructions for …”
+- Rubric meter on screen: Clear steps, Order words, Safety/Kindness, Missing details.
+- Teacher ticks rubric live; app displays a “clarity score” with a friendly animation.
+
+────────────────────────────────────────────────────────────
+MODULE 2: 📖 Comprehension Depth (Reading)
+Games:
+
+GAME 1 — FACT / INFERENCE / OPINION SORT
+- Show a short text (choose from library).
+- Show 6 statements from the pack and drag/sort into FACT / INFERENCE / OPINION.
+- Reveal answers with explanations.
+
+GAME 2 — EVIDENCE HUNT
+- Ask a question (from the pack).
+- Pupils highlight/point to the clue; teacher clicks the correct sentence/phrase (tap-to-highlight).
+- The app stores the chosen evidence and shows it in an “Evidence Box”.
+
+GAME 3 — SEQUENCE SURGERY
+- Display 4 event cards from the text in scrambled order.
+- Drag to reorder.
+- Reveal correct order and discuss “because…” links.
+
+GAME 4 — MISSING SENTENCE
+- Show a paragraph with [MISSING SENTENCE].
+- Show 3 options. Pupils choose the best.
+- Reveal correct and explain cohesion clues (pronouns/time words/connectives).
+
+GAME 5 — WORD CHOICE ZOOM
+- Zoom in on one key word.
+- Ask 3 questions (picture, feeling, replace with weaker word).
+- Provide a “word swap” mini tool with 3 alternative words (teacher editable).
+
+GAME 6 — PREDICTION WITH PROOF (calm)
+- Reveal text in 3 chunks (Next button).
+- After chunk 1 and 2: pupils make a prediction AND select a clue sentence.
+- Points reward “proof” selection, not being right.
+
+CONTENT NAVIGATION:
+- Text Library: filter by tags, random text, favourite star
+- Teacher paste mode: paste a new text and auto-generate statements/cards (basic)
+- Save chosen text sets to “Saved Lessons” (localStorage)
+
+QUALITY:
+- No broken links. No blank screens.
+- Make sure all default content loads even if localStorage is empty.
+- Provide sensible defaults and sample rounds for each game.
+
+DO NOT REDESIGN THE EXISTING APP. Just add these two modules and their games, using the same navigation style.
+"""
+
+# -----------------------------
+# Write files
+# -----------------------------
+base_dir = "/mnt/data"
+oracy_json_path = os.path.join(base_dir, "P4_Speaking_Listening_Content_Pack.json")
+comp_json_path = os.path.join(base_dir, "P4_Comprehension_Depth_Content_Pack.json")
+prompt_path = os.path.join(base_dir, "Claude_Replit_Prompt_Oracy_and_Comprehension_NoOverlap.txt")
+
+with open(oracy_json_path, "w", encoding="utf-8") as f:
+    json.dump(oracy_pack, f, ensure_ascii=False, indent=2)
+
+with open(comp_json_path, "w", encoding="utf-8") as f:
+    json.dump(comp_pack, f, ensure_ascii=False, indent=2)
+
+with open(prompt_path, "w", encoding="utf-8") as f:
+    f.write(claude_prompt)
+
+(oracy_json_path, comp_json_path, prompt_path, len(comp_pack["texts"]))
