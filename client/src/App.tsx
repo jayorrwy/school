@@ -9,6 +9,7 @@ import MentalMaths from "@/pages/mental-maths";
 import WritingWhiteboard from "@/pages/writing-whiteboard";
 import FlashRecall from "@/pages/flash-recall";
 import SpellingWall from "@/pages/spelling-wall";
+import GrammarToolkit from "@/pages/grammar";
 
 function Router() {
   return (
@@ -18,6 +19,7 @@ function Router() {
       <Route path="/writing" component={WritingWhiteboard} />
       <Route path="/flash-recall" component={FlashRecall} />
       <Route path="/spelling-wall" component={SpellingWall} />
+      <Route path="/grammar" component={GrammarToolkit} />
       <Route component={NotFound} />
     </Switch>
   );

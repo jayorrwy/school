@@ -1,0 +1,210 @@
+BUILD REQUEST: “P4 Numeracy Teaching Toolkit (Term 3)” — beautiful whiteboard app + colour-coded clock + fraction wall + fraction pizzas
+
+Audience & constraints:
+- Primary 4 (Scotland CfE). Big text. Simple. Calm, teacher-led first then short independent practice.
+- Whiteboard-friendly: NO SCROLLING at 100% zoom on 1366x768 and 1920x1080.
+- Mostly seat-based tasks; minimise movement.
+- Clear routine every screen: Date / Subject / LI (editable).
+- Works as a single-page app. Settings/favourites stored in localStorage.
+- Must look beautiful (soft modern classroom UI).
+
+TECH:
+- React + Tailwind (preferred) OR vanilla JS with CSS modules.
+- Use SVG for crisp visuals (especially the clock and fraction wall).
+- Offline after load (no required external APIs); avoid heavy assets.
+
+GLOBAL UI MAKEOVER (must be “beautiful”):
+- Subtle background gradient + very light texture.
+- Centered layout max-width ~1200px, large card tiles, generous spacing.
+- Rounded corners (20–24px), soft shadows, smooth micro-animations on hover/press.
+- Typography: clean rounded sans, large headings, very readable.
+- Always-visible “Teacher Bar” across top:
+  - Home button
+  - Fullscreen toggle
+  - High contrast toggle
+  - Large text toggle
+  - Timer quick-open (10/12/15/20 mins)
+  - Search (lessons/tools)
+- Home screen shows: Date auto-filled + Subject + LI boxes (editable)
+- Module tiles as big cards with icons + 1-line description
+- Favourites ★ for modules and activities (saved to localStorage)
+- “Continue where I left off” (remember last module)
+
+MODULES (top-level cards):
+1) Daily Starter Generator
+2) Arrays + Inverse Builder
+3) Fractions Lab (Fraction Wall + Fraction Pizzas + Fractions of Quantity)
+4) Time Lab (Colour-coded Clock + Random Time + Set the Clock)
+5) Calendar + Timetable Explorer
+6) Quick Checks (mini assessments + printable summary)
+
+Each module must have:
+- Teacher Mode (I Do / We Do / You Do tabs)
+- Support / Core / Challenge toggle
+- “New set” and “Reveal answers” controls
+- Minimal text on screen at once (use modals for extra examples)
+
+────────────────────────────────────────────────────────
+1) DAILY STARTER GENERATOR (5–10 min)
+Purpose: quick warm-up aligned to Term 3 skills.
+Generate a set of 5 items:
+- 2 recall: × facts 2/3/4/5/10 (Challenge can include 6/8)
+- 1 array question (show array image → choose or write multiplication sentence)
+- 1 inverse check (if 6×4=24 then 24÷6=?)
+- 1 time question (based on chosen time mode from Time Lab)
+Controls:
+- Difficulty: Support/Core/Challenge
+- “Reveal answers” button (shows all answers + quick misconception note)
+- “New set” button
+Display:
+- BIG question cards, one at a time OR list of 5 with “Next” arrows (no scrolling)
+
+────────────────────────────────────────────────────────
+2) ARRAYS + INVERSE BUILDER (visual modelling)
+Interactive whiteboard tool with counters/tiles:
+- Build arrays (rows/columns)
+- Show repeated addition AND multiplication sentence
+- Toggle commutativity view (e.g., 3×4 vs 4×3)
+Division modelling:
+- Sharing mode (share into N groups)
+- Grouping mode (how many groups of N)
+Inverse:
+- One-tap inverse checker: show linked fact family (× and ÷)
+Differentiation:
+- Support: smaller numbers, guided steps, sentence stems
+- Core: mixed facts, choose correct representation
+- Challenge: missing number problems + explain reasoning (short)
+
+UI:
+- Big draggable tiles that snap into a grid
+- “Reset / Undo / Show sentence” buttons
+
+────────────────────────────────────────────────────────
+3) FRACTIONS LAB (THIS MUST INCLUDE A BEAUTIFUL FRACTION WALL + FRACTION PIZZAS)
+This module has 3 tabs: Fraction Wall / Fraction Pizzas / Fractions of Quantity.
+
+A) FRACTION WALL (beautiful coloured)
+- Display a vertical “wall” of fraction bars for:
+  1 whole, 1/2, 1/3, 1/4, 1/5, 1/6, 1/8, 1/10 (option to toggle denominators on/off)
+- Each row is a coloured bar split into equal parts (soft colours, consistent palette).
+- Clicking a piece highlights it and shows:
+  - fraction name (e.g., “3/4”)
+  - word form (“three quarters”)
+  - equivalent highlights where relevant (e.g., 1/2 aligns with 2/4, 3/6, 5/10) using a gentle outline glow.
+- Toggle: “Show equivalences” ON/OFF
+- Toggle: “Show labels” ON/OFF (fractions and words)
+- Random challenge button:
+  - “Find ____” (e.g., “Find 2/3”) pupils tap the correct piece.
+  - Immediate feedback: correct/try again.
+
+B) FRACTION PIZZAS (interactive circles)
+- Show pizza templates for common denominators:
+  halves, thirds, quarters, sixths, eighths (chips to select)
+- Two modes:
+  1) “Shade the fraction” (target shown: e.g., 3/8; pupils tap slices to shade)
+  2) “Read the pizza” (pizza pre-shaded; pupils choose fraction from 4 big options)
+- Random generator with denominator selector (quarter-only, halves-only, mix, etc.)
+- Optional toggle: “Show fraction sentence” (e.g., 3/8 of a pizza is shaded)
+- Differentiation:
+  - Support: halves/quarters only + visual prompts
+  - Core: mix denominators, simpler numbers
+  - Challenge: equivalence prompts (e.g., “Shade 2/4. What is it the same as?”)
+
+C) FRACTIONS OF QUANTITY (counters)
+- Choose a quantity (0–60)
+- Choose fraction (½, ¼, ¾, ⅓, ⅔ as challenge)
+- Show counters grouped visually + calculation sentence
+- Random word-problem generator (very short, P4 language)
+- Support: smaller quantities + grouped in lines of 2/4
+- Challenge: explain strategy (“I know 1/4 is… so 3/4 is…”)
+
+────────────────────────────────────────────────────────
+4) TIME LAB (COLOUR-CODED CLOCK + RANDOM TIMES + SETTINGS FOR QUARTER PAST/TO ETC.)
+This module must have:
+- HUGE SVG analogue clock (crisp, no blur)
+- Realistic hands (thick, high contrast)
+- Digital readout hidden by default (reveal toggle)
+
+A) COLOUR-CODED CLOCK DESIGN (key requirement)
+Clock face must use colours to represent meaning, in a kid-friendly way:
+- Right side “PAST” zone lightly tinted (e.g., green) with label “PAST”
+- Left side “TO” zone lightly tinted (e.g., purple/blue) with label “TO”
+- Top quarter (12→3) lightly tinted for “quarter past” cue
+- Bottom quarter (6→9) lightly tinted for “half past” cue
+- Left-top quarter (9→12) cue for “quarter to”
+- Outer minute ring: 5-minute ticks labelled (5,10,15…) with alternating colours every quarter-hour.
+- Optional toggle: show/hide these colour overlays (Teacher: ON by default, can turn OFF)
+
+B) RANDOM TIME GENERATOR (must respect settings)
+Teacher controls panel:
+- Mode selector (chips):
+  1) o’clock only (minutes=00)
+  2) half past only (minutes=30)
+  3) quarter past only (minutes=15)
+  4) quarter to only (minutes=45)
+  5) quarter past OR quarter to (minutes=15 or 45)
+  6) 5-minute intervals (00,05,10…55)
+  7) any minute (00–59) (challenge)
+- Hour range:
+  - 1–12 (default)
+  - Optional “school day” range 8–4 (for timetables)
+Buttons:
+- “Random Time” (moves hands with a smooth 250–350ms animation)
+- “New question” (same as random + clears pupil response)
+- “Reveal digital time” toggle (OFF by default)
+- “No immediate repeats” (ensure new time != last time)
+
+C) PUPIL TASK MODES
+1) “Read the clock”:
+- show clock hands; pupils answer via 4 big MCQ options
+- Check button gives immediate feedback + simple hint if wrong
+2) “Set the clock”:
+- show target time (teacher can choose “hidden until reveal”)
+- pupil moves hands:
+  - dragging must SNAP to allowed minutes based on mode (quarter/5-min etc.)
+  - add optional step buttons (+5 mins, -5 mins) to avoid fiddly dragging
+- Check button confirms correct/try again
+
+D) MISCONCEPTION COACH (tiny, toggleable)
+If wrong, show one short hint such as:
+- “Quarter PAST = minute hand on 3”
+- “Quarter TO = minute hand on 9”
+- “The hour hand is between numbers when it’s past the hour”
+
+E) TIME PRACTICE PACKS
+- Quick practice generates 5 questions matching selected mode
+- Support/Core/Challenge toggle changes allowed modes and complexity
+
+────────────────────────────────────────────────────────
+5) CALENDAR + TIMETABLE EXPLORER
+- Interactive month calendar generator:
+  - ask questions like “What day is the 14th?” “How many Mondays?”
+- Simple timetable reading:
+  - 1-column and 2-column timetables (Support/Core)
+  - Challenge includes duration questions (elapsed time using 5-min steps)
+- “Reveal answer” and “New set” buttons
+
+────────────────────────────────────────────────────────
+6) QUICK CHECKS (light assessment, low workload)
+Short checks per strand:
+- ×/÷ facts + inverse
+- arrays representation
+- fraction identification/equivalence
+- fractions of quantity (½ and ¼ core)
+- time (quarter past/to and 5-min for challenge)
+- calendar/timetable basics
+Save results to localStorage and provide a simple printable summary view.
+
+────────────────────────────────────────────────────────
+NON-NEGOTIABLE ACCEPTANCE TESTS
+- No scrolling on laptop resolutions stated (1366x768 / 1920x1080).
+- Buttons large enough for touch.
+- Clock colour overlays are clear but not overwhelming.
+- Random time always obeys selected mode + snapping works.
+- Fraction wall is clean, beautiful, and visually supports equivalence.
+- Fraction pizzas are interactive (tap to shade) and usable for quick teaching.
+
+DELIVERABLES
+- Fully working app in Replit with clear file structure.
+- Comments in code ONLY where needed (keep it clean).
+END

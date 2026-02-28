@@ -2,12 +2,13 @@
 
 ## Overview
 
-P4 Teaching Hub is an interactive whiteboard application built for Ashpark Primary School, designed to support classroom teaching for P4 (Primary 4) students. It provides four main learning tools:
+P4 Teaching Hub is an interactive whiteboard application built for Ashpark Primary School, designed to support classroom teaching for P4 (Primary 4) students. It provides five main learning tools:
 
-1. **Mental Maths** — Dynamically generated maths questions covering multiplication, division, fractions, time, inverse operations, and quick reasoning. Supports three difficulty levels (support/core/challenge) and a 5-day weekly grid mode.
-2. **Flash & Recall** — Timed flashcard tool for P3 and P4 common words, with example sentences and scoring.
-3. **Spelling Wall** — Multi-mode spelling tool with Look & Learn, Dictation, Build the Word, Spot the Mistake, and other activities, organized by week and ability group.
-4. **Writing Whiteboard** — Writing prompts and scaffolds for recount, description, story, opinion, report, and explanation writing, with sentence builders and word banks.
+1. **Mental Maths** (`/mental-maths`) — Dynamically generated maths questions covering multiplication, division, fractions, time, inverse operations, and quick reasoning. Supports three difficulty levels (support/core/challenge) and a 5-day weekly grid mode.
+2. **Flash & Recall** (`/flash-recall`) — Timed flashcard tool for P3 and P4 common words, with example sentences, sentence highlighting, pastel-coloured cards, configurable countdown timer (2s/3s/5s/10s or Hold mode), and scoring.
+3. **Spelling Wall** (`/spelling-wall`) — Multi-mode spelling tool with Look & Learn, Dictation, Build the Word, Spot the Mistake, and other activities, organized by week and ability group.
+4. **Writing Whiteboard** (`/writing`) — Writing prompts and scaffolds for 4 genres (Have-a-Go Prompts, Report, Discussion, Explanation). 10 curriculum packs per genre with Model Text, Annotate, Writing Frame and Live Canvas tabs. Support/Core/Challenge level selector.
+5. **Grammar Toolkit** (`/grammar`) — 18 Write On Track grammar lessons across 7 categories (Sentence Basics, Nouns, Adjectives, Verbs, Conjunctions, Punctuation, Adverbs, Structure). 4-phase teaching flow: LI → I Do → We Do → You Do. Category filter tabs, starred favourites (localStorage), tap-to-reveal We Do, side-by-side broken/fixed I Do panel.
 
 Game scores are saved to a PostgreSQL database via a REST API.
 

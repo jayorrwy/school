@@ -39,6 +39,15 @@ const apps = [
     shadow: "shadow-[0_8px_40px_rgba(5,150,105,0.4)]",
     path: "/mental-maths",
   },
+  {
+    key: "grammar",
+    title: "Grammar Toolkit",
+    emoji: "📝",
+    description: "18 Write On Track lessons — LI, I Do, We Do, You Do. Capitals to Paragraphing.",
+    gradient: "from-[#78350F] to-[#D97706]",
+    shadow: "shadow-[0_8px_40px_rgba(217,119,6,0.4)]",
+    path: "/grammar",
+  },
 ];
 
 const container = {
@@ -116,7 +125,7 @@ export default function Index() {
                   </p>
 
                   <div className="mt-auto inline-flex items-center gap-2 bg-white/15 rounded-full px-6 py-3 font-display text-sm text-white group-hover:bg-white/25 transition-colors w-fit">
-                    {app.path === "/mental-maths" ? "Open →" : "Coming Soon"}
+                    Open →
                   </div>
                 </div>
               </button>
