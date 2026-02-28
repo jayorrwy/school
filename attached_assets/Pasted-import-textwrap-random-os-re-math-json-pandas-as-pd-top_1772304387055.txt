@@ -1,0 +1,398 @@
+import textwrap, random, os, re, math, json, pandas as pd
+
+topics = []
+
+def add(cat, items):
+    for t in items:
+        topics.append((cat, t.strip()))
+
+add("School & Learning", [
+"Homework should be banned.",
+"Homework should be optional (choice-based).",
+"Homework should be replaced with reading only.",
+"School should start later in the morning.",
+"School should finish earlier on Fridays.",
+"Playtime should be longer every day.",
+"There should be two playtimes every day.",
+"School uniform should be optional.",
+"Children should be allowed to wear trainers every day.",
+"School lunches should be free for everyone.",
+"Pupils should help plan the class rules.",
+"Classroom jobs should be paid with points/rewards.",
+"Assemblies should be once a week, not every day.",
+"PE should happen every day.",
+"PE should be optional (children choose an active club instead).",
+"Every class should have a daily quiet reading time.",
+"Teachers should give fewer tests and more projects.",
+"Schools should ban sweets completely.",
+"Schools should allow a healthy snack time every day.",
+"Schools should have more outdoor learning lessons.",
+"Every class should have a class pet.",
+"Pupils should be allowed to design the classroom layout.",
+"Schools should have no detentions.",
+"Restorative chats should replace punishments.",
+"Schools should give more time for art and music.",
+"Handwriting should be taught every day in P4.",
+"Spelling tests should be replaced with spelling games.",
+"Every pupil should get a chance to lead a warm-up.",
+"Group work is better than working alone.",
+"Working alone is better than group work.",
+"Schools should ban competitive sports during PE.",
+"Schools should have a 'no homework weekend' rule.",
+"Schools should have a 'tech-free day' once a week.",
+"Schools should have more learning through games.",
+"Classrooms should have calmer lighting and quiet corners.",
+"Pupils should choose their own reading books.",
+"Teachers should read aloud every day, even in P4.",
+"School should have more trips and visits.",
+"Schools should have a daily class meeting time.",
+"Class rewards are better than individual rewards.",
+"Children should be allowed to listen to calm music while working.",
+"Pupils should be allowed to sit where they want.",
+"Pupils should be able to use iPads as a finishing task only (not during main learning).",
+"Schools should teach more about money and saving."
+])
+
+add("Reading, Writing & Communication", [
+"Story openings are more important than endings.",
+"Stories should always have a happy ending.",
+"Books are better than films.",
+"Films are better than books.",
+"Comics are real reading.",
+"Everyone should read a book every night.",
+"Children should be allowed to choose any book, even if it’s difficult.",
+"Authors should visit schools more often.",
+"Writing by hand is better than typing.",
+"Typing is better than handwriting.",
+"Spelling matters more than ideas in writing.",
+"Ideas matter more than spelling in writing.",
+"Using powerful adjectives makes writing better.",
+"Short sentences can be more powerful than long sentences.",
+"People should use emojis in school writing sometimes.",
+"Children should learn to debate in P4.",
+"Class presentations should be optional.",
+"Children should practise speaking in front of others every week.",
+"Listening is the most important communication skill.",
+"Everyone should learn sign language in primary school.",
+"Jokes should be allowed in writing tasks.",
+"Poetry should be taught every week.",
+"Children should write more letters and emails.",
+"Persuasive writing should be used to solve real school problems.",
+"Reading the instructions carefully is more important than being fast.",
+"Teachers should mark for effort more than neatness.",
+"Children should be allowed to invent their own spelling in first drafts.",
+"Every class should create and publish a class newspaper.",
+"Every class should make a class podcast.",
+"School should have a storytelling competition.",
+"Children should be allowed to read during break if they choose."
+])
+
+add("HWB, Emotions & Relationships", [
+"It’s okay to feel angry.",
+"Crying in school should be normal and accepted.",
+"Children should have a calm space they can use when overwhelmed.",
+"Apologising is enough to fix a problem.",
+"Actions matter more than apologies.",
+"Friends should always forgive each other.",
+"Sometimes it’s okay to take a break from friends.",
+"Being kind is more important than being right.",
+"People should say what they feel, even if it’s hard.",
+"It’s better to stay quiet than to start an argument.",
+"Everyone should learn coping strategies (breathing, grounding) in school.",
+"Schools should teach more about anxiety and worry.",
+"Schools should teach more about friendships and online safety.",
+"Children should be taught how to handle disappointment.",
+"Sharing is always the right thing to do.",
+"It’s okay not to share something special.",
+"Being a good friend means including everyone all the time.",
+"Being a good friend means being honest, even when it’s awkward.",
+"Children should have more time for mindfulness/relaxation.",
+"Teachers should model how to calm down after a mistake.",
+"People should stop using the word 'normal' to describe feelings.",
+"Jealousy is a useful feeling.",
+"Embarrassment helps us learn.",
+"Competition makes people unkind.",
+"Competition can help people try their best.",
+"School should have a weekly 'kindness challenge'.",
+"Children should be allowed to choose who they work with most of the time.",
+"Children should be encouraged to mix with different classmates regularly."
+])
+
+add("Digital Life & Media", [
+"Children should not have phones until high school.",
+"Children should be allowed phones in school for learning only.",
+"Social media does more harm than good.",
+"YouTube is better than TV.",
+"TV is better than YouTube.",
+"Video games are a good hobby.",
+"Video games are a waste of time.",
+"Children should have screen time limits every day.",
+"Children should decide their own screen time limits.",
+"Schools should teach how adverts try to persuade us.",
+"Influencers have too much power.",
+"Online bullying should have stronger consequences.",
+"AI tools (like chatbots) can help learning.",
+"AI tools make children rely on help too much.",
+"Children should learn coding in primary school.",
+"Children should learn how to spot fake news in P4.",
+"Group chats cause more problems than they solve.",
+"Children should be allowed to watch educational videos during rainy break times.",
+"Apps should not be allowed to collect children's data."
+])
+
+add("Environment & Planet", [
+"Single-use plastic should be banned.",
+"Schools should have no plastic bottles.",
+"Everyone should recycle at home.",
+"Littering should have bigger fines.",
+"People should walk or cycle more and drive less.",
+"Cars should be banned near school gates at pick-up time.",
+"Every school should have a garden.",
+"Children should grow vegetables at school.",
+"Everyone should have a 'meat-free day' each week.",
+"Saving energy is as important as saving money.",
+"Lights should always be turned off when not needed.",
+"Fast fashion does more harm than good.",
+"People should buy second-hand clothes more often.",
+"Zoos help animals more than they harm them.",
+"Wild animals should not be kept in zoos.",
+"Animals should never be used for entertainment.",
+"Children should learn more about climate change in primary school.",
+"Planting trees is one of the best ways to help the planet.",
+"People should stop buying glitter because it pollutes oceans.",
+"Schools should ban disposable pens and use refillables where possible.",
+"Everyone should pick up litter once a week.",
+"Communities should have more parks and green spaces.",
+"Energy drinks should be banned for children.",
+"Fizzy drinks should be banned in schools."
+])
+
+add("Animals & Pets", [
+"Every family should have a pet.",
+"Pets should be allowed in more public places.",
+"Cats should be kept indoors to protect wildlife.",
+"Dogs should be on leads in parks.",
+"Animals should have the same rights as humans.",
+"Animal testing should be banned completely.",
+"People should adopt pets instead of buying them.",
+"Pet shops should not sell animals.",
+"Horses should not be used for racing.",
+"Working animals (like guide dogs) are amazing and should be celebrated.",
+"Farm animals should have more space even if food costs more.",
+"Children should learn how to care for animals properly.",
+"Wild animals should never be kept as pets.",
+"School should invite animal experts to teach about welfare."
+])
+
+add("Food, Health & Lifestyle", [
+"School meals should always include a vegetarian option.",
+"Children should help choose the school lunch menu.",
+"Healthy food should be cheaper than unhealthy food.",
+"Sweets should only be for special occasions.",
+"Children should drink water during lessons.",
+"Children should get at least 60 minutes of active time every day.",
+"Play is as important as homework.",
+"Sleep is more important than screen time.",
+"Sports clubs should be free for all children.",
+"Everyone should learn basic first aid in primary school.",
+"Brushing teeth twice a day should be taught and tracked in school.",
+"Breakfast is the most important meal of the day.",
+"Packed lunches are better than school dinners.",
+"School dinners are better than packed lunches.",
+"Children should try new foods even if they think they won’t like them.",
+"People should eat together more often instead of on screens.",
+"Energy drinks should be banned for under 16s.",
+"Advertising junk food to children should be banned.",
+"Schools should allow fruit/veg snack time every day."
+])
+
+add("Sports, Play & Hobbies", [
+"Competitive sports are good for children.",
+"Competitive sports are not good for children.",
+"Every child should learn to swim.",
+"Everyone should learn to ride a bike safely.",
+"Playgrounds should have more adventurous equipment.",
+"Risky play is important for learning.",
+"Children should have more after-school clubs.",
+"Music lessons should be free for everyone.",
+"Art is as important as maths and literacy.",
+"Children should have more time for drama and performance.",
+"Board games should be part of learning time.",
+"Reading should be a hobby, not homework.",
+"Children should have one 'choose your own activity' period each week.",
+"Outdoor play is better than indoor play.",
+"Rain should not stop outdoor play.",
+"Sports stars should be paid less than nurses and teachers."
+])
+
+add("Community, Scotland & Citizenship", [
+"People should say hello to neighbours more often.",
+"Everyone should help keep their area clean.",
+"Children should have a say in local decisions.",
+"Voting age should be lower (with support to understand it).",
+"Public transport should be cheaper for families.",
+"Bus lanes are a good idea.",
+"More bike lanes should be built, even if roads feel narrower.",
+"Libraries are one of the most important places in a town.",
+"Every child should have a library card.",
+"Schools should do more charity and community projects.",
+"Everyone should do a random act of kindness each week.",
+"Scotland should have more renewable energy like wind and tidal.",
+"Tourists should help protect the places they visit.",
+"People should learn more Scots words in school.",
+"School should teach more about local history.",
+"Children should learn about different cultures and traditions.",
+"Rules are important even when no one is watching."
+])
+
+add("Science & Curiosity", [
+"Space exploration is worth the money.",
+"Space exploration is not worth the money.",
+"Aliens might exist.",
+"We should spend more money on saving oceans than exploring space.",
+"Science experiments are the best way to learn science.",
+"Children should do more practical experiments in school.",
+"Animals can feel emotions like humans do.",
+"Robots will help people more than they harm them.",
+"Robots should never replace human jobs.",
+"Vaccines are one of the greatest inventions (age-appropriate: focus on 'germs' and 'protecting health').",
+"People should keep bees and insect habitats to help nature.",
+"Schools should have a weather station.",
+"Children should learn more about electricity safety.",
+"Plastic pollution is one of the biggest problems in the world.",
+"Dinosaurs are more interesting than modern animals."
+])
+
+add("Arts, Culture & Entertainment", [
+"Cartoons are better than live-action shows.",
+"New music is better than old music.",
+"Old music is better than new music.",
+"Children should choose the music played in class (at the right times).",
+"Video games can be art.",
+"Street art should be allowed on some walls.",
+"People should read more than they watch.",
+"TV shows should have less advertising.",
+"Books should have more pictures, even for older children.",
+"School should have a talent show every year.",
+"Everyone should learn an instrument, even for a short time.",
+"Playing in a team is better than performing solo.",
+"Sharing your work is braver than keeping it private."
+])
+
+add("Silly-but-Structured (great for oracy)", [
+"Pineapple belongs on pizza.",
+"Animals should be allowed in shops.",
+"Children should be allowed to design the next playground.",
+"Bedtime should be decided by children.",
+"Children should be allowed to have dessert before dinner.",
+"Every day should have an extra hour of play.",
+"Summer holidays should be longer.",
+"Winter holidays should be longer.",
+"Rainy days are better than sunny days.",
+"Superheroes would make the world safer.",
+"Magic would make school easier.",
+"People should be allowed to wear costumes to school once a month.",
+"Every town should have a giant slide.",
+"School should have a nap time for P4.",
+"Pets should be allowed on the school bus."
+])
+
+# Expand with variations and additional prompts to make it "HUGE"
+extra_cats = {
+"School & Learning (Extra)": [
+"Teachers should give more choice boards for tasks.",
+"P4 should have more practical learning than worksheets.",
+"Schools should have a 'no shouting' policy for adults and children.",
+"Children should have more say in how they show their learning (poster, talk, video, writing).",
+"Every class should have a weekly class quiz."
+],
+"Reading, Writing & Communication (Extra)": [
+"Children should be allowed to read graphic novels during reading time.",
+"Writing should be shared with an audience beyond the classroom.",
+"Every child should learn how to write a formal email politely.",
+"Using paragraphs makes writing clearer than using one long chunk of text.",
+"Stories should include more dialogue."
+],
+"HWB & Relationships (Extra)": [
+"Being left out hurts as much as getting hurt physically.",
+"People should be taught how to disagree politely.",
+"Forgiveness is a choice, not a rule.",
+"Kindness should be celebrated more than high scores.",
+"Everyone should learn how to be a good listener."
+],
+"Environment (Extra)": [
+"Communities should have more recycling bins than rubbish bins.",
+"People should repair items instead of replacing them.",
+"Schools should have a 'swap shop' for uniforms and coats.",
+"Everyone should carry a reusable bottle.",
+"School trips should include litter picks in beautiful places."
+]
+}
+for c, items in extra_cats.items():
+    add(c, items)
+
+# Add plenty of "This house would..." formatted motions
+templates = [
+"This house would {action}.",
+"This house believes {claim}.",
+"Should we {question}?",
+"Is it fair that {claim}?",
+"Which is better: {a} or {b}?",
+]
+fillers = [
+("have longer weekends", "weekends should be three days long"),
+("ban adverts aimed at children", "adverts aimed at children should be banned"),
+("make school trips more regular", "schools should go on more trips"),
+("allow more outdoor learning", "outdoor learning should happen every week"),
+("replace some homework with family time challenges", "homework should include family activities"),
+("make libraries open later", "libraries should stay open after school"),
+("create more safe cycle routes", "towns should build more safe cycle lanes"),
+("plant more trees in the local area", "we should plant more trees in our community"),
+("keep phones out of classrooms", "phones should be kept away during lessons"),
+("teach more life skills in school", "schools should teach more life skills"),
+("have a class vote on topics", "classes should vote on what topics to study"),
+("have a daily story time for older children", "older children still need daily read-aloud time"),
+("ban single-use plastic cutlery", "single-use plastic cutlery should be banned"),
+("have quiet zones in playgrounds", "playgrounds should have quiet areas"),
+("have more bench and shade areas in playgrounds", "playgrounds need more shade and seating"),
+("have a 'kindness scoreboard' rather than a points scoreboard", "kindness should be rewarded more than winning"),
+]
+
+for action, claim in fillers:
+    topics.append(("Mixed Motions", f"This house would {action}."))
+    topics.append(("Mixed Motions", f"This house believes {claim}."))
+
+# Ensure uniqueness while keeping order
+seen = set()
+uniq = []
+for cat, t in topics:
+    key = (cat, t)
+    if t and key not in seen:
+        uniq.append((cat, t))
+        seen.add(key)
+
+# Build text file content with clear headings and numbering per category
+from collections import defaultdict
+by_cat = defaultdict(list)
+for cat, t in uniq:
+    by_cat[cat].append(t)
+
+order = list(by_cat.keys())
+
+lines = []
+lines.append("P4 CONVINCE THE CLASS — TOPICS BANK (HUGE)\n")
+lines.append("Use as debate motions for whole-class oracy.\n")
+lines.append("Tip: Start with Agree/Disagree/Unsure, then build reasons, upgrade them, and vote again.\n")
+lines.append("="*72 + "\n")
+
+for cat in order:
+    lines.append(f"\n## {cat}\n")
+    for i, t in enumerate(by_cat[cat], 1):
+        lines.append(f"{i:02d}. {t}")
+        
+content = "\n".join(lines).strip() + "\n"
+path = "/mnt/data/P4_Convince_the_Class_Topics_Bank.txt"
+with open(path, "w", encoding="utf-8") as f:
+    f.write(content)
+
+len(uniq), path[:], content[:500]
