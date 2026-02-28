@@ -651,9 +651,9 @@ function IDoScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
         {/* Interactive Sentence Area */}
         <div className="relative rounded-3xl bg-white border-2 border-slate-200 p-8 shadow-sm">
           <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4 text-center">Tap the errors to fix them!</p>
-          <div className="flex flex-wrap items-center justify-center gap-y-2 text-3xl font-body font-semibold leading-relaxed">
+          <div className="text-3xl font-body font-semibold leading-loose text-center">
             {tokens.map((token, i) => {
-              if (token.text.trim() === "") return <span key={i}>{token.text}</span>;
+              if (token.text.trim() === "") return <span key={i}> </span>;
 
               const isFixed = fixedIndices.includes(i);
               const isActive = activeTokenIdx === i;
