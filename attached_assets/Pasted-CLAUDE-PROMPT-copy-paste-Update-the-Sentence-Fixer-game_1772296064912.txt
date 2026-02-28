@@ -1,0 +1,76 @@
+CLAUDE PROMPT (copy + paste)
+
+Update the “Sentence Fixer” game content for Primary 4 (Scotland, CfE First Level). It must match the Ashpark P4 grammar pathway for “Super Spellers and Master Minds (First Level 1.3)” and our Term 3 Write on Track (WOT) coverage.
+
+GOAL
+- Replace the tiny question set with a BIG BANK: at least 120 sentence-fixer items.
+- Each round: show ONE sentence (sometimes 2), pupils choose what’s wrong + fix it (or rewrite correctly).
+- Keep language P4-friendly, short, clear, and not too many tricky spellings.
+
+WHAT WE MUST COVER (these become the “error types” / tags)
+A) Sentence basics + punctuation
+1) Missing capital letters (start of sentence; proper nouns)
+2) Missing full stops
+3) Wrong / missing question marks
+4) Wrong / missing exclamation marks
+5) Run-on sentences (split into 2 sentences)
+6) Sentence fragments (missing subject or verb) → fix into a full sentence
+7) Commas in a list (missing/extra commas)
+8) Speech marks / direct speech (missing speech marks; punctuation inside speech; new speaker where appropriate)
+
+B) Grammar features (WOT focus + pathway)
+9) Nouns: common + proper nouns (including correct capitals for names/places)
+10) (If included) collective nouns (simple + familiar)
+11) Verbs: past/present + introducing future tense (fix tense shifts)
+12) Subject–verb agreement (he/she/it was vs were; they were; I was)
+13) Compound sentences using coordinating conjunctions (and / but / so / or) — fix missing conjunctions, incorrect punctuation, or clunky repeats
+14) Subordinating conjunctions for complex sentences (because / when / if / after / before) — fix incorrect joining, missing comma when starter clause is used
+15) Adverbs (including categories like time/manner/frequency) — fix adverb placement or add an adverb to improve
+16) Comparative adjectives (e.g., bigger, smaller, faster) — fix incorrect forms
+17) Two adjectives separated by a comma — fix missing comma or incorrect list punctuation
+18) Kernel sentence expansion (add detail using: adjective(s), adverb, prepositional phrase, conjunction)
+19) Paragraphing basics (spot where a new paragraph should start in a short 4–6 sentence chunk)
+20) Transition/openers for flow (e.g., Then, After that, Later, Finally; also, Another thing…) — fix repetition / add a better opener
+21) Ellipsis (…) used appropriately (avoid overuse; fix when it’s random)
+
+FORMAT OF THE BANK (STRICT)
+- Create 120 items total, balanced across the tags above.
+- Each item must be JSON with this structure:
+
+{
+  "id": "SF001",
+  "tag": ["capitals","proper_nouns"],
+  "difficulty": "Support|Core|Challenge",
+  "prompt": "Fix this sentence:",
+  "bad": "yesterday we went to glasgow",
+  "fix": "Yesterday we went to Glasgow.",
+  "why": "Starts with a capital letter. Glasgow is a proper noun, so it needs a capital letter. End with a full stop.",
+  "options": ["Capitals","Punctuation","Spelling","Word order"]   // simple choices for the game UI
+}
+
+RULES FOR WRITING THE ITEMS
+- No made-up pupil names.
+- Use familiar contexts: school, playground, football, pets, weather, Glasgow/transport, Subway topic, simple science.
+- Spelling errors are NOT the focus (only include 10–15 items where spelling is the “wrong thing” and keep them very obvious, e.g., “thay”→“they”).
+- Mostly one error per sentence for Support; 2 errors for Core; 2–3 errors for Challenge.
+- Include at least:
+  • 15 fragments
+  • 15 run-ons
+  • 15 speech marks items
+  • 15 subject–verb agreement / tense items
+  • 10 commas-in-lists items
+  • 10 two-adjectives-with-comma items
+  • 10 subordinating conjunction items
+  • 10 adverb items
+  • 5 ellipsis items
+  • 10 “flow/openers/transition” items
+  • 5 paragraphing mini-chunks (each chunk counts as 1 item)
+
+OUTPUT
+- Output ONLY the JSON array of 120 items, ready to paste into my app’s DATA bank.
+
+CONTENT BASIS (do not ignore)
+- Use the Ashpark “Grammar Framework First Level 1.3 – Super Spellers and Master Minds” WOT focuses (kernel sentences, fragments, four sentence types, adverbs, subordinating conjunctions, speech marks, subject–verb agreement, commas, comparative adjectives, transition words, etc.). :contentReference[oaicite:0]{index=0}
+- Ensure it aligns with our Term 3 weekly WOT coverage (adjectives, conjunctions, commas in lists, paragraphing, speech marks, adverbs, subordinating conjunctions, sentence variety). :contentReference[oaicite:1]{index=1}
+
+END PROMPT
