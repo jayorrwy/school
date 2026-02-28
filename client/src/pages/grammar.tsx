@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useLocation } from "wouter";
-import { ChevronLeft, ChevronRight, Star, ArrowRight, RotateCcw, ChevronDown, ChevronUp, CheckCircle2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Star, ArrowRight, RotateCcw, CheckCircle2, Users, Lightbulb, Eye } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const LESSONS = [
@@ -143,7 +143,7 @@ const LESSONS = [
       { q: "What is the collective noun for a group of bees?", a: "A swarm of bees!" },
     ],
     support: { task: "Match the collective noun to the group. Write the full phrase in your jotter.", wordBank: ["flock", "pack", "swarm", "herd", "bunch"], sentences: ["___ of wolves", "___ of sheep", "___ of bees", "___ of flowers"], hint: "🟡 Use each word from the box once only." },
-    core: { task: "Write a sentence for each collective noun below. Make it interesting — add adjectives or adverbs.", sentences: ["a pride of lions", "a flock of birds", "a shoal of fish", "a herd of elephants"], hint: "e.g. A huge pride of lions rested lazily in the warm afternoon sun." },
+    core: { task: "Write a sentence for each collective noun below. Make it interesting — add adjectives or adverbs.", sentences: ["A pride of lions —", "A flock of birds —", "A shoal of fish —", "A herd of elephants —"], hint: "e.g. A huge pride of lions rested lazily in the warm afternoon sun." },
     challenge: { task: "Write a paragraph describing a wildlife scene. Use at least 4 different collective nouns. Underline each one.", sentences: [], hint: "Try: a parliament of owls, a murder of crows, a bloat of hippos — look up unusual ones and use them!" },
   },
   {
@@ -528,16 +528,17 @@ const LESSONS = [
 type Lesson = (typeof LESSONS)[number];
 type Phase = "li" | "ido" | "wedo" | "youdo";
 type Tier = "support" | "core" | "challenge";
+type WeDoSubPhase = "question" | "thinking" | "discuss" | "reveal";
 
-const CATEGORY_ACCENT: Record<string, { bg: string; text: string; border: string; light: string; ring: string }> = {
-  "Sentence Basics": { bg: "bg-indigo-600", text: "text-indigo-700", border: "border-indigo-300", light: "bg-indigo-50", ring: "ring-indigo-400" },
-  "Nouns":           { bg: "bg-amber-500",  text: "text-amber-700",  border: "border-amber-300",  light: "bg-amber-50",  ring: "ring-amber-400" },
-  "Adjectives":      { bg: "bg-rose-500",   text: "text-rose-700",   border: "border-rose-300",   light: "bg-rose-50",   ring: "ring-rose-400" },
-  "Verbs":           { bg: "bg-emerald-600",text: "text-emerald-700",border: "border-emerald-300",light: "bg-emerald-50",ring: "ring-emerald-400" },
-  "Conjunctions":    { bg: "bg-violet-600", text: "text-violet-700", border: "border-violet-300", light: "bg-violet-50", ring: "ring-violet-400" },
-  "Adverbs":         { bg: "bg-sky-500",    text: "text-sky-700",    border: "border-sky-300",    light: "bg-sky-50",    ring: "ring-sky-400" },
-  "Punctuation":     { bg: "bg-orange-500", text: "text-orange-700", border: "border-orange-300", light: "bg-orange-50", ring: "ring-orange-400" },
-  "Structure":       { bg: "bg-teal-600",   text: "text-teal-700",   border: "border-teal-300",   light: "bg-teal-50",   ring: "ring-teal-400" },
+const CATEGORY_ACCENT: Record<string, { bg: string; text: string; border: string; light: string; ring: string; dark: string }> = {
+  "Sentence Basics": { bg: "bg-indigo-600",  text: "text-indigo-700",  border: "border-indigo-300",  light: "bg-indigo-50",  ring: "ring-indigo-400",  dark: "bg-indigo-800" },
+  "Nouns":           { bg: "bg-amber-500",   text: "text-amber-700",   border: "border-amber-300",   light: "bg-amber-50",   ring: "ring-amber-400",   dark: "bg-amber-700" },
+  "Adjectives":      { bg: "bg-rose-500",    text: "text-rose-700",    border: "border-rose-300",    light: "bg-rose-50",    ring: "ring-rose-400",    dark: "bg-rose-700" },
+  "Verbs":           { bg: "bg-emerald-600", text: "text-emerald-700", border: "border-emerald-300", light: "bg-emerald-50", ring: "ring-emerald-400", dark: "bg-emerald-800" },
+  "Conjunctions":    { bg: "bg-violet-600",  text: "text-violet-700",  border: "border-violet-300",  light: "bg-violet-50",  ring: "ring-violet-400",  dark: "bg-violet-800" },
+  "Adverbs":         { bg: "bg-sky-500",     text: "text-sky-700",     border: "border-sky-300",     light: "bg-sky-50",     ring: "ring-sky-400",     dark: "bg-sky-700" },
+  "Punctuation":     { bg: "bg-orange-500",  text: "text-orange-700",  border: "border-orange-300",  light: "bg-orange-50",  ring: "ring-orange-400",  dark: "bg-orange-700" },
+  "Structure":       { bg: "bg-teal-600",    text: "text-teal-700",    border: "border-teal-300",    light: "bg-teal-50",    ring: "ring-teal-400",    dark: "bg-teal-800" },
 };
 
 const CATEGORIES = Array.from(new Set(LESSONS.map((l) => l.category)));
@@ -554,53 +555,12 @@ function highlightFixed(text: string, fixedWords: readonly string[]) {
     <>
       {parts.map((part, i) =>
         fixedWords.includes(part.trim()) ? (
-          <span key={i} className="font-black text-emerald-700 underline underline-offset-4 decoration-2">{part}</span>
+          <span key={i} className="font-black text-emerald-600 underline underline-offset-4 decoration-2">{part}</span>
         ) : (
           <span key={i}>{part}</span>
         )
       )}
     </>
-  );
-}
-
-function LIStrip({ lesson }: { lesson: Lesson }) {
-  const accent = CATEGORY_ACCENT[lesson.category];
-  return (
-    <div className={`shrink-0 flex items-center gap-3 px-4 py-2 ${accent.light} ${accent.border} border-b`}>
-      <span className={`text-xs font-black uppercase tracking-widest ${accent.text}`}>LI</span>
-      <span className="text-base font-bold text-slate-700 leading-tight">{lesson.li}</span>
-    </div>
-  );
-}
-
-function LIScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
-  const accent = CATEGORY_ACCENT[lesson.category];
-  return (
-    <div className="flex-1 min-h-0 flex flex-col p-6 gap-5 overflow-y-auto">
-      <div className={`rounded-2xl p-6 ${accent.light} border-2 ${accent.border}`}>
-        <p className="font-display text-4xl text-slate-800 leading-snug">{lesson.li}</p>
-      </div>
-      <div>
-        <p className="text-sm font-black uppercase tracking-widest text-slate-400 mb-3">Success Criteria</p>
-        <div className="flex flex-col gap-2">
-          {lesson.sc.map((s, i) => (
-            <div key={i} className="flex items-start gap-3 bg-white rounded-xl px-4 py-3 shadow-sm border border-slate-100">
-              <span className="mt-0.5 text-emerald-500 font-black text-lg">✓</span>
-              <span className="font-body font-bold text-xl text-slate-700">{s}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-      <div className="mt-auto flex justify-end">
-        <button
-          data-testid="button-begin-ido"
-          onClick={onNext}
-          className={`flex items-center gap-2 ${accent.bg} text-white font-display text-2xl px-8 py-4 rounded-2xl hover:opacity-90 transition shadow-lg`}
-        >
-          I Do <ArrowRight className="w-6 h-6" />
-        </button>
-      </div>
-    </div>
   );
 }
 
@@ -613,28 +573,58 @@ function shuffleArray<T>(array: T[]): T[] {
   return newArr;
 }
 
-function generateDistractors(correct: string): string[] {
-  // Simple heuristic based on the type of word
-  if (correct === correct.toUpperCase() && correct.length === 1) {
-    // Likely a single capital letter start
-    return [correct.toLowerCase(), "A", "The"];
-  }
+function LIStrip({ lesson }: { lesson: Lesson }) {
+  const accent = CATEGORY_ACCENT[lesson.category];
+  return (
+    <div className={`shrink-0 flex items-center gap-3 px-5 py-2 ${accent.bg} shadow-sm`}>
+      <span className="text-xs font-black uppercase tracking-widest text-white/70">LI</span>
+      <span className="text-sm font-bold text-white leading-tight">{lesson.li}</span>
+    </div>
+  );
+}
 
-  if (/^[A-Z]/.test(correct)) {
-    // Proper noun or start of sentence
-    return [correct.toLowerCase(), correct.toUpperCase(), correct.charAt(0).toLowerCase() + correct.slice(1)];
-  }
+function LIScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
+  const accent = CATEGORY_ACCENT[lesson.category];
+  return (
+    <div className="flex-1 min-h-0 flex flex-col overflow-hidden p-5 gap-4">
+      <motion.div
+        initial={{ opacity: 0, y: -16 }}
+        animate={{ opacity: 1, y: 0 }}
+        className={`shrink-0 rounded-3xl p-7 ${accent.bg} shadow-2xl`}
+      >
+        <p className="text-xs font-black uppercase tracking-widest text-white/60 mb-2">Learning Intention</p>
+        <p className="font-display text-[1.9rem] leading-snug text-white">{lesson.li}</p>
+      </motion.div>
 
-  // Word swap or similar
-  const common = ["was", "were", "is", "are", "have", "has", "do", "does", "went", "go", "saw", "see", "ate", "eat"];
-  const index = common.indexOf(correct.toLowerCase());
-  if (index !== -1) {
-    const pairIndex = index % 2 === 0 ? index + 1 : index - 1;
-    const pair = common[pairIndex];
-    return [pair, "been", "done"];
-  }
+      <div className="flex-1 min-h-0 flex flex-col gap-3 overflow-hidden">
+        <p className="shrink-0 text-xs font-black uppercase tracking-widest text-amber-700">Success Criteria</p>
+        <div className="flex-1 min-h-0 flex flex-col gap-3 overflow-hidden">
+          {lesson.sc.map((s, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: i * 0.12 }}
+              className="flex items-center gap-4 bg-white rounded-2xl px-5 py-4 border-l-[5px] border-amber-400 shadow-md"
+            >
+              <span className={`shrink-0 w-9 h-9 rounded-full ${accent.bg} text-white font-black text-base flex items-center justify-center shadow`}>✓</span>
+              <span className="font-body font-bold text-[1.25rem] text-slate-800 leading-snug">{s}</span>
+            </motion.div>
+          ))}
+        </div>
+      </div>
 
-  return [correct + "s", correct + "ing", correct.slice(0, -1)];
+      <div className="shrink-0 flex justify-end">
+        <button
+          data-testid="button-begin-ido"
+          onClick={onNext}
+          className={`flex items-center gap-3 ${accent.bg} text-white font-display text-[1.4rem] px-10 py-4 rounded-2xl shadow-xl hover:opacity-90 transition animate-pulse`}
+        >
+          I Do <ArrowRight className="w-7 h-7" />
+        </button>
+      </div>
+    </div>
+  );
 }
 
 function IDoScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
@@ -648,6 +638,7 @@ function IDoScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
   const [shuffledOptions, setShuffledOptions] = useState<string[]>([]);
   const [shake, setShake] = useState<number | null>(null);
   const [revealed, setRevealed] = useState(false);
+  const [flashGreen, setFlashGreen] = useState<number | null>(null);
 
   const tokens = useMemo(() => {
     const words = lesson.broken.split(/\s+/);
@@ -675,6 +666,8 @@ function IDoScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
     if (activeTokenIdx === null) return;
     const correct = tokens[activeTokenIdx].correct;
     if (opt === correct) {
+      setFlashGreen(activeTokenIdx);
+      setTimeout(() => setFlashGreen(null), 600);
       setFixedIndices(prev => [...prev, activeTokenIdx!]);
       setActiveTokenIdx(null);
     } else {
@@ -687,14 +680,17 @@ function IDoScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
   return (
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
       <LIStrip lesson={lesson} />
-      <div className="flex-1 min-h-0 overflow-y-auto p-5 flex flex-col gap-6">
+      <div className="flex-1 min-h-0 overflow-y-auto p-5 flex flex-col gap-4">
 
-        {/* Sentence Area */}
-        <div className="relative rounded-3xl bg-white border-2 border-slate-200 p-8 shadow-sm">
+        {/* Sentence display */}
+        <div className={`relative rounded-3xl bg-white border-[3px] ${accent.border} p-7 shadow-xl`}>
+          <p className={`text-xs font-black uppercase tracking-widest ${accent.text} mb-4 text-center`}>
+            {isComplex ? "Read carefully — what needs changing?" : "Tap the errors to fix them!"}
+          </p>
+
           {isComplex ? (
             <>
-              <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4 text-center">Read the sentence — what needs changing?</p>
-              <div className="text-3xl font-body font-semibold leading-loose text-center text-slate-700 mb-6">
+              <div className="font-display text-[2.2rem] leading-relaxed text-center text-slate-800 mb-5">
                 {highlightFixed(lesson.broken, lesson.fixedWords)}
               </div>
               {!revealed ? (
@@ -703,13 +699,13 @@ function IDoScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
                     onClick={() => setRevealed(true)}
                     className={`flex items-center gap-2 ${accent.bg} text-white font-display text-xl px-8 py-3 rounded-2xl hover:opacity-90 transition shadow-lg`}
                   >
-                    Reveal Fix <ArrowRight className="w-5 h-5" />
+                    <Eye className="w-5 h-5" /> Reveal Fix
                   </button>
                 </div>
               ) : (
-                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl bg-emerald-50 border-2 border-emerald-300 p-6">
-                  <p className="text-xs font-black uppercase tracking-widest text-emerald-600 mb-3 text-center">Fixed version</p>
-                  <div className="text-3xl font-body font-semibold leading-loose text-center whitespace-pre-line">
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="rounded-2xl bg-emerald-50 border-2 border-emerald-300 p-5 text-center">
+                  <p className="text-xs font-black uppercase tracking-widest text-emerald-600 mb-2">Fixed version</p>
+                  <div className="font-display text-[2.2rem] leading-relaxed text-slate-800 whitespace-pre-line">
                     {highlightFixed(lesson.fixed, lesson.fixedWords)}
                   </div>
                 </motion.div>
@@ -717,24 +713,25 @@ function IDoScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
             </>
           ) : (
             <>
-              <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4 text-center">Tap the errors to fix them!</p>
-              <div className="text-3xl font-body font-semibold leading-loose text-center">
+              <div className="font-display text-[2.2rem] leading-relaxed text-center flex flex-wrap justify-center gap-x-2">
                 {tokens.map((token, i) => {
                   if (!token.isError) {
-                    return <span key={i}>{i > 0 ? " " : ""}{token.text}</span>;
+                    return <span key={i} className="text-slate-800">{token.text}</span>;
                   }
                   const isFixed = fixedIndices.includes(i);
                   const isActive = activeTokenIdx === i;
+                  const isFlashing = flashGreen === i;
                   return (
                     <span key={i} className="relative inline-block">
-                      {i > 0 && " "}
                       <motion.button
-                        animate={shake === i ? { x: [-10, 10, -10, 10, 0] } : {}}
+                        animate={shake === i ? { x: [-8, 8, -8, 8, 0] } : isFlashing ? { scale: [1, 1.15, 1] } : {}}
                         onClick={() => handleTokenClick(i)}
-                        className={`px-2 py-0.5 rounded-xl transition-all ${
-                          isFixed
-                            ? "bg-emerald-100 text-emerald-700 border-2 border-emerald-300"
-                            : "bg-red-50 text-red-800 border-2 border-dashed border-red-300 hover:bg-red-100"
+                        className={`px-2 py-1 rounded-xl transition-all ${
+                          isFlashing
+                            ? "bg-emerald-400 text-white border-2 border-emerald-500 scale-110"
+                            : isFixed
+                            ? "bg-emerald-100 text-emerald-700 border-2 border-emerald-400"
+                            : "bg-rose-50 text-rose-800 border-2 border-dashed border-rose-400 hover:bg-rose-100 cursor-pointer"
                         }`}
                       >
                         {isFixed ? token.correct : token.text}
@@ -745,16 +742,16 @@ function IDoScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
                             initial={{ opacity: 0, y: 10, scale: 0.9 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: 10, scale: 0.9 }}
-                            className="absolute z-50 top-full left-1/2 -translate-x-1/2 mt-4 w-64 bg-white rounded-2xl shadow-2xl border border-slate-200 p-4"
+                            className="absolute z-50 top-full left-1/2 -translate-x-1/2 mt-3 w-64 bg-white rounded-2xl shadow-2xl border-2 border-slate-200 p-4"
                           >
-                            <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-t border-l border-slate-200 rotate-45" />
-                            <p className="text-sm font-black text-slate-400 uppercase tracking-widest mb-3 text-center">What needs fixing?</p>
+                            <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-t-2 border-l-2 border-slate-200 rotate-45" />
+                            <p className={`text-xs font-black uppercase tracking-widest ${accent.text} mb-3 text-center`}>What's correct?</p>
                             <div className="grid grid-cols-2 gap-2">
                               {shuffledOptions.map((opt, oi) => (
                                 <button
                                   key={oi}
                                   onClick={() => handleOptionClick(opt)}
-                                  className="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-lg font-bold text-slate-700 transition"
+                                  className={`px-3 py-3 rounded-xl ${accent.light} hover:opacity-80 border ${accent.border} font-display text-xl font-bold ${accent.text} transition`}
                                 >
                                   {opt}
                                 </button>
@@ -770,12 +767,12 @@ function IDoScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
               <AnimatePresence>
                 {allFixed && (
                   <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="mt-8 p-4 rounded-2xl bg-emerald-500 text-white flex items-center justify-center gap-3 shadow-lg"
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="mt-5 p-4 rounded-2xl bg-emerald-500 text-white flex items-center justify-center gap-3 shadow-lg"
                   >
                     <CheckCircle2 className="w-8 h-8" />
-                    <span className="font-display text-2xl">All fixed! Well done!</span>
+                    <span className="font-display text-2xl">All fixed! Brilliant!</span>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -783,43 +780,36 @@ function IDoScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
           )}
         </div>
 
-        {/* Explanation & Key Points */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className={`rounded-2xl p-6 ${accent.light} border-2 ${accent.border} shadow-sm`}>
-            <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-2">Explanation</p>
-            <p className="font-body text-xl font-semibold text-slate-700 leading-relaxed">{lesson.explanation}</p>
-          </div>
-
-          <div className="rounded-2xl bg-white border-2 border-slate-200 p-6 shadow-sm">
-            <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">I Do — Teacher Tips</p>
-            <div className="flex flex-col gap-3">
-              {lesson.iDo.map((point, i) => {
-                const isIndented = point.startsWith("   ");
-                return (
-                  <div key={i} className={`flex items-start gap-3 ${isIndented ? "pl-8" : ""}`}>
-                    {!isIndented && (
-                      <span className={`shrink-0 w-7 h-7 rounded-full ${accent.bg} text-white font-black text-sm flex items-center justify-center`}>{i + 1}</span>
-                    )}
-                    <span className={`font-body font-semibold text-lg ${isIndented ? "text-slate-500" : "text-slate-700"} leading-tight`}>{point.trim()}</span>
-                  </div>
-                );
-              })}
-            </div>
+        {/* Teaching points */}
+        <div className={`rounded-2xl border-2 ${accent.border} ${accent.light} p-4`}>
+          <p className={`text-xs font-black uppercase tracking-widest ${accent.text} mb-3`}>I Do — Teaching Points</p>
+          <div className="flex flex-col gap-2">
+            {lesson.iDo.map((point, i) => {
+              const isIndented = point.startsWith("   ");
+              return (
+                <div key={i} className={`flex items-start gap-3 ${isIndented ? "pl-8" : ""}`}>
+                  {!isIndented && (
+                    <span className={`shrink-0 w-6 h-6 rounded-full ${accent.bg} text-white font-black text-xs flex items-center justify-center mt-0.5`}>{i + 1}</span>
+                  )}
+                  <span className={`font-body font-semibold text-base ${isIndented ? "text-slate-500" : "text-slate-700"} leading-snug`}>{point.trim()}</span>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        <div className="mt-auto flex justify-end pt-2">
+        <div className="flex justify-end mt-auto">
           {canProceed ? (
             <button
               data-testid="button-begin-wedo"
               onClick={onNext}
-              className={`flex items-center gap-2 ${accent.bg} text-white font-display text-2xl px-10 py-5 rounded-2xl hover:opacity-90 transition shadow-xl animate-bounce`}
+              className={`flex items-center gap-2 ${accent.bg} text-white font-display text-[1.4rem] px-10 py-4 rounded-2xl hover:opacity-90 transition shadow-xl animate-bounce`}
             >
-              We Do <ArrowRight className="w-8 h-8" />
+              <Users className="w-6 h-6" /> We Do <ArrowRight className="w-6 h-6" />
             </button>
           ) : (
-            <div className="flex items-center gap-3 text-slate-400 font-display text-xl px-8 py-4">
-              {isComplex ? "Reveal the fix to continue..." : "Fix all errors to continue..."}
+            <div className={`flex items-center gap-3 ${accent.text} font-display text-lg px-6 py-3 rounded-2xl ${accent.light} border ${accent.border}`}>
+              {isComplex ? "Reveal the fix to continue…" : "Fix all errors to continue…"}
             </div>
           )}
         </div>
@@ -828,94 +818,220 @@ function IDoScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
   );
 }
 
+const DISCUSSION_STARTERS = ["I think…", "I notice…", "My answer is…", "Because…", "The reason is…"];
+
 function WeDoScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
   const [qIdx, setQIdx] = useState(0);
-  const [revealed, setRevealed] = useState(false);
+  const [subPhase, setSubPhase] = useState<WeDoSubPhase>("question");
+  const [timeLeft, setTimeLeft] = useState(20);
   const [seenAll, setSeenAll] = useState(false);
+  const [yesCount, setYesCount] = useState(0);
+  const [nearlyCount, setNearlyCount] = useState(0);
   const accent = CATEGORY_ACCENT[lesson.category];
   const questions = lesson.weDo;
   const current = questions[qIdx];
+  const isLastQ = qIdx === questions.length - 1;
 
-  function handleReveal() {
-    setRevealed(true);
-    if (qIdx === questions.length - 1) setSeenAll(true);
+  useEffect(() => {
+    if (subPhase !== "thinking") return;
+    if (timeLeft <= 0) {
+      setSubPhase("discuss");
+      return;
+    }
+    const id = setTimeout(() => setTimeLeft(t => t - 1), 1000);
+    return () => clearTimeout(id);
+  }, [subPhase, timeLeft]);
+
+  function startThinking() {
+    setTimeLeft(20);
+    setSubPhase("thinking");
   }
 
-  function handleNext() {
-    if (qIdx < questions.length - 1) {
+  function goToReveal() {
+    setSubPhase("reveal");
+    if (isLastQ) setSeenAll(true);
+  }
+
+  function goToNext() {
+    if (!isLastQ) {
       setQIdx(qIdx + 1);
-      setRevealed(false);
+      setSubPhase("question");
     }
   }
 
-  function handlePrev() {
+  function goToPrev() {
     if (qIdx > 0) {
       setQIdx(qIdx - 1);
-      setRevealed(false);
+      setSubPhase("question");
     }
   }
+
+  const questionLines = current.q.split("\n");
 
   return (
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
       <LIStrip lesson={lesson} />
-      <div className="flex-1 min-h-0 flex flex-col p-6 gap-4">
-        <div className="flex items-center justify-between">
-          <p className="text-sm font-black uppercase tracking-widest text-slate-400">We Do — Class Discussion</p>
+      <div className="flex-1 min-h-0 flex flex-col p-5 gap-4 overflow-hidden">
+
+        {/* Header bar */}
+        <div className="shrink-0 flex items-center justify-between">
+          <div className={`flex items-center gap-2 px-4 py-2 rounded-full ${accent.bg} text-white font-display text-base shadow`}>
+            <Users className="w-4 h-4" />
+            We Do · Question {qIdx + 1} of {questions.length}
+          </div>
           <div className="flex gap-2">
             {questions.map((_, i) => (
-              <span key={i} className={`w-3 h-3 rounded-full transition-colors ${i === qIdx ? accent.bg + " scale-125" : "bg-slate-200"}`} />
+              <div
+                key={i}
+                className={`rounded-full transition-all duration-300 ${
+                  i === qIdx
+                    ? `w-5 h-5 ${accent.bg} shadow-md scale-110`
+                    : i < qIdx
+                    ? `w-3 h-3 bg-emerald-400 mt-1`
+                    : "w-3 h-3 bg-slate-200 mt-1"
+                }`}
+              />
             ))}
           </div>
         </div>
 
-        <div className={`flex-1 rounded-2xl border-2 ${accent.border} bg-white flex flex-col items-center justify-center p-8 text-center`}>
-          <p className="font-display text-3xl text-slate-800 leading-snug whitespace-pre-line">{current.q}</p>
+        {/* Question card — always shown */}
+        <div className={`shrink-0 rounded-3xl bg-white border-[3px] ${accent.border} p-6 shadow-xl ${subPhase === "thinking" ? "opacity-60" : ""} transition-opacity`}>
+          <div className="text-center">
+            {questionLines.map((line, li) => (
+              <p key={li} className={`font-display leading-snug ${li === 0 ? "text-[1.6rem] text-slate-800" : "text-[1.9rem] text-slate-900 font-black mt-2 italic"}`}>
+                {line}
+              </p>
+            ))}
+          </div>
         </div>
 
-        {revealed ? (
-          <div className={`rounded-2xl p-5 ${accent.light} border-2 ${accent.border}`}>
-            <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-2">Answer</p>
-            <p className="font-body text-2xl font-bold text-slate-800 leading-snug">{current.a}</p>
-          </div>
-        ) : (
-          <button
-            data-testid="button-reveal-answer"
-            onClick={handleReveal}
-            className={`${accent.bg} text-white font-display text-2xl py-4 rounded-2xl hover:opacity-90 transition shadow`}
-          >
-            Reveal Answer
-          </button>
-        )}
+        {/* Phase content */}
+        <div className="flex-1 min-h-0 flex flex-col gap-3 overflow-hidden">
+          <AnimatePresence mode="wait">
 
-        <div className="flex items-center justify-between mt-auto">
-          <button
-            data-testid="button-prev-question"
-            onClick={handlePrev}
-            disabled={qIdx === 0}
-            className="flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-100 text-slate-600 font-bold text-lg disabled:opacity-30 hover:bg-slate-200 transition"
-          >
-            <ChevronLeft className="w-5 h-5" /> Previous
-          </button>
-          <div className="flex gap-3">
-            {qIdx < questions.length - 1 ? (
-              <button
-                data-testid="button-next-question"
-                onClick={handleNext}
-                className={`flex items-center gap-2 px-5 py-3 rounded-xl ${accent.bg} text-white font-bold text-lg hover:opacity-90 transition`}
-              >
-                Next Q <ChevronRight className="w-5 h-5" />
-              </button>
-            ) : null}
-            {seenAll && (
-              <button
-                data-testid="button-begin-youdo"
-                onClick={onNext}
-                className="flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-800 text-white font-bold text-lg hover:bg-slate-700 transition"
-              >
-                You Do <ArrowRight className="w-5 h-5" />
-              </button>
+            {subPhase === "question" && (
+              <motion.div key="question-phase" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex-1 min-h-0 flex flex-col gap-3">
+                <div className="flex flex-wrap gap-2 justify-center">
+                  {DISCUSSION_STARTERS.map((s, i) => (
+                    <span key={i} className={`px-4 py-2 rounded-full font-display text-base ${accent.light} ${accent.text} border ${accent.border} font-bold`}>{s}</span>
+                  ))}
+                </div>
+                <button
+                  data-testid="btn-wedo-think"
+                  onClick={startThinking}
+                  className={`mt-auto w-full py-5 rounded-2xl ${accent.bg} text-white font-display text-[1.5rem] shadow-xl hover:opacity-90 transition flex items-center justify-center gap-3`}
+                >
+                  🤔 Give the class thinking time!
+                </button>
+              </motion.div>
             )}
-          </div>
+
+            {subPhase === "thinking" && (
+              <motion.div key="thinking-phase" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="flex-1 min-h-0 flex flex-col items-center justify-center gap-4">
+                <p className="font-display text-[1.3rem] text-slate-500">🤫 Thinking time…</p>
+                <motion.div
+                  animate={timeLeft <= 5 ? { scale: [1, 1.05, 1] } : {}}
+                  transition={{ repeat: Infinity, duration: 0.6 }}
+                  className={`font-display text-[5rem] leading-none font-black ${timeLeft <= 5 ? "text-rose-500" : "text-amber-500"}`}
+                >
+                  {timeLeft}
+                </motion.div>
+                <button
+                  data-testid="btn-wedo-skip"
+                  onClick={() => setSubPhase("discuss")}
+                  className="px-6 py-2 rounded-xl bg-slate-100 text-slate-500 font-bold text-base hover:bg-slate-200 transition"
+                >
+                  Skip →
+                </button>
+              </motion.div>
+            )}
+
+            {subPhase === "discuss" && (
+              <motion.div key="discuss-phase" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="flex-1 min-h-0 flex flex-col gap-3">
+                <div className="rounded-2xl bg-emerald-500 text-white p-4 text-center shadow-lg">
+                  <p className="font-display text-[1.5rem]">💬 Talk to your partner!</p>
+                </div>
+                <div className="flex flex-wrap gap-2 justify-center">
+                  {["My answer is…", "I think it's…", "The reason is…", "I'm not sure because…"].map((s, i) => (
+                    <span key={i} className="px-4 py-2 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-base">{s}</span>
+                  ))}
+                </div>
+                <button
+                  data-testid="btn-wedo-share"
+                  onClick={goToReveal}
+                  className={`mt-auto w-full py-5 rounded-2xl ${accent.bg} text-white font-display text-[1.4rem] shadow-xl hover:opacity-90 transition flex items-center justify-center gap-3`}
+                >
+                  Share with class <ArrowRight className="w-6 h-6" />
+                </button>
+              </motion.div>
+            )}
+
+            {subPhase === "reveal" && (
+              <motion.div key="reveal-phase" initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="flex-1 min-h-0 flex flex-col gap-3">
+                <div className="rounded-2xl bg-emerald-600 p-5 shadow-xl">
+                  <p className="text-xs font-black uppercase tracking-widest text-emerald-200 mb-2 text-center">Answer</p>
+                  <p className="font-display text-[1.5rem] text-white text-center leading-snug">{current.a}</p>
+                </div>
+
+                <div className="flex gap-3 justify-center">
+                  <button
+                    data-testid="btn-wedo-got-it"
+                    onClick={() => setYesCount(y => y + 1)}
+                    className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-emerald-100 text-emerald-800 border-2 border-emerald-300 font-display text-lg hover:bg-emerald-200 transition shadow"
+                  >
+                    ✋ Got it! {yesCount > 0 && <span className="bg-emerald-500 text-white w-7 h-7 rounded-full flex items-center justify-center text-sm font-black">{yesCount}</span>}
+                  </button>
+                  <button
+                    data-testid="btn-wedo-nearly"
+                    onClick={() => setNearlyCount(n => n + 1)}
+                    className="flex items-center gap-2 px-6 py-3 rounded-2xl bg-amber-100 text-amber-800 border-2 border-amber-300 font-display text-lg hover:bg-amber-200 transition shadow"
+                  >
+                    🙈 Nearly! {nearlyCount > 0 && <span className="bg-amber-500 text-white w-7 h-7 rounded-full flex items-center justify-center text-sm font-black">{nearlyCount}</span>}
+                  </button>
+                </div>
+
+                <div className="flex items-center justify-between mt-auto">
+                  <button
+                    data-testid="button-prev-question"
+                    onClick={goToPrev}
+                    disabled={qIdx === 0}
+                    className="flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-100 text-slate-600 font-bold text-base disabled:opacity-30 hover:bg-slate-200 transition"
+                  >
+                    <ChevronLeft className="w-5 h-5" /> Previous
+                  </button>
+                  <div className="flex gap-3">
+                    {!isLastQ && (
+                      <button
+                        data-testid="button-next-question"
+                        onClick={goToNext}
+                        className={`flex items-center gap-2 px-6 py-3 rounded-xl ${accent.bg} text-white font-bold text-base hover:opacity-90 transition`}
+                      >
+                        Next Q <ChevronRight className="w-5 h-5" />
+                      </button>
+                    )}
+                    {seenAll && (
+                      <button
+                        data-testid="button-begin-youdo"
+                        onClick={onNext}
+                        className="flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-800 text-white font-display text-base hover:bg-slate-700 transition shadow-lg"
+                      >
+                        You Do <ArrowRight className="w-5 h-5" />
+                      </button>
+                    )}
+                    {isLastQ && !seenAll && (
+                      <button
+                        data-testid="button-reveal-answer"
+                        onClick={goToReveal}
+                        className={`flex items-center gap-2 px-6 py-3 rounded-xl ${accent.bg} text-white font-bold text-base hover:opacity-90 transition hidden`}
+                      />
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
+          </AnimatePresence>
         </div>
       </div>
     </div>
@@ -924,130 +1040,146 @@ function WeDoScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) 
 
 function YouDoScreen({ lesson, onRestart }: { lesson: Lesson; onRestart: () => void }) {
   const [tier, setTier] = useState<Tier>("core");
-  const [rememberOpen, setRememberOpen] = useState(false);
   const [paragraphRevealed, setParagraphRevealed] = useState(false);
   const accent = CATEGORY_ACCENT[lesson.category];
   const isParagraph = lesson.id === "paragraphing";
   const data = (lesson as any)[tier] || (lesson as any).core;
 
-  const tierConfig: Record<Tier, { label: string; classes: string }> = {
-    support:   { label: "🟡 Support",   classes: "bg-yellow-400 text-yellow-900" },
-    core:      { label: "🟢 Core",      classes: "bg-blue-500 text-white" },
-    challenge: { label: "🔵 Challenge", classes: "bg-violet-600 text-white" },
+  const tierConfig: Record<Tier, { label: string; pill: string }> = {
+    support:   { label: "🟡 Support",   pill: "bg-yellow-400 text-yellow-900" },
+    core:      { label: "🟢 Core",      pill: "bg-blue-500 text-white" },
+    challenge: { label: "🔵 Challenge", pill: "bg-violet-600 text-white" },
   };
 
   return (
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
       <LIStrip lesson={lesson} />
-      <div className="flex-1 min-h-0 overflow-y-auto p-5 flex flex-col gap-4">
-        <div className="flex flex-wrap gap-2 items-center">
-          <span className="text-sm font-black uppercase tracking-widest text-slate-400 mr-2">Level:</span>
-          {(["support", "core", "challenge"] as Tier[]).map((t) => (
-            <button
-              key={t}
-              data-testid={`button-tier-${t}`}
-              onClick={() => setTier(t)}
-              className={`px-5 py-2 rounded-full font-display text-lg transition ${tier === t ? tierConfig[t].classes + " shadow-md scale-105" : "bg-slate-100 text-slate-400 hover:bg-slate-200"}`}
-            >
-              {tierConfig[t].label}
-            </button>
-          ))}
-        </div>
+      <div className="flex-1 min-h-0 flex overflow-hidden">
 
-        {lesson.remember && lesson.remember.length > 0 && (
-          <div className="rounded-2xl border-2 border-violet-200 overflow-hidden">
-            <button
-              data-testid="button-toggle-remember"
-              onClick={() => setRememberOpen(!rememberOpen)}
-              className="w-full flex items-center gap-3 px-4 py-3 bg-violet-50 hover:bg-violet-100 transition text-left"
-            >
-              <span className="text-xl">💜</span>
-              <span className="font-display text-xl text-violet-800 flex-1">Remember...</span>
-              {rememberOpen ? <ChevronUp className="w-5 h-5 text-violet-500" /> : <ChevronDown className="w-5 h-5 text-violet-500" />}
-            </button>
-            {rememberOpen && (
-              <div className="px-4 py-3 bg-violet-50 flex flex-col gap-2">
-                {lesson.remember.map((r, i) => {
-                  const indented = r.startsWith("   ");
-                  return (
-                    <p key={i} className={`font-body font-semibold text-lg leading-snug ${indented ? "pl-6 text-slate-500 border-l-4 border-violet-200" : "text-violet-900 font-bold"}`}>
-                      {r.trim()}
-                    </p>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
+        {/* Left panel — Task */}
+        <div className="flex-1 min-h-0 flex flex-col p-5 gap-3 overflow-hidden border-r-2 border-amber-100">
 
-        <div className="rounded-2xl bg-blue-50 border-2 border-blue-200 p-5">
-          <p className="font-body text-2xl font-bold text-blue-900 leading-relaxed">{data.task}</p>
-        </div>
-
-        {data.wordBank && data.wordBank.length > 0 && (
-          <div className="flex flex-wrap gap-2 items-center">
-            <span className="text-sm font-black uppercase tracking-widest text-slate-400">Word bank:</span>
-            {data.wordBank.map((w: string, i: number) => (
-              <span key={i} className={`px-4 py-2 rounded-xl font-display text-lg font-bold ${PASTEL_CIRCLES[i % PASTEL_CIRCLES.length]}`}>{w}</span>
-            ))}
-          </div>
-        )}
-
-        {data.sentences && data.sentences.length > 0 && (
-          <div className="flex flex-col gap-2">
-            {data.sentences.map((s: string, i: number) => (
-              <div key={i} className="flex items-start gap-3 bg-white rounded-xl px-4 py-3 border border-slate-100 shadow-sm">
-                <span className={`shrink-0 w-8 h-8 rounded-full font-display text-base font-black flex items-center justify-center ${PASTEL_CIRCLES[i % PASTEL_CIRCLES.length]}`}>{i + 1}</span>
-                <p className="font-body text-xl font-semibold text-slate-700 leading-relaxed">{s}</p>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {isParagraph && (
-          <div>
-            {!paragraphRevealed ? (
+          {/* Level selector */}
+          <div className="shrink-0 flex gap-2 items-center">
+            <span className="text-xs font-black uppercase tracking-widest text-amber-700 mr-1">Level:</span>
+            {(["support", "core", "challenge"] as Tier[]).map((t) => (
               <button
-                data-testid="button-reveal-paragraphs"
-                onClick={() => setParagraphRevealed(true)}
-                className="w-full py-3 rounded-xl bg-emerald-500 text-white font-display text-xl hover:bg-emerald-600 transition"
+                key={t}
+                data-testid={`button-tier-${t}`}
+                onClick={() => setTier(t)}
+                className={`px-5 py-2 rounded-full font-display text-base transition shadow-sm ${tier === t ? tierConfig[t].pill + " shadow-md scale-105" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}
               >
-                ✨ Reveal the fix
+                {tierConfig[t].label}
               </button>
-            ) : (
-              <div className="flex flex-col gap-3">
-                {(lesson as any).paragraphsFixed.map((p: string, i: number) => (
-                  <div key={i} className={`rounded-xl px-4 py-3 border-l-4 ${PASTEL_CIRCLES[i % PASTEL_CIRCLES.length].replace("text-", "border-")} bg-white shadow-sm`}>
-                    <span className="text-xs font-black uppercase tracking-widest text-slate-400 block mb-1">Paragraph {i + 1}</span>
-                    <p className="font-body text-lg font-semibold text-slate-700">{p}</p>
+            ))}
+          </div>
+
+          {/* Task */}
+          <div className={`shrink-0 rounded-2xl p-5 ${accent.bg} shadow-lg`}>
+            <p className="font-display text-[1.3rem] text-white leading-snug">{data.task}</p>
+          </div>
+
+          {/* Word bank */}
+          {data.wordBank && data.wordBank.length > 0 && (
+            <div className="shrink-0 flex flex-wrap gap-2 items-center">
+              <span className="text-xs font-black uppercase tracking-widest text-amber-700">Word bank:</span>
+              {data.wordBank.map((w: string, i: number) => (
+                <span key={i} className={`px-4 py-2 rounded-xl font-display text-base font-bold ${PASTEL_CIRCLES[i % PASTEL_CIRCLES.length]} shadow-sm`}>{w}</span>
+              ))}
+            </div>
+          )}
+
+          {/* Sentences */}
+          <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-3">
+            {data.sentences && data.sentences.length > 0 && (
+              data.sentences.map((s: string, i: number) => (
+                <div key={i} className={`flex items-start gap-4 bg-white rounded-2xl px-5 py-4 border-l-[5px] border-amber-400 shadow-md`}>
+                  <span className={`shrink-0 w-9 h-9 rounded-full font-display text-base font-black flex items-center justify-center ${PASTEL_CIRCLES[i % PASTEL_CIRCLES.length]} shadow-sm`}>{i + 1}</span>
+                  <p className="font-display text-[1.6rem] font-bold text-slate-800 leading-snug">{s}</p>
+                </div>
+              ))
+            )}
+
+            {tier === "challenge" && data.sentences && data.sentences.length === 0 && (
+              <div className="flex flex-col gap-3 mt-1">
+                {[1, 2, 3].map(n => (
+                  <div key={n} className="h-14 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 flex items-center px-5">
+                    <span className="text-slate-300 font-display text-lg">✏️ Write in your jotter…</span>
                   </div>
                 ))}
               </div>
             )}
-          </div>
-        )}
 
-        {data.hint && (
-          <div className="rounded-xl bg-yellow-50 border border-yellow-200 px-4 py-3 text-center">
-            <p className="font-body text-lg font-bold text-yellow-800">{data.hint}</p>
-          </div>
-        )}
+            {isParagraph && (
+              <div className="mt-2">
+                {!paragraphRevealed ? (
+                  <button
+                    data-testid="button-reveal-paragraphs"
+                    onClick={() => setParagraphRevealed(true)}
+                    className="w-full py-3 rounded-xl bg-emerald-500 text-white font-display text-xl hover:bg-emerald-600 transition shadow"
+                  >
+                    ✨ Reveal the fix
+                  </button>
+                ) : (
+                  <div className="flex flex-col gap-3">
+                    {(lesson as any).paragraphsFixed.map((p: string, i: number) => (
+                      <div key={i} className={`rounded-xl px-4 py-3 border-l-4 border-emerald-400 bg-emerald-50 shadow-sm`}>
+                        <span className="text-xs font-black uppercase tracking-widest text-emerald-600 block mb-1">Paragraph {i + 1}</span>
+                        <p className="font-body text-lg font-semibold text-slate-700">{p}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
-        <div className="rounded-xl bg-slate-50 border-2 border-dashed border-slate-200 px-4 py-3 text-center">
-          <p className="font-body text-base font-bold text-slate-400">
-            Exit ticket: Write 1 perfect example — underline the key part that proves you've got it.
-          </p>
+            {data.hint && (
+              <div className="shrink-0 rounded-xl bg-yellow-50 border-2 border-yellow-200 px-4 py-3 flex items-start gap-2 shadow-sm">
+                <Lightbulb className="w-5 h-5 text-yellow-500 shrink-0 mt-0.5" />
+                <p className="font-body text-base font-bold text-yellow-800 leading-snug">{data.hint}</p>
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="flex justify-center">
+        {/* Right panel — Remember */}
+        <div className="w-[38%] shrink-0 flex flex-col p-5 gap-3 overflow-hidden bg-violet-50/60">
+          <div className="shrink-0">
+            <p className="font-display text-[1.1rem] text-violet-800 font-bold">💜 Remember…</p>
+          </div>
+
+          <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-2">
+            {lesson.remember && lesson.remember.length > 0 ? (
+              lesson.remember.map((r, i) => {
+                const indented = r.startsWith("   ");
+                return (
+                  <div key={i} className={`${indented ? "pl-5 border-l-4 border-violet-200" : ""}`}>
+                    <p className={`font-body font-semibold text-base leading-snug ${indented ? "text-slate-500" : "text-violet-900 font-bold"}`}>
+                      {r.trim()}
+                    </p>
+                  </div>
+                );
+              })
+            ) : (
+              <p className="text-slate-400 font-body text-sm italic">No extra notes for this lesson.</p>
+            )}
+          </div>
+
+          <div className="shrink-0 rounded-xl border-2 border-dashed border-violet-300 px-4 py-3 bg-white/60">
+            <p className="font-body text-sm font-bold text-violet-600 text-center leading-snug">
+              Exit ticket: Write 1 perfect example — underline the key part that proves you've got it.
+            </p>
+          </div>
+
           <button
             data-testid="button-back-to-lessons"
             onClick={onRestart}
-            className="flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-200 text-slate-700 font-display text-lg hover:bg-slate-300 transition"
+            className="shrink-0 flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white border-2 border-slate-200 text-slate-600 font-display text-base hover:bg-slate-50 transition shadow-sm"
           >
             <RotateCcw className="w-4 h-4" /> Choose another lesson
           </button>
         </div>
+
       </div>
     </div>
   );
@@ -1090,45 +1222,47 @@ export default function GrammarToolkit() {
   });
 
   const phases: { id: Phase; label: string }[] = [
-    { id: "li", label: "LI" },
-    { id: "ido", label: "I Do" },
-    { id: "wedo", label: "We Do" },
+    { id: "li",    label: "LI" },
+    { id: "ido",   label: "I Do" },
+    { id: "wedo",  label: "We Do" },
     { id: "youdo", label: "You Do" },
   ];
 
   const accent = selectedLesson ? CATEGORY_ACCENT[selectedLesson.category] : CATEGORY_ACCENT["Sentence Basics"];
 
   return (
-    <div className="fixed inset-0 overflow-hidden flex flex-col bg-slate-100" data-testid="grammar-toolkit-page">
-      {/* Top bar */}
-      <header className="shrink-0 flex items-center gap-4 px-4 py-3 bg-white border-b border-slate-200 shadow-sm">
+    <div className="fixed inset-0 overflow-hidden flex flex-col bg-[#fffbf0]" data-testid="grammar-toolkit-page">
+
+      {/* Top header bar — amber gradient */}
+      <header className="shrink-0 flex items-center gap-4 px-5 py-3 shadow-lg" style={{ background: "linear-gradient(135deg, #78350f 0%, #d97706 100%)" }}>
         <button
           data-testid="button-back-to-hub"
           onClick={() => setLocation("/")}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 transition font-bold text-slate-600 text-sm"
+          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 transition font-bold text-white text-sm backdrop-blur"
         >
           <ChevronLeft className="w-4 h-4" /> Hub
         </button>
-        <div className="flex items-center gap-2">
-          <span className="text-2xl">✍️</span>
-          <h1 className="font-display text-2xl text-slate-800">Write on Track Toolkit</h1>
+
+        <div className="flex items-center gap-3 min-w-0">
+          <span className="text-2xl shrink-0">✍️</span>
+          <h1 className="font-display text-xl text-white truncate">Write on Track Toolkit</h1>
           {selectedLesson && (
             <>
-              <span className="text-slate-300 text-xl mx-1">›</span>
-              <span className={`text-sm font-black px-3 py-1 rounded-full text-white ${accent.bg}`}>{selectedLesson.category}</span>
-              <span className="font-bold text-slate-600 text-lg">{selectedLesson.title}</span>
+              <span className="text-white/40 text-lg mx-1 shrink-0">›</span>
+              <span className="text-xs font-black px-3 py-1 rounded-full bg-white/20 text-white shrink-0">{selectedLesson.category}</span>
+              <span className="font-bold text-white/90 text-base truncate">{selectedLesson.title}</span>
             </>
           )}
         </div>
 
         {selectedLesson && (
-          <div className="ml-auto flex gap-1">
+          <div className="ml-auto flex gap-1 shrink-0">
             {phases.map((p) => (
               <button
                 key={p.id}
                 data-testid={`button-phase-${p.id}`}
                 onClick={() => setPhase(p.id)}
-                className={`px-4 py-2 rounded-xl font-display text-base transition ${phase === p.id ? accent.bg + " text-white shadow" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}
+                className={`px-4 py-2 rounded-xl font-display text-sm transition ${phase === p.id ? "bg-white text-amber-800 shadow-md" : "bg-white/20 text-white hover:bg-white/30"}`}
               >
                 {p.label}
               </button>
@@ -1138,15 +1272,17 @@ export default function GrammarToolkit() {
       </header>
 
       {/* Main layout */}
-      <div className="flex-1 min-h-0 flex">
-        {/* Left: lesson browser */}
-        <aside className="w-72 shrink-0 flex flex-col bg-white border-r border-slate-200 overflow-hidden">
-          <div className="shrink-0 p-3 border-b border-slate-100">
+      <div className="flex-1 min-h-0 flex overflow-hidden">
+
+        {/* Sidebar */}
+        <aside className="w-64 shrink-0 flex flex-col overflow-hidden" style={{ background: "#1c0f00" }}>
+          {/* Category filters */}
+          <div className="shrink-0 p-3 border-b border-white/10">
             <div className="flex flex-wrap gap-1">
               <button
                 data-testid="button-category-all"
                 onClick={() => setActiveCategory("All")}
-                className={`px-3 py-1 rounded-full text-xs font-black transition ${activeCategory === "All" ? "bg-slate-800 text-white" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}
+                className={`px-3 py-1 rounded-full text-xs font-black transition ${activeCategory === "All" ? "bg-amber-500 text-white" : "bg-white/10 text-white/60 hover:bg-white/20"}`}
               >
                 All
               </button>
@@ -1157,7 +1293,7 @@ export default function GrammarToolkit() {
                     key={cat}
                     data-testid={`button-category-${cat.toLowerCase().replace(/\s+/g, "-")}`}
                     onClick={() => setActiveCategory(cat)}
-                    className={`px-3 py-1 rounded-full text-xs font-black transition ${activeCategory === cat ? a.bg + " text-white" : "bg-slate-100 text-slate-500 hover:bg-slate-200"}`}
+                    className={`px-3 py-1 rounded-full text-xs font-black transition ${activeCategory === cat ? a.bg + " text-white" : "bg-white/10 text-white/60 hover:bg-white/20"}`}
                   >
                     {cat}
                   </button>
@@ -1166,6 +1302,7 @@ export default function GrammarToolkit() {
             </div>
           </div>
 
+          {/* Lesson list */}
           <div className="flex-1 min-h-0 overflow-y-auto p-2 flex flex-col gap-1">
             {sorted.map((lesson) => {
               const a = CATEGORY_ACCENT[lesson.category];
@@ -1176,19 +1313,18 @@ export default function GrammarToolkit() {
                   <button
                     data-testid={`button-lesson-${lesson.id}`}
                     onClick={() => selectLesson(lesson)}
-                    className={`w-full text-left rounded-xl p-3 pr-10 transition border ${isActive ? a.light + " " + a.border + " border-2" : "bg-white border-slate-100 hover:bg-slate-50"}`}
+                    className={`w-full text-left rounded-xl p-3 pr-10 transition border ${isActive ? a.bg + " border-transparent shadow-lg" : "bg-white/8 border-white/10 hover:bg-white/15"}`}
+                    style={!isActive ? { backgroundColor: "rgba(255,255,255,0.06)" } : undefined}
                   >
-                    <div className="flex items-start gap-2 mb-1">
-                      <span className={`shrink-0 text-xs font-black px-2 py-0.5 rounded-full text-white ${a.bg}`}>{lesson.category}</span>
-                    </div>
-                    <p className={`font-display text-base leading-tight ${isActive ? a.text : "text-slate-700"}`}>{lesson.title}</p>
+                    <span className={`inline-block text-[10px] font-black px-2 py-0.5 rounded-full mb-1 ${isActive ? "bg-white/20 text-white" : a.bg + " text-white"}`}>{lesson.category}</span>
+                    <p className={`font-display text-[0.95rem] leading-tight ${isActive ? "text-white" : "text-white/80"}`}>{lesson.title}</p>
                   </button>
                   <button
                     data-testid={`button-fav-${lesson.id}`}
                     onClick={(e) => { e.stopPropagation(); toggleFav(lesson.id); }}
-                    className="absolute top-2 right-2 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-100 transition"
+                    className="absolute top-2 right-2 w-7 h-7 flex items-center justify-center rounded-lg hover:bg-white/10 transition"
                   >
-                    <Star className={`w-4 h-4 ${isFav ? "fill-amber-400 text-amber-400" : "text-slate-300"}`} />
+                    <Star className={`w-4 h-4 ${isFav ? "fill-amber-400 text-amber-400" : "text-white/30"}`} />
                   </button>
                 </div>
               );
@@ -1196,13 +1332,13 @@ export default function GrammarToolkit() {
           </div>
         </aside>
 
-        {/* Right: phase content */}
-        <main className="flex-1 min-h-0 flex flex-col bg-slate-50 overflow-hidden">
+        {/* Phase content area */}
+        <main className="flex-1 min-h-0 flex flex-col bg-[#fffbf0] overflow-hidden">
           {!selectedLesson ? (
-            <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center p-8">
-              <span className="text-7xl">✍️</span>
-              <h2 className="font-display text-4xl text-slate-500">Choose a lesson to begin</h2>
-              <p className="font-body text-lg text-slate-400 max-w-md">
+            <div className="flex-1 flex flex-col items-center justify-center gap-5 text-center p-8">
+              <motion.span initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="text-8xl">✍️</motion.span>
+              <h2 className="font-display text-4xl text-amber-800">Choose a lesson to begin</h2>
+              <p className="font-body text-lg text-amber-700/70 max-w-md">
                 Select a grammar lesson from the left panel. Each lesson has four phases: LI, I Do, We Do and You Do.
               </p>
               <div className="flex flex-wrap gap-2 justify-center mt-2">
@@ -1210,7 +1346,7 @@ export default function GrammarToolkit() {
                   const a = CATEGORY_ACCENT[cat];
                   const count = LESSONS.filter((l) => l.category === cat).length;
                   return (
-                    <button key={cat} onClick={() => setActiveCategory(cat)} className={`px-4 py-2 rounded-full text-white font-bold text-sm ${a.bg} hover:opacity-90 transition`}>
+                    <button key={cat} onClick={() => setActiveCategory(cat)} className={`px-4 py-2 rounded-full text-white font-display text-sm ${a.bg} hover:opacity-90 transition shadow`}>
                       {cat} ({count})
                     </button>
                   );
@@ -1219,10 +1355,10 @@ export default function GrammarToolkit() {
             </div>
           ) : (
             <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
-              {phase === "li"    && <LIScreen    key={selectedLesson.id}             lesson={selectedLesson} onNext={() => setPhase("ido")} />}
-              {phase === "ido"   && <IDoScreen   key={selectedLesson.id + "_ido"}    lesson={selectedLesson} onNext={() => setPhase("wedo")} />}
-              {phase === "wedo"  && <WeDoScreen  key={selectedLesson.id + "_wedo"}   lesson={selectedLesson} onNext={() => setPhase("youdo")} />}
-              {phase === "youdo" && <YouDoScreen key={selectedLesson.id + "_youdo"}  lesson={selectedLesson} onRestart={restart} />}
+              {phase === "li"    && <LIScreen    key={selectedLesson.id}            lesson={selectedLesson} onNext={() => setPhase("ido")} />}
+              {phase === "ido"   && <IDoScreen   key={selectedLesson.id + "_ido"}   lesson={selectedLesson} onNext={() => setPhase("wedo")} />}
+              {phase === "wedo"  && <WeDoScreen  key={selectedLesson.id + "_wedo"}  lesson={selectedLesson} onNext={() => setPhase("youdo")} />}
+              {phase === "youdo" && <YouDoScreen key={selectedLesson.id + "_youdo"} lesson={selectedLesson} onRestart={restart} />}
             </div>
           )}
         </main>
