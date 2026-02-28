@@ -471,18 +471,30 @@ export default function ClassJobs() {
   function handlePrint() {
     if(!rota)return;
     const weekLabel=getWeekLabel();
+    const PRINT_PAL: Record<string,{card:string;pill:string;border:string;accent:string}> = {
+      yellow:{ card:"#fef9c3", pill:"#fde68a", border:"#facc15", accent:"#854d0e" },
+      green: { card:"#dcfce7", pill:"#bbf7d0", border:"#4ade80", accent:"#14532d" },
+      red:   { card:"#fee2e2", pill:"#fecaca", border:"#f87171", accent:"#7f1d1d" },
+      blue:  { card:"#dbeafe", pill:"#bfdbfe", border:"#60a5fa", accent:"#1e3a5f" },
+      purple:{ card:"#f3e8ff", pill:"#e9d5ff", border:"#c084fc", accent:"#4a044e" },
+      orange:{ card:"#ffedd5", pill:"#fed7aa", border:"#fb923c", accent:"#7c2d12" },
+      teal:  { card:"#ccfbf1", pill:"#99f6e4", border:"#2dd4bf", accent:"#134e4a" },
+      lime:  { card:"#ecfccb", pill:"#d9f99d", border:"#a3e635", accent:"#365314" },
+      pink:  { card:"#fce7f3", pill:"#fbcfe8", border:"#f472b6", accent:"#831843" },
+      slate: { card:"#e2e8f0", pill:"#cbd5e1", border:"#94a3b8", accent:"#0f172a" },
+    };
     const absentHtml=absent.length?`<p style="color:#dc2626;font-size:14px;margin:6px 0 0"><b>Absent:</b> ${absent.join(", ")}</p>`:"";
     const cards=jobs.map(job=>{
-      const c=JOB_PALETTE[job.color]||JOB_PALETTE.blue;
+      const p2=PRINT_PAL[job.color]||PRINT_PAL.blue;
       const ps=(rota.assignment[job.id]||[]);
-      const pills=ps.map(p=>`<span style="display:inline-block;padding:10px 26px;background:${c.light};color:#111827;border:2px solid ${c.border};border-radius:40px;font-size:22px;font-weight:900;margin:5px;letter-spacing:0.01em;">${p}</span>`).join("");
-      const empty=ps.length===0?`<span style="color:${c.text};opacity:0.45;font-size:15px;font-style:italic;">No one assigned</span>`:"";
-      return `<div style="background:${c.bg};border:3px solid ${c.border};border-radius:20px;padding:22px 24px;break-inside:avoid;position:relative;">
-        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid ${c.border};">
-          <span style="font-size:36px;background:#fff;padding:10px 14px;border-radius:14px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,0.08);">${job.icon}</span>
+      const pills=ps.map(p=>`<span style="display:inline-block;padding:10px 28px;background:${p2.pill};color:#111827;border:2px solid ${p2.border};border-radius:40px;font-size:22px;font-weight:900;margin:5px;letter-spacing:0.01em;">${p}</span>`).join("");
+      const empty=ps.length===0?`<span style="color:#64748b;font-size:15px;font-style:italic;">No one assigned</span>`:"";
+      return `<div style="background:${p2.card};border:3px solid ${p2.border};border-radius:20px;padding:22px 24px;break-inside:avoid;">
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid ${p2.border};">
+          <span style="font-size:36px;background:#fff;padding:10px 14px;border-radius:14px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,0.1);">${job.icon}</span>
           <div>
-            <div style="font-size:19px;font-weight:900;color:${c.text};letter-spacing:-0.01em;">${job.label}</div>
-            <div style="font-size:12px;font-weight:700;color:${c.text};opacity:0.6;margin-top:2px;">${job.slots} ${job.slots===1?"person needed":"people needed"}</div>
+            <div style="font-size:20px;font-weight:900;color:${p2.accent};letter-spacing:-0.01em;">${job.label}</div>
+            <div style="font-size:12px;font-weight:700;color:${p2.accent};opacity:0.65;margin-top:2px;">${job.slots} ${job.slots===1?"person needed":"people needed"}</div>
           </div>
         </div>
         <div>${pills||empty}</div>
