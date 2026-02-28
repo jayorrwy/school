@@ -10,38 +10,481 @@ const C = {
   amber: "#f59e0b", purple: "#a855f7",
 };
 
+const FONT = "'Fredoka One', cursive";
+
 /* ═══════════════════════════════════════════════════════════
    DATA
 ═══════════════════════════════════════════════════════════ */
 
 const SENTENCES = [
-  { broken:"the big fluffy dog runned down the street and chased it's tail.", errors:[{wrong:"the",fix:"The",type:"missing-capital",label:"Capital letter",options:["The","the","THE","Thee"],explain:"Sentences start with a capital letter."},{wrong:"runned",fix:"ran",type:"spelling",label:"Spelling",options:["ran","runned","runed","running"],explain:"The past tense of run is ran."},{wrong:"it's",fix:"its",type:"homophone",label:"Homophone",options:["its","it's","its'","it"],explain:'"It\'s" means "it is". Use "its" to show possession.'}], fixed:"The big fluffy dog ran down the street and chased its tail." },
-  { broken:"yesterday i saw to horses a cow and a sheep in the field.", errors:[{wrong:"i",fix:"I",type:"missing-capital",label:"Capital letter",options:["I","i","Ii","me"],explain:'The word "I" is always a capital letter.'},{wrong:"to",fix:"two",type:"homophone",label:"Homophone",options:["two","to","too","2"],explain:'"To" is a preposition. "Two" is the number 2.'},{wrong:"horses a",fix:"horses, a",type:"missing-comma",label:"Missing comma",options:["horses, a","horses a","horses; a","horses - a"],explain:"Commas separate items in a list."}], fixed:"Yesterday I saw two horses, a cow and a sheep in the field." },
-  { broken:"my frend has a knew bike witch is red and silver.", errors:[{wrong:"my",fix:"My",type:"missing-capital",label:"Capital letter",options:["My","my","MY","Me"],explain:"Sentences start with a capital letter."},{wrong:"frend",fix:"friend",type:"spelling",label:"Spelling",options:["friend","frend","freind","frind"],explain:"Friend is spelled f-r-i-e-n-d."},{wrong:"knew",fix:"new",type:"homophone",label:"Homophone",options:["new","knew","nu","knew"],explain:'"Knew" is past tense of know. "New" means brand new.'},{wrong:"witch",fix:"which",type:"homophone",label:"Homophone",options:["which","witch","wich","whitch"],explain:'"Witch" is a person. "Which" is a conjunction.'}], fixed:"My friend has a new bike which is red and silver." },
-  { broken:"on monday we went to the park and we brung sandwiches juice and biscits.", errors:[{wrong:"monday",fix:"Monday",type:"missing-capital",label:"Capital letter",options:["Monday","monday","MONDAY","Munday"],explain:"Days of the week are proper nouns."},{wrong:"brung",fix:"brought",type:"spelling",label:"Spelling",options:["brought","brung","bringed","brunged"],explain:"The past tense of bring is brought."},{wrong:"sandwiches juice",fix:"sandwiches, juice",type:"missing-comma",label:"Missing comma",options:["sandwiches, juice","sandwiches juice","sandwiches; juice","sandwiches and juice"],explain:"Commas separate items in a list."},{wrong:"biscits",fix:"biscuits",type:"spelling",label:"Spelling",options:["biscuits","biscits","biscutes","biscuts"],explain:"Biscuit is spelled b-i-s-c-u-i-t."}], fixed:"On Monday we went to the park and we brought sandwiches, juice and biscuits." },
-  { broken:"the whether was cold so we worn are coats.", errors:[{wrong:"the",fix:"The",type:"missing-capital",label:"Capital letter",options:["The","the","Thee","A"],explain:"Sentences start with a capital letter."},{wrong:"whether",fix:"weather",type:"homophone",label:"Homophone",options:["weather","whether","wether","wheather"],explain:'"Whether" means if. "Weather" is rain, sun, snow etc.'},{wrong:"worn",fix:"wore",type:"spelling",label:"Spelling",options:["wore","worn","weared","wored"],explain:'"Worn" is a past participle. Simple past is wore.'},{wrong:"are",fix:"our",type:"homophone",label:"Homophone",options:["our","are","ours","hour"],explain:'"Are" is a verb. "Our" shows belonging.'}], fixed:"The weather was cold so we wore our coats." },
-  { broken:"she sayed that the hole class past there test with flying colours.", errors:[{wrong:"sayed",fix:"said",type:"spelling",label:"Spelling",options:["said","sayed","saied","sied"],explain:"The past tense of say is said."},{wrong:"hole",fix:"whole",type:"homophone",label:"Homophone",options:["whole","hole","holl","whol"],explain:'"Hole" is a gap. "Whole" means all or complete.'},{wrong:"past",fix:"passed",type:"homophone",label:"Homophone",options:["passed","past","past","pasted"],explain:'"Past" is a time word. "Passed" is the verb to pass.'},{wrong:"there",fix:"their",type:"homophone",label:"Homophone",options:["their","there","they're","the"],explain:'"There" is a place. "Their" shows belonging.'}], fixed:"She said that the whole class passed their test with flying colours." },
-  { broken:"i eight a peace of meet and sum bread for lunch.", errors:[{wrong:"i",fix:"I",type:"missing-capital",label:"Capital letter",options:["I","i","me","Ii"],explain:'The word "I" is always a capital letter.'},{wrong:"eight",fix:"ate",type:"homophone",label:"Homophone",options:["ate","eight","eat","ait"],explain:'"Eight" is the number 8. "Ate" is the past tense of eat.'},{wrong:"peace",fix:"piece",type:"homophone",label:"Homophone",options:["piece","peace","peice","pece"],explain:'"Peace" is quiet. "Piece" is a part of something.'},{wrong:"meet",fix:"meat",type:"homophone",label:"Homophone",options:["meat","meet","mete","meit"],explain:'"Meet" is to come together. "Meat" is food.'},{wrong:"sum",fix:"some",type:"homophone",label:"Homophone",options:["some","sum","som","sume"],explain:'"Sum" is an addition. "Some" means a few.'}], fixed:"I ate a piece of meat and some bread for lunch." },
-  { broken:"we learnned that plants need lite water and write temperature.", errors:[{wrong:"we",fix:"We",type:"missing-capital",label:"Capital letter",options:["We","we","They","Plants"],explain:"Sentences start with a capital letter."},{wrong:"learnned",fix:"learned",type:"spelling",label:"Spelling",options:["learned","learnned","learnt","lernned"],explain:"Learned: double the n is not needed."},{wrong:"lite",fix:"light",type:"homophone",label:"Homophone",options:["light","lite","lyght","lyte"],explain:'"Lite" is informal. The correct word is light.'},{wrong:"write",fix:"right",type:"homophone",label:"Homophone",options:["right","write","wright","rite"],explain:'"Write" means to form words. "Right" means correct.'}], fixed:"We learned that plants need light, water and the right temperature." },
-  { broken:"my frend and i went too edinburgh last sommer to see the castel.", errors:[{wrong:"my",fix:"My",type:"missing-capital",label:"Capital letter",options:["My","my","Me","Our"],explain:"Sentences start with a capital letter."},{wrong:"frend",fix:"friend",type:"spelling",label:"Spelling",options:["friend","frend","freind","frand"],explain:"Friend is spelled f-r-i-e-n-d."},{wrong:"i",fix:"I",type:"missing-capital",label:"Capital letter",options:["I","i","me","Ii"],explain:'The word "I" is always a capital letter.'},{wrong:"too",fix:"to",type:"homophone",label:"Homophone",options:["to","too","two","To"],explain:'"Too" means also. "To" shows destination.'},{wrong:"edinburgh",fix:"Edinburgh",type:"missing-capital",label:"Capital letter",options:["Edinburgh","edinburgh","EDINBURGH","Glasgow"],explain:"Edinburgh is a proper noun — a place name."},{wrong:"sommer",fix:"summer",type:"spelling",label:"Spelling",options:["summer","sommer","sumer","sommmer"],explain:"Summer is spelled s-u-m-m-e-r."},{wrong:"castel",fix:"castle",type:"spelling",label:"Spelling",options:["castle","castel","casttle","castil"],explain:"Castle is spelled c-a-s-t-l-e."}], fixed:"My friend and I went to Edinburgh last summer to see the castle." },
-  { broken:"it was a brite morning the birds were singing and the flours were open.", errors:[{wrong:"it",fix:"It",type:"missing-capital",label:"Capital letter",options:["It","it","The","A"],explain:"Sentences start with a capital letter."},{wrong:"brite",fix:"bright",type:"spelling",label:"Spelling",options:["bright","brite","briht","brigt"],explain:"Bright is spelled b-r-i-g-h-t."},{wrong:"flours",fix:"flowers",type:"homophone",label:"Homophone",options:["flowers","flours","flowres","flouwers"],explain:'"Flour" is for baking. "Flowers" are plants.'}], fixed:"It was a bright morning, the birds were singing and the flowers were open." },
+  // 15 × capitals/proper nouns
+  { id:"C01", tags:["capitals"], broken:"last sunday i went to edinburgh with my dad.", errors:[
+    {wrong:"sunday",fix:"Sunday",type:"capital",label:"Capital",options:["Sunday","sunday","Sundaye","Sonday"],explain:"Days of the week always start with a capital letter."},
+    {wrong:"edinburgh",fix:"Edinburgh",type:"capital",label:"Capital",options:["Edinburgh","edinburgh","Edinborough","Edinburg"],explain:"City names are proper nouns and need capital letters."}
+  ], fixed:"Last Sunday I went to Edinburgh with my dad." },
+  { id:"C02", tags:["capitals"], broken:"my best friend is called sarah and she lives in glasgow.", errors:[
+    {wrong:"sarah",fix:"Sarah",type:"capital",label:"Capital",options:["Sarah","sarah","Sera","Sara"],explain:"People's names always start with a capital letter."},
+    {wrong:"glasgow",fix:"Glasgow",type:"capital",label:"Capital",options:["Glasgow","glasgow","Glasgo","Glesga"],explain:"Place names need a capital letter."}
+  ], fixed:"My best friend is called Sarah and she lives in Glasgow." },
+  { id:"C03", tags:["capitals"], broken:"we are going to visit london in july.", errors:[
+    {wrong:"london",fix:"London",type:"capital",label:"Capital",options:["London","london","Londen","Lundun"],explain:"Capital cities need capital letters."},
+    {wrong:"july",fix:"July",type:"capital",label:"Capital",options:["July","july","Julie","Jooly"],explain:"Months of the year always start with a capital letter."}
+  ], fixed:"We are going to visit London in July." },
+  { id:"C04", tags:["capitals"], broken:"i saw mr smith at the shop on tuesday.", errors:[
+    {wrong:"i",fix:"I",type:"capital",label:"Capital",options:["I","i","me","my"],explain:"The word 'I' is always a capital letter."},
+    {wrong:"mr smith",fix:"Mr Smith",type:"capital",label:"Capital",options:["Mr Smith","mr smith","Mister Smith","mr Smith"],explain:"Titles and surnames need capital letters."},
+    {wrong:"tuesday",fix:"Tuesday",type:"capital",label:"Capital",options:["Tuesday","tuesday","Tuseday","Tuesdaie"],explain:"Days of the week need capital letters."}
+  ], fixed:"I saw Mr Smith at the shop on Tuesday." },
+  { id:"C05", tags:["capitals"], broken:"the river clyde flows through scotland.", errors:[
+    {wrong:"river clyde",fix:"River Clyde",type:"capital",label:"Capital",options:["River Clyde","river clyde","River clyde","river Clyde"],explain:"The names of rivers are proper nouns."},
+    {wrong:"scotland",fix:"Scotland",type:"capital",label:"Capital",options:["Scotland","scotland","Scoteland","Skotland"],explain:"Country names always need capital letters."}
+  ], fixed:"The River Clyde flows through Scotland." },
+  { id:"C06", tags:["capitals"], broken:"we usually eat fish and chips on friday.", errors:[
+    {wrong:"friday",fix:"Friday",type:"capital",label:"Capital",options:["Friday","friday","Fridaie","Fryday"],explain:"Days of the week need capital letters."}
+  ], fixed:"We usually eat fish and chips on Friday." },
+  { id:"C07", tags:["capitals"], broken:"did you know that paris is the capital of france?", errors:[
+    {wrong:"paris",fix:"Paris",type:"capital",label:"Capital",options:["Paris","paris","Parris","Paryis"],explain:"City names need capital letters."},
+    {wrong:"france",fix:"France",type:"capital",label:"Capital",options:["France","france","Franse","Fraunce"],explain:"Country names need capital letters."}
+  ], fixed:"Did you know that Paris is the capital of France?" },
+  { id:"C08", tags:["capitals"], broken:"my cousin ben is coming for christmas.", errors:[
+    {wrong:"ben",fix:"Ben",type:"capital",label:"Capital",options:["Ben","ben","Benn","Benny"],explain:"Names start with a capital letter."},
+    {wrong:"christmas",fix:"Christmas",type:"capital",label:"Capital",options:["Christmas","christmas","Xmas","Crissmas"],explain:"Holidays are proper nouns."}
+  ], fixed:"My cousin Ben is coming for Christmas." },
+  { id:"C09", tags:["capitals"], broken:"the atlantic ocean is very big.", errors:[
+    {wrong:"atlantic ocean",fix:"Atlantic Ocean",type:"capital",label:"Capital",options:["Atlantic Ocean","atlantic ocean","Atlantic ocean","atlantic Ocean"],explain:"Names of oceans need capital letters."}
+  ], fixed:"The Atlantic Ocean is very big." },
+  { id:"C10", tags:["capitals"], broken:"i read a book about queen elizabeth.", errors:[
+    {wrong:"queen elizabeth",fix:"Queen Elizabeth",type:"capital",label:"Capital",options:["Queen Elizabeth","queen elizabeth","Queen elizabeth","queen Elizabeth"],explain:"Titles and names of royalty need capital letters."}
+  ], fixed:"I read a book about Queen Elizabeth." },
+  { id:"C11", tags:["capitals"], broken:"we go to school from monday to friday.", errors:[
+    {wrong:"monday",fix:"Monday",type:"capital",label:"Capital",options:["Monday","monday","Mundaie","Munnday"],explain:"Days of the week need capital letters."},
+    {wrong:"friday",fix:"Friday",type:"capital",label:"Capital",options:["Friday","friday","Fridaie","Fryday"],explain:"Days of the week need capital letters."}
+  ], fixed:"We go to school from Monday to Friday." },
+  { id:"C12", tags:["capitals"], broken:"halloween is in october.", errors:[
+    {wrong:"halloween",fix:"Halloween",type:"capital",label:"Capital",options:["Halloween","halloween","Hallowe'en","Haloween"],explain:"Holidays need capital letters."},
+    {wrong:"october",fix:"October",type:"capital",label:"Capital",options:["October","october","Octobar","Octobur"],explain:"Months need capital letters."}
+  ], fixed:"Halloween is in October." },
+  { id:"C13", tags:["capitals"], broken:"my teacher is mrs jones.", errors:[
+    {wrong:"mrs jones",fix:"Mrs Jones",type:"capital",label:"Capital",options:["Mrs Jones","mrs jones","Mrs jones","mrs Jones"],explain:"Titles and names need capital letters."}
+  ], fixed:"My teacher is Mrs Jones." },
+  { id:"C14", tags:["capitals"], broken:"the capital of scotland is edinburgh.", errors:[
+    {wrong:"scotland",fix:"Scotland",type:"capital",label:"Capital",options:["Scotland","scotland","Scoteland","Skotland"],explain:"Country names need capital letters."},
+    {wrong:"edinburgh",fix:"Edinburgh",type:"capital",label:"Capital",options:["Edinburgh","edinburgh","Edinborough","Edinburg"],explain:"City names need capital letters."}
+  ], fixed:"The capital of Scotland is Edinburgh." },
+  { id:"C15", tags:["capitals"], broken:"i speak english and a little bit of french.", errors:[
+    {wrong:"english",fix:"English",type:"capital",label:"Capital",options:["English","english","Inglish","Englishe"],explain:"Names of languages need capital letters."},
+    {wrong:"french",fix:"French",type:"capital",label:"Capital",options:["French","french","Frensh","Fraunch"],explain:"Names of languages need capital letters."}
+  ], fixed:"I speak English and a little bit of French." },
+
+  // 10 × full stops / sentence boundaries
+  { id:"FS01", tags:["full stops"], broken:"the cat sat on the mat it was very happy.", errors:[
+    {wrong:"mat it",fix:"mat. It",type:"punctuation",label:"Full Stop",options:["mat. It","mat it","mat, it","mat; it"],explain:"Use a full stop to separate two complete sentences."}
+  ], fixed:"The cat sat on the mat. It was very happy." },
+  { id:"FS02", tags:["full stops"], broken:"i like apples they are my favourite fruit.", errors:[
+    {wrong:"apples they",fix:"apples. They",type:"punctuation",label:"Full Stop",options:["apples. They","apples they","apples, they","apples - they"],explain:"A new sentence should start after the first one ends."}
+  ], fixed:"I like apples. They are my favourite fruit." },
+  { id:"FS03", tags:["full stops"], broken:"it was raining outside we stayed in the classroom.", errors:[
+    {wrong:"outside we",fix:"outside. We",type:"punctuation",label:"Full Stop",options:["outside. We","outside we","outside, we","outside; we"],explain:"Separate the two ideas with a full stop."}
+  ], fixed:"It was raining outside. We stayed in the classroom." },
+  { id:"FS04", tags:["full stops"], broken:"the dog barked loudly it saw a squirrel.", errors:[
+    {wrong:"loudly it",fix:"loudly. It",type:"punctuation",label:"Full Stop",options:["loudly. It","loudly it","loudly, it","loudly; it"],explain:"Start a new sentence for the second idea."}
+  ], fixed:"The dog barked loudly. It saw a squirrel." },
+  { id:"FS05", tags:["full stops"], broken:"school starts at nine o'clock we have to be on time.", errors:[
+    {wrong:"o'clock we",fix:"o'clock. We",type:"punctuation",label:"Full Stop",options:["o'clock. We","o'clock we","o'clock, we","o'clock; we"],explain:"These are two separate sentences."}
+  ], fixed:"School starts at nine o'clock. We have to be on time." },
+  { id:"FS06", tags:["full stops"], broken:"i am eight years old my sister is ten.", errors:[
+    {wrong:"old my",fix:"old. My",type:"punctuation",label:"Full Stop",options:["old. My","old my","old, my","old; my"],explain:"Separate the two statements about age."}
+  ], fixed:"I am eight years old. My sister is ten." },
+  { id:"FS07", tags:["full stops"], broken:"we went to the beach it was a sunny day.", errors:[
+    {wrong:"beach it",fix:"beach. It",type:"punctuation",label:"Full Stop",options:["beach. It","beach it","beach, it","beach; it"],explain:"Use a full stop after the first sentence."}
+  ], fixed:"We went to the beach. It was a sunny day." },
+  { id:"FS08", tags:["full stops"], broken:"my dad is a doctor he works in the hospital.", errors:[
+    {wrong:"doctor he",fix:"doctor. He",type:"punctuation",label:"Full Stop",options:["doctor. He","doctor he","doctor, he","doctor; he"],explain:"Separate the person from what they do."}
+  ], fixed:"My dad is a doctor. He works in the hospital." },
+  { id:"FS09", tags:["full stops"], broken:"the car is red it belongs to my mum.", errors:[
+    {wrong:"red it",fix:"red. It",type:"punctuation",label:"Full Stop",options:["red. It","red it","red, it","red; it"],explain:"Two separate thoughts need a full stop."}
+  ], fixed:"The car is red. It belongs to my mum." },
+  { id:"FS10", tags:["full stops"], broken:"i finished my homework now i can play.", errors:[
+    {wrong:"homework now",fix:"homework. Now",type:"punctuation",label:"Full Stop",options:["homework. Now","homework now","homework, now","homework; now"],"explain":"A full stop marks the end of the first task."}
+  ], fixed:"I finished my homework. Now I can play." },
+
+  // 8 × question marks
+  { id:"QM01", tags:["question marks"], broken:"where are you going.", errors:[
+    {wrong:"going.",fix:"going?",type:"punctuation",label:"Question Mark",options:["going?","going.","going!","going,"],explain:"A question should end with a question mark."}
+  ], fixed:"Where are you going?" },
+  { id:"QM02", tags:["question marks"], broken:"can i have some water.", errors:[
+    {wrong:"water.",fix:"water?",type:"punctuation",label:"Question Mark",options:["water?","water.","water!","water,"],explain:"Requests are questions and need a question mark."}
+  ], fixed:"Can I have some water?" },
+  { id:"QM03", tags:["question marks"], broken:"what time is it.", errors:[
+    {wrong:"it.",fix:"it?",type:"punctuation",label:"Question Mark",options:["it?","it.","it!","it,"],explain:"Questions about time need a question mark."}
+  ], fixed:"What time is it?" },
+  { id:"QM04", tags:["question marks"], broken:"is it your birthday today.", errors:[
+    {wrong:"today.",fix:"today?",type:"punctuation",label:"Question Mark",options:["today?","today.","today!","today,"],explain:"This is a question."}
+  ], fixed:"Is it your birthday today?" },
+  { id:"QM05", tags:["question marks"], broken:"how old are you.", errors:[
+    {wrong:"you.",fix:"you?",type:"punctuation",label:"Question Mark",options:["you?","you.","you!","you,"],explain:"Questions about age need a question mark."}
+  ], fixed:"How old are you?" },
+  { id:"QM06", tags:["question marks"], broken:"will it rain tomorrow.", errors:[
+    {wrong:"tomorrow.",fix:"tomorrow?",type:"punctuation",label:"Question Mark",options:["tomorrow?","tomorrow.","tomorrow!","tomorrow,"],explain:"This is a question about the future."}
+  ], fixed:"Will it rain tomorrow?" },
+  { id:"QM07", tags:["question marks"], broken:"do you like chocolate.", errors:[
+    {wrong:"chocolate.",fix:"chocolate?",type:"punctuation",label:"Question Mark",options:["chocolate?","chocolate.","chocolate!","chocolate,"],explain:"This is a question."}
+  ], fixed:"Do you like chocolate?" },
+  { id:"QM08", tags:["question marks"], broken:"who is your teacher.", errors:[
+    {wrong:"teacher.",fix:"teacher?",type:"punctuation",label:"Question Mark",options:["teacher?","teacher.","teacher!","teacher,"],explain:"Questions starting with 'who' need a question mark."}
+  ], fixed:"Who is your teacher?" },
+
+  // 5 × exclamation marks
+  { id:"EM01", tags:["exclamation marks"], broken:"look out.", errors:[
+    {wrong:"out.",fix:"out!",type:"punctuation",label:"Exclamation",options:["out!","out.","out?","out,"],explain:"Use an exclamation mark for warnings or excitement."}
+  ], fixed:"Look out!" },
+  { id:"EM02", tags:["exclamation marks"], broken:"that is amazing.", errors:[
+    {wrong:"amazing.",fix:"amazing!",type:"punctuation",label:"Exclamation",options:["amazing!","amazing.","amazing?","amazing,"],explain:"Use an exclamation mark to show strong feelings."}
+  ], fixed:"That is amazing!" },
+  { id:"EM03", tags:["exclamation marks"], broken:"happy birthday.", errors:[
+    {wrong:"birthday.",fix:"birthday!",type:"punctuation",label:"Exclamation",options:["birthday!","birthday.","birthday?","birthday,"],explain:"Greetings often use an exclamation mark."}
+  ], fixed:"Happy birthday!" },
+  { id:"EM04", tags:["exclamation marks"], broken:"stop that right now.", errors:[
+    {wrong:"now.",fix:"now!",type:"punctuation",label:"Exclamation",options:["now!","now.","now?","now,"],explain:"Commands or strong statements need an exclamation mark."}
+  ], fixed:"Stop that right now!" },
+  { id:"EM05", tags:["exclamation marks"], broken:"we won the game.", errors:[
+    {wrong:"game.",fix:"game!",type:"punctuation",label:"Exclamation",options:["game!","game.","game?","game,"],explain:"Celebrate success with an exclamation mark."}
+  ], fixed:"We won the game!" },
+
+  // 15 × run-on sentences
+  { id:"RO01", tags:["run-ons"], broken:"i went to the shop i bought some milk.", errors:[
+    {wrong:"shop i",fix:"shop and I",type:"grammar",label:"Run-on",options:["shop and I","shop, I","shop. I","shop i"],explain:"Connect the two ideas with 'and' or use a full stop."}
+  ], fixed:"I went to the shop and I bought some milk." },
+  { id:"RO02", tags:["run-ons"], broken:"the sun was hot the ice cream melted.", errors:[
+    {wrong:"hot the",fix:"hot so the",type:"grammar",label:"Run-on",options:["hot so the","hot. The","hot, the","hot the"],explain:"Use 'so' to show the result."}
+  ], fixed:"The sun was hot so the ice cream melted." },
+  { id:"RO03", tags:["run-ons"], broken:"we played football it was fun.", errors:[
+    {wrong:"football it",fix:"football and it",type:"grammar",label:"Run-on",options:["football and it","football. It","football it","football, it"],explain:"Join the sentences with 'and'."}
+  ], fixed:"We played football and it was fun." },
+  { id:"RO04", tags:["run-ons"], broken:"i like pizza my brother likes pasta.", errors:[
+    {wrong:"pizza my",fix:"pizza but my",type:"grammar",label:"Run-on",options:["pizza but my","pizza. My","pizza my","pizza, my"],explain:"Use 'but' to show a contrast."}
+  ], fixed:"I like pizza but my brother likes pasta." },
+  { id:"RO05", tags:["run-ons"], broken:"it was dark i was scared.", errors:[
+    {wrong:"dark i",fix:"dark and I",type:"grammar",label:"Run-on",options:["dark and I","dark. I","dark i","dark, i"],explain:"Join the two feelings with 'and'."}
+  ], fixed:"It was dark and I was scared." },
+  { id:"RO06", tags:["run-ons"], broken:"she ran fast she won the race.", errors:[
+    {wrong:"fast she",fix:"fast so she",type:"grammar",label:"Run-on",options:["fast so she","fast. She","fast she","fast, she"],explain:"Use 'so' to show what happened next."}
+  ], fixed:"She ran fast so she won the race." },
+  { id:"RO07", tags:["run-ons"], broken:"i have a cat its name is socks.", errors:[
+    {wrong:"cat its",fix:"cat and its",type:"grammar",label:"Run-on",options:["cat and its","cat. Its","cat its","cat, its"],explain:"Join the description to the pet."}
+  ], fixed:"I have a cat and its name is Socks." },
+  { id:"RO08", tags:["run-ons"], broken:"the bird sang it was a lovely sound.", errors:[
+    {wrong:"sang it",fix:"sang and it",type:"grammar",label:"Run-on",options:["sang and it","sang. It","sang it","sang, it"],explain:"Use 'and' to connect the action to the result."}
+  ], fixed:"The bird sang and it was a lovely sound." },
+  { id:"RO09", tags:["run-ons"], broken:"i am tired i want to go to sleep.", errors:[
+    {wrong:"tired i",fix:"tired because I",type:"grammar",label:"Run-on",options:["tired because I","tired. I","tired i","tired, i"],explain:"Use 'because' to explain why you want to sleep."}
+  ], fixed:"I am tired because I want to go to sleep." },
+  { id:"RO10", tags:["run-ons"], broken:"it is cold today i am wearing a scarf.", errors:[
+    {wrong:"today i",fix:"today so I",type:"grammar",label:"Run-on",options:["today so I","today. I","today i","today, i"],explain:"Use 'so' to show why you are wearing a scarf."}
+  ], fixed:"It is cold today so I am wearing a scarf." },
+  { id:"RO11", tags:["run-ons"], broken:"we saw a lion it was very big.", errors:[
+    {wrong:"lion it",fix:"lion and it",type:"grammar",label:"Run-on",options:["lion and it","lion. It","lion it","lion, it"],explain:"Join the sentences with 'and'."}
+  ], fixed:"We saw a lion and it was very big." },
+  { id:"RO12", tags:["run-ons"], broken:"i read a book it was interesting.", errors:[
+    {wrong:"book it",fix:"book that",type:"grammar",label:"Run-on",options:["book that","book. It","book it","book, it"],explain:"Use 'that' to describe the book."}
+  ], fixed:"I read a book that was interesting." },
+  { id:"RO13", tags:["run-ons"], broken:"the flowers are pretty they smell nice.", errors:[
+    {wrong:"pretty they",fix:"pretty and they",type:"grammar",label:"Run-on",options:["pretty and they","pretty. They","pretty they","pretty, they"],explain:"Connect the two features with 'and'."}
+  ], fixed:"The flowers are pretty and they smell nice." },
+  { id:"RO14", tags:["run-ons"], broken:"my bike is broken i can't ride it.", errors:[
+    {wrong:"broken i",fix:"broken so I",type:"grammar",label:"Run-on",options:["broken so I","broken. I","broken i","broken, i"],explain:"Use 'so' to show the result."}
+  ], fixed:"My bike is broken so I can't ride it." },
+  { id:"RO15", tags:["run-ons"], broken:"we went home it was getting late.", errors:[
+    {wrong:"home it",fix:"home because it",type:"grammar",label:"Run-on",options:["home because it","home. It","home it","home, it"],explain:"Use 'because' to explain why you went home."}
+  ], fixed:"We went home because it was getting late." },
+
+  // 15 × sentence fragments
+  { id:"SF01", tags:["fragments"], broken:"went to the park.", errors:[
+    {wrong:"went",fix:"I went",type:"grammar",label:"Fragment",options:["I went","We went","They went","Went"],explain:"A sentence needs a subject (who did the action)."}
+  ], fixed:"I went to the park." },
+  { id:"SF02", tags:["fragments"], broken:"eating an apple.", errors:[
+    {wrong:"eating",fix:"He is eating",type:"grammar",label:"Fragment",options:["He is eating","She is eating","I am eating","Eating"],explain:"A sentence needs a subject and a helping verb."}
+  ], fixed:"He is eating an apple." },
+  { id:"SF03", tags:["fragments"], broken:"the big blue balloon.", errors:[
+    {wrong:"balloon.",fix:"balloon popped.",type:"grammar",label:"Fragment",options:["balloon popped.","balloon flew away.","balloon is pretty.","balloon."],explain:"A sentence needs a verb (what the object did)."}
+  ], fixed:"The big blue balloon popped." },
+  { id:"SF04", tags:["fragments"], broken:"because it was raining.", errors:[
+    {wrong:"because",fix:"We stayed inside because",type:"grammar",label:"Fragment",options:["We stayed inside because","I am wet because","It is cold because","Because"],explain:"Fragments starting with 'because' need a main idea."}
+  ], fixed:"We stayed inside because it was raining." },
+  { id:"SF05", tags:["fragments"], broken:"saw a tiny mouse.", errors:[
+    {wrong:"saw",fix:"I saw",type:"grammar",label:"Fragment",options:["I saw","We saw","She saw","Saw"],explain:"A sentence needs a subject."}
+  ], fixed:"I saw a tiny mouse." },
+  { id:"SF06", tags:["fragments"], broken:"running down the street.", errors:[
+    {wrong:"running",fix:"A dog was running",type:"grammar",label:"Fragment",options:["A dog was running","I was running","They were running","Running"],explain:"A sentence needs a subject and a verb."}
+  ], fixed:"A dog was running down the street." },
+  { id:"SF07", tags:["fragments"], broken:"under the bed.", errors:[
+    {wrong:"under",fix:"The shoes are under",type:"grammar",label:"Fragment",options:["The shoes are under","I hid under","The cat is under","Under"],explain:"A sentence needs more information than just a location."}
+  ], fixed:"The shoes are under the bed." },
+  { id:"SF08", tags:["fragments"], broken:"on top of the hill.", errors:[
+    {wrong:"on top",fix:"The castle stands on top",type:"grammar",label:"Fragment",options:["The castle stands on top","We sat on top","There is a tree on top","On top"],explain:"A sentence needs a subject and a verb."}
+  ], fixed:"The castle stands on top of the hill." },
+  { id:"SF09", tags:["fragments"], broken:"after the school bell rang.", errors:[
+    {wrong:"after",fix:"We went home after",type:"grammar",label:"Fragment",options:["We went home after","I packed my bag after","The children shouted after","After"],explain:"A fragment starting with 'after' needs a main idea."}
+  ], fixed:"We went home after the school bell rang." },
+  { id:"SF10", tags:["fragments"], broken:"very loudly.", errors:[
+    {wrong:"very",fix:"The choir sang very",type:"grammar",label:"Fragment",options:["The choir sang very","He shouted very","The dog barked very","Very"],explain:"A sentence needs a subject and a verb."}
+  ], fixed:"The choir sang very loudly." },
+  { id:"SF11", tags:["fragments"], broken:"with my best friend.", errors:[
+    {wrong:"with",fix:"I am playing with",type:"grammar",label:"Fragment",options:["I am playing with","We go to school with","I like to be with","With"],explain:"A sentence needs more than just a phrase."}
+  ], fixed:"I am playing with my best friend." },
+  { id:"SF12", tags:["fragments"], broken:"in the middle of the night.", errors:[
+    {wrong:"in",fix:"I woke up in",type:"grammar",label:"Fragment",options:["I woke up in","The owl hoots in","It is dark in","In"],explain:"A sentence needs an action."}
+  ], fixed:"I woke up in the middle of the night." },
+  { id:"SF13", tags:["fragments"], broken:"jumping over the fence.", errors:[
+    {wrong:"jumping",fix:"The horse is jumping",type:"grammar",label:"Fragment",options:["The horse is jumping","I am jumping","They are jumping","Jumping"],explain:"A sentence needs a subject and a verb."}
+  ], fixed:"The horse is jumping over the fence." },
+  { id:"SF14", tags:["fragments"], broken:"shining brightly in the sky.", errors:[
+    {wrong:"shining",fix:"The stars are shining",type:"grammar",label:"Fragment",options:["The stars are shining","The sun is shining","A light is shining","Shining"],explain:"A sentence needs a subject and a verb."}
+  ], fixed:"The stars are shining brightly in the sky." },
+  { id:"SF15", tags:["fragments"], broken:"walking through the forest.", errors:[
+    {wrong:"walking",fix:"We were walking",type:"grammar",label:"Fragment",options:["We were walking","I am walking","She was walking","Walking"],explain:"A sentence needs a subject and a verb."}
+  ], fixed:"We were walking through the forest." },
+
+  // 10 × commas in a list
+  { id:"CO01", tags:["commas"], broken:"i bought apples bananas and grapes.", errors:[
+    {wrong:"apples bananas",fix:"apples, bananas",type:"punctuation",label:"Comma",options:["apples, bananas","apples bananas","apples; bananas","apples - bananas"],explain:"Use commas to separate items in a list."}
+  ], fixed:"I bought apples, bananas and grapes." },
+  { id:"CO02", tags:["commas"], broken:"the flags are red white and blue.", errors:[
+    {wrong:"red white",fix:"red, white",type:"punctuation",label:"Comma",options:["red, white","red white","red; white","red - white"],explain:"Use a comma to separate colours in a list."}
+  ], fixed:"The flags are red, white and blue." },
+  { id:"CO03", tags:["commas"], broken:"i have a cat a dog and a rabbit.", errors:[
+    {wrong:"cat a",fix:"cat, a",type:"punctuation",label:"Comma",options:["cat, a","cat a","cat; a","cat - a"],explain:"Commas separate different pets in a list."}
+  ], fixed:"I have a cat, a dog and a rabbit." },
+  { id:"CO04", tags:["commas"], broken:"we saw lions tigers and bears.", errors:[
+    {wrong:"lions tigers",fix:"lions, tigers",type:"punctuation",label:"Comma",options:["lions, tigers","lions tigers","lions; tigers","lions - tigers"],explain:"Use a comma between the animals."}
+  ], fixed:"We saw lions, tigers and bears." },
+  { id:"CO05", tags:["commas"], broken:"i like reading writing and drawing.", errors:[
+    {wrong:"reading writing",fix:"reading, writing",type:"punctuation",label:"Comma",options:["reading, writing","reading writing","reading; writing","reading - writing"],explain:"Separate hobbies with a comma."}
+  ], fixed:"I like reading, writing and drawing." },
+  { id:"CO06", tags:["commas"], broken:"my pencil case has a pen a ruler and an eraser.", errors:[
+    {wrong:"pen a",fix:"pen, a",type:"punctuation",label:"Comma",options:["pen, a","pen a","pen; a","pen - a"],explain:"Use a comma to separate school supplies."}
+  ], fixed:"My pencil case has a pen, a ruler and an eraser." },
+  { id:"CO07", tags:["commas"], broken:"for breakfast i had toast cereal and orange juice.", errors:[
+    {wrong:"toast cereal",fix:"toast, cereal",type:"punctuation",label:"Comma",options:["toast, cereal","toast cereal","toast; cereal","toast - cereal"],explain:"Separate breakfast items with a comma."}
+  ], fixed:"For breakfast I had toast, cereal and orange juice." },
+  { id:"CO08", tags:["commas"], broken:"on monday tuesday and wednesday we go to school.", errors:[
+    {wrong:"monday tuesday",fix:"Monday, Tuesday",type:"punctuation",label:"Comma",options:["Monday, Tuesday","monday tuesday","Monday; Tuesday","Monday - Tuesday"],explain:"Separate days of the week in a list."}
+  ], fixed:"On Monday, Tuesday and Wednesday we go to school." },
+  { id:"CO09", tags:["commas"], broken:"the sandwich had ham cheese and lettuce.", errors:[
+    {wrong:"ham cheese",fix:"ham, cheese",type:"punctuation",label:"Comma",options:["ham, cheese","ham cheese","ham; cheese","ham - cheese"],explain:"Use commas between sandwich fillings."}
+  ], fixed:"The sandwich had ham, cheese and lettuce." },
+  { id:"CO10", tags:["commas"], broken:"i can swim jump and run.", errors:[
+    {wrong:"swim jump",fix:"swim, jump",type:"punctuation",label:"Comma",options:["swim, jump","swim jump","swim; jump","swim - jump"],explain:"Use a comma between actions in a list."}
+  ], fixed:"I can swim, jump and run." },
+
+  // 15 × speech marks / direct speech
+  { id:"SM01", tags:["speech marks"], broken:"hello said the boy.", errors:[
+    {wrong:"hello",fix:"\"Hello,\"",type:"punctuation",label:"Speech Marks",options:["\"Hello,\"","hello","Hello","Hello,"],explain:"Put speech marks around the words that are spoken."}
+  ], fixed:"\"Hello,\" said the boy." },
+  { id:"SM02", tags:["speech marks"], broken:"where are you going asked my mum.", errors:[
+    {wrong:"where are you going",fix:"\"Where are you going?\"",type:"punctuation",label:"Speech Marks",options:["\"Where are you going?\"","where are you going","Where are you going?","\"where are you going\""],explain:"Put speech marks around the question."}
+  ], fixed:"\"Where are you going?\" asked my mum." },
+  { id:"SM03", tags:["speech marks"], broken:"stop shouted the teacher.", errors:[
+    {wrong:"stop",fix:"\"Stop!\"",type:"punctuation",label:"Speech Marks",options:["\"Stop!\"","stop","Stop!","\"stop\""],explain:"Put speech marks around the exclamation."}
+  ], fixed:"\"Stop!\" shouted the teacher." },
+  { id:"SM04", tags:["speech marks"], broken:"i am hungry said the little girl.", errors:[
+    {wrong:"i am hungry",fix:"\"I am hungry,\"",type:"punctuation",label:"Speech Marks",options:["\"I am hungry,\"", "i am hungry", "I am hungry", "\"i am hungry\""],explain:"Use speech marks for what she said."}
+  ], fixed:"\"I am hungry,\" said the little girl." },
+  { id:"SM05", tags:["speech marks"], broken:"please can i have a sweet asked the child.", errors:[
+    {wrong:"please can i have a sweet",fix:"\"Please can I have a sweet?\"",type:"punctuation",label:"Speech Marks",options:["\"Please can I have a sweet?\"","please can i have a sweet","Please can I have a sweet?","\"please can i have a sweet\""],explain:"Enclose the request in speech marks."}
+  ], fixed:"\"Please can I have a sweet?\" asked the child." },
+  { id:"SM06", tags:["speech marks"], broken:"it is time for bed called dad.", errors:[
+    {wrong:"it is time for bed",fix:"\"It is time for bed,\"",type:"punctuation",label:"Speech Marks",options:["\"It is time for bed,\"", "it is time for bed", "It is time for bed", "\"it is time for bed\""],explain:"Use speech marks for spoken words."}
+  ], fixed:"\"It is time for bed,\" called dad." },
+  { id:"SM07", tags:["speech marks"], broken:"i like your new shoes said my friend.", errors:[
+    {wrong:"i like your new shoes",fix:"\"I like your new shoes,\"",type:"punctuation",label:"Speech Marks",options:["\"I like your new shoes,\"", "i like your new shoes", "I like your new shoes", "\"i like your new shoes\""],explain:"Use speech marks to show direct speech."}
+  ], fixed:"\"I like your new shoes,\" said my friend." },
+  { id:"SM08", tags:["speech marks"], broken:"watch out for the cars warned the man.", errors:[
+    {wrong:"watch out for the cars",fix:"\"Watch out for the cars!\"",type:"punctuation",label:"Speech Marks",options:["\"Watch out for the cars!\"", "watch out for the cars", "Watch out for the cars!", "\"watch out for the cars\""],explain:"Enclose the warning in speech marks."}
+  ], fixed:"\"Watch out for the cars!\" warned the man." },
+  { id:"SM09", tags:["speech marks"], broken:"can you help me please asked the lady.", errors:[
+    {wrong:"can you help me please",fix:"\"Can you help me please?\"",type:"punctuation",label:"Speech Marks",options:["\"Can you help me please?\"", "can you help me please", "Can you help me please?", "\"can you help me please\""],explain:"Use speech marks for the question."}
+  ], fixed:"\"Can you help me please?\" asked the lady." },
+  { id:"SM10", tags:["speech marks"], broken:"i finished my dinner said the boy.", errors:[
+    {wrong:"i finished my dinner",fix:"\"I finished my dinner,\"",type:"punctuation",label:"Speech Marks",options:["\"I finished my dinner,\"", "i finished my dinner", "I finished my dinner", "\"i finished my dinner\""],explain:"Put speech marks around what the boy said."}
+  ], fixed:"\"I finished my dinner,\" said the boy." },
+  { id:"SM11", tags:["speech marks"], broken:"get ready for school shouted mum.", errors:[
+    {wrong:"get ready for school",fix:"\"Get ready for school!\"",type:"punctuation",label:"Speech Marks",options:["\"Get ready for school!\"", "get ready for school", "Get ready for school!", "\"get ready for school\""],explain:"Use speech marks for the command."}
+  ], fixed:"\"Get ready for school!\" shouted mum." },
+  { id:"SM12", tags:["speech marks"], broken:"i am so excited whispered the girl.", errors:[
+    {wrong:"i am so excited",fix:"\"I am so excited!\"",type:"punctuation",label:"Speech Marks",options:["\"I am so excited!\"", "i am so excited", "I am so excited!", "\"i am so excited\""],explain:"Enclose the whispered words in speech marks."}
+  ], fixed:"\"I am so excited!\" whispered the girl." },
+  { id:"SM13", tags:["speech marks"], broken:"look at the big plane called the toddler.", errors:[
+    {wrong:"look at the big plane",fix:"\"Look at the big plane!\"",type:"punctuation",label:"Speech Marks",options:["\"Look at the big plane!\"", "look at the big plane", "Look at the big plane!", "\"look at the big plane\""],explain:"Put speech marks around the spoken words."}
+  ], fixed:"\"Look at the big plane!\" called the toddler." },
+  { id:"SM14", tags:["speech marks"], broken:"i want to go home cried the child.", errors:[
+    {wrong:"i want to go home",fix:"\"I want to go home,\"",type:"punctuation",label:"Speech Marks",options:["\"I want to go home,\"", "i want to go home", "I want to go home", "\"i want to go home\""],explain:"Use speech marks to show what the child cried."}
+  ], fixed:"\"I want to go home,\" cried the child." },
+  { id:"SM15", tags:["speech marks"], broken:"don't forget your bag reminded the teacher.", errors:[
+    {wrong:"don't forget your bag",fix:"\"Don't forget your bag,\"",type:"punctuation",label:"Speech Marks",options:["\"Don't forget your bag,\"", "don't forget your bag", "Don't forget your bag", "\"don't forget your bag\""],explain:"Enclose the reminder in speech marks."}
+  ], fixed:"\"Don't forget your bag,\" reminded the teacher." },
+
+  // 10 × tense (irregular verbs, past/present shifts)
+  { id:"T01", tags:["tense & verbs"], broken:"yesterday i go to the shop.", errors:[
+    {wrong:"go",fix:"went",type:"grammar",label:"Verb Tense",options:["went","go","goed","gone"],explain:"The past tense of 'go' is 'went'."}
+  ], fixed:"Yesterday I went to the shop." },
+  { id:"T02", tags:["tense & verbs"], broken:"last week she write a story.", errors:[
+    {wrong:"write",fix:"wrote",type:"grammar",label:"Verb Tense",options:["wrote","write","writed","written"],explain:"The past tense of 'write' is 'wrote'."}
+  ], fixed:"Last week she wrote a story." },
+  { id:"T03", tags:["tense & verbs"], broken:"the boy runned down the hill.", errors:[
+    {wrong:"runned",fix:"ran",type:"grammar",label:"Verb Tense",options:["ran","runned","run","running"],explain:"The past tense of 'run' is 'ran'."}
+  ], fixed:"The boy ran down the hill." },
+  { id:"T04", tags:["tense & verbs"], broken:"i have ate my lunch.", errors:[
+    {wrong:"ate",fix:"eaten",type:"grammar",label:"Verb Tense",options:["eaten","ate","eat","eats"],explain:"After 'have', use the past participle 'eaten'."}
+  ], fixed:"I have eaten my lunch." },
+  { id:"T05", tags:["tense & verbs"], broken:"she swimmed across the pool.", errors:[
+    {wrong:"swimmed",fix:"swam",type:"grammar",label:"Verb Tense",options:["swam","swimmed","swum","swimming"],explain:"The past tense of 'swim' is 'swam'."}
+  ], fixed:"She swam across the pool." },
+  { id:"T06", tags:["tense & verbs"], broken:"they buyed a new car yesterday.", errors:[
+    {wrong:"buyed",fix:"bought",type:"grammar",label:"Verb Tense",options:["bought","buyed","buy","buying"],explain:"The past tense of 'buy' is 'bought'."}
+  ], fixed:"They bought a new car yesterday." },
+  { id:"T07", tags:["tense & verbs"], broken:"i seed a rainbow in the sky.", errors:[
+    {wrong:"seed",fix:"saw",type:"grammar",label:"Verb Tense",options:["saw","seed","seen","see"],explain:"The past tense of 'see' is 'saw'."}
+  ], fixed:"I saw a rainbow in the sky." },
+  { id:"T08", tags:["tense & verbs"], broken:"he drinked all the milk.", errors:[
+    {wrong:"drinked",fix:"drank",type:"grammar",label:"Verb Tense",options:["drank","drinked","drunk","drinking"],explain:"The past tense of 'drink' is 'drank'."}
+  ], fixed:"He drank all the milk." },
+  { id:"T09", tags:["tense & verbs"], broken:"the bird flyed away.", errors:[
+    {wrong:"flyed",fix:"flew",type:"grammar",label:"Verb Tense",options:["flew","flyed","flied","flown"],explain:"The past tense of 'fly' is 'flew'."}
+  ], fixed:"The bird flew away." },
+  { id:"T10", tags:["tense & verbs"], broken:"i comed to school on time.", errors:[
+    {wrong:"comed",fix:"came",type:"grammar",label:"Verb Tense",options:["came","comed","come","coming"],explain:"The past tense of 'come' is 'came'."}
+  ], fixed:"I came to school on time." },
+
+  // 8 × subject–verb agreement
+  { id:"SV01", tags:["subject-verb"], broken:"the dogs is barking.", errors:[
+    {wrong:"is",fix:"are",type:"grammar",label:"Agreement",options:["are","is","am","was"],explain:"'Dogs' is plural, so use 'are'."}
+  ], fixed:"The dogs are barking." },
+  { id:"SV02", tags:["subject-verb"], broken:"she play football.", errors:[
+    {wrong:"play",fix:"plays",type:"grammar",label:"Agreement",options:["plays","play","playing","played"],explain:"With 'she', the verb needs an 's'."}
+  ], fixed:"She plays football." },
+  { id:"SV03", tags:["subject-verb"], broken:"we was at the park.", errors:[
+    {wrong:"was",fix:"were",type:"grammar",label:"Agreement",options:["were","was","is","am"],explain:"With 'we', use 'were'."}
+  ], fixed:"We were at the park." },
+  { id:"SV04", tags:["subject-verb"], broken:"the birds sings in the trees.", errors:[
+    {wrong:"sings",fix:"sing",type:"grammar",label:"Agreement",options:["sing","sings","singing","sang"],explain:"'Birds' is plural, so use 'sing' without an 's'."}
+  ], fixed:"The birds sing in the trees." },
+  { id:"SV05", tags:["subject-verb"], broken:"my brother like chocolate.", errors:[
+    {wrong:"like",fix:"likes",type:"grammar",label:"Agreement",options:["likes","like","liking","liked"],explain:"With 'brother' (singular), use 'likes'."}
+  ], fixed:"My brother likes chocolate." },
+  { id:"SV06", tags:["subject-verb"], broken:"they has a new baby.", errors:[
+    {wrong:"has",fix:"have",type:"grammar",label:"Agreement",options:["have","has","had","having"],explain:"With 'they', use 'have'."}
+  ], fixed:"They have a new baby." },
+  { id:"SV07", tags:["subject-verb"], broken:"the child play with toys.", errors:[
+    {wrong:"play",fix:"plays",type:"grammar",label:"Agreement",options:["plays","play","playing","played"],explain:"'Child' is singular, so use 'plays'."}
+  ], fixed:"The child plays with toys." },
+  { id:"SV08", tags:["subject-verb"], broken:"we goes to the beach in summer.", errors:[
+    {wrong:"goes",fix:"go",type:"grammar",label:"Agreement",options:["go","goes","going","gone"],explain:"With 'we', use 'go'."}
+  ], fixed:"We go to the beach in summer." },
+
+  // 8 × subordinating conjunctions
+  { id:"SC01", tags:["conjunctions"], broken:"i stayed at home i was sick.", errors:[
+    {wrong:"home i",fix:"home because I",type:"grammar",label:"Conjunction",options:["home because I","home although I","home if I","home unless I"],explain:"Use 'because' to show the reason."}
+  ], fixed:"I stayed at home because I was sick." },
+  { id:"SC02", tags:["conjunctions"], broken:"you can play you finish your homework.", errors:[
+    {wrong:"play you",fix:"play if you",type:"grammar",label:"Conjunction",options:["play if you","play because you","play although you","play unless you"],explain:"Use 'if' to show a condition."}
+  ], fixed:"You can play if you finish your homework." },
+  { id:"SC03", tags:["conjunctions"], broken:"it was cold we went outside.", errors:[
+    {wrong:"cold we",fix:"cold although we",type:"grammar",label:"Conjunction",options:["cold although we","cold because we","cold so we","cold if we"],explain:"Use 'although' to show contrast."}
+  ], fixed:"It was cold although we went outside." },
+  { id:"SC04", tags:["conjunctions"], broken:"we can't go to the park it stops raining.", errors:[
+    {wrong:"park it",fix:"park until it",type:"grammar",label:"Conjunction",options:["park until it","park because it","park so it","park although it"],explain:"Use 'until' to show when the action can happen."}
+  ], fixed:"We can't go to the park until it stops raining." },
+  { id:"SC05", tags:["conjunctions"], broken:"i packed my bag the bell rang.", errors:[
+    {wrong:"bag the",fix:"bag when the",type:"grammar",label:"Conjunction",options:["bag when the","bag because the","bag although the","bag if the"],explain:"Use 'when' to show the time of an action."}
+  ], fixed:"I packed my bag when the bell rang." },
+  { id:"SC06", tags:["conjunctions"], broken:"don't cross the road the light is green.", errors:[
+    {wrong:"road the",fix:"road unless the",type:"grammar",label:"Conjunction",options:["road unless the","road although the","road because the","road if the"],explain:"Use 'unless' to show an exception."}
+  ], fixed:"Don't cross the road unless the light is green." },
+  { id:"SC07", tags:["conjunctions"], broken:"i will help you you help me.", errors:[
+    {wrong:"you you",fix:"you if you",type:"grammar",label:"Conjunction",options:["you if you","you because you","you although you","you unless you"],explain:"Use 'if' to show a deal."}
+  ], fixed:"I will help you if you help me." },
+  { id:"SC08", tags:["conjunctions"], broken:"wash your hands you eat dinner.", errors:[
+    {wrong:"hands you",fix:"hands before you",type:"grammar",label:"Conjunction",options:["hands before you","hands after you","hands because you","hands if you"],explain:"Use 'before' to show the order of actions."}
+  ], fixed:"Wash your hands before you eat dinner." },
+
+  // 7 × adverb placement
+  { id:"AP01", tags:["adverbs"], broken:"he ran slow down the street.", errors:[
+    {wrong:"slow",fix:"slowly",type:"grammar",label:"Adverb",options:["slowly","slow","slownly","slower"],explain:"Use 'slowly' to describe how he ran."}
+  ], fixed:"He ran slowly down the street." },
+  { id:"AP02", tags:["adverbs"], broken:"the choir sang beautiful.", errors:[
+    {wrong:"beautiful",fix:"beautifully",type:"grammar",label:"Adverb",options:["beautifully","beautiful","beautyfully","beautifull"],explain:"Use 'beautifully' to describe the singing."}
+  ], fixed:"The choir sang beautifully." },
+  { id:"AP03", tags:["adverbs"], broken:"she did her work good.", errors:[
+    {wrong:"good",fix:"well",type:"grammar",label:"Adverb",options:["well","good","goodly","wellly"],explain:"Use 'well' to describe how she did her work."}
+  ], fixed:"She did her work well." },
+  { id:"AP04", tags:["adverbs"], broken:"the wind blew strong.", errors:[
+    {wrong:"strong",fix:"strongly",type:"grammar",label:"Adverb",options:["strongly","strong","stronger","strongness"],explain:"Use 'strongly' to describe the wind."}
+  ], fixed:"The wind blew strongly." },
+  { id:"AP05", tags:["adverbs"], broken:"they played happy together.", errors:[
+    {wrong:"happy",fix:"happily",type:"grammar",label:"Adverb",options:["happily","happy","happyly","happyness"],explain:"Use 'happily' to describe the play."}
+  ], fixed:"They played happily together." },
+  { id:"AP06", tags:["adverbs"], broken:"he spoke quiet to the baby.", errors:[
+    {wrong:"quiet",fix:"quietly",type:"grammar",label:"Adverb",options:["quietly","quiet","quitely","quietlyer"],explain:"Use 'quietly' to describe his speech."}
+  ], fixed:"He spoke quietly to the baby." },
+  { id:"AP07", tags:["adverbs"], broken:"the sun shone bright.", errors:[
+    {wrong:"bright",fix:"brightly",type:"grammar",label:"Adverb",options:["brightly","bright","brighter","brightness"],explain:"Use 'brightly' to describe the sun."}
+  ], fixed:"The sun shone brightly." },
+
+  // 6 × comparative adjectives / two-adjective comma
+  { id:"AD01", tags:["adjectives"], broken:"my house is biger than yours.", errors:[
+    {wrong:"biger",fix:"bigger",type:"spelling",label:"Spelling",options:["bigger","biger","biggest","bigest"],explain:"Double the 'g' in 'bigger'."}
+  ], fixed:"My house is bigger than yours." },
+  { id:"AD02", tags:["adjectives"], broken:"this book is interestinger than that one.", errors:[
+    {wrong:"interestinger",fix:"more interesting",type:"grammar",label:"Comparison",options:["more interesting","interestinger","most interesting","interestingerer"],explain:"For long words, use 'more' instead of 'er'."}
+  ], fixed:"This book is more interesting than that one." },
+  { id:"AD03", tags:["adjectives"], broken:"the large scary dog barked.", errors:[
+    {wrong:"large scary",fix:"large, scary",type:"punctuation",label:"Comma",options:["large, scary","large scary","large; scary","large - scary"],explain:"Use a comma between two adjectives."}
+  ], fixed:"The large, scary dog barked." },
+  { id:"AD04", tags:["adjectives"], broken:"it was a bright sunny day.", errors:[
+    {wrong:"bright sunny",fix:"bright, sunny",type:"punctuation",label:"Comma",options:["bright, sunny","bright sunny","bright; sunny","bright - sunny"],explain:"Use a comma between 'bright' and 'sunny'."}
+  ], fixed:"It was a bright, sunny day." },
+  { id:"AD05", tags:["adjectives"], broken:"i have a small cute kitten.", errors:[
+    {wrong:"small cute",fix:"small, cute",type:"punctuation",label:"Comma",options:["small, cute","small cute","small; cute","small - cute"],explain:"Use a comma to separate the adjectives."}
+  ], fixed:"I have a small, cute kitten." },
+  { id:"AD06", tags:["adjectives"], broken:"that mountain is high than this one.", errors:[
+    {wrong:"high",fix:"higher",type:"grammar",label:"Comparison",options:["higher","high","highest","more high"],explain:"Use 'higher' when comparing two things."}
+  ], fixed:"That mountain is higher than this one." },
+
+  // 5 × transition/openers
+  { id:"TR01", tags:["transition"], broken:"firstly i brushed my teeth then i went to bed.", errors:[
+    {wrong:"firstly",fix:"Firstly,",type:"punctuation",label:"Opener",options:["Firstly,","firstly","First","Firstly -"],explain:"Use a comma after a sentence opener."}
+  ], fixed:"Firstly, I brushed my teeth then I went to bed." },
+  { id:"TR02", tags:["transition"], broken:"next we went to the playground.", errors:[
+    {wrong:"next",fix:"Next,",type:"punctuation",label:"Opener",options:["Next,","next","Then,","Nextly,"],explain:"Use a comma after 'Next'."}
+  ], fixed:"Next, we went to the playground." },
+  { id:"TR03", tags:["transition"], broken:"finally the cake was ready.", errors:[
+    {wrong:"finally",fix:"Finally,",type:"punctuation",label:"Opener",options:["Finally,","finally","Lastly,","Finaly,"],explain:"Use a comma after 'Finally'."}
+  ], fixed:"Finally, the cake was ready." },
+  { id:"TR04", tags:["transition"], broken:"meanwhile my sister was watching TV.", errors:[
+    {wrong:"meanwhile",fix:"Meanwhile,",type:"punctuation",label:"Opener",options:["Meanwhile,","meanwhile","Wait,","Meanwhilely,"],explain:"Use a comma after the transition word."}
+  ], fixed:"Meanwhile, my sister was watching TV." },
+  { id:"TR05", tags:["transition"], broken:"suddenly the light went out.", errors:[
+    {wrong:"suddenly",fix:"Suddenly,",type:"punctuation",label:"Opener",options:["Suddenly,","suddenly","Suddenly -","Sudently,"],explain:"Use a comma after 'Suddenly'."}
+  ], fixed:"Suddenly, the light went out." }
 ];
 
-const COUNTRIES = [
-  {name:"Afghanistan",lat:34.52,lng:69.18},{name:"Argentina",lat:-34.61,lng:-58.38},{name:"Australia",lat:-35.28,lng:149.13},{name:"Austria",lat:48.21,lng:16.37},
-  {name:"Belgium",lat:50.85,lng:4.35},{name:"Brazil",lat:-15.78,lng:-47.93},{name:"Canada",lat:45.42,lng:-75.70},{name:"Chile",lat:-33.46,lng:-70.65},
-  {name:"China",lat:39.93,lng:116.39},{name:"Colombia",lat:4.71,lng:-74.07},{name:"Cuba",lat:23.13,lng:-82.38},{name:"Denmark",lat:55.68,lng:12.57},
-  {name:"Egypt",lat:30.06,lng:31.25},{name:"Ethiopia",lat:9.03,lng:38.74},{name:"Finland",lat:60.17,lng:24.94},{name:"France",lat:48.87,lng:2.33},
-  {name:"Germany",lat:52.52,lng:13.40},{name:"Ghana",lat:5.56,lng:-0.20},{name:"Greece",lat:37.98,lng:23.73},{name:"Iceland",lat:64.13,lng:-21.82},
-  {name:"India",lat:28.64,lng:77.22},{name:"Indonesia",lat:-6.21,lng:106.85},{name:"Ireland",lat:53.33,lng:-6.25},{name:"Italy",lat:41.90,lng:12.48},
-  {name:"Jamaica",lat:18.00,lng:-76.79},{name:"Japan",lat:35.69,lng:139.69},{name:"Kenya",lat:-1.28,lng:36.82},{name:"Mexico",lat:19.43,lng:-99.13},
-  {name:"Morocco",lat:33.99,lng:-6.85},{name:"Netherlands",lat:52.37,lng:4.89},{name:"New Zealand",lat:-41.29,lng:174.78},{name:"Nigeria",lat:9.07,lng:7.40},
-  {name:"Norway",lat:59.91,lng:10.75},{name:"Pakistan",lat:33.72,lng:73.04},{name:"Peru",lat:-12.05,lng:-77.05},{name:"Poland",lat:52.23,lng:21.01},
-  {name:"Portugal",lat:38.72,lng:-9.14},{name:"Russia",lat:55.75,lng:37.62},{name:"Saudi Arabia",lat:24.69,lng:46.72},{name:"Scotland",lat:55.95,lng:-3.19},
-  {name:"South Africa",lat:-25.74,lng:28.19},{name:"South Korea",lat:37.57,lng:126.98},{name:"Spain",lat:40.42,lng:-3.70},{name:"Sweden",lat:59.33,lng:18.07},
-  {name:"Switzerland",lat:46.95,lng:7.45},{name:"Thailand",lat:13.75,lng:100.52},{name:"Turkey",lat:39.93,lng:32.86},{name:"Ukraine",lat:50.45,lng:30.52},
-  {name:"United Kingdom",lat:51.51,lng:-0.13},{name:"United States",lat:38.90,lng:-77.04},{name:"Vietnam",lat:21.03,lng:105.85},
+
+const DEFAULT_COUNTRIES = [
+  { name: "United Kingdom", code: "GB", region: "Europe" },
+  { name: "United States", code: "US", region: "Americas" },
+  { name: "France", code: "FR", region: "Europe" },
+  { name: "Germany", code: "DE", region: "Europe" },
+  { name: "Italy", code: "IT", region: "Europe" },
+  { name: "Spain", code: "ES", region: "Europe" },
+  { name: "China", code: "CN", region: "Asia" },
+  { name: "Japan", code: "JP", region: "Asia" },
+  { name: "India", code: "IN", region: "Asia" },
+  { name: "Brazil", code: "BR", region: "Americas" },
+  { name: "Canada", code: "CA", region: "Americas" },
+  { name: "Australia", code: "AU", region: "Oceania" },
 ];
+
 
 const FH_PUZZLES = [
   { answer:20, clues:[{t:"I am a multiple of 5",tag:"mult"},{t:"I am less than 30",tag:"mult"},{t:"I am a multiple of 4",tag:"mult"},{t:"I am not 10",tag:"elim"}], choices:[10,20,40] },
@@ -111,8 +554,8 @@ function Btn({ children, onClick, color = C.blue, disabled = false, style = {} }
       style={{
         background: disabled ? C.surface : color,
         color: color === C.yellow || color === C.amber ? "#0d1b2a" : "#fff",
-        border: "none", borderRadius: 50, padding: "10px 22px",
-        fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: "1rem",
+        border: "none", borderRadius: 50, padding: "14px 28px",
+        fontFamily: FONT, fontWeight: 400, fontSize: "1.2rem",
         cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.4 : 1,
         transition: "transform .15s", ...style,
       }}
@@ -124,7 +567,7 @@ function Btn({ children, onClick, color = C.blue, disabled = false, style = {} }
 
 function MsgBar({ children, color }: { children: React.ReactNode; color?: string }) {
   return (
-    <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, padding: "10px 20px", textAlign: "center", fontFamily: "'Nunito',sans-serif", fontWeight: 800, fontSize: "1rem", color: color || C.text, width: "100%", maxWidth: 680 }}>
+    <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 12, padding: "10px 20px", textAlign: "center", fontFamily: "Nunito,sans-serif", fontWeight: 800, fontSize: "1.1rem", color: color || C.text, width: "100%", maxWidth: 680 }}>
       {children}
     </div>
   );
@@ -135,7 +578,14 @@ function OptBtn({ children, onClick, state }: { children: React.ReactNode; onCli
   return (
     <button
       onClick={onClick}
-      style={{ background: bg, border: `2px solid ${state === "correct" ? "#4CAF50" : state === "wrong" ? "#e94560" : C.border}`, borderRadius: 14, padding: "14px 24px", fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: "1.2rem", color: "#fff", cursor: onClick ? "pointer" : "default", minWidth: 120, transition: "transform .1s" }}
+      style={{
+        background: bg,
+        border: `2px solid ${state === "correct" ? "#4CAF50" : state === "wrong" ? "#e94560" : C.border}`,
+        borderRadius: 18, padding: "18px 24px",
+        fontFamily: FONT, fontWeight: 400, fontSize: "1.5rem",
+        color: "#fff", cursor: onClick ? "pointer" : "default",
+        minWidth: 120, transition: "transform .1s"
+      }}
       onMouseEnter={e => { if (onClick) (e.currentTarget as HTMLButtonElement).style.transform = "scale(1.03)"; }}
       onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.transform = "scale(1)"; }}
     >{children}</button>
@@ -437,127 +887,162 @@ function CountryGuesserGame() {
 /* ═══════════════════════════════════════════════════════════
    GAME 3 — SENTENCE FIX
 ═══════════════════════════════════════════════════════════ */
-const ERR_COLORS: Record<string, string> = { "missing-capital": "#f4d35e", "missing-comma": "#00b4d8", spelling: "#f77f00", homophone: "#a855f7" };
+/* ═══════════════════════════════════════════════════════════
+   GAME 3 — SENTENCE FIX
+═══════════════════════════════════════════════════════════ */
+const CATEGORIES = ["All", "Capitals", "Full Stops", "Question Marks", "Speech Marks", "Run-ons", "Fragments", "Commas", "Tense & Verbs", "Subject-Verb", "Conjunctions", "Adverbs", "Adjectives", "Transition"];
 
-interface SentErr { wrong: string; fix: string; type: string; label: string; options: string[]; explain: string; solved: boolean }
+function SentenceFixer() {
+  const [cat, setCat] = useState("All");
+  const [sIdx, setSIdx] = useState(0);
+  const [fixedIndices, setFixedIndices] = useState<number[]>([]);
+  const [popup, setPopup] = useState<{ x: number; y: number; errIdx: number; opts: string[] } | null>(null);
+  const [msg, setMsg] = useState("Tap the red words to fix the sentence!");
 
-function SentenceFixGame() {
-  const [order, setOrder] = useState<number[]>([]);
-  const [idx, setIdx] = useState(0);
-  const [errors, setErrors] = useState<SentErr[]>([]);
-  const [popup, setPopup] = useState<{ errIdx: number; x: number; y: number } | null>(null);
-  const [fixed, setFixed] = useState(false);
-  const [msg, setMsg] = useState("");
+  const filtered = cat === "All" ? SENTENCES : SENTENCES.filter(s => s.tags.some(t => t.toLowerCase() === cat.toLowerCase().replace(" & ", " ").replace("-", " ")));
+  const s = filtered[sIdx % filtered.length] || SENTENCES[0];
+  const errors = s.errors;
+  const isDone = fixedIndices.length === errors.length;
 
-  function shuffle() {
-    const o = [...Array(SENTENCES.length).keys()].sort(() => Math.random() - .5);
-    setOrder(o); setIdx(0); loadSentence(o[0]); setPopup(null);
-  }
+  const nextSentence = () => {
+    setSIdx(prev => prev + 1);
+    setFixedIndices([]);
+    setPopup(null);
+    setMsg("Tap the red words to fix the sentence!");
+  };
 
-  function loadSentence(sIdx: number) {
-    const s = SENTENCES[sIdx];
-    setErrors(s.errors.map(e => ({ ...e, solved: false }))); setFixed(false); setMsg("Tap the highlighted words to fix them!");
-  }
-
-  useEffect(() => { shuffle(); }, []);
-
-  function handleWordClick(errIdx: number, e: React.MouseEvent) {
-    if (errors[errIdx].solved) return;
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    setPopup({ errIdx, x: rect.left, y: rect.bottom + 8 });
-  }
-
-  function pickOption(option: string, errIdx: number) {
-    const err = errors[errIdx];
-    const newErrors = [...errors];
-    if (option === err.fix) {
-      newErrors[errIdx] = { ...err, solved: true };
-      setErrors(newErrors); setPopup(null); setMsg(`✅ ${err.explain}`);
-      if (newErrors.every(e => e.solved)) setFixed(true);
+  const pickOption = (opt: string, errIdx: number) => {
+    if (opt === errors[errIdx].fix) {
+      setFixedIndices([...fixedIndices, errIdx]);
+      setMsg(`✅ Correct! ${errors[errIdx].explain}`);
     } else {
-      setMsg(`❌ Not quite — try again!`);
-      setPopup(null);
+      setMsg("❌ Not quite, try again!");
     }
-  }
+    setPopup(null);
+  };
 
-  function nextSentence() {
-    if (idx < order.length - 1) { const ni = idx + 1; setIdx(ni); loadSentence(order[ni]); }
-    else { shuffle(); }
-  }
-
-  const s = SENTENCES[order[idx] ?? 0];
-  if (!s) return null;
-
-  function renderSentence() {
+  const renderSentence = () => {
     let text = s.broken;
     const parts: React.ReactNode[] = [];
-    let remaining = text;
-    const solvedErrors = [...errors].filter(e => !e.solved);
-    let safety = 0;
-    while (remaining.length > 0 && safety < 200) {
-      safety++;
-      let earliest = -1, earliestErr: SentErr | null = null, earliestIdx = -1;
-      errors.forEach((err, i) => {
-        if (err.solved) return;
-        const pos = remaining.indexOf(err.wrong);
-        if (pos !== -1 && (earliest === -1 || pos < earliest)) { earliest = pos; earliestErr = err; earliestIdx = i; }
-      });
-      if (!earliestErr || earliest === -1) { parts.push(<span key={`t${parts.length}`}>{remaining}</span>); break; }
-      if (earliest > 0) parts.push(<span key={`t${parts.length}`}>{remaining.slice(0, earliest)}</span>);
-      const col = ERR_COLORS[earliestErr.type] || C.red;
-      const localIdx = earliestIdx;
+    let lastIdx = 0;
+
+    const sortedErrors = [...errors].map((e, i) => ({ ...e, originalIdx: i }))
+      .sort((a, b) => text.indexOf(a.wrong, lastIdx) - text.indexOf(b.wrong, lastIdx));
+
+    sortedErrors.forEach((err) => {
+      const start = text.indexOf(err.wrong, lastIdx);
+      if (start === -1) return;
+
+      parts.push(text.substring(lastIdx, start));
+
+      const isFixed = fixedIndices.includes(err.originalIdx);
       parts.push(
-        <span key={`e${localIdx}`} onClick={e => handleWordClick(localIdx, e)} style={{ color: "#fff", background: `${col}33`, border: `2px dashed ${col}`, borderRadius: 8, padding: "2px 7px", cursor: "pointer", display: "inline-block", margin: "0 2px" }}>
-          {earliestErr.wrong}
+        <span
+          key={err.originalIdx}
+          onClick={(e) => {
+            if (isFixed) return;
+            const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+            setPopup({ 
+              x: rect.left, 
+              y: rect.bottom + window.scrollY, 
+              errIdx: err.originalIdx,
+              opts: [...err.options].sort(() => Math.random() - 0.5)
+            });
+          }}
+          style={{
+            color: isFixed ? C.green : C.red,
+            textDecoration: isFixed ? "none" : "underline wavy",
+            cursor: isFixed ? "default" : "pointer",
+            fontWeight: 800,
+            padding: "0 2px",
+            background: isFixed ? "transparent" : "rgba(233, 69, 96, 0.1)",
+            borderRadius: 4,
+            transition: "all .2s"
+          }}
+        >
+          {isFixed ? err.fix : err.wrong}
         </span>
       );
-      remaining = remaining.slice(earliest + earliestErr.wrong.length);
-    }
+      lastIdx = start + err.wrong.length;
+    });
+
+    parts.push(text.substring(lastIdx));
     return parts;
-  }
+  };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, padding: "10px 12px", flex: 1 }} onClick={() => setPopup(null)}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", maxWidth: 720 }}>
-        <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.5rem", color: C.purple }}>✏️ Sentence Fix</span>
-        <span style={{ fontFamily: "Nunito,sans-serif", fontWeight: 800, fontSize: ".9rem", color: C.muted }}>Sentence {(order[idx] !== undefined ? idx : 0) + 1} of {SENTENCES.length}</span>
-      </div>
-
-      <div style={{ background: C.surface, border: `2px solid ${C.border}`, borderRadius: 16, padding: "22px 28px", width: "100%", maxWidth: 720, textAlign: "center" }}>
-        <div style={{ fontFamily: "Nunito,sans-serif", fontWeight: 800, fontSize: "1.5rem", lineHeight: 2.2, color: "#fff" }}>{renderSentence()}</div>
-      </div>
-
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center", maxWidth: 720, width: "100%" }}>
-        {errors.map((err, i) => (
-          <span key={i} style={{ padding: "6px 14px", borderRadius: 30, fontSize: ".84rem", fontWeight: 900, border: `2px solid ${ERR_COLORS[err.type]}`, color: err.solved ? "#555" : ERR_COLORS[err.type], background: `${ERR_COLORS[err.type]}15`, opacity: err.solved ? 0.4 : 1, textDecoration: err.solved ? "line-through" : "none", fontFamily: "Nunito,sans-serif" }}>
-            {err.label}
-          </span>
+    <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 24, width: "100%", maxWidth: 900 }}>
+      {/* Category Filters */}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8, justifyContent: "center", marginBottom: 8 }}>
+        {CATEGORIES.map(c => (
+          <button
+            key={c}
+            onClick={() => { setCat(c); setSIdx(0); setFixedIndices([]); setPopup(null); }}
+            style={{
+              padding: "6px 14px", borderRadius: 20, border: "none",
+              background: cat === c ? C.purple : C.surface,
+              color: cat === c ? "#fff" : C.muted,
+              fontFamily: "Nunito", fontWeight: 800, fontSize: "0.9rem", cursor: "pointer",
+              transition: "all .2s"
+            }}
+          >{c}</button>
         ))}
       </div>
 
-      {fixed && (
-        <div style={{ background: "rgba(82,183,136,.12)", border: `2px solid ${C.green}`, borderRadius: 14, padding: "14px 20px", maxWidth: 720, width: "100%", fontFamily: "Nunito,sans-serif", fontWeight: 800, fontSize: "1.1rem", color: C.green, textAlign: "center" }}>
-          ✅ Fixed: {s.fixed}
+      <div style={{ background: C.surface, border: `3px solid ${C.border}`, borderRadius: 24, padding: "40px 32px", width: "100%", position: "relative", boxShadow: "0 12px 0 rgba(0,0,0,0.2)" }}>
+        <div style={{ fontFamily: FONT, fontSize: "2.8rem", color: "#fff", lineHeight: 1.4, textAlign: "center", marginBottom: 24 }}>
+          {renderSentence()}
         </div>
-      )}
+        
+        {isDone && (
+          <div style={{ marginTop: 20, padding: 16, background: "rgba(82, 183, 136, 0.1)", borderRadius: 12, border: `2px dashed ${C.green}`, color: C.green, fontFamily: "Nunito", fontWeight: 800, textAlign: "center", fontSize: "1.2rem" }}>
+            🎉 Sentence Fixed! Excellent work.
+          </div>
+        )}
+      </div>
 
-      <MsgBar color={msg.startsWith("✅") ? C.green : msg.startsWith("❌") ? C.red : undefined}>{msg}</MsgBar>
+      <MsgBar color={msg.startsWith("✅") ? C.green : msg.startsWith("❌") ? C.red : undefined}>
+        {msg}
+      </MsgBar>
 
-      <div style={{ display: "flex", gap: 10 }}>
-        {fixed && <Btn onClick={nextSentence} color={C.purple}>Next Sentence ➜</Btn>}
-        <Btn onClick={shuffle} color={C.surface}>🔀 Shuffle</Btn>
-        <Btn onClick={nextSentence} color={C.surface} style={{ fontSize: ".85rem" }}>Skip ⏭</Btn>
+      <div style={{ display: "flex", gap: 16 }}>
+        <Btn onClick={nextSentence} color={C.blue} style={{ fontSize: "1.5rem", padding: "18px 36px" }}>
+          {isDone ? "Next Sentence" : "Skip"} ➜
+        </Btn>
       </div>
 
       {popup && (
-        <div onClick={e => e.stopPropagation()} style={{ position: "fixed", top: Math.min(popup.y, window.innerHeight - 220), left: Math.min(popup.x, window.innerWidth - 300), background: C.surface, border: `3px solid ${C.purple}`, borderRadius: 16, padding: "14px 16px", zIndex: 400, minWidth: 200, maxWidth: 290, boxShadow: "0 8px 32px rgba(0,0,0,.6)" }}>
-          <div style={{ fontFamily: "Nunito,sans-serif", fontWeight: 900, fontSize: ".75rem", color: C.purple, marginBottom: 10, textAlign: "center", textTransform: "uppercase", letterSpacing: ".5px" }}>Choose the correct word:</div>
-          {[...errors[popup.errIdx].options].sort(() => Math.random() - .5).map((opt, i) => (
-            <button key={i} onClick={() => pickOption(opt, popup.errIdx)} style={{ display: "block", width: "100%", padding: "10px 14px", marginBottom: 6, background: C.bg, border: `2px solid ${C.border}`, borderRadius: 10, color: "white", fontFamily: "Nunito,sans-serif", fontSize: "1.05rem", fontWeight: 800, cursor: "pointer", textAlign: "left" }}
-              onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = C.purple; }}
-              onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = C.border; }}
-            >{opt}</button>
-          ))}
+        <div 
+          onClick={() => setPopup(null)}
+          style={{ position: "fixed", inset: 0, zIndex: 300 }}
+        >
+          <div 
+            onClick={e => e.stopPropagation()} 
+            style={{ 
+              position: "absolute", top: popup.y + 10, left: Math.min(popup.x, window.innerWidth - 300), 
+              background: C.surface, border: `3px solid ${C.purple}`, borderRadius: 16, padding: "16px", 
+              zIndex: 400, minWidth: 220, boxShadow: "0 12px 32px rgba(0,0,0,0.5)" 
+            }}
+          >
+            <div style={{ fontFamily: FONT, fontSize: "1rem", color: C.purple, marginBottom: 12, textAlign: "center" }}>Choose the correct fix:</div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {popup.opts.map((opt, i) => (
+                <button 
+                  key={i} 
+                  onClick={() => pickOption(opt, popup.errIdx)} 
+                  style={{ 
+                    padding: "12px", background: C.bg, border: `2px solid ${C.border}`, borderRadius: 12, 
+                    color: "white", fontFamily: "Nunito", fontSize: "1.2rem", fontWeight: 800, cursor: "pointer", textAlign: "left",
+                    transition: "all .1s"
+                  }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = C.purple; e.currentTarget.style.background = C.surface; }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = C.border; e.currentTarget.style.background = C.bg; }}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       )}
     </div>
@@ -838,15 +1323,260 @@ function TimeReadGame() {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   HUB HOME GRIDS
+   GAME 4 — GUESS THE FLAG
+═══════════════════════════════════════════════════════════ */
+interface Country { name: string; code: string; region: string; }
+interface FlagSettings { mode: "easy" | "core" | "challenge"; count: number; region: string; timer: boolean; repeat: boolean; }
+
+function GuessTheFlagGame() {
+  const [countries, setCountries] = useState<Country[]>([]);
+  const [settings, setSettings] = useState<FlagSettings>(() => {
+    const saved = localStorage.getItem("gtf_settings_v1");
+    return saved ? JSON.parse(saved) : { mode: "core", count: 10, region: "World", timer: true, repeat: true };
+  });
+  const [game, setGame] = useState<{ queue: Country[]; index: number; score: number; missed: Country[]; over: boolean; repeating: boolean } | null>(null);
+  const [choices, setChoices] = useState<Country[]>([]);
+  const [feedback, setFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [timeLeft, setTimeLeft] = useState(10);
+  const [loading, setLoading] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    localStorage.setItem("gtf_settings_v1", JSON.stringify(settings));
+  }, [settings]);
+
+  const loadCountries = async () => {
+    setLoading(true);
+    try {
+      const cached = localStorage.getItem("gtf_countries_v1");
+      if (cached) {
+        const { data, ts } = JSON.parse(cached);
+        if (Date.now() - ts < 1000 * 60 * 60 * 24 * 30) {
+          setCountries(data);
+          setLoading(false);
+          return data;
+        }
+      }
+      const res = await fetch("https://restcountries.com/v3.1/all?fields=name,cca2,region");
+      const raw = await res.json();
+      const data = raw.map((c: any) => ({ name: c.name.common, code: c.cca2, region: c.region }));
+      localStorage.setItem("gtf_countries_v1", JSON.stringify({ data, ts: Date.now() }));
+      setCountries(data);
+      return data;
+    } catch (e) {
+      setCountries(DEFAULT_COUNTRIES);
+      return DEFAULT_COUNTRIES;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const startNewGame = async () => {
+    const pool = countries.length ? countries : await loadCountries();
+    const filtered = settings.region === "World" ? pool : pool.filter(c => c.region === settings.region);
+    const queue: Country[] = [];
+    const used = new Set();
+    const count = Math.min(settings.count, filtered.length);
+    
+    while (queue.length < count) {
+      const pick = filtered[Math.floor(Math.random() * filtered.length)];
+      if (!used.has(pick.code)) {
+        used.add(pick.code);
+        queue.push(pick);
+      }
+    }
+
+    setGame({ queue, index: 0, score: 0, missed: [], over: false, repeating: false });
+    setFeedback(null);
+  };
+
+  useEffect(() => {
+    if (game && !game.over) {
+      const correct = game.queue[game.index];
+      const n = settings.mode === "easy" ? 3 : settings.mode === "core" ? 4 : 6;
+      let wrongPool = countries.filter(c => c.code !== correct.code);
+      if (settings.mode !== "easy") {
+        const sameRegion = wrongPool.filter(c => c.region === correct.region);
+        if (sameRegion.length >= n - 1) wrongPool = sameRegion;
+      }
+      const wrongs: Country[] = [];
+      const used = new Set([correct.code]);
+      while (wrongs.length < n - 1) {
+        const pick = wrongPool[Math.floor(Math.random() * wrongPool.length)];
+        if (!used.has(pick.code)) {
+          used.add(pick.code);
+          wrongs.push(pick);
+        }
+      }
+      setChoices([...wrongs, correct].sort(() => Math.random() - 0.5));
+      
+      if (settings.mode === "challenge" && settings.timer) {
+        setTimeLeft(10);
+        if (timerRef.current) clearInterval(timerRef.current);
+        timerRef.current = setInterval(() => {
+          setTimeLeft(t => {
+            if (t <= 1) {
+              handleTimeout();
+              return 0;
+            }
+            return t - 1;
+          });
+        }, 1000);
+      }
+    }
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [game?.index, game?.over]);
+
+  const handleTimeout = () => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    const correct = game!.queue[game!.index];
+    setFeedback({ ok: false, msg: `⏰ Time's up! That was ${correct.name}.` });
+    setGame(g => g ? { ...g, missed: [...g.missed, correct] } : null);
+  };
+
+  const handleAnswer = (c: Country) => {
+    if (timerRef.current) clearInterval(timerRef.current);
+    if (feedback) return;
+    const correct = game!.queue[game!.index];
+    const isCorrect = c.code === correct.code;
+    setFeedback({ ok: isCorrect, msg: isCorrect ? `✅ Correct! That is ${correct.name}.` : `❌ Good try! That was ${correct.name}.` });
+    setGame(g => {
+      if (!g) return null;
+      return {
+        ...g,
+        score: isCorrect ? g.score + 1 : g.score,
+        missed: isCorrect ? g.missed : [...g.missed, correct]
+      };
+    });
+  };
+
+  const nextQuestion = () => {
+    setFeedback(null);
+    setGame(g => {
+      if (!g) return null;
+      const nextIdx = g.index + 1;
+      if (nextIdx >= g.queue.length) {
+        if (settings.repeat && g.missed.length && !g.repeating) {
+          const uniqueMissed = Array.from(new Set(g.missed.map(m => m.code))).map(code => g.missed.find(m => m.code === code)!);
+          return { ...g, queue: [...g.queue, ...uniqueMissed], index: nextIdx, repeating: true };
+        }
+        return { ...g, over: true };
+      }
+      return { ...g, index: nextIdx };
+    });
+  };
+
+  if (!game) return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 24, padding: 40, background: C.surface, borderRadius: 24, border: `2px solid ${C.border}` }}>
+      <h2 style={{ fontFamily: FONT, fontSize: "2.5rem", color: C.red }}>🌎 Guess the Flag</h2>
+      <p style={{ color: C.muted, fontFamily: "Nunito", fontSize: "1.2rem", textAlign: "center", maxWidth: 400 }}>How many world flags can you recognize? Try to beat your high score!</p>
+      <div style={{ display: "flex", gap: 16 }}>
+        <Btn onClick={startNewGame} color={C.green} style={{ fontSize: "1.5rem", padding: "18px 36px" }}>{loading ? "Loading..." : "Start Game"}</Btn>
+        <Btn onClick={() => setShowSettings(true)} color={C.surface} style={{ border: `2px solid ${C.border}` }}>Settings</Btn>
+      </div>
+      {showSettings && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.8)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 20 }}>
+          <div style={{ background: C.surface, padding: 32, borderRadius: 24, width: "100%", maxWidth: 400, border: `2px solid ${C.border}` }}>
+            <h3 style={{ fontFamily: FONT, fontSize: "1.8rem", color: C.blue, marginBottom: 20 }}>Settings</h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+              <label style={{ display: "flex", flexDirection: "column", gap: 4, color: C.text, fontFamily: FONT }}>
+                Difficulty
+                <select value={settings.mode} onChange={e => setSettings(s => ({ ...s, mode: e.target.value as any }))} style={{ background: C.bg, color: C.text, border: `1px solid ${C.border}`, padding: 8, borderRadius: 8 }}>
+                  <option value="easy">Easy (3 choices)</option>
+                  <option value="core">Core (4 choices)</option>
+                  <option value="challenge">Challenge (6 choices + Timer)</option>
+                </select>
+              </label>
+              <label style={{ display: "flex", flexDirection: "column", gap: 4, color: C.text, fontFamily: FONT }}>
+                Questions
+                <input type="number" value={settings.count} onChange={e => setSettings(s => ({ ...s, count: parseInt(e.target.value) }))} style={{ background: C.bg, color: C.text, border: `1px solid ${C.border}`, padding: 8, borderRadius: 8 }} />
+              </label>
+              <label style={{ display: "flex", flexDirection: "column", gap: 4, color: C.text, fontFamily: FONT }}>
+                Region
+                <select value={settings.region} onChange={e => setSettings(s => ({ ...s, region: e.target.value }))} style={{ background: C.bg, color: C.text, border: `1px solid ${C.border}`, padding: 8, borderRadius: 8 }}>
+                  <option value="World">World</option>
+                  <option value="Europe">Europe</option>
+                  <option value="Americas">Americas</option>
+                  <option value="Asia">Asia</option>
+                  <option value="Africa">Africa</option>
+                  <option value="Oceania">Oceania</option>
+                </select>
+              </label>
+              <div style={{ display: "flex", gap: 8 }}>
+                <Btn onClick={() => setShowSettings(false)} color={C.blue} style={{ flex: 1 }}>Save</Btn>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
+  if (game.over) return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 24, padding: 40, background: C.surface, borderRadius: 24, border: `2px solid ${C.border}` }}>
+      <h2 style={{ fontFamily: FONT, fontSize: "3rem", color: C.yellow }}>Game Over!</h2>
+      <div style={{ fontSize: "4rem", fontFamily: FONT, color: C.text }}>{game.score} / {game.queue.length}</div>
+      <Btn onClick={() => setGame(null)} color={C.blue} style={{ fontSize: "1.5rem" }}>Play Again</Btn>
+    </div>
+  );
+
+  const correct = game.queue[game.index];
+  return (
+    <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 24, width: "100%", maxWidth: 800 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", width: "100%", alignItems: "center" }}>
+        <div style={{ fontFamily: FONT, fontSize: "1.5rem", color: C.muted }}>Question {game.index + 1} of {game.queue.length}</div>
+        <div style={{ display: "flex", gap: 20 }}>
+          {settings.mode === "challenge" && settings.timer && !feedback && (
+            <div style={{ background: timeLeft < 4 ? C.red : C.surface, padding: "8px 16px", borderRadius: 50, fontFamily: FONT, color: "#fff", border: `2px solid ${C.border}` }}>
+              ⏱️ {timeLeft}s
+            </div>
+          )}
+          <div style={{ fontFamily: FONT, fontSize: "1.5rem", color: C.green }}>Score: {game.score}</div>
+        </div>
+      </div>
+
+      <div style={{ background: "#fff", padding: 12, borderRadius: 16, border: `4px solid ${C.border}`, boxShadow: "0 8px 0 rgba(0,0,0,0.2)" }}>
+        <img 
+          src={`https://flagcdn.com/w320/${correct.code.toLowerCase()}.png`} 
+          alt="Guess the flag" 
+          style={{ width: "100%", maxWidth: 320, height: "auto", borderRadius: 4 }}
+        />
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, width: "100%" }}>
+        {choices.map((c, i) => (
+          <OptBtn 
+            key={i} 
+            onClick={feedback ? undefined : () => handleAnswer(c)}
+            state={feedback ? (c.code === correct.code ? "correct" : (feedback.msg.includes(c.name) ? "wrong" : "neutral")) : "neutral"}
+          >
+            {i + 1}. {c.name}
+          </OptBtn>
+        ))}
+      </div>
+
+      {feedback && (
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16, width: "100%" }}>
+          <MsgBar color={feedback.ok ? C.green : C.red}>{feedback.msg}</MsgBar>
+          <Btn onClick={nextQuestion} color={C.blue} style={{ fontSize: "1.5rem", padding: "18px 36px" }}>Next Flag <ChevronRight style={{ display: "inline", marginLeft: 8 }} /></Btn>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HUB & NAVIGATION
 ═══════════════════════════════════════════════════════════ */
 const LIT_GAMES = [
   { id: "wordle", name: "Wordle", icon: "🔤", desc: "Teacher sets the word — class guesses in 6 tries", color: C.red },
-  { id: "country", name: "Country Guesser", icon: "🌍", desc: "Guess the secret country using hot/cold hints on a world map", color: C.blue },
-  { id: "sentence", name: "Sentence Fix", icon: "✏️", desc: "Tap the red error words and fix them one by one", color: C.purple },
+  { id: "flags", name: "Guess the Flag", icon: "🏳️", desc: "Look at the flag and pick the right country!", color: C.green },
+  { id: "country", name: "Country Guesser", icon: "🌍", desc: "Guess the secret country — distance and direction clues!", color: C.blue },
+  { id: "sentence", name: "Sentence Fix", icon: "✏️", desc: "Tap the red error words and fix the sentence", color: C.purple },
 ];
 const NUM_GAMES = [
-  { id: "factor", name: "Factor Hunter", icon: "🔍", desc: "Reveal clues to find the mystery number", color: C.amber },
+  { id: "factor", name: "Factor Hunter", icon: "🔍", desc: "Reveal clues to find the mystery number", color: C.purple },
   { id: "inverse", name: "Inverse It", icon: "⚡", desc: "Quick-fire multiplication and division recall", color: C.purple },
   { id: "fracnum", name: "Fraction of a Number", icon: "🍕", desc: "Find ½, ¼, ¾, ⅓ of quantities", color: C.green },
   { id: "spotmistake", name: "Spot the Mistake", icon: "🔎", desc: "Correct or wrong? Spot the calculation error", color: C.orange },
@@ -855,21 +1585,18 @@ const NUM_GAMES = [
 
 function GameCard({ game, onClick }: { game: typeof LIT_GAMES[0]; onClick: () => void }) {
   return (
-    <button onClick={onClick} style={{ background: C.surface, border: `2px solid ${game.color}33`, borderRadius: 18, padding: "20px 24px", textAlign: "left", cursor: "pointer", transition: "transform .2s, border-color .2s", display: "flex", flexDirection: "column", gap: 8 }}
-      onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1.03)"; (e.currentTarget as HTMLElement).style.borderColor = game.color; }}
-      onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1)"; (e.currentTarget as HTMLElement).style.borderColor = `${game.color}33`; }}
+    <button onClick={onClick} style={{ background: C.surface, border: `2px solid ${C.border}`, borderRadius: 24, padding: 24, cursor: "pointer", transition: "transform .2s, border-color .2s", display: "flex", flexDirection: "column", alignItems: "center", gap: 16, minHeight: 180, boxShadow: "0 8px 0 rgba(0,0,0,0.2)" }}
+      onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "translateY(-4px)"; (e.currentTarget as HTMLElement).style.borderColor = game.color; }}
+      onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "translateY(0)"; (e.currentTarget as HTMLElement).style.borderColor = C.border; }}
     >
-      <span style={{ fontSize: "2.5rem" }}>{game.icon}</span>
-      <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.3rem", color: game.color }}>{game.name}</span>
-      <span style={{ fontFamily: "Nunito,sans-serif", fontWeight: 700, fontSize: ".9rem", color: C.muted }}>{game.desc}</span>
+      <span style={{ fontSize: "3.5rem" }}>{game.icon}</span>
+      <span style={{ fontFamily: FONT, fontSize: "1.5rem", color: "#fff" }}>{game.name}</span>
+      <span style={{ fontFamily: "Nunito,sans-serif", fontWeight: 700, fontSize: ".9rem", color: C.muted, textAlign: "center" }}>{game.desc}</span>
     </button>
   );
 }
 
-/* ═══════════════════════════════════════════════════════════
-   MAIN PAGE
-═══════════════════════════════════════════════════════════ */
-type GameId = "wordle"|"country"|"sentence"|"factor"|"inverse"|"fracnum"|"spotmistake"|"timeread"|null;
+type GameId = "wordle"|"flags"|"country"|"sentence"|"factor"|"inverse"|"fracnum"|"spotmistake"|"timeread"|null;
 
 export default function GamesHub() {
   const [, setLocation] = useLocation();
@@ -878,8 +1605,9 @@ export default function GamesHub() {
 
   function renderGame() {
     if (activeGame === "wordle") return <WordleGame />;
+    if (activeGame === "flags") return <GuessTheFlagGame />;
     if (activeGame === "country") return <CountryGuesserGame />;
-    if (activeGame === "sentence") return <SentenceFixGame />;
+    if (activeGame === "sentence") return <SentenceFixer />;
     if (activeGame === "factor") return <FactorHunterGame />;
     if (activeGame === "inverse") return <InverseItGame />;
     if (activeGame === "fracnum") return <FractionOfNumberGame />;
@@ -888,50 +1616,39 @@ export default function GamesHub() {
     return null;
   }
 
-  const tabStyle = (t: "lit"|"num", color: string) => ({
-    flex: 1, padding: "12px 6px", fontFamily: "Nunito,sans-serif", fontSize: "1rem", fontWeight: 900,
-    border: "none", borderBottom: `4px solid ${tab === t ? color : "transparent"}`,
-    background: tab === t ? `${color}15` : "transparent",
-    color: tab === t ? "#fff" : C.muted, cursor: "pointer", transition: "all .2s",
+  const tabStyle = (t: "lit"|"num") => ({
+    padding: "10px 24px", borderRadius: 50, border: "none",
+    background: tab === t ? C.blue : "transparent",
+    color: tab === t ? "#fff" : C.muted,
+    fontFamily: FONT, fontSize: "1.2rem", cursor: "pointer"
   } as React.CSSProperties);
 
   return (
     <div className="fixed inset-0 overflow-hidden flex flex-col" style={{ background: C.bg, color: C.text, fontFamily: "Nunito,sans-serif" }}>
-      <style>{`@keyframes slideIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}`}</style>
-
-      {/* Top bar */}
-      <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 16px", background: "#080f18", borderBottom: `3px solid ${C.border}`, flexShrink: 0 }}>
-        <button onClick={() => setLocation("/")} style={{ display: "flex", alignItems: "center", gap: 6, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, padding: "6px 14px", color: C.text, fontFamily: "Nunito,sans-serif", fontWeight: 800, cursor: "pointer", fontSize: ".9rem" }}>
-          <Home size={14} /> Hub
-        </button>
-        <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.4rem", color: C.blue, flex: 1 }}>🎮 P4 Games</span>
-        {activeGame && (
-          <button onClick={() => setActiveGame(null)} style={{ display: "flex", alignItems: "center", gap: 6, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, padding: "6px 14px", color: C.muted, fontFamily: "Nunito,sans-serif", fontWeight: 800, cursor: "pointer", fontSize: ".9rem" }}>
-            <ChevronLeft size={14} /> Back to games
-          </button>
-        )}
-      </div>
-
-      {/* Tabs */}
-      {!activeGame && (
-        <div style={{ display: "flex", background: "#080f18", borderBottom: `3px solid ${C.border}`, flexShrink: 0 }}>
-          <button onClick={() => setTab("lit")} style={tabStyle("lit", C.red)}>📚 Literacy Hub</button>
-          <button onClick={() => setTab("num")} style={tabStyle("num", C.amber)}>🔢 Numeracy Hub</button>
+      {/* Top Bar */}
+      <header style={{ padding: "12px 24px", background: C.surface, borderBottom: `2px solid ${C.border}`, display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          <button onClick={() => activeGame ? setActiveGame(null) : setLocation("/")} style={{ background: "none", border: "none", color: C.text, cursor: "pointer" }}><ChevronLeft size={32}/></button>
+          <h1 style={{ fontFamily: FONT, fontSize: "2rem", color: C.blue, margin: 0 }}>Games Hub</h1>
         </div>
-      )}
-
-      {/* Content */}
-      <div style={{ flex: 1, minHeight: 0, overflowY: activeGame ? "hidden" : "auto", display: "flex", flexDirection: "column" }}>
-        {activeGame ? renderGame() : (
-          <div style={{ padding: "24px 32px" }}>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px,1fr))", gap: 16, maxWidth: 900, margin: "0 auto" }}>
-              {(tab === "lit" ? LIT_GAMES : NUM_GAMES).map(g => (
-                <GameCard key={g.id} game={g} onClick={() => setActiveGame(g.id as GameId)} />
-              ))}
-            </div>
+        {!activeGame && (
+          <div style={{ display: "flex", background: C.bg, padding: 4, borderRadius: 50, border: `1px solid ${C.border}` }}>
+            <button onClick={() => setTab("lit")} style={tabStyle("lit")}>Literacy</button>
+            <button onClick={() => setTab("num")} style={tabStyle("num")}>Numeracy</button>
           </div>
         )}
-      </div>
+      </header>
+
+      {/* Content */}
+      <main style={{ flex: 1, minHeight: 0, overflowY: activeGame ? "hidden" : "auto", display: "flex", flexDirection: "column", padding: 24, alignItems: "center" }}>
+        {activeGame ? renderGame() : (
+          <div style={{ width: "100%", maxWidth: 1000, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px,1fr))", gap: 24 }}>
+            {(tab === "lit" ? LIT_GAMES : NUM_GAMES).map(g => (
+              <GameCard key={g.id} game={g} onClick={() => setActiveGame(g.id as GameId)} />
+            ))}
+          </div>
+        )}
+      </main>
     </div>
   );
 }

@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useLocation } from "wouter";
-import { ChevronLeft, ChevronRight, Star, ArrowRight, RotateCcw, ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronLeft, ChevronRight, Star, ArrowRight, RotateCcw, ChevronDown, ChevronUp, CheckCircle2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 const LESSONS = [
   {
@@ -492,7 +493,7 @@ const CATEGORY_ACCENT: Record<string, { bg: string; text: string; border: string
   "Structure":       { bg: "bg-teal-600",   text: "text-teal-700",   border: "border-teal-300",   light: "bg-teal-50",   ring: "ring-teal-400" },
 };
 
-const CATEGORIES = [...new Set(LESSONS.map((l) => l.category))];
+const CATEGORIES = Array.from(new Set(LESSONS.map((l) => l.category)));
 
 const PASTEL_CIRCLES = [
   "bg-rose-200 text-rose-800", "bg-sky-200 text-sky-800", "bg-amber-200 text-amber-800",
@@ -556,52 +557,207 @@ function LIScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
   );
 }
 
+function shuffleArray<T>(array: T[]): T[] {
+  const newArr = [...array];
+  for (let i = newArr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [newArr[i], newArr[j]] = [newArr[j], newArr[i]];
+  }
+  return newArr;
+}
+
+function generateDistractors(correct: string): string[] {
+  // Simple heuristic based on the type of word
+  if (correct === correct.toUpperCase() && correct.length === 1) {
+    // Likely a single capital letter start
+    return [correct.toLowerCase(), "A", "The"];
+  }
+
+  if (/^[A-Z]/.test(correct)) {
+    // Proper noun or start of sentence
+    return [correct.toLowerCase(), correct.toUpperCase(), correct.charAt(0).toLowerCase() + correct.slice(1)];
+  }
+
+  // Word swap or similar
+  const common = ["was", "were", "is", "are", "have", "has", "do", "does", "went", "go", "saw", "see", "ate", "eat"];
+  const index = common.indexOf(correct.toLowerCase());
+  if (index !== -1) {
+    const pairIndex = index % 2 === 0 ? index + 1 : index - 1;
+    const pair = common[pairIndex];
+    return [pair, "been", "done"];
+  }
+
+  return [correct + "s", correct + "ing", correct.slice(0, -1)];
+}
+
 function IDoScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
   const accent = CATEGORY_ACCENT[lesson.category];
+  const [fixedIndices, setFixedIndices] = useState<number[]>([]);
+  const [activeTokenIdx, setActiveTokenIdx] = useState<number | null>(null);
+  const [shuffledOptions, setShuffledOptions] = useState<string[]>([]);
+  const [shake, setShake] = useState<number | null>(null);
+
+  const tokens = useMemo(() => {
+    const brokenTokens = lesson.broken.split(/(\s+)/);
+    const fixedTokens = lesson.fixed.split(/(\s+)/);
+
+    // This is a simplified diff. In a real app we'd use a better algorithm.
+    // For these simple P4 sentences, we can usually align them.
+    return brokenTokens.map((t, i) => {
+      const isFixed = lesson.fixedWords.some(fw =>
+        fixedTokens[i]?.replace(/[.,?!]/g, "") === fw.replace(/[.,?!]/g, "") ||
+        fixedTokens[i] === fw
+      ) && brokenTokens[i] !== fixedTokens[i];
+
+      return {
+        text: t,
+        fixedText: fixedTokens[i] || t,
+        isError: !!isFixed,
+        correct: fixedTokens[i] || t
+      };
+    });
+  }, [lesson]);
+
+  const errorIndices = useMemo(() => tokens.map((t, i) => t.isError ? i : -1).filter(i => i !== -1), [tokens]);
+  const allFixed = fixedIndices.length === errorIndices.length;
+
+  function handleTokenClick(idx: number) {
+    if (fixedIndices.includes(idx)) return;
+    const token = tokens[idx];
+    const distractors = generateDistractors(token.correct);
+    const options = shuffleArray([token.correct, ...distractors.slice(0, 3)]);
+    setShuffledOptions(options);
+    setActiveTokenIdx(idx);
+  }
+
+  function handleOptionClick(opt: string) {
+    if (activeTokenIdx === null) return;
+    const correct = tokens[activeTokenIdx].correct;
+
+    if (opt === correct) {
+      setFixedIndices([...fixedIndices, activeTokenIdx]);
+      setActiveTokenIdx(null);
+    } else {
+      setShake(activeTokenIdx);
+      setTimeout(() => setShake(null), 500);
+      setActiveTokenIdx(null);
+    }
+  }
+
   return (
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
       <LIStrip lesson={lesson} />
-      <div className="flex-1 min-h-0 overflow-y-auto p-5 flex flex-col gap-4">
-        <div className="grid grid-cols-2 gap-4">
-          <div className="rounded-2xl bg-red-50 border-2 border-red-200 p-4">
-            <p className="text-xs font-black uppercase tracking-widest text-red-400 mb-2">Original ✗</p>
-            <p className="font-body text-xl font-semibold text-red-800 leading-relaxed">{lesson.broken}</p>
-          </div>
-          <div className="rounded-2xl bg-emerald-50 border-2 border-emerald-200 p-4">
-            <p className="text-xs font-black uppercase tracking-widest text-emerald-600 mb-2">Fixed ✓</p>
-            <p className="font-body text-xl font-semibold leading-relaxed">
-              {highlightFixed(lesson.fixed, lesson.fixedWords)}
-            </p>
-          </div>
-        </div>
-        <div className={`rounded-2xl p-4 ${accent.light} border ${accent.border}`}>
-          <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-1">Explanation</p>
-          <p className="font-body text-lg font-semibold text-slate-700 leading-relaxed">{lesson.explanation}</p>
-        </div>
-        <div>
-          <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-2">Key Points</p>
-          <div className="flex flex-col gap-2">
-            {lesson.iDo.map((point, i) => {
-              const isIndented = point.startsWith("   ");
-              return (
-                <div key={i} className={`flex items-start gap-3 ${isIndented ? "pl-8" : ""}`}>
-                  {!isIndented && (
-                    <span className={`shrink-0 w-7 h-7 rounded-full ${accent.bg} text-white font-black text-sm flex items-center justify-center`}>{i + 1}</span>
-                  )}
-                  <span className={`font-body font-semibold text-lg ${isIndented ? "text-slate-500" : "text-slate-700"} leading-tight`}>{point.trim()}</span>
-                </div>
-              );
+      <div className="flex-1 min-h-0 overflow-y-auto p-5 flex flex-col gap-6">
+        {/* Interactive Sentence Area */}
+        <div className="relative rounded-3xl bg-white border-2 border-slate-200 p-8 shadow-sm">
+          <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4 text-center">Tap the errors to fix them!</p>
+          <div className="flex flex-wrap items-center justify-center gap-y-2 text-3xl font-body font-semibold leading-relaxed">
+            {tokens.map((token, i) => {
+              if (token.text.trim() === "") return <span key={i}>{token.text}</span>;
+
+              const isFixed = fixedIndices.includes(i);
+              const isActive = activeTokenIdx === i;
+
+              if (token.isError) {
+                return (
+                  <div key={i} className="relative inline-block">
+                    <motion.button
+                      animate={shake === i ? { x: [-10, 10, -10, 10, 0] } : {}}
+                      onClick={() => handleTokenClick(i)}
+                      className={`px-2 py-0.5 rounded-xl transition-all ${
+                        isFixed
+                          ? "bg-emerald-100 text-emerald-700 border-2 border-emerald-300"
+                          : "bg-red-50 text-red-800 border-2 border-dashed border-red-300 hover:bg-red-100"
+                      }`}
+                    >
+                      {isFixed ? token.correct : token.text}
+                    </motion.button>
+
+                    <AnimatePresence>
+                      {isActive && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 10, scale: 0.9 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: 10, scale: 0.9 }}
+                          className="absolute z-50 top-full left-1/2 -translate-x-1/2 mt-4 w-64 bg-white rounded-2xl shadow-2xl border border-slate-200 p-4"
+                        >
+                          <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-t border-l border-slate-200 rotate-45" />
+                          <p className="text-sm font-black text-slate-400 uppercase tracking-widest mb-3 text-center">What needs fixing?</p>
+                          <div className="grid grid-cols-2 gap-2">
+                            {shuffledOptions.map((opt, oi) => (
+                              <button
+                                key={oi}
+                                onClick={() => handleOptionClick(opt)}
+                                className="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-lg font-bold text-slate-700 transition"
+                              >
+                                {opt}
+                              </button>
+                            ))}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              }
+
+              return <span key={i}>{token.text}</span>;
             })}
           </div>
+
+          <AnimatePresence>
+            {allFixed && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mt-8 p-4 rounded-2xl bg-emerald-500 text-white flex items-center justify-center gap-3 shadow-lg"
+              >
+                <CheckCircle2 className="w-8 h-8" />
+                <span className="font-display text-2xl">All fixed! Well done!</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
+
+        {/* Explanation & Key Points */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className={`rounded-2xl p-6 ${accent.light} border-2 ${accent.border} shadow-sm`}>
+            <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-2">Explanation</p>
+            <p className="font-body text-xl font-semibold text-slate-700 leading-relaxed">{lesson.explanation}</p>
+          </div>
+
+          <div className="rounded-2xl bg-white border-2 border-slate-200 p-6 shadow-sm">
+            <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">I Do — Teacher Tips</p>
+            <div className="flex flex-col gap-3">
+              {lesson.iDo.map((point, i) => {
+                const isIndented = point.startsWith("   ");
+                return (
+                  <div key={i} className={`flex items-start gap-3 ${isIndented ? "pl-8" : ""}`}>
+                    {!isIndented && (
+                      <span className={`shrink-0 w-7 h-7 rounded-full ${accent.bg} text-white font-black text-sm flex items-center justify-center`}>{i + 1}</span>
+                    )}
+                    <span className={`font-body font-semibold text-lg ${isIndented ? "text-slate-500" : "text-slate-700"} leading-tight`}>{point.trim()}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
         <div className="mt-auto flex justify-end pt-2">
-          <button
-            data-testid="button-begin-wedo"
-            onClick={onNext}
-            className={`flex items-center gap-2 ${accent.bg} text-white font-display text-2xl px-8 py-4 rounded-2xl hover:opacity-90 transition shadow-lg`}
-          >
-            We Do <ArrowRight className="w-6 h-6" />
-          </button>
+          {allFixed ? (
+            <button
+              data-testid="button-begin-wedo"
+              onClick={onNext}
+              className={`flex items-center gap-2 ${accent.bg} text-white font-display text-2xl px-10 py-5 rounded-2xl hover:opacity-90 transition shadow-xl animate-bounce`}
+            >
+              We Do <ArrowRight className="w-8 h-8" />
+            </button>
+          ) : (
+            <div className="flex items-center gap-3 text-slate-400 font-display text-xl px-8 py-4">
+              Fix all errors to continue...
+            </div>
+          )}
         </div>
       </div>
     </div>
@@ -890,8 +1046,8 @@ export default function GrammarToolkit() {
           <ChevronLeft className="w-4 h-4" /> Hub
         </button>
         <div className="flex items-center gap-2">
-          <span className="text-2xl">📝</span>
-          <h1 className="font-display text-2xl text-slate-800">Grammar Toolkit</h1>
+          <span className="text-2xl">✍️</span>
+          <h1 className="font-display text-2xl text-slate-800">Write on Track Toolkit</h1>
           {selectedLesson && (
             <>
               <span className="text-slate-300 text-xl mx-1">›</span>
@@ -980,7 +1136,7 @@ export default function GrammarToolkit() {
         <main className="flex-1 min-h-0 flex flex-col bg-slate-50 overflow-hidden">
           {!selectedLesson ? (
             <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center p-8">
-              <span className="text-7xl">📝</span>
+              <span className="text-7xl">✍️</span>
               <h2 className="font-display text-4xl text-slate-500">Choose a lesson to begin</h2>
               <p className="font-body text-lg text-slate-400 max-w-md">
                 Select a grammar lesson from the left panel. Each lesson has four phases: LI, I Do, We Do and You Do.

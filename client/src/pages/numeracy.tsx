@@ -33,7 +33,7 @@ function Btn({ children, onClick, color = T.accent, outline = false, sm = false,
   const bg = outline ? "transparent" : (disabled ? "#ccc" : color);
   const textCol = outline ? color : (color === T.amber || color === "#fde68a" ? "#000" : "#fff");
   return (
-    <button onClick={onClick} disabled={disabled} style={{ background: bg, color: textCol, border: `2px solid ${disabled ? "#ccc" : color}`, borderRadius: 50, padding: sm ? "5px 14px" : "9px 22px", fontFamily: "Nunito,sans-serif", fontWeight: 900, fontSize: sm ? ".82rem" : ".95rem", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? .5 : 1, transition: "transform .15s" }}
+    <button onClick={onClick} disabled={disabled} style={{ background: bg, color: textCol, border: `2px solid ${disabled ? "#ccc" : color}`, borderRadius: 50, padding: sm ? "5px 14px" : "12px 28px", fontFamily: "'Fredoka One',cursive", fontWeight: 900, fontSize: sm ? ".82rem" : "1.1rem", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? .5 : 1, transition: "transform .15s" }}
       onMouseEnter={e => { if (!disabled) (e.currentTarget as HTMLButtonElement).style.transform = "scale(1.04)"; }}
       onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.transform = "scale(1)"; }}>
       {children}
@@ -44,7 +44,7 @@ function Btn({ children, onClick, color = T.accent, outline = false, sm = false,
 function PillTab({ label, active, onClick, color }: { label: string; active: boolean; onClick: () => void; color?: string }) {
   const c = color || T.accent;
   return (
-    <button onClick={onClick} style={{ padding: "6px 16px", borderRadius: 50, border: `2px solid ${active ? c : T.border}`, background: active ? c : "transparent", color: active ? "#fff" : T.muted, fontFamily: "Nunito,sans-serif", fontWeight: 900, fontSize: ".85rem", cursor: "pointer", transition: "all .2s" }}>{label}</button>
+    <button onClick={onClick} style={{ padding: "6px 16px", borderRadius: 50, border: `2px solid ${active ? c : T.border}`, background: active ? c : "transparent", color: active ? "#fff" : T.muted, fontFamily: "'Fredoka One',cursive", fontWeight: 900, fontSize: ".85rem", cursor: "pointer", transition: "all .2s" }}>{label}</button>
   );
 }
 
@@ -122,13 +122,13 @@ function DailyStarterModule({ level }: { level: Level }) {
               onMouseLeave={e => { (e.currentTarget as HTMLElement).style.boxShadow = "0 2px 8px rgba(0,0,0,.07)"; }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <span style={{ fontSize: "1.4rem" }}>{typeEmoji[q.type]}</span>
-                <span style={{ background: `${col}18`, color: col, borderRadius: 20, padding: "2px 8px", fontSize: ".7rem", fontWeight: 900, fontFamily: "Nunito,sans-serif", textTransform: "uppercase" }}>Q{i + 1}</span>
+                <span style={{ background: `${col}18`, color: col, borderRadius: 20, padding: "2px 8px", fontSize: ".7rem", fontWeight: 900, fontFamily: "'Fredoka One',cursive", textTransform: "uppercase" }}>Q{i + 1}</span>
               </div>
-              <p style={{ fontFamily: "Nunito,sans-serif", fontWeight: 800, fontSize: ".95rem", color: T.text, flex: 1, margin: 0, lineHeight: 1.5 }}>{q.question}</p>
+              <p style={{ fontFamily: "'Fredoka One',cursive", fontWeight: 800, fontSize: "1.15rem", color: T.text, flex: 1, margin: 0, lineHeight: 1.5 }}>{q.question}</p>
               {q.hint && !revealed[i] && <p style={{ fontFamily: "Nunito,sans-serif", fontSize: ".75rem", color: T.muted, margin: 0, fontStyle: "italic" }}>{q.hint}</p>}
               {revealed[i] ? (
                 <div style={{ background: `${col}15`, border: `2px solid ${col}`, borderRadius: 10, padding: "8px 12px", textAlign: "center" }}>
-                  <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.6rem", color: col }}>{q.answer}</span>
+                  <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.9rem", color: col }}>{q.answer}</span>
                 </div>
               ) : (
                 <div style={{ background: T.bg, border: `2px dashed ${T.border}`, borderRadius: 10, padding: "8px 12px", textAlign: "center" }}>
@@ -179,7 +179,7 @@ function ArraysModule({ level }: { level: Level }) {
       <div style={{ display: "flex", flexDirection: "column", gap: 10, width: 200, flexShrink: 0 }}>
         {[["Rows", rows, setRows], ["Cols", cols, setCols]].map(([label, val, setter]: any) => (
           <div key={label} style={{ background: T.surface, borderRadius: 14, border: `2px solid ${T.border}`, padding: "10px 14px" }}>
-            <div style={{ fontFamily: "Nunito,sans-serif", fontWeight: 900, fontSize: ".85rem", color: T.muted, marginBottom: 6 }}>{label}</div>
+            <div style={{ fontFamily: "'Fredoka One',cursive", fontWeight: 900, fontSize: ".85rem", color: T.muted, marginBottom: 6 }}>{label}</div>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <button onClick={() => setter((v: number) => Math.max(1, v - 1))} style={{ width: 32, height: 32, borderRadius: "50%", border: `2px solid ${T.border}`, background: T.bg, fontWeight: 900, fontSize: "1.1rem", cursor: "pointer" }}>−</button>
               <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.8rem", color: T.accent, minWidth: 36, textAlign: "center" }}>{val}</span>
@@ -346,7 +346,7 @@ function FractionPizzas({ level }: { level: Level }) {
   function newReadQ(d = den) {
     const t = Math.floor(Math.random() * d) + 1;
     const ps = new Set<number>();
-    const indices = shuffle([...Array(d).keys()]);
+    const indices = shuffle(Array.from({ length: d }, (_, i) => i));
     for (let i = 0; i < t; i++) ps.add(indices[i]);
     setPreShaded(ps); setTarget(t);
     const correct = `${t}/${d}`;
@@ -657,8 +657,8 @@ function TimeLabModule({ level }: { level: Level }) {
       </div>
 
       {tab === "clock" && (
-        <div style={{ flex: 1, display: "flex", gap: 20, padding: "16px 20px", alignItems: "flex-start", minHeight: 0, overflowY: "auto" }}>
-          <AnalogClock hours={hours} minutes={minutes} size={340} showOverlay={showOverlay} showDigital={showDigital} />
+        <div style={{ flex: 1, display: "flex", gap: 20, padding: "16px 20px", alignItems: "center", justifyContent: "center", minHeight: 0, overflowY: "auto" }}>
+          <AnalogClock hours={hours} minutes={minutes} size={480} showOverlay={showOverlay} showDigital={showDigital} />
           <div style={{ display: "flex", flexDirection: "column", gap: 12, paddingTop: 20 }}>
             <PillTab label={showOverlay ? "Hide colour zones" : "Show colour zones"} active={showOverlay} onClick={() => setShowOverlay(s => !s)} color={T.green} />
             <PillTab label={showDigital ? "Hide digital time" : "Show digital time"} active={showDigital} onClick={() => setShowDigital(s => !s)} color={T.blue} />
@@ -682,8 +682,8 @@ function TimeLabModule({ level }: { level: Level }) {
       )}
 
       {tab === "random" && (
-        <div style={{ flex: 1, display: "flex", gap: 20, padding: "16px 20px", alignItems: "flex-start", minHeight: 0, overflowY: "auto" }}>
-          <AnalogClock hours={hours} minutes={minutes} size={320} showOverlay={showOverlay} showDigital={showDigital} />
+        <div style={{ flex: 1, display: "flex", gap: 20, padding: "16px 20px", alignItems: "center", justifyContent: "center", minHeight: 0, overflowY: "auto" }}>
+          <AnalogClock hours={hours} minutes={minutes} size={400} showOverlay={showOverlay} showDigital={showDigital} />
           <div style={{ display: "flex", flexDirection: "column", gap: 12, paddingTop: 10 }}>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
               {(["oclock","halfpast","quarter","5min","any"] as TimeMode[]).map(m => (
@@ -712,7 +712,7 @@ function TimeLabModule({ level }: { level: Level }) {
             </div>
             {taskType === "read" ? (
               <>
-                <AnalogClock hours={taskH} minutes={taskM} size={280} showOverlay={showOverlay} />
+                <AnalogClock hours={taskH} minutes={taskM} size={300} showOverlay={showOverlay} />
                 <PillTab label={showOverlay ? "Hide zones" : "Show zones"} active={showOverlay} onClick={() => setShowOverlay(s => !s)} color={T.green} />
               </>
             ) : (
@@ -1014,11 +1014,11 @@ function QuickChecksModule({ level }: { level: Level }) {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 10, flex: 1 }}>
           {qs.map((q, i) => (
             <div key={i} onClick={() => setRevealed(r => r.map((v, j) => j === i ? !v : v))} style={{ background: T.surface, border: `2px solid ${strand.color}30`, borderRadius: 14, padding: 14, display: "flex", flexDirection: "column", gap: 8, cursor: "pointer" }}>
-              <span style={{ fontFamily: "Nunito,sans-serif", fontWeight: 900, fontSize: ".75rem", color: strand.color, textTransform: "uppercase" }}>Q{i + 1}</span>
-              <p style={{ fontFamily: "Nunito,sans-serif", fontWeight: 800, fontSize: "1rem", color: T.text, flex: 1, margin: 0 }}>{q.q}</p>
+              <span style={{ fontFamily: "'Fredoka One',cursive", fontWeight: 900, fontSize: ".75rem", color: strand.color, textTransform: "uppercase" }}>Q{i + 1}</span>
+              <p style={{ fontFamily: "'Fredoka One',cursive", fontWeight: 800, fontSize: "1.2rem", color: T.text, flex: 1, margin: 0 }}>{q.q}</p>
               {revealed[i] ? (
                 <div style={{ background: `${strand.color}15`, border: `2px solid ${strand.color}`, borderRadius: 8, padding: "6px 10px", textAlign: "center" }}>
-                  <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.4rem", color: strand.color }}>{q.a}</span>
+                  <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.7rem", color: strand.color }}>{q.a}</span>
                 </div>
               ) : (
                 <div style={{ background: T.bg, border: `2px dashed ${T.border}`, borderRadius: 8, padding: "6px 10px", textAlign: "center" }}>
@@ -1060,6 +1060,7 @@ const MODULES = [
   { id: "time", name: "Time Lab", icon: "🕐", desc: "Colour-coded clock, random times and pupil tasks", color: MODULE_COLORS[3] },
   { id: "calendar", name: "Calendar & Timetable", icon: "📅", desc: "Read calendars and timetables with guided questions", color: MODULE_COLORS[4] },
   { id: "quick", name: "Quick Checks", icon: "✅", desc: "Mini assessments across 6 maths strands", color: MODULE_COLORS[5] },
+  { id: "mental", name: "Mental Maths Challenge", icon: "🧠", desc: "Skip counting, tables, fractions & time. 5-day weekly mode.", color: T.amber },
 ];
 
 /* ═══════════════════════════════════════════════════════════
@@ -1082,6 +1083,14 @@ export default function NumeracyToolkit() {
     if (activeModule === "calendar") return <CalendarModule level={level} />;
     if (activeModule === "quick") return <QuickChecksModule level={level} />;
     return null;
+  }
+
+  function handleModuleClick(id: string) {
+    if (id === "mental") {
+      setLocation("/mental-maths");
+    } else {
+      setActiveModule(id);
+    }
   }
 
   const levelColors: Record<Level, string> = { support: T.amber, core: T.accent, challenge: T.purple };
@@ -1116,11 +1125,11 @@ export default function NumeracyToolkit() {
         {activeModule ? renderModule() : (
           <div style={{ padding: "24px 32px", display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 16, height: "100%", boxSizing: "border-box" }}>
             {MODULES.map(m => (
-              <button key={m.id} onClick={() => setActiveModule(m.id)} style={{ background: T.surface, border: `3px solid ${m.color}25`, borderRadius: 20, padding: "24px 20px", textAlign: "left", cursor: "pointer", transition: "all .2s", display: "flex", flexDirection: "column", gap: 10, boxShadow: "0 2px 10px rgba(0,0,0,.07)" }}
+              <button key={m.id} onClick={() => handleModuleClick(m.id)} style={{ background: T.surface, border: `3px solid ${m.color}25`, borderRadius: 20, padding: "24px 20px", textAlign: "left", cursor: "pointer", transition: "all .2s", display: "flex", flexDirection: "column", gap: 10, boxShadow: "0 2px 10px rgba(0,0,0,.07)", minHeight: 160 }}
                 onMouseEnter={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1.02)"; (e.currentTarget as HTMLElement).style.borderColor = m.color; (e.currentTarget as HTMLElement).style.boxShadow = `0 8px 30px ${m.color}20`; }}
                 onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = ""; (e.currentTarget as HTMLElement).style.borderColor = `${m.color}25`; (e.currentTarget as HTMLElement).style.boxShadow = "0 2px 10px rgba(0,0,0,.07)"; }}>
-                <span style={{ fontSize: "2.8rem" }}>{m.icon}</span>
-                <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.5rem", color: m.color }}>{m.name}</span>
+                <span style={{ fontSize: "3rem" }}>{m.icon}</span>
+                <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.4rem", color: m.color }}>{m.name}</span>
                 <span style={{ fontFamily: "Nunito,sans-serif", fontWeight: 700, fontSize: ".9rem", color: T.muted, lineHeight: 1.4 }}>{m.desc}</span>
                 <div style={{ marginTop: "auto", display: "flex", alignItems: "center", gap: 5, color: m.color, fontFamily: "Nunito,sans-serif", fontWeight: 900, fontSize: ".85rem" }}>
                   Open <ChevronLeft size={14} style={{ transform: "rotate(180deg)" }} />

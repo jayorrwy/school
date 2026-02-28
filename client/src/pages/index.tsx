@@ -31,19 +31,10 @@ const apps = [
     path: "/spelling-wall",
   },
   {
-    key: "maths",
-    title: "Mental Maths",
-    emoji: "🧠",
-    description: "Skip counting, fractions, time, word problems. 5-day teaching mode.",
-    gradient: "from-[#059669] to-[#10B981]",
-    shadow: "shadow-[0_8px_40px_rgba(5,150,105,0.4)]",
-    path: "/mental-maths",
-  },
-  {
     key: "grammar",
-    title: "Grammar Toolkit",
-    emoji: "📝",
-    description: "18 Write On Track lessons — LI, I Do, We Do, You Do. Capitals to Paragraphing.",
+    title: "Write on Track",
+    emoji: "✍️",
+    description: "18 interactive WoT lessons — tap to fix errors in I Do, We Do, You Do.",
     gradient: "from-[#78350F] to-[#D97706]",
     shadow: "shadow-[0_8px_40px_rgba(217,119,6,0.4)]",
     path: "/grammar",
@@ -111,28 +102,28 @@ export default function Index() {
         </div>
       </header>
 
-      {/* App Cards — 2 cols on small, 4 on md, 7 on xl (whiteboard) */}
+      {/* App Cards — 2 cols on small, 3 on md, 6 on xl (whiteboard) */}
       <div className="flex-1 max-w-[1600px] mx-auto w-full px-5 py-4 flex flex-col justify-center overflow-hidden">
         <motion.div
           variants={container}
           initial="hidden"
           animate="show"
-          className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-4"
+          className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-6"
         >
           {apps.map((app) => (
             <motion.div key={app.key} variants={item} className="h-full">
               <button
                 onClick={() => setLocation(app.path)}
-                className={`group relative h-full w-full rounded-[2rem] bg-gradient-to-br ${app.gradient} ${app.shadow} p-5 text-left transition-all duration-300 hover:scale-[1.05] hover:shadow-2xl overflow-hidden border border-white/10`}
+                className={`group relative h-full w-full rounded-[2rem] bg-gradient-to-br ${app.gradient} ${app.shadow} p-6 text-left transition-all duration-300 hover:scale-[1.05] hover:shadow-2xl overflow-hidden border border-white/10`}
               >
                 <div className="absolute -top-4 -right-4 w-18 h-18 rounded-full bg-white/5 group-hover:bg-white/10 transition-colors" />
                 <div className="absolute -bottom-3 -left-3 w-12 h-12 rounded-full bg-white/5 group-hover:bg-white/10 transition-colors" />
                 <div className="relative z-10 flex flex-col h-full">
-                  <div className="text-5xl mb-4 group-hover:scale-110 transition-transform duration-300">
+                  <div className="text-6xl mb-4 group-hover:scale-110 transition-transform duration-300">
                     {app.emoji}
                   </div>
-                  <h2 className="font-display text-xl text-white mb-2 drop-shadow-sm leading-tight">{app.title}</h2>
-                  <p className="font-body text-xs text-white/80 font-semibold leading-relaxed mb-4 flex-1">
+                  <h2 className="font-display text-2xl text-white mb-2 drop-shadow-sm leading-tight">{app.title}</h2>
+                  <p className="font-body text-sm text-white/80 font-semibold leading-relaxed mb-4 flex-1">
                     {app.description}
                   </p>
                   <div className="mt-auto inline-flex items-center gap-2 bg-white/15 rounded-full px-4 py-2 font-display text-xs text-white group-hover:bg-white/25 transition-colors w-fit">
