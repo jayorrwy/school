@@ -11,6 +11,10 @@ const LESSONS = [
     broken: "the dog ran into the garden it knocked over the flowerpot",
     fixed: "The dog ran into the garden. It knocked over the flowerpot.",
     fixedWords: ["The", "It"],
+    errors: [
+      { idx: 0, correct: "The", distractors: ["the", "THE", "An"] },
+      { idx: 6, correct: "It", distractors: ["it", "IT", "Its"] },
+    ],
     explanation: "Every sentence starts with a capital letter and ends with a full stop. Two separate ideas = two separate sentences, each with its own capital and full stop.",
     remember: [
       "Every sentence STARTS with a capital letter.",
@@ -35,6 +39,7 @@ const LESSONS = [
     broken: "quickly the big spotted dog was running very fast through the muddy park",
     fixed: "The dog ran.",
     fixedWords: ["The", "dog", "ran."],
+    complexFix: true,
     explanation: "A kernel sentence is the shortest possible complete sentence — just a subject (who/what) and a verb (the action). Strip away all adjectives, adverbs and extra phrases and what's left is the kernel.",
     remember: [
       "A kernel sentence = SUBJECT + VERB. Nothing else.",
@@ -60,6 +65,7 @@ const LESSONS = [
     broken: "Running through the rain. The boy. Because she was scared.",
     fixed: "He was running through the rain. The boy laughed. She hid because she was scared.",
     fixedWords: ["He", "was", "laughed.", "She", "hid"],
+    complexFix: true,
     explanation: "A fragment looks like a sentence but is missing a subject, a verb, or both. It doesn't make complete sense on its own — the reader is left wondering what happened.",
     remember: [
       "A complete sentence needs: SUBJECT + VERB.",
@@ -86,6 +92,11 @@ const LESSONS = [
     broken: "my friend isla lives in glasgow and loves pizza",
     fixed: "My friend Isla lives in Glasgow and loves pizza.",
     fixedWords: ["My", "Isla", "Glasgow"],
+    errors: [
+      { idx: 0, correct: "My", distractors: ["my", "MY", "The"] },
+      { idx: 2, correct: "Isla", distractors: ["isla", "ISLA", "Emma"] },
+      { idx: 5, correct: "Glasgow", distractors: ["glasgow", "GLASGOW", "London"] },
+    ],
     explanation: "Proper nouns are the specific names of people, places, days, months and titles. They always begin with a capital letter — wherever they appear in the sentence, not just at the start.",
     remember: [
       "A NOUN is a naming word — a person, place, thing or idea.",
@@ -111,6 +122,10 @@ const LESSONS = [
     broken: "A group of fish swam past. A group of wolves howled.",
     fixed: "A shoal of fish swam past. A pack of wolves howled.",
     fixedWords: ["shoal", "pack"],
+    errors: [
+      { idx: 1, correct: "shoal", distractors: ["pack", "pod", "herd"] },
+      { idx: 7, correct: "pack", distractors: ["shoal", "pride", "flock"] },
+    ],
     explanation: "A collective noun is a single word that names a whole group. 'A group of' is always grammatically correct, but using the precise collective noun makes writing more interesting and accurate.",
     remember: [
       "A COLLECTIVE NOUN names a whole group with one word.",
@@ -138,6 +153,7 @@ const LESSONS = [
     broken: "The dog ran across the field.",
     fixed: "The huge, muddy dog ran across the soggy field.",
     fixedWords: ["huge,", "muddy", "soggy"],
+    complexFix: true,
     explanation: "Adjectives describe nouns and make writing more vivid and precise. When two adjectives come before a noun, separate them with a comma. The comma replaces the word 'and'.",
     remember: [
       "An adjective is a DESCRIBING word — it tells us more about a noun.",
@@ -163,6 +179,10 @@ const LESSONS = [
     broken: "An elephant is big but a whale is big too.",
     fixed: "An elephant is big but a whale is even bigger.",
     fixedWords: ["even", "bigger."],
+    errors: [
+      { idx: 8, correct: "even", distractors: ["more", "most", "very"] },
+      { idx: 9, correct: "bigger.", distractors: ["most big.", "biger.", "biggest."] },
+    ],
     explanation: "Comparative adjectives compare two things. Superlative adjectives compare three or more. Short adjectives add -er/-est. Longer adjectives use more/most. Some are irregular and must be learned.",
     remember: [
       "COMPARATIVE — comparing TWO things:",
@@ -190,6 +210,10 @@ const LESSONS = [
     broken: "Yesterday, the children play in the park and they run around.",
     fixed: "Yesterday, the children played in the park and they ran around.",
     fixedWords: ["played", "ran"],
+    errors: [
+      { idx: 3, correct: "played", distractors: ["plays", "playing", "have played"] },
+      { idx: 9, correct: "ran", distractors: ["runned", "runs", "running"] },
+    ],
     explanation: "Past tense verbs describe actions that have already happened. Present tense describes what is happening now. Mixing tenses in the same piece of writing confuses the reader.",
     remember: [
       "PRESENT tense: what is happening NOW. e.g. She runs. They play. He is walking.",
@@ -215,6 +239,10 @@ const LESSONS = [
     broken: "The children was playing outside. She don't like spinach.",
     fixed: "The children were playing outside. She doesn't like spinach.",
     fixedWords: ["were", "doesn't"],
+    errors: [
+      { idx: 2, correct: "were", distractors: ["was", "is", "are"] },
+      { idx: 6, correct: "doesn't", distractors: ["don't", "dont", "did not"] },
+    ],
     explanation: "The verb must match (agree with) its subject. Singular subjects take singular verbs; plural subjects take plural verbs. This is called subject-verb agreement.",
     remember: [
       "SINGULAR subject (one) → singular verb: She runs. The dog barks.",
@@ -240,6 +268,7 @@ const LESSONS = [
     broken: "I like football. My sister prefers swimming.",
     fixed: "I like football but my sister prefers swimming.",
     fixedWords: ["but"],
+    complexFix: true,
     explanation: "A compound sentence joins two main clauses (both of which could stand alone as sentences) using a coordinating conjunction. FANBOYS: For, And, Nor, But, Or, Yet, So.",
     remember: [
       "COORDINATING conjunctions join two MAIN CLAUSES → compound sentence.",
@@ -267,6 +296,7 @@ const LESSONS = [
     broken: "I took my umbrella. It was raining.",
     fixed: "I took my umbrella because it was raining.",
     fixedWords: ["because"],
+    complexFix: true,
     explanation: "A complex sentence has a main clause and a subordinate clause. The subordinate clause is introduced by a subordinating conjunction (because, when, although, if, since, while, until, unless, after, before). The subordinate clause cannot stand alone.",
     remember: [
       "A COMPLEX sentence = MAIN CLAUSE + SUBORDINATE CLAUSE.",
@@ -293,6 +323,10 @@ const LESSONS = [
     broken: "I packed my bag with a book a pencil a water bottle and my lunch.",
     fixed: "I packed my bag with a book, a pencil, a water bottle and my lunch.",
     fixedWords: ["book,", "pencil,", "water"],
+    errors: [
+      { idx: 6, correct: "book,", distractors: ["book;", "book:", "book!"] },
+      { idx: 8, correct: "pencil,", distractors: ["pencil;", "pencil:", "pencil."] },
+    ],
     explanation: "When listing three or more items, use commas to separate them. A comma goes after each item except the last — before 'and' or 'or' no comma is needed in Scottish curriculum convention.",
     remember: [
       "List 3 or more items → separate each one with a comma.",
@@ -319,6 +353,10 @@ const LESSONS = [
     broken: "Help shouted the boy. I am stuck up the tree.",
     fixed: '"Help!" shouted the boy. "I am stuck up the tree."',
     fixedWords: ['"Help!"', '"I'],
+    errors: [
+      { idx: 0, correct: '"Help!"', distractors: ["Help!", "'Help!'", '"Help"'] },
+      { idx: 4, correct: '"I', distractors: ["I", "'I", '"i'] },
+    ],
     explanation: "Speech marks (\"\") go around the exact words spoken. The punctuation (! ? .) goes INSIDE the closing speech mark. A new speaker always starts on a new line.",
     remember: [
       "Speech marks go around the EXACT words spoken.",
@@ -345,6 +383,7 @@ const LESSONS = [
     broken: "The dog barked at the postman.",
     fixed: "The dog barked loudly at the postman outside.",
     fixedWords: ["loudly", "outside"],
+    complexFix: true,
     explanation: "An adverb adds detail to a verb. It can tell us HOW (manner), WHEN (time) or WHERE (place) the action happens. Many adverbs end in -ly but not all.",
     remember: [
       "An ADVERB adds detail to a verb.",
@@ -370,6 +409,7 @@ const LESSONS = [
     broken: "Dolphins are amazing animals. They live in the ocean. Scientists have found dolphins sleep with one eye open. Baby dolphins are called calves. They have to come to the surface to breathe.",
     fixed: "Dolphins are amazing animals. They live in the ocean.\n\nScientists have found dolphins sleep with one eye open.\n\nBaby dolphins are called calves. They have to come to the surface to breathe.",
     fixedWords: [],
+    complexFix: true,
     paragraphsFixed: [
       "Dolphins are amazing animals. They live in the ocean.",
       "Scientists have found dolphins sleep with one eye open.",
@@ -402,6 +442,11 @@ const LESSONS = [
     broken: "Can you help me. The cat is on the roof. Look out. That is amazing",
     fixed: "Can you help me? The cat is on the roof. Look out! That is amazing!",
     fixedWords: ["me?", "out!", "amazing!"],
+    errors: [
+      { idx: 3, correct: "me?", distractors: ["me.", "me!", "me,"] },
+      { idx: 11, correct: "out!", distractors: ["out.", "out?", "out,"] },
+      { idx: 14, correct: "amazing!", distractors: ["amazing.", "amazing?", "amazing,"] },
+    ],
     explanation: "Every sentence has a purpose, and its type tells the reader what that purpose is. The type also determines the punctuation at the end.",
     remember: [
       "STATEMENT — gives information. Ends with a full stop ( . )",
@@ -430,6 +475,7 @@ const LESSONS = [
     broken: "We went to the museum. We looked at the dinosaurs. We had lunch. We went home.",
     fixed: "First, we went to the museum. After that, we looked at the dinosaurs. Then we had lunch. Finally, we went home.",
     fixedWords: ["First,", "After", "that,", "Then", "Finally,"],
+    complexFix: true,
     explanation: "Transition words signal to the reader how ideas connect. Without them, writing sounds choppy. A comma follows a transition word or phrase that opens a sentence.",
     remember: [
       "Transition words show how ideas connect — they create FLOW.",
@@ -457,6 +503,7 @@ const LESSONS = [
     broken: "The boy walked to school. The boy was cold. The boy saw his friend.",
     fixed: "One morning, the boy walked to school. Shivering with cold, he pulled his coat tighter. Suddenly, he spotted his friend.",
     fixedWords: ["One", "morning,", "Shivering", "with", "cold,", "Suddenly,"],
+    complexFix: true,
     explanation: "Starting every sentence the same way makes writing sound flat and repetitive. Varying your openers creates a more natural rhythm and makes the writing more interesting to read. A comma usually follows an opener before the main clause.",
     remember: [
       "Vary how you START sentences — don't always begin with 'The' or 'I'.",
@@ -592,50 +639,43 @@ function generateDistractors(correct: string): string[] {
 
 function IDoScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
   const accent = CATEGORY_ACCENT[lesson.category];
+  const lessonAny = lesson as any;
+  const isComplex: boolean = lessonAny.complexFix === true;
+  const explicitErrors: Array<{ idx: number; correct: string; distractors: string[] }> = lessonAny.errors ?? [];
+
   const [fixedIndices, setFixedIndices] = useState<number[]>([]);
   const [activeTokenIdx, setActiveTokenIdx] = useState<number | null>(null);
   const [shuffledOptions, setShuffledOptions] = useState<string[]>([]);
   const [shake, setShake] = useState<number | null>(null);
+  const [revealed, setRevealed] = useState(false);
 
   const tokens = useMemo(() => {
-    const brokenTokens = lesson.broken.split(/(\s+)/);
-    const fixedTokens = lesson.fixed.split(/(\s+)/);
-
-    // This is a simplified diff. In a real app we'd use a better algorithm.
-    // For these simple P4 sentences, we can usually align them.
-    return brokenTokens.map((t, i) => {
-      const isFixed = lesson.fixedWords.some(fw =>
-        fixedTokens[i]?.replace(/[.,?!]/g, "") === fw.replace(/[.,?!]/g, "") ||
-        fixedTokens[i] === fw
-      ) && brokenTokens[i] !== fixedTokens[i];
-
-      return {
-        text: t,
-        fixedText: fixedTokens[i] || t,
-        isError: !!isFixed,
-        correct: fixedTokens[i] || t
-      };
+    const words = lesson.broken.split(/\s+/);
+    return words.map((word, i) => {
+      const err = explicitErrors.find(e => e.idx === i);
+      return err
+        ? { text: word, correct: err.correct, distractors: err.distractors, isError: true }
+        : { text: word, correct: word, distractors: [] as string[], isError: false };
     });
   }, [lesson]);
 
-  const errorIndices = useMemo(() => tokens.map((t, i) => t.isError ? i : -1).filter(i => i !== -1), [tokens]);
-  const allFixed = fixedIndices.length === errorIndices.length;
+  const allFixed = explicitErrors.length > 0 && fixedIndices.length === explicitErrors.length;
+  const canProceed = isComplex ? revealed : allFixed;
 
-  function handleTokenClick(idx: number) {
-    if (fixedIndices.includes(idx)) return;
-    const token = tokens[idx];
-    const distractors = generateDistractors(token.correct);
-    const options = shuffleArray([token.correct, ...distractors.slice(0, 3)]);
-    setShuffledOptions(options);
-    setActiveTokenIdx(idx);
+  function handleTokenClick(wordIdx: number) {
+    if (fixedIndices.includes(wordIdx)) return;
+    const token = tokens[wordIdx];
+    if (!token.isError) return;
+    const opts = shuffleArray([token.correct, ...token.distractors]);
+    setShuffledOptions(opts);
+    setActiveTokenIdx(wordIdx);
   }
 
   function handleOptionClick(opt: string) {
     if (activeTokenIdx === null) return;
     const correct = tokens[activeTokenIdx].correct;
-
     if (opt === correct) {
-      setFixedIndices([...fixedIndices, activeTokenIdx]);
+      setFixedIndices(prev => [...prev, activeTokenIdx!]);
       setActiveTokenIdx(null);
     } else {
       setShake(activeTokenIdx);
@@ -648,75 +688,99 @@ function IDoScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
     <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
       <LIStrip lesson={lesson} />
       <div className="flex-1 min-h-0 overflow-y-auto p-5 flex flex-col gap-6">
-        {/* Interactive Sentence Area */}
+
+        {/* Sentence Area */}
         <div className="relative rounded-3xl bg-white border-2 border-slate-200 p-8 shadow-sm">
-          <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4 text-center">Tap the errors to fix them!</p>
-          <div className="text-3xl font-body font-semibold leading-loose text-center">
-            {tokens.map((token, i) => {
-              if (token.text.trim() === "") return <span key={i}> </span>;
-
-              const isFixed = fixedIndices.includes(i);
-              const isActive = activeTokenIdx === i;
-
-              if (token.isError) {
-                return (
-                  <div key={i} className="relative inline-block">
-                    <motion.button
-                      animate={shake === i ? { x: [-10, 10, -10, 10, 0] } : {}}
-                      onClick={() => handleTokenClick(i)}
-                      className={`px-2 py-0.5 rounded-xl transition-all ${
-                        isFixed
-                          ? "bg-emerald-100 text-emerald-700 border-2 border-emerald-300"
-                          : "bg-red-50 text-red-800 border-2 border-dashed border-red-300 hover:bg-red-100"
-                      }`}
-                    >
-                      {isFixed ? token.correct : token.text}
-                    </motion.button>
-
-                    <AnimatePresence>
-                      {isActive && (
-                        <motion.div
-                          initial={{ opacity: 0, y: 10, scale: 0.9 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: 10, scale: 0.9 }}
-                          className="absolute z-50 top-full left-1/2 -translate-x-1/2 mt-4 w-64 bg-white rounded-2xl shadow-2xl border border-slate-200 p-4"
-                        >
-                          <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-t border-l border-slate-200 rotate-45" />
-                          <p className="text-sm font-black text-slate-400 uppercase tracking-widest mb-3 text-center">What needs fixing?</p>
-                          <div className="grid grid-cols-2 gap-2">
-                            {shuffledOptions.map((opt, oi) => (
-                              <button
-                                key={oi}
-                                onClick={() => handleOptionClick(opt)}
-                                className="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-lg font-bold text-slate-700 transition"
-                              >
-                                {opt}
-                              </button>
-                            ))}
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+          {isComplex ? (
+            <>
+              <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4 text-center">Read the sentence — what needs changing?</p>
+              <div className="text-3xl font-body font-semibold leading-loose text-center text-slate-700 mb-6">
+                {highlightFixed(lesson.broken, lesson.fixedWords)}
+              </div>
+              {!revealed ? (
+                <div className="flex justify-center">
+                  <button
+                    onClick={() => setRevealed(true)}
+                    className={`flex items-center gap-2 ${accent.bg} text-white font-display text-xl px-8 py-3 rounded-2xl hover:opacity-90 transition shadow-lg`}
+                  >
+                    Reveal Fix <ArrowRight className="w-5 h-5" />
+                  </button>
+                </div>
+              ) : (
+                <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl bg-emerald-50 border-2 border-emerald-300 p-6">
+                  <p className="text-xs font-black uppercase tracking-widest text-emerald-600 mb-3 text-center">Fixed version</p>
+                  <div className="text-3xl font-body font-semibold leading-loose text-center whitespace-pre-line">
+                    {highlightFixed(lesson.fixed, lesson.fixedWords)}
                   </div>
-                );
-              }
-
-              return <span key={i}>{token.text}</span>;
-            })}
-          </div>
-
-          <AnimatePresence>
-            {allFixed && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mt-8 p-4 rounded-2xl bg-emerald-500 text-white flex items-center justify-center gap-3 shadow-lg"
-              >
-                <CheckCircle2 className="w-8 h-8" />
-                <span className="font-display text-2xl">All fixed! Well done!</span>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                </motion.div>
+              )}
+            </>
+          ) : (
+            <>
+              <p className="text-xs font-black uppercase tracking-widest text-slate-400 mb-4 text-center">Tap the errors to fix them!</p>
+              <div className="text-3xl font-body font-semibold leading-loose text-center">
+                {tokens.map((token, i) => {
+                  if (!token.isError) {
+                    return <span key={i}>{i > 0 ? " " : ""}{token.text}</span>;
+                  }
+                  const isFixed = fixedIndices.includes(i);
+                  const isActive = activeTokenIdx === i;
+                  return (
+                    <span key={i} className="relative inline-block">
+                      {i > 0 && " "}
+                      <motion.button
+                        animate={shake === i ? { x: [-10, 10, -10, 10, 0] } : {}}
+                        onClick={() => handleTokenClick(i)}
+                        className={`px-2 py-0.5 rounded-xl transition-all ${
+                          isFixed
+                            ? "bg-emerald-100 text-emerald-700 border-2 border-emerald-300"
+                            : "bg-red-50 text-red-800 border-2 border-dashed border-red-300 hover:bg-red-100"
+                        }`}
+                      >
+                        {isFixed ? token.correct : token.text}
+                      </motion.button>
+                      <AnimatePresence>
+                        {isActive && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 10, scale: 0.9 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 10, scale: 0.9 }}
+                            className="absolute z-50 top-full left-1/2 -translate-x-1/2 mt-4 w-64 bg-white rounded-2xl shadow-2xl border border-slate-200 p-4"
+                          >
+                            <div className="absolute -top-2 left-1/2 -translate-x-1/2 w-4 h-4 bg-white border-t border-l border-slate-200 rotate-45" />
+                            <p className="text-sm font-black text-slate-400 uppercase tracking-widest mb-3 text-center">What needs fixing?</p>
+                            <div className="grid grid-cols-2 gap-2">
+                              {shuffledOptions.map((opt, oi) => (
+                                <button
+                                  key={oi}
+                                  onClick={() => handleOptionClick(opt)}
+                                  className="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-lg font-bold text-slate-700 transition"
+                                >
+                                  {opt}
+                                </button>
+                              ))}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </span>
+                  );
+                })}
+              </div>
+              <AnimatePresence>
+                {allFixed && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mt-8 p-4 rounded-2xl bg-emerald-500 text-white flex items-center justify-center gap-3 shadow-lg"
+                  >
+                    <CheckCircle2 className="w-8 h-8" />
+                    <span className="font-display text-2xl">All fixed! Well done!</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </>
+          )}
         </div>
 
         {/* Explanation & Key Points */}
@@ -745,7 +809,7 @@ function IDoScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
         </div>
 
         <div className="mt-auto flex justify-end pt-2">
-          {allFixed ? (
+          {canProceed ? (
             <button
               data-testid="button-begin-wedo"
               onClick={onNext}
@@ -755,7 +819,7 @@ function IDoScreen({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
             </button>
           ) : (
             <div className="flex items-center gap-3 text-slate-400 font-display text-xl px-8 py-4">
-              Fix all errors to continue...
+              {isComplex ? "Reveal the fix to continue..." : "Fix all errors to continue..."}
             </div>
           )}
         </div>
