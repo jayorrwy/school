@@ -475,7 +475,7 @@ export default function ClassJobs() {
     const cards=jobs.map(job=>{
       const c=JOB_PALETTE[job.color]||JOB_PALETTE.blue;
       const ps=(rota.assignment[job.id]||[]);
-      const pills=ps.map(p=>`<span style="display:inline-block;padding:8px 22px;background:${c.pill};color:#fff;border-radius:40px;font-size:17px;font-weight:800;margin:4px;letter-spacing:0.01em;">${p}</span>`).join("");
+      const pills=ps.map(p=>`<span style="display:inline-block;padding:10px 26px;background:${c.light};color:#111827;border:2px solid ${c.border};border-radius:40px;font-size:22px;font-weight:900;margin:5px;letter-spacing:0.01em;">${p}</span>`).join("");
       const empty=ps.length===0?`<span style="color:${c.text};opacity:0.45;font-size:15px;font-style:italic;">No one assigned</span>`:"";
       return `<div style="background:${c.bg};border:3px solid ${c.border};border-radius:20px;padding:22px 24px;break-inside:avoid;position:relative;">
         <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid ${c.border};">
