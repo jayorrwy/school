@@ -975,18 +975,19 @@ function SentenceFixer() {
   };
 
   const renderSentence = () => {
-    let text = s.broken;
+    const raw = s.broken;
+    const display = raw.charAt(0).toUpperCase() + raw.slice(1);
     const parts: React.ReactNode[] = [];
     let lastIdx = 0;
 
     const sortedErrors = [...errors].map((e, i) => ({ ...e, originalIdx: i }))
-      .sort((a, b) => text.indexOf(a.wrong, lastIdx) - text.indexOf(b.wrong, lastIdx));
+      .sort((a, b) => raw.indexOf(a.wrong) - raw.indexOf(b.wrong));
 
     sortedErrors.forEach((err) => {
-      const start = text.indexOf(err.wrong, lastIdx);
+      const start = raw.indexOf(err.wrong, lastIdx);
       if (start === -1) return;
 
-      parts.push(text.substring(lastIdx, start));
+      parts.push(display.substring(lastIdx, start));
 
       const isFixed = fixedIndices.includes(err.originalIdx);
       parts.push(
@@ -1019,7 +1020,7 @@ function SentenceFixer() {
       lastIdx = start + err.wrong.length;
     });
 
-    parts.push(text.substring(lastIdx));
+    parts.push(display.substring(lastIdx));
     return parts;
   };
 
