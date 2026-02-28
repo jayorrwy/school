@@ -1,0 +1,215 @@
+🗣 CONVINCE THE CLASS: AMAZING VERSION
+The Hook
+
+Make it feel like a TV show:
+
+“Today’s motion…”
+🎤 Homework should be banned.
+
+Big button options:
+
+✅ Agree
+
+❌ Disagree
+
+🤔 Unsure
+
+(You stay teacher-led: “Pick a side for now — you can change your mind later.”)
+
+1) SUPER CLEAR ROUND STRUCTURE (5–10 mins)
+✅ Round 1: Pick a Side (30 seconds)
+
+Class vote (hands / mini boards / on-screen).
+Whiteboard shows live totals.
+
+✅ Round 2: One Reason (2 minutes)
+
+Each side must generate ONE strongest reason.
+Rules on screen:
+
+Must start with a sentence stem
+
+Must include “because”
+
+Must be one sentence only
+
+Stems (Support/Core/Challenge):
+
+Support: “I agree because ___.”
+
+Core: “I think ___ because ___.”
+
+Challenge: “I believe ___ because ___, which means ___.”
+
+✅ Round 3: Upgrade the Reason (2 minutes)
+
+Now the fun part.
+
+The app shows an “Upgrade Ladder” with buttons:
+
+Add:
+
+⭐ Strong adjective
+
+🧠 More detail
+
+🔗 Because / so / therefore
+
+👀 Example
+
+🎯 Counterargument + rebuttal (Challenge)
+
+So they take a basic reason and level it up live.
+
+Example upgrade:
+“Homework should be banned because it is boring.”
+→ “Homework should be banned because it can be stressful after a long school day, so it can make children feel tired and fed up.”
+
+✅ Round 4: Steal & Improve (2 minutes)
+
+This is what makes it AMAZING.
+
+Side A must choose a reason from Side B and press:
+“Make it Stronger” (even though they disagree).
+
+It trains:
+
+listening
+
+editing
+
+respectful discussion
+
+And it’s hilarious because they’re improving the “enemy” argument.
+
+✅ Round 5: Final Vote (30 seconds)
+
+Children can change side.
+Show how many switched.
+That’s the “win condition”:
+Most mind-changes wins, not loudness.
+
+2) MAKE IT FEEL LIKE A REAL GAME (WITHOUT CHAOS)
+🎯 Points System (simple)
+
+You award points with big buttons:
+
++1 Clear reason
+
++1 Evidence / example
+
++1 Uses connective
+
++1 Respectful rebuttal
+
++1 Best upgrade
+
+No subtracting points (keeps it positive).
+
+3) THE SECRET SAUCE: “POWER UPS”
+
+Each team gets 2 per game (teacher taps them).
+
+Power-ups:
+
+🃏 “Example Boost” – must add a real-life example
+
+🧱 “Stronger Word” – swap one weak word for a strong one
+
+🔄 “Flip It” – turn the opponent’s reason into your reason
+
+🛡 “Respect Shield” – forces sentence stem: “I understand ___, but…”
+
+This keeps it exciting but controlled.
+
+4) SUPPORT FOR QUIETER KIDS (built-in)
+
+Add a “Quiet Ideas” panel:
+
+“One reason might be…”
+
+“This matters because…”
+
+“An example is…”
+
+“Some people think…, but…”
+
+So kids who struggle can still contribute without pressure.
+
+Also include Think Time button:
+30-second silent think before sharing (calms the room).
+
+5) MAKE IT LINK TO YOUR WRITING GENRES
+
+At the end, the app generates:
+
+📝 “Debate to Writing” Output
+
+Strongest argument
+
+Best upgraded sentence
+
+Best rebuttal
+
+Then one click:
+Turn into a persuasive paragraph frame:
+
+Point
+
+Reason
+
+Example
+
+Counterargument
+
+Conclusion
+
+So the “game” becomes writing prep instantly.
+
+6) TOPICS BANK (so you’re never stuck)
+
+Have a built-in bank with categories:
+
+School life
+
+Homework should be banned
+
+School uniform should be optional
+
+Playtime should be longer
+
+HWB / friendships
+
+Saying sorry fixes everything
+
+It’s OK to feel angry
+
+Environment / topic
+
+Plastic should be banned
+
+Animals should never be kept in zoos (careful but good)
+
+Tech
+
+Children should have phones in P4 (spicy but engaging)
+
+Include a “Teacher custom prompt” box too.
+
+What to Add Into Your App (Simple Feature List)
+
+Agree/Disagree/Unsure vote buttons + tally
+
+Sentence stems (Support/Core/Challenge)
+
+Upgrade Ladder buttons that append/improve text
+
+“Steal & Improve” mode
+
+Points buttons (teacher-controlled)
+
+Final vote + “mind-changes” counter
+
+Auto-generate persuasive paragraph frame from final result
+
+Prompt bank + random prompt button
