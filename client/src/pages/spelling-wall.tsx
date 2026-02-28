@@ -1,8 +1,13 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { Link } from "wouter";
-import { ArrowLeft, Volume2, Info } from "lucide-react";
 
-const DATA = {
+// ─────────────────────────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────────────────────────
+const DATA: Record<number, Record<string, {
+  set: string; pattern: string; hl: string | string[] | null;
+  words: string[]; mistakes: string[]; dictation: string;
+}>> = {
   4: {
     ss: { set:"Set 14", pattern:"ti = /sh/", hl:"ti", words:["patient","station","position","fraction","national"], mistakes:["payshent","stashon","poshition","frackshon","nashonal"], dictation:"I was patient at the busy station." },
     mm: { set:"Set 14", pattern:"ti = /sh/", hl:"ti", words:["nation","action","option","mention","section"], mistakes:["nashon","acshon","opshon","menshon","secshon"], dictation:"The best option was to take action." },
@@ -63,455 +68,1009 @@ const GROUPS = [
 ];
 
 const LESSON_MODES = [
-  { id:"look",      label:"👁️ Look & Learn",   sub:"Mon - Tue", col:"#10B981" },
-  { id:"sentence",  label:"✍️ Sentences",       sub:"Wednesday", col:"#A855F7" },
-  { id:"dictation", label:"🎤 Dictation",       sub:"Thursday",  col:"#F59E0B" },
-  { id:"test",      label:"📋 Test",            sub:"Friday",    col:"#EF4444" },
+  { id:"look",      label:"👁️ Look & Learn",    sub:"Mon · Tue",  col:"#10B981" },
+  { id:"sentence",  label:"✍️ Sentences",        sub:"Wednesday",  col:"#A855F7" },
+  { id:"dictation", label:"🎤 Dictation",        sub:"Thursday",   col:"#F59E0B" },
+  { id:"test",      label:"📋 Test",             sub:"Friday",     col:"#EF4444" },
 ];
-
 const BONUS_MODES = [
-  { id:"build",     label:"🧩 Build the Word",  sub:"Fill the Gap",   col:"#06B6D4" },
-  { id:"spot",      label:"🔍 Spot the Mistake",sub:"Find & Fix",     col:"#F43F5E" },
-  { id:"sort",      label:"🔀 Word Sort",        sub:"Which Group?",   col:"#84CC16" },
-  { id:"syllables", label:"👏 Syllable Clap",   sub:"Say & Split",    col:"#22C55E" },
+  { id:"build",     label:"🧩 Build the Word",   sub:"Fill the Gap",   col:"#06B6D4" },
+  { id:"spot",      label:"🔍 Spot the Mistake", sub:"Find & Fix",     col:"#F43F5E" },
+  { id:"sort",      label:"🔀 Word Sort",         sub:"Which Group?",   col:"#84CC16" },
+  { id:"syllables", label:"👏 Syllable Clap",    sub:"Say & Split",    col:"#22C55E" },
+  { id:"jumble",    label:"🔤 Jumble",            sub:"Unscramble!",    col:"#F472B6" },
 ];
 
-const LI_TEXT = {
-  look:      p=>`I can read and spell words with the ${p} pattern.`,
-  sentence:  p=>`I can use words with the ${p} pattern in a sentence.`,
-  dictation: p=>`I can write words with the ${p} pattern in a sentence.`,
-  test:      p=>`I can spell words with the ${p} pattern correctly.`,
-  build:     p=>`I can complete words by adding the ${p} pattern.`,
-  spot:      p=>`I can spot and correct a mistake with the ${p} pattern.`,
-  sort:      ()=>`I can sort words by their spelling group.`,
-  syllables: ()=>`I can clap and split words into syllables.`,
+const REVEAL_STYLES = [
+  { id:"dots",    label:"● ● ●" },
+  { id:"first",   label:"First letter" },
+  { id:"vowels",  label:"Vowels" },
+  { id:"pattern", label:"Pattern" },
+  { id:"full",    label:"Full word" },
+];
+
+const LI_TEXT: Record<string, (p: string) => string> = {
+  look:      p => `I can read and spell words with the ${p} pattern.`,
+  sentence:  p => `I can use words with the ${p} pattern in a sentence.`,
+  dictation: p => `I can write words with the ${p} pattern in a sentence.`,
+  test:      p => `I can spell words with the ${p} pattern correctly.`,
+  build:     p => `I can complete words by adding the ${p} pattern.`,
+  spot:      p => `I can spot and correct a mistake with the ${p} pattern.`,
+  sort:      () => `I can sort words by their spelling group.`,
+  syllables: () => `I can clap and split words into syllables.`,
+  jumble:    p => `I can unscramble words with the ${p} pattern.`,
 };
 
-const memImageCache = new Map();
+// ─────────────────────────────────────────────────────────────────
+// IMAGE CACHE
+// ─────────────────────────────────────────────────────────────────
+const memImageCache = new Map<string, string | null>();
 
-async function fetchCandidateImage(word, offset, signal) {
+async function wikiSummaryThumb(title: string, signal: AbortSignal): Promise<string | null> {
   try {
-    const t = word.trim();
-    const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t)}`, { signal });
-    if (res.ok) {
-      const d = await res.json();
-      const url = d?.thumbnail?.source || d?.originalimage?.source;
-      if (url) return url;
-    }
+    const res = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`, { signal });
+    if (!res.ok) return null;
+    const d = await res.json();
+    return d?.thumbnail?.source || d?.originalimage?.source || null;
+  } catch { return null; }
+}
+
+async function commonsSearch(query: string, offset: number, signal: AbortSignal): Promise<string | null> {
+  try {
     const api = "https://commons.wikimedia.org/w/api.php?origin=*&action=query&format=json&generator=search"
-      + `&gsrsearch=${encodeURIComponent(word+" filetype:bitmap")}&gsrlimit=1&gsroffset=${offset||0}`
+      + `&gsrsearch=${encodeURIComponent(query + " filetype:bitmap")}&gsrlimit=1&gsroffset=${offset || 0}`
       + "&prop=imageinfo&iiprop=url&iiurlwidth=420";
-    const res2 = await fetch(api, { signal });
-    if (res2.ok) {
-      const d2 = await res2.json();
-      const pages = d2?.query?.pages;
-      if (pages) {
-        const p = pages[Object.keys(pages)[0]];
-        return p?.imageinfo?.[0]?.thumburl || p?.imageinfo?.[0]?.url;
-      }
-    }
-  } catch (e) { }
-  return null;
+    const res = await fetch(api, { signal });
+    if (!res.ok) return null;
+    const d = await res.json();
+    const pages = d?.query?.pages;
+    if (!pages) return null;
+    const p = pages[Object.keys(pages)[0]];
+    return p?.imageinfo?.[0]?.thumburl || p?.imageinfo?.[0]?.url || null;
+  } catch { return null; }
 }
 
-function HL({ word, hl, size=52 }) {
-  if (!hl) return <span style={{fontSize:size}} className="font-fredoka text-white">{word}</span>;
-  const pats = Array.isArray(hl)?hl:[hl];
-  const lw = String(word).toLowerCase();
-  for (const p of pats) {
-    const pat = String(p).toLowerCase();
-    const idx = lw.indexOf(pat);
-    if (idx!==-1) return (
-      <span style={{fontSize:size}} className="font-fredoka text-white">
-        {word.slice(0,idx)}
-        <span className="text-yellow-300 underline underline-offset-4 decoration-[4px]">{word.slice(idx,idx+pat.length)}</span>
-        {word.slice(idx+pat.length)}
-      </span>
-    );
+async function fetchCandidateImage(word: string, offset: number, signal: AbortSignal): Promise<string | null> {
+  const t = word.trim();
+  const T = t.charAt(0).toUpperCase() + t.slice(1);
+  if (!offset) {
+    const url = await wikiSummaryThumb(t, signal) || (T !== t ? await wikiSummaryThumb(T, signal) : null);
+    if (url) return url;
   }
-  return <span style={{fontSize:size}} className="font-fredoka text-white">{word}</span>;
+  return commonsSearch(word, offset || 0, signal);
 }
 
-function WordImage({ word, size, teacherMode, approvedImages, setApprovedImages, imageOffsets, setImageOffsets }) {
+// ─────────────────────────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────────────────────────
+function todayLabel() {
+  return new Date().toLocaleDateString("en-GB", { weekday:"short", day:"2-digit", month:"short" });
+}
+
+function getPatternSummary(wd: Record<string, { pattern: string }>) {
+  const pats = [...new Set(Object.values(wd).map(g => g.pattern).filter(Boolean))];
+  return pats.length <= 1 ? pats[0] || "spelling" : pats[0];
+}
+
+function autoSyllables(word: string): string[] {
+  const w = word.toLowerCase();
+  const vowels = "aeiouy";
+  const parts: string[] = [];
+  let cur = "";
+  let prevVowel = false;
+  for (let i = 0; i < w.length; i++) {
+    const ch = w[i];
+    const isV = vowels.includes(ch);
+    if (cur && !prevVowel && isV) { parts.push(cur); cur = ch; }
+    else { cur += ch; }
+    prevVowel = isV;
+  }
+  if (cur) parts.push(cur);
+  let idx = 0;
+  return parts.map(p => { const s = word.slice(idx, idx + p.length); idx += p.length; return s; });
+}
+
+function makeGap(word: string, hl: string | string[] | null): string {
+  if (!hl) return "_ _ _ _ _";
+  const pats = Array.isArray(hl) ? hl : [hl];
+  const lw = word.toLowerCase();
+  for (const p of pats) {
+    const idx = lw.indexOf(String(p).toLowerCase());
+    if (idx !== -1) {
+      const blanks = "* ".repeat(String(p).length).trim();
+      return word.slice(0, idx) + blanks + word.slice(idx + String(p).length);
+    }
+  }
+  return word;
+}
+
+function maskWord(word: string, hl: string | string[] | null, style: string): string {
+  if (style === "full") return word;
+  if (style === "dots") return "● ".repeat(Math.min(7, Math.max(5, word.length))).trim();
+  if (style === "first") return word[0] + "_".repeat(Math.max(0, word.length - 1));
+  if (style === "vowels") return word.split("").map(ch => "aeiou".includes(ch.toLowerCase()) ? ch : "_").join("");
+  if (style === "pattern" && hl) {
+    const pats = Array.isArray(hl) ? hl : [hl];
+    const show = new Array(word.length).fill(false);
+    const lw = word.toLowerCase();
+    for (const p of pats) {
+      const pat = String(p).toLowerCase();
+      const idx = lw.indexOf(pat);
+      if (idx !== -1) for (let i = 0; i < pat.length; i++) show[idx + i] = true;
+    }
+    return word.split("").map((ch, i) => show[i] ? ch : "_").join("");
+  }
+  return "● ".repeat(Math.min(7, Math.max(5, word.length))).trim();
+}
+
+function shuffle<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function seededShuffle(word: string, week: number): string[] {
+  const letters = word.split("");
+  let seed = word.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0) + week * 7;
+  const rng = () => { seed = (seed * 1664525 + 1013904223) & 0xffffffff; return (seed >>> 0) / 0xffffffff; };
+  for (let i = letters.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [letters[i], letters[j]] = [letters[j], letters[i]];
+  }
+  if (letters.join("") === word && letters.length > 1) {
+    [letters[0], letters[1]] = [letters[1], letters[0]];
+  }
+  return letters;
+}
+
+function defaultStems(word: string): string[] {
+  return [`I can see the ${word}.`, `The ${word} was ________.`, `I went to the ${word} because ________.`];
+}
+
+function openPrint(week: number, wd: Record<string, { words: string[]; dictation: string }>, notes: Record<string, { meaning?: string; trap?: string }>) {
+  const date = todayLabel();
+  const rows = GROUPS.flatMap(g => wd[g.key].words.map(w => {
+    const n = notes[w.toLowerCase()] || {};
+    return `<tr><td>${g.name}</td><td><b>${w}</b></td><td>${n.meaning || ""}</td><td>${n.trap || ""}</td></tr>`;
+  })).join("");
+  const dict = GROUPS.map(g => `<li><b>${g.name}:</b> ${wd[g.key].dictation}</li>`).join("");
+  const html = `<html><head><meta charset="utf-8"/><title>Spelling Wall - Week ${week}</title>
+    <style>body{font-family:Arial,sans-serif;padding:20px}h1{margin:0 0 8px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:8px;font-size:12px}th{background:#f3f3f3}@media print{button{display:none}}</style></head>
+    <body><h1>Spelling Wall — Week ${week}</h1><p>${date}</p>
+    <table><thead><tr><th>Group</th><th>Word</th><th>Meaning</th><th>Trap/Tip</th></tr></thead><tbody>${rows}</tbody></table>
+    <h3>Dictation Sentences</h3><ul>${dict}</ul>
+    <button onclick="window.print()">Print / Save PDF</button></body></html>`;
+  const w = window.open("", "_blank");
+  if (!w) return;
+  w.document.open(); w.document.write(html); w.document.close(); w.focus();
+}
+
+// ─────────────────────────────────────────────────────────────────
+// WORD IMAGE COMPONENT
+// ─────────────────────────────────────────────────────────────────
+function WordImage({ word, size, teacherMode, approvedImages, setApprovedImages, imageOffsets, setImageOffsets }: {
+  word: string; size: number; teacherMode: boolean;
+  approvedImages: Record<string, string>; setApprovedImages: React.Dispatch<React.SetStateAction<Record<string, string>>>;
+  imageOffsets: Record<string, number>; setImageOffsets: React.Dispatch<React.SetStateAction<Record<string, number>>>;
+}) {
   const key = String(word).toLowerCase().trim();
-  const pinned = approvedImages[key];
-  const [imgUrl, setImgUrl] = useState(pinned || (memImageCache.get(key) !== "loading" ? memImageCache.get(key) : null));
+  const pinned = approvedImages[key] || null;
+  const cached = memImageCache.get(key);
+  const [imgUrl, setImgUrl] = useState<string | null>(pinned || (cached && cached !== "loading" ? cached : null));
   const [loading, setLoading] = useState(!pinned && !imgUrl);
   const mounted = useRef(true);
 
   useEffect(() => {
     mounted.current = true;
-    if (pinned) { setImgUrl(pinned); setLoading(false); return; }
-    const cached = memImageCache.get(key);
-    if (cached && cached !== "loading") { setImgUrl(cached); setLoading(false); return; }
+    const p = approvedImages[key] || null;
+    if (p) { setImgUrl(p); setLoading(false); return; }
+    const c = memImageCache.get(key);
+    if (c && c !== "loading") { setImgUrl(c); setLoading(false); return; }
     const ctrl = new AbortController();
     setLoading(true);
     memImageCache.set(key, "loading");
-    fetchCandidateImage(word, imageOffsets[key]||0, ctrl.signal).then(url => {
-      if (mounted.current) {
-        memImageCache.set(key, url);
-        setImgUrl(url);
-        setLoading(false);
-      }
-    });
+    const offset = imageOffsets[key] || 0;
+    fetchCandidateImage(String(word), offset, ctrl.signal)
+      .then(url => { if (mounted.current) { memImageCache.set(key, url); setImgUrl(url); } })
+      .catch(() => { if (mounted.current) { memImageCache.set(key, null); setImgUrl(null); } })
+      .finally(() => { if (mounted.current) setLoading(false); });
     return () => { mounted.current = false; ctrl.abort(); };
-  }, [word, pinned, imageOffsets[key]]);
+  }, [word, JSON.stringify(approvedImages[key]), imageOffsets[key]]);
 
-  const pin = () => { if (imgUrl) setApprovedImages(p => ({...p, [key]: imgUrl})); };
-  const next = () => { setImageOffsets(p => ({...p, [key]: (p[key]||0) + 1})); memImageCache.delete(key); };
+  const pin = () => { if (!imgUrl) return; setApprovedImages(p => ({ ...p, [key]: imgUrl })); };
+  const tryAnother = () => {
+    setImageOffsets(p => ({ ...p, [key]: (p[key] || 0) + 1 }));
+    memImageCache.delete(key);
+    setImgUrl(null);
+    setLoading(true);
+  };
 
-  const boxStyle = { width:size, height:size, borderRadius:12, flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden", background:"rgba(255,255,255,0.05)", border: "2px solid rgba(255,255,255,0.1)" };
+  const box: React.CSSProperties = { width: size, height: size, borderRadius: 12, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" };
 
-  if (loading) return <div style={boxStyle} className="animate-pulse"><span className="text-2xl opacity-20">🖼️</span></div>;
-  if (!imgUrl) return <div style={boxStyle}><span className="text-2xl opacity-20">📖</span></div>;
+  if (loading) return (
+    <div style={{ ...box, background: "rgba(255,255,255,0.12)" }}>
+      <span style={{ fontSize: 22, opacity: 0.4 }}>🖼️</span>
+    </div>
+  );
+  if (!imgUrl) return (
+    <div style={{ ...box, background: "rgba(255,255,255,0.08)" }}>
+      <span style={{ fontSize: size > 60 ? 36 : 22 }}>📖</span>
+    </div>
+  );
 
   return (
-    <div style={{...boxStyle, position:"relative", border:"2px solid rgba(255,255,255,0.2)"}}>
-      <img src={imgUrl} alt={word} style={{width:"100%",height:"100%",objectFit:"cover"}} onError={() => setImgUrl(null)} />
+    <div style={{ position: "relative", width: size, height: size, flexShrink: 0 }}>
+      <img src={imgUrl} alt={word} loading="lazy" decoding="async" referrerPolicy="no-referrer"
+        style={{ width: size, height: size, borderRadius: 12, objectFit: "cover", border: "2px solid rgba(255,255,255,0.3)", boxShadow: "0 4px 16px rgba(0,0,0,0.4)" }}
+        onError={() => setImgUrl(null)} />
       {teacherMode && !pinned && (
-        <div className="absolute inset-0 bg-black/60 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-          <button onClick={pin} className="bg-green-500 text-white px-2 py-1 rounded text-[10px] font-bold">✅ Pin</button>
-          <button onClick={next} className="bg-white/20 text-white px-2 py-1 rounded text-[10px] font-bold">🔄 Next</button>
+        <div style={{ position: "absolute", inset: 0, borderRadius: 12, background: "linear-gradient(180deg,rgba(0,0,0,0.05),rgba(0,0,0,0.7))", display: "flex", alignItems: "flex-end", justifyContent: "center", padding: 6, gap: 4 }}>
+          <button className="btn-h" onClick={e => { e.stopPropagation(); pin(); }} style={{ padding: "3px 8px", borderRadius: 999, border: "none", background: "rgba(255,255,255,0.95)", color: "#111", fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 9 }}>✅ Pin</button>
+          <button className="btn-h" onClick={e => { e.stopPropagation(); tryAnother(); }} style={{ padding: "3px 8px", borderRadius: 999, border: "none", background: "rgba(255,255,255,0.18)", color: "white", fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 9 }}>🔄 Next</button>
         </div>
       )}
     </div>
   );
 }
 
-function autoSyllables(word) {
-  const w = word.toLowerCase();
-  const vowels = "aeiouy";
-  const parts = [];
-  let cur = "";
-  let prevVowel = false;
-  for (let i=0; i<w.length; i++) {
-    const ch = w[i];
-    const isV = vowels.includes(ch);
-    if (cur && !prevVowel && isV) { parts.push(cur); cur=ch; }
-    else { cur+=ch; }
-    prevVowel = isV;
-  }
-  if (cur) parts.push(cur);
-  let idx=0;
-  return parts.map(p=>{ const s=word.slice(idx,idx+p.length); idx+=p.length; return s; });
+// ─────────────────────────────────────────────────────────────────
+// UI PRIMITIVES
+// ─────────────────────────────────────────────────────────────────
+function Pill({ children, col = "rgba(255,255,255,0.13)" }: { children: React.ReactNode; col?: string }) {
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, background: col, padding: "3px 9px", borderRadius: 999, fontFamily: "'Nunito',sans-serif", fontWeight: 800, fontSize: 10, color: "rgba(255,255,255,0.88)", whiteSpace: "nowrap" }}>
+      {children}
+    </span>
+  );
 }
 
+function IBtn({ children, onClick, col = "rgba(255,255,255,0.08)", border = "rgba(255,255,255,0.18)", fg = "white" }: {
+  children: React.ReactNode; onClick?: React.MouseEventHandler; col?: string; border?: string; fg?: string;
+}) {
+  return (
+    <button className="btn-h" onClick={onClick} style={{ padding: "5px 11px", borderRadius: 12, border: `2px solid ${border}`, background: col, color: fg, fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 11, cursor: "pointer", flexShrink: 0 }}>
+      {children}
+    </button>
+  );
+}
+
+function ModeBtn({ m, active, onClick }: { m: { id: string; label: string; sub: string; col: string }; active: boolean; onClick: () => void }) {
+  return (
+    <button className="btn-h" onClick={onClick} style={{ padding: "4px 10px", borderRadius: 40, border: `2px solid ${active ? m.col : "rgba(255,255,255,0.1)"}`, background: active ? `${m.col}22` : "rgba(255,255,255,0.04)", color: active ? m.col : "rgba(255,255,255,0.3)", fontFamily: "'Fredoka One',cursive", fontSize: 12, display: "flex", flexDirection: "column", alignItems: "center", boxShadow: active ? `0 0 16px ${m.col}55` : "none", cursor: "pointer", gap: 1 }}>
+      {m.label}
+      <span style={{ fontFamily: "'Nunito',sans-serif", fontSize: 9, fontWeight: 700, opacity: 0.65 }}>{m.sub}</span>
+    </button>
+  );
+}
+
+function HL({ word, hl, size = 46, calm = false }: { word: string; hl: string | string[] | null; size?: number; calm?: boolean }) {
+  const base: React.CSSProperties = { fontFamily: "'Fredoka One',cursive", fontSize: size, lineHeight: 1.1, color: "white" };
+  if (!hl) return <span style={base}>{word}</span>;
+  const pats = Array.isArray(hl) ? hl : [hl];
+  const lw = String(word).toLowerCase();
+  for (const p of pats) {
+    const pat = String(p).toLowerCase();
+    const idx = lw.indexOf(pat);
+    if (idx !== -1) return (
+      <span style={base}>
+        {word.slice(0, idx)}
+        <span style={{ color: "#FDE047", textDecoration: "underline", textDecorationThickness: calm ? 3 : 4, textUnderlineOffset: calm ? 4 : 5 }}>{word.slice(idx, idx + pat.length)}</span>
+        {word.slice(idx + pat.length)}
+      </span>
+    );
+  }
+  return <span style={base}>{word}</span>;
+}
+
+function Modal({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
+  if (!open) return null;
+  return (
+    <div onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 9999, padding: 16 }}>
+      <div onClick={e => e.stopPropagation()} style={{ width: "min(920px,96vw)", borderRadius: 20, background: "rgba(15,10,46,0.98)", border: "2px solid rgba(255,255,255,0.12)", boxShadow: "0 20px 60px rgba(0,0,0,0.6)", overflow: "auto", maxHeight: "90vh" }}>
+        <div style={{ padding: "10px 16px", display: "flex", alignItems: "center", justifyContent: "space-between", borderBottom: "1.5px solid rgba(255,255,255,0.1)", position: "sticky", top: 0, background: "rgba(15,10,46,0.99)", zIndex: 1 }}>
+          <div style={{ fontFamily: "'Fredoka One',cursive", color: "white", fontSize: 17 }}>{title}</div>
+          <button className="btn-h" onClick={onClose} style={{ padding: "5px 10px", borderRadius: 12, border: "2px solid rgba(255,255,255,0.18)", background: "rgba(255,255,255,0.06)", color: "white", fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 12 }}>✕ Close</button>
+        </div>
+        <div style={{ padding: 16 }}>{children}</div>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────
+// MAIN COMPONENT
+// ─────────────────────────────────────────────────────────────────
 export default function SpellingWall() {
-  const [week, setWeek] = useState(8);
-  const [mode, setMode] = useState("look");
-  const [teacherMode, setTeacherMode] = useState(false);
-  const [infoOpen, setInfoOpen] = useState(false);
-  const [infoWord, setInfoWord] = useState(null);
-  const [approvedImages, setApprovedImages] = useState({});
-  const [imageOffsets, setImageOffsets] = useState({});
-  const [notes, setNotes] = useState({});
+  // UI settings
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [teacherMode, setTeacherMode]   = useState(false);
+  const [uiMode, setUiMode]             = useState<"board"|"ipad">("board");
+  const [calmMode, setCalmMode]         = useState(false);
+  const [fontMode, setFontMode]         = useState<"default"|"hyper">("default");
+  const [revealStyle, setRevealStyle]   = useState("pattern");
+  const [showImages, setShowImages]     = useState(true);
 
-  const wd = DATA[week] || DATA[8];
-  const patternSummary = useMemo(() => {
-    const pats = [...new Set(Object.values(wd).map(g => g.pattern).filter(Boolean))];
-    return pats.length <= 1 ? pats[0] || "spelling" : pats[0];
-  }, [wd]);
+  // Core state
+  const [week, setWeek]           = useState(8);
+  const [mode, setMode]           = useState("look");
+  const [wordIdx, setWordIdx]     = useState(0);
+  const [direction, setDirection] = useState("next");
 
-  const speakWord = (text) => {
+  // Mode-specific reveal states
+  const [lcwc, setLcwc]               = useState<Record<string, number>>({});
+  const [dictRev, setDictRev]         = useState<Record<string, boolean>>({});
+  const [buildRev, setBuildRev]       = useState<Record<string, boolean>>({});
+  const [spotRev, setSpotRev]         = useState<Record<string, boolean>>({});
+  const [testRev, setTestRev]         = useState<Record<string, boolean>>({});
+  const [jumbleRev, setJumbleRev]     = useState<Record<string, boolean>>({});
+  const [sortRevealed, setSortRevealed] = useState<Record<string, boolean>>({});
+  const [sortSeed, setSortSeed]       = useState(0);
+
+  // Images & notes
+  const [approvedImages, setApprovedImages] = useState<Record<string, string>>({});
+  const [imageOffsets, setImageOffsets]     = useState<Record<string, number>>({});
+  const [notes, setNotes]                   = useState<Record<string, { meaning?: string; trap?: string; synonym?: string; phrase?: string; syllables?: string[]; stems?: string[] }>>({});
+
+  // Modals
+  const [infoOpen, setInfoOpen]       = useState(false);
+  const [infoWord, setInfoWord]       = useState<string | null>(null);
+  const [infoGroupKey, setInfoGroupKey] = useState<string | null>(null);
+
+  // Stats
+  const [stats, setStats] = useState({ sentences: 0, mistakesFixed: 0, tests: 0, sorts: 0, claps: 0 });
+
+  // Voice selection
+  const [voices, setVoices]                 = useState<SpeechSynthesisVoice[]>([]);
+  const [selectedVoiceName, setSelectedVoiceName] = useState<string>(() => localStorage.getItem("sw_voice") || "");
+
+  // Prefetch
+  const [prefetching, setPrefetching] = useState(false);
+  const [prefProg, setPrefProg]       = useState({ done: 0, total: 0 });
+
+  useEffect(() => {
+    const load = () => {
+      const v = window.speechSynthesis?.getVoices() || [];
+      if (v.length) setVoices(v);
+    };
+    load();
+    if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = load;
+  }, []);
+
+  const activeVoice = useMemo<SpeechSynthesisVoice | null>(() => {
+    if (!voices.length) return null;
+    if (selectedVoiceName) {
+      const found = voices.find(v => v.name === selectedVoiceName);
+      if (found) return found;
+    }
+    return (
+      voices.find(v => /scot/i.test(v.name) || v.lang === "en-GB-scotland") ||
+      voices.find(v => v.lang === "en-GB") ||
+      voices.find(v => v.lang.startsWith("en")) ||
+      voices[0] || null
+    );
+  }, [voices, selectedVoiceName]);
+
+  const isScottishVoice = activeVoice && (/scot/i.test(activeVoice.name) || activeVoice.lang === "en-GB-scotland");
+
+  function speak(text: string, opts: { rate?: number; pitch?: number } = {}) {
     if (!window.speechSynthesis) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.rate = 0.9;
+    if (activeVoice) u.voice = activeVoice;
+    u.lang = activeVoice?.lang || "en-GB";
+    u.rate = opts.rate ?? 0.9;
+    u.pitch = opts.pitch ?? 1;
     window.speechSynthesis.speak(u);
+  }
+
+  function speakSyllables(syls: string[], rate = 0.9) {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    syls.forEach((s, i) => {
+      setTimeout(() => {
+        const u = new SpeechSynthesisUtterance(s);
+        if (activeVoice) u.voice = activeVoice;
+        u.lang = activeVoice?.lang || "en-GB";
+        u.rate = rate;
+        window.speechSynthesis.speak(u);
+      }, i * 520);
+    });
+  }
+
+  const wd = DATA[week] || DATA[8];
+  const patternSummary = useMemo(() => getPatternSummary(wd), [wd]);
+
+  const sizes = useMemo(() => ({
+    headerTitle: uiMode === "board" ? 20 : 16,
+    wordHL:      uiMode === "board" ? 38 : 32,
+    wordImg:     uiMode === "board" ? 50 : 42,
+    sentHL:      uiMode === "board" ? 50 : 44,
+    sentImg:     uiMode === "board" ? 88 : 74,
+    modalHL:     uiMode === "board" ? 54 : 46,
+    tileWord:    uiMode === "board" ? 24 : 20,
+  }), [uiMode]);
+
+  const sortTiles = useMemo(() => {
+    const tiles: { word: string; groupKey: string }[] = [];
+    GROUPS.forEach(g => wd[g.key].words.forEach(w => tiles.push({ word: w, groupKey: g.key })));
+    return shuffle(tiles);
+  }, [week, sortSeed]);
+
+  const baseFont = fontMode === "hyper"
+    ? "'Atkinson Hyperlegible',system-ui,-apple-system,Arial"
+    : "system-ui,-apple-system,Arial";
+
+  const resetAll = (w: number | null, m: string | null) => {
+    if (w != null) setWeek(w);
+    if (m != null) setMode(m);
+    setWordIdx(0); setDirection("next");
+    setLcwc({}); setDictRev({}); setBuildRev({}); setSpotRev({});
+    setTestRev({}); setSortRevealed({}); setJumbleRev({});
   };
 
-  const getWordStems = (word) => {
-    const w = word.toLowerCase();
-    const stems = {
-      "adventure": ["We went on an exciting adventure.", "The map led us to a hidden adventure.", "I love to read about a space adventure."],
-      "picture": ["I drew a colorful picture.", "The picture is hanging on the wall.", "Can you take a picture of us?"],
-      "write": ["I will write a letter to my friend.", "Please write your name at the top.", "She likes to write stories about dragons."],
-      "patient": ["The doctor was very patient.", "You must be patient while waiting.", "He is a patient person."],
-      "station": ["The train pulled into the station.", "We waited at the bus station.", "The police station is nearby."],
-      "position": ["The athlete took his position.", "What is your position on the team?", "The star's position changed in the sky."],
-      "fraction": ["A half is a common fraction.", "We learned about a simple fraction.", "Only a small fraction of people came."],
-      "national": ["Today is a national holiday.", "The national anthem was played.", "It is a matter of national pride."],
-      "nation": ["Our nation is very large.", "Every nation has its own flag.", "The leader spoke to the whole nation."],
-      "action": ["The movie was full of action.", "It is time to take action.", "Her kind action helped many people."],
-      "option": ["Ice cream is a tasty option.", "You have more than one option.", "The best option is to stay calm."],
-      "mention": ["Did he mention the party?", "Don't forget to mention the gift.", "I should mention my new hobby."],
-      "section": ["This section of the book is fun.", "The library has a quiet section.", "Cut the cake into a small section."],
-      "out": ["The sun came out today.", "Please take the trash out.", "We are going out to play."],
-      "shout": ["Don't shout in the hallway.", "I heard a loud shout.", "She had to shout to be heard."],
-      "cloud": ["A white cloud moved slowly.", "The sun hid behind a dark cloud.", "Look at that fluffy cloud."],
-      "down": ["The ball rolled down the hill.", "Sit down on the chair.", "We walked down the street."],
-      "town": ["Our town has a new park.", "He lives in a small town.", "We went to town to shop."],
-      "mansion": ["The old mansion was spooky.", "He lives in a huge mansion.", "The mansion had many rooms."],
-      "expansion": ["The school is planning an expansion.", "Heat causes the expansion of metal.", "The business saw a rapid expansion."],
-      "dimension": ["The box has a third dimension.", "We entered a new dimension.", "Measure every dimension carefully."],
-      "television": ["We watched a show on television.", "The television is in the lounge.", "Turn off the television now."],
-      "occasion": ["It was a very special occasion.", "She wore a dress for the occasion.", "We meet on every happy occasion."],
-      "session": ["The morning session was long.", "We had a music session today.", "The training session starts at ten."],
-      "mission": ["The astronauts are on a mission.", "Their mission was to help others.", "It was a difficult secret mission."],
-      "vision": ["The glasses improved his vision.", "She had a clear vision for the future.", "A cat has great night vision."],
-      "pension": ["My grandpa receives a pension.", "He saved money for his pension.", "The government pays a small pension."],
-      "tension": ["There was tension in the room.", "The rope was under high tension.", "She felt the tension in her neck."],
-      "know": ["I know the answer!", "Do you know where he is?", "I know how to ride a bike."],
-      "knock": ["I heard a knock at the door.", "Please knock before entering.", "The wind made the tree knock."],
-      "wrap": ["I will wrap the present.", "Use this paper to wrap it.", "Wrap the scarf around your neck."],
-      "lamb": ["The little lamb was soft.", "The lamb followed its mother.", "We saw a newborn lamb today."],
-      "sign": ["Look at the stop sign.", "Please sign your name here.", "A rainbow is a beautiful sign."],
-      "neighbour": ["My neighbour is very kind.", "Our neighbour has a cute dog.", "Say hello to your neighbour."],
-      "freight": ["The freight train was long.", "They moved the heavy freight.", "The ship carries a lot of freight."],
-      "reindeer": ["Santa has eight reindeer.", "We saw a reindeer in the snow.", "The reindeer has big antlers."],
-      "eighteen": ["I have eighteen marbles.", "She is eighteen years old.", "Eighteen is a large number."],
-      "eighty": ["My grandma is eighty.", "There are eighty pages left.", "Eighty people came to the show."],
-      "eight": ["I ate eight apples.", "Spiders have eight legs.", "There are eight planets."],
-      "weigh": ["How much do you weigh?", "Weigh the flour on the scale.", "The butcher will weigh the meat."],
-      "sleigh": ["The sleigh slid on the ice.", "Horses pulled the wooden sleigh.", "They went for a ride in a sleigh."],
-      "neigh": ["I heard the horse neigh.", "The horse gave a loud neigh.", "Do horses always neigh?"],
-      "weight": ["The weight was too heavy.", "Lift the weight carefully.", "Check the weight of the bag."],
-      "catch": ["I can catch the ball.", "Did you catch any fish?", "Try to catch the butterfly."],
-      "match": ["The socks do not match.", "We won the football match.", "Be careful with a lit match."],
-      "fetch": ["Go fetch the stick!", "I will fetch my coat.", "Can you fetch some water?"],
-      "witch": ["The witch had a green hat.", "A friendly witch lived there.", "She dressed up as a witch."],
-      "hutch": ["The rabbit is in the hutch.", "Clean the wooden rabbit hutch.", "We built a new hutch."],
-      "temperature": ["The temperature is rising.", "Check the water temperature.", "It is a cold temperature today."],
-      "architecture": ["The architecture is beautiful.", "He is studying old architecture.", "Modern architecture uses glass."],
-      "manufacture": ["They manufacture toy cars.", "The factory will manufacture parts.", "We manufacture local goods."],
-      "literature": ["We study classic literature.", "The library has great literature.", "She enjoys reading literature."],
-      "nature": ["I love to walk in nature.", "Protect the beauty of nature.", "Nature is full of surprises."],
-      "creature": ["What a strange creature!", "Every creature needs water.", "A tiny creature lived there."],
-      "mixture": ["Stir the cake mixture.", "It was a strange mixture.", "Add water to the dry mixture."],
-      "capture": ["Capture the moment!", "They tried to capture the flag.", "The camera will capture the light."],
-      "wrong": ["That is the wrong answer.", "Something felt very wrong.", "I took the wrong bus."],
-      "wrist": ["He wore a watch on his wrist.", "I hurt my wrist playing ball.", "Twist your wrist slowly."],
-      "wrote": ["She wrote a long poem.", "He wrote his name in the sand.", "They wrote a thank you note."],
-      "stomach": ["My stomach is full.", "I have a tiny stomach ache.", "The food reached his stomach."],
-      "accomplish": ["We can accomplish anything.", "I want to accomplish my goal.", "They worked hard to accomplish it."],
-      "comfort": ["The blanket gave me comfort.", "I will comfort my friend.", "Home is a place of comfort."],
-      "frontier": ["They explored the frontier.", "A new frontier was reached.", "Life on the frontier was hard."],
-      "government": ["The government made a law.", "Who runs the local government?", "The government helps people."],
-      "come": ["Please come to my party.", "When will the bus come?", "Come and see this!"],
-      "some": ["I would like some cake.", "Some birds can swim.", "Give me some of that."],
-      "mother": ["My mother is the best.", "Her mother is a teacher.", "I love my mother."],
-      "other": ["The other shoe is missing.", "Try the other way.", "Some are big, others are small."],
-      "brother": ["My brother is older.", "His brother plays football.", "Do you have a brother?"],
-      "head": ["My head is feeling better.", "Shake your head 'no'.", "Wear a hat on your head."],
-      "bread": ["The bread is fresh.", "I like brown bread.", "Toast the bread for lunch."],
-      "dead": ["The leaves are dead.", "The battery is dead.", "Is that plant dead?"],
-      "ready": ["Are you ready to go?", "Get ready for school.", "The food is ready."],
-      "heavy": ["The box is very heavy.", "It was a heavy rain.", "This bag feels heavy."],
-      "achieve": ["You can achieve your dreams.", "Work hard to achieve more.", "I hope to achieve an award."],
-      "retrieve": ["The dog will retrieve it.", "I need to retrieve my bag.", "Go and retrieve the data."],
-      "believe": ["I believe in you.", "Do you believe in magic?", "I believe it is true."],
-      "relieve": ["The medicine will relieve pain.", "I want to relieve the stress.", "Rest will relieve your tired legs."],
-      "grief": ["They felt a lot of grief.", "Grief is a sad feeling.", "Time helps with grief."],
-      "chief": ["The chief gave an order.", "He is the chief of police.", "The fire chief is here."],
-      "field": ["The cows are in the field.", "We played in the green field.", "The corn field is huge."],
-      "shield": ["The knight held a shield.", "A shield protects the hero.", "The glass acts as a shield."],
-      "yield": ["The farm had a good yield.", "Drivers must yield here.", "The tree will yield fruit."],
-      "brief": ["It was a very brief talk.", "Keep your answer brief.", "The meeting was brief."],
-      "want": ["I want a new bike.", "What do you want to eat?", "I want to go home."],
-      "wash": ["Wash your hands.", "I will wash the car.", "Wash the dishes."],
-      "water": ["Drink some water.", "The water is cold.", "Water the plants."],
-      "watch": ["I have a new watch.", "Watch the movie.", "Watch out!"],
-      "wasp": ["A wasp is yellow.", "Don't touch the wasp.", "A wasp can sting."],
-      "have": ["I have a cat.", "Do you have a pen?", "I have to go."],
-      "give": ["Give me a high five.", "Give a gift.", "Give it back."],
-      "live": ["I live in a house.", "Where do you live?", "Fish live in water."],
-      "love": ["I love my family.", "I love pizza.", "They love to dance."],
-      "move": ["Move the chair.", "Don't move!", "We will move house."],
-      "gem": ["The gem is shiny.", "A rare red gem.", "She found a gem."],
-      "giraffe": ["The giraffe is tall.", "Look at the giraffe.", "A giraffe has a long neck."],
-      "gentle": ["Be gentle with the baby.", "A gentle breeze.", "The giant was gentle."],
-      "general": ["In general, it is true.", "The general gave a speech.", "A general store."],
-      "giant": ["The giant was huge.", "A giant beanstalk.", "A giant spider."]
-    };
-    return stems[w] || [`I can see the ${word}.`, `The ${word} was ________.`, `I went to the ${word} because ________.`];
+  const getNote = (word: string) => notes[word.toLowerCase()] || {};
+  const setNote = (word: string, patch: object) => setNotes(prev => {
+    const k = word.toLowerCase();
+    return { ...prev, [k]: { ...(prev[k] || {}), ...patch } };
+  });
+
+  const openInfo = (word: string, groupKey: string) => { setInfoWord(word); setInfoGroupKey(groupKey); setInfoOpen(true); };
+  const goPrev = () => { setDirection("prev"); setWordIdx(p => Math.max(0, p - 1)); };
+  const goNext = () => { setDirection("next"); setWordIdx(p => Math.min(4, p + 1)); };
+  const randomWord = () => { setDirection("next"); setWordIdx(Math.floor(Math.random() * 5)); };
+
+  const prefetchWeekImages = async () => {
+    if (prefetching) return;
+    setPrefetching(true);
+    const words: string[] = [];
+    GROUPS.forEach(g => wd[g.key].words.forEach(w => words.push(w)));
+    setPrefProg({ done: 0, total: words.length });
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      const key = w.toLowerCase();
+      if (!approvedImages[key]) {
+        const ctrl = new AbortController();
+        const url = await fetchCandidateImage(w, imageOffsets[key] || 0, ctrl.signal).catch(() => null);
+        memImageCache.set(key, url);
+      }
+      setPrefProg(p => ({ ...p, done: i + 1 }));
+    }
+    setPrefetching(false);
   };
 
-  const setNote = (word, update) => {
-    const key = word.toLowerCase();
-    setNotes(prev => ({ ...prev, [key]: { ...(prev[key] || {}), ...update } }));
-  };
-
+  // ─── RENDER ───────────────────────────────────────────────────
   return (
-    <div className="fixed inset-0 bg-[#0F0A2E] text-white flex flex-col overflow-hidden font-nunito">
+    <div style={{ height: "100vh", width: "100vw", display: "flex", flexDirection: "column", background: "#0F0A2E", overflow: "hidden", userSelect: "none", fontFamily: baseFont }}>
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;800;900&display=swap');
-        .font-fredoka { font-family: 'Fredoka One', cursive; }
-        .btn-h:hover { transform: translateY(-1px); filter: brightness(1.1); }
-        .btn-h:active { transform: translateY(0) scale(0.98); }
-        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;800;900&family=Atkinson+Hyperlegible:wght@400;700&display=swap');
+        *{box-sizing:border-box;margin:0;padding:0;}
+        .btn-h{transition:all 0.15s ease;cursor:pointer;}
+        .btn-h:hover{transform:scale(1.05);filter:brightness(1.13);}
+        .btn-h:disabled{pointer-events:none;opacity:0.3;}
+        .wc{transition:all 0.2s ease;cursor:pointer;}
+        .wc:hover{filter:brightness(1.1);}
+        .wc:active{transform:scale(0.97);}
+        .tile{transition:all 0.2s ease;cursor:pointer;}
+        .tile:hover{transform:scale(1.04);}
+        @keyframes slideInRight{0%{opacity:0;transform:translateX(60px) scale(0.9)}100%{opacity:1;transform:translateX(0) scale(1)}}
+        @keyframes slideInLeft{0%{opacity:0;transform:translateX(-60px) scale(0.9)}100%{opacity:1;transform:translateX(0) scale(1)}}
+        @keyframes popIn{0%{opacity:0;transform:scale(0.6)}70%{transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+        @keyframes shimmer{0%,100%{opacity:0.3}50%{opacity:0.7}}
+        @keyframes revealRow{0%{opacity:0;transform:translateY(-6px)}100%{opacity:1;transform:translateY(0)}}
       `}</style>
 
-      {/* HEADER */}
-      <header className="flex items-center justify-between px-8 py-4 bg-black/20 border-b border-white/5 z-20">
-        <div className="flex items-center gap-4">
+      {/* ══ ROUTINE STRIP ══ */}
+      <div style={{ padding: "4px 12px", display: "flex", alignItems: "center", justifyContent: "space-between", background: "rgba(255,255,255,0.03)", borderBottom: "1px solid rgba(255,255,255,0.06)", flexShrink: 0 }}>
+        <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
           <Link href="/">
-            <button className="flex items-center gap-3 group">
-              <ArrowLeft size={28} className="text-white/40 group-hover:text-white transition-colors" />
-              <div className="flex flex-col items-start leading-none text-left">
-                <h1 className="font-fredoka text-4xl text-white">P4a Spelling Wall</h1>
-                <span className="text-[12px] font-black uppercase tracking-wider opacity-40 mt-1">Ashpark Primary School</span>
-              </div>
-            </button>
+            <button className="btn-h" style={{ padding: "3px 10px", borderRadius: 10, border: "2px solid rgba(255,255,255,0.12)", background: "rgba(255,255,255,0.06)", color: "rgba(255,255,255,0.6)", fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 10 }}>← Hub</button>
           </Link>
+          <Pill>📅 {todayLabel()}</Pill>
+          <Pill>🗓️ {WEEKS.find(w => w.id === week)?.label}</Pill>
+          <Pill>🎯 {mode}</Pill>
+          <Pill>🧩 {patternSummary}</Pill>
         </div>
+        <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+          <Pill col="rgba(255,255,255,0.08)">✍️{stats.sentences} 🔍{stats.mistakesFixed} 📋{stats.tests} 🔀{stats.sorts} 👏{stats.claps}</Pill>
+          {activeVoice && (
+            <Pill col={isScottishVoice ? "rgba(34,197,94,0.2)" : "rgba(255,255,255,0.08)"}>
+              {isScottishVoice ? "🏴󠁧󠁢󠁳󠁣󠁴󠁿" : "🔊"} {activeVoice.name.length > 14 ? activeVoice.name.slice(0, 14) + "…" : activeVoice.name}
+            </Pill>
+          )}
+          <IBtn onClick={() => setSettingsOpen(true)}>⚙️ Settings</IBtn>
+        </div>
+      </div>
 
-        <div className="flex items-center gap-3">
-          <span className="text-[12px] font-black opacity-30 tracking-[0.2em] mr-4 uppercase">Week</span>
+      {/* ══ HEADER ══ */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "5px 12px 4px", background: "rgba(255,255,255,0.04)", borderBottom: "1.5px solid rgba(255,255,255,0.09)", flexShrink: 0 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <span style={{ fontSize: 22 }}>📚</span>
+          <div>
+            <div style={{ fontFamily: "'Fredoka One',cursive", fontSize: sizes.headerTitle, color: "white", lineHeight: 1 }}>P4a Spelling Wall</div>
+            <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 700, fontSize: 9, color: "rgba(255,255,255,0.3)" }}>Ashpark Primary School</div>
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+          <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: 10, color: "rgba(255,255,255,0.28)", marginRight: 2 }}>WEEK</span>
           {WEEKS.map(w => (
-            <button key={w.id} onClick={() => setWeek(w.id)}
-              className={`flex flex-col items-center justify-center w-[84px] h-[54px] rounded-xl border-2 transition-all font-fredoka text-[16px] ${week === w.id ? 'border-purple-500 bg-purple-500/30 text-white shadow-[0_0_25px_rgba(168,85,247,0.5)]' : 'border-white/5 bg-white/5 text-white/30 hover:bg-white/10'}`}>
-              {w.label}
-              <span className="text-[10px] opacity-60 font-nunito font-bold leading-none mt-1">{w.dates}</span>
+            <button key={w.id} className="btn-h" onClick={() => resetAll(w.id, null)}
+              style={{ padding: "2px 7px", borderRadius: 8, border: `2px solid ${week === w.id ? "#A855F7" : "rgba(255,255,255,0.1)"}`, background: week === w.id ? "#7C3AED" : "rgba(255,255,255,0.05)", color: week === w.id ? "white" : "rgba(255,255,255,0.35)", fontFamily: "'Nunito',sans-serif", fontWeight: 800, fontSize: 9, lineHeight: 1.3, textAlign: "center", boxShadow: week === w.id ? "0 0 12px #7C3AED80" : "none" }}>
+              <div>{w.label}</div>
+              <div style={{ fontSize: 7, opacity: 0.7 }}>{w.dates}</div>
             </button>
           ))}
         </div>
-      </header>
+      </div>
 
-      {/* SUB-HEADER MODES */}
-      <div className="bg-black/10 px-10 py-8 border-b border-white/5 flex flex-col gap-6">
-        <div className="flex items-center gap-14">
-          <span className="text-[12px] font-black opacity-30 tracking-[0.2em] w-14">DAILY</span>
-          <div className="flex gap-4">
-            {LESSON_MODES.map(m => (
-              <button key={m.id} onClick={() => setMode(m.id)}
-                className={`flex flex-col items-center justify-center w-56 py-3.5 rounded-full border-[4px] transition-all btn-h ${mode === m.id ? 'border-current bg-current/10 shadow-[0_0_30px_rgba(0,0,0,0.3)]' : 'border-white/5 bg-white/5 opacity-40'}`}
-                style={{ color: mode === m.id ? m.col : 'rgba(255,255,255,0.4)' }}>
-                <span className="text-[18px] font-fredoka leading-none">{m.label}</span>
-                <span className="text-[12px] font-bold opacity-60 font-nunito mt-1.5 uppercase tracking-wider">{m.sub}</span>
-              </button>
-            ))}
-          </div>
+      {/* ══ MODE TABS ══ */}
+      <div style={{ flexShrink: 0, padding: "4px 10px 3px", display: "flex", flexDirection: "column", gap: 3 }}>
+        <div style={{ display: "flex", justifyContent: "center", gap: 4, alignItems: "center" }}>
+          <span style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 800, fontSize: 8, color: "rgba(255,255,255,0.2)", letterSpacing: 1, marginRight: 2, width: 36 }}>DAILY</span>
+          {LESSON_MODES.map(m => <ModeBtn key={m.id} m={m} active={mode === m.id} onClick={() => resetAll(null, m.id)} />)}
         </div>
-        <div className="flex items-center gap-14">
-          <span className="text-[12px] font-black opacity-30 tracking-[0.2em] w-14">BONUS</span>
-          <div className="flex gap-4">
-            {BONUS_MODES.map(m => (
-              <button key={m.id} onClick={() => setMode(m.id)}
-                className={`flex flex-col items-center justify-center w-56 py-3.5 rounded-full border-[4px] transition-all btn-h ${mode === m.id ? 'border-current bg-current/10 shadow-[0_0_30px_rgba(0,0,0,0.3)]' : 'border-white/5 bg-white/5 opacity-40'}`}
-                style={{ color: mode === m.id ? m.col : 'rgba(255,255,255,0.4)' }}>
-                <span className="text-[18px] font-fredoka leading-none">{m.label}</span>
-                <span className="text-[12px] font-bold opacity-60 font-nunito mt-1.5 uppercase tracking-wider">{m.sub}</span>
-              </button>
-            ))}
-          </div>
+        <div style={{ display: "flex", justifyContent: "center", gap: 4, alignItems: "center" }}>
+          <span style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 800, fontSize: 8, color: "rgba(255,255,255,0.2)", letterSpacing: 1, marginRight: 2, width: 36 }}>BONUS</span>
+          {BONUS_MODES.map(m => <ModeBtn key={m.id} m={m} active={mode === m.id} onClick={() => resetAll(null, m.id)} />)}
         </div>
       </div>
 
-      {/* LI BAR */}
-      <div className="bg-purple-600/15 border-b border-white/10 px-10 py-3.5 flex items-center gap-4">
-        <span className="text-2xl">📌</span>
-        <span className="text-lg font-black text-purple-300">
-          Li: <span className="font-bold text-white/95 tracking-wide uppercase text-[15px]">{LI_TEXT[mode]?.(patternSummary)}</span>
-        </span>
+      {/* ══ LI BANNER ══ */}
+      <div style={{ margin: "2px 10px 2px", borderRadius: 8, flexShrink: 0, background: "rgba(255,255,255,0.05)", border: "1.5px solid rgba(255,255,255,0.1)", padding: "3px 12px", display: "flex", alignItems: "center", gap: 8 }}>
+        <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: 12, color: "#A855F7", whiteSpace: "nowrap" }}>📌 LI:</span>
+        <span style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 800, fontSize: 11, color: "rgba(255,255,255,0.8)" }}>{LI_TEXT[mode]?.(patternSummary)}</span>
       </div>
 
-      {/* COLUMNS AREA */}
-      <div className="flex-1 flex gap-6 p-8 overflow-hidden">
-        {GROUPS.map(g => (
-          <div key={g.key} className="flex-1 flex flex-col gap-6 rounded-[56px] border-[3px] border-white/10 p-9 shadow-2xl" style={{ background: `linear-gradient(180deg, ${g.from}30, ${g.to}15)` }}>
-            <div className="flex items-center justify-center gap-4 mb-4">
-              <span className="text-4xl">{g.emoji}</span>
-              <div className="flex flex-col items-center leading-tight">
-                <span className="font-fredoka text-3xl uppercase tracking-widest" style={{ color: g.num }}>{g.name}</span>
-                <div className="flex gap-6 items-center opacity-60 text-[13px] font-black uppercase tracking-[0.25em] mt-2">
-                   <span className="bg-white/10 px-4 py-1 rounded-full border border-white/10">{wd[g.key].set}</span>
-                   <span>{wd[g.key].pattern}</span>
+      {/* ══ WORD SORT ══ */}
+      {mode === "sort" && (
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "2px 10px", overflow: "hidden" }}>
+          <div style={{ flex: 1, display: "flex", flexWrap: "wrap", alignContent: "center", justifyContent: "center", gap: 8, padding: 10, borderRadius: 18, background: "rgba(255,255,255,0.03)", border: "2px solid rgba(255,255,255,0.07)", overflow: "hidden" }}>
+            {sortTiles.map((tile, i) => {
+              const grp = GROUPS.find(g => g.key === tile.groupKey)!;
+              const k = String(i);
+              const isRev = !!sortRevealed[k];
+              return (
+                <div key={k} className="tile"
+                  onClick={() => { setSortRevealed(p => ({ ...p, [k]: !p[k] })); if (!isRev) setStats(s => ({ ...s, sorts: s.sorts + 1 })); }}
+                  style={{ padding: "8px 18px", borderRadius: 14, background: isRev ? `linear-gradient(135deg,${grp.from},${grp.to})` : "rgba(255,255,255,0.09)", border: `2px solid ${isRev ? "rgba(255,255,255,0.35)" : "rgba(255,255,255,0.15)"}`, boxShadow: isRev ? `0 4px 18px ${grp.glow}` : "none", display: "flex", flexDirection: "column", alignItems: "center", gap: 2, minWidth: 110 }}>
+                  <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: sizes.tileWord, color: "white", textAlign: "center" }}>{tile.word}</span>
+                  {isRev && <span style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 9, color: "rgba(255,255,255,0.9)" }}>{grp.emoji} {grp.name}</span>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* ══ SYLLABLES MODE ══ */}
+      {mode === "syllables" && (
+        <div style={{ flex: 1, display: "flex", gap: 8, padding: "2px 10px", overflow: "hidden" }}>
+          {GROUPS.map(g => {
+            const gd = wd[g.key];
+            return (
+              <div key={g.key} style={{ flex: 1, borderRadius: 18, background: `linear-gradient(155deg,${g.from},${g.to})`, display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: `0 6px 30px ${g.glow}` }}>
+                <div style={{ padding: "6px 10px", textAlign: "center", borderBottom: "2px solid rgba(255,255,255,0.18)", background: "rgba(0,0,0,0.15)", flexShrink: 0 }}>
+                  <div style={{ fontFamily: "'Fredoka One',cursive", color: "white", fontSize: 16 }}>{g.emoji} {g.name}</div>
+                </div>
+                <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4, padding: "6px 6px" }}>
+                  {gd.words.map((wrd, idx) => {
+                    const note = getNote(wrd);
+                    const syls = (Array.isArray(note.syllables) && note.syllables.length) ? note.syllables : autoSyllables(wrd);
+                    return (
+                      <div key={idx} className="wc"
+                        onClick={() => { openInfo(wrd, g.key); setStats(s => ({ ...s, claps: s.claps + 1 })); }}
+                        style={{ flex: 1, borderRadius: 11, background: "rgba(255,255,255,0.15)", border: "2px solid rgba(255,255,255,0.26)", padding: "6px 10px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, overflow: "hidden" }}>
+                        <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                          <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: 26, color: "white" }}>{wrd}</span>
+                          <span style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 12, color: "rgba(255,255,255,0.88)" }}>{syls.join(" - ")}</span>
+                        </div>
+                        <div style={{ display: "flex", gap: 4 }}>
+                          <IBtn onClick={e => { e.stopPropagation(); speak(wrd, { rate: 0.9 }); }}>🔊</IBtn>
+                          <IBtn onClick={e => { e.stopPropagation(); speakSyllables(syls, 0.85); }}>👏</IBtn>
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
-            </div>
+            );
+          })}
+        </div>
+      )}
 
-            <div className="flex-1 flex flex-col gap-4 overflow-y-auto pr-3 custom-scrollbar">
-              {wd[g.key].words.map((w, i) => (
-                <div key={w} className="flex items-center gap-7 bg-white/[0.06] border-[3px] border-white/5 rounded-[36px] p-5 group transition-all min-h-[135px] hover:bg-white/[0.09] hover:border-white/20 hover:scale-[1.02] shadow-xl">
-                  <div className="font-fredoka text-3xl opacity-20 w-10 flex-shrink-0 text-center">{i + 1}</div>
-                  <WordImage word={w} size={105} teacherMode={teacherMode} approvedImages={approvedImages} setApprovedImages={setApprovedImages} imageOffsets={imageOffsets} setImageOffsets={setImageOffsets} />
-                  <div className="flex-1 flex flex-col">
-                    <HL word={w} hl={wd[g.key].hl} size={68} />
-                    <div className="text-[11px] font-black text-white/20 uppercase tracking-[0.3em] mt-3 font-nunito leading-none">tap: cover · dbl: info</div>
-                  </div>
-                  <div className="flex flex-col gap-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button onClick={() => speakWord(w)} className="p-4 rounded-2xl bg-white/5 hover:bg-white/10 transition-all text-white/40 hover:text-white shadow-inner">
-                      <Volume2 size={26} />
-                    </button>
-                    <button onClick={() => { setInfoWord(w); setInfoOpen(true); }} className="p-4 rounded-2xl bg-white/5 hover:bg-white/10 transition-all text-white/40 hover:text-white shadow-inner">
-                      <Info size={26} />
-                    </button>
+      {/* ══ THREE-COLUMN CARDS (all other modes) ══ */}
+      {mode !== "sort" && mode !== "syllables" && (
+        <div style={{ flex: 1, display: "flex", gap: 8, padding: "2px 10px 5px", overflow: "hidden" }}>
+          {GROUPS.map(g => {
+            const gd = wd[g.key];
+            return (
+              <div key={g.key} style={{ flex: 1, borderRadius: 18, background: `linear-gradient(155deg,${g.from},${g.to})`, display: "flex", flexDirection: "column", overflow: "hidden", boxShadow: `0 6px 30px ${g.glow},0 0 0 2px rgba(255,255,255,0.07)`, position: "relative" }}>
+                <div style={{ position: "absolute", top: -20, right: -20, width: 90, height: 90, borderRadius: "50%", background: "rgba(255,255,255,0.06)", pointerEvents: "none" }} />
+                {/* Card header */}
+                <div style={{ padding: "5px 10px", textAlign: "center", flexShrink: 0, borderBottom: "2px solid rgba(255,255,255,0.17)", background: "rgba(0,0,0,0.14)" }}>
+                  <div style={{ fontFamily: "'Fredoka One',cursive", color: "white", fontSize: 16, textShadow: "0 2px 6px rgba(0,0,0,0.3)" }}>{g.emoji} {g.name}</div>
+                  <div style={{ marginTop: 2, display: "flex", justifyContent: "center", gap: 5, flexWrap: "wrap" }}>
+                    <Pill>{gd.set}</Pill>
+                    <Pill>{gd.pattern}</Pill>
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
 
-      {/* FOOTER */}
-      <footer className="bg-black/60 border-t border-white/20 px-12 py-8 flex items-center justify-between z-20">
-        <button onClick={() => setTeacherMode(!teacherMode)}
-          className={`flex items-center gap-4 px-12 py-4.5 rounded-full border-2 transition-all font-black text-base tracking-widest shadow-2xl ${teacherMode ? 'bg-yellow-400 border-yellow-300 text-black shadow-[0_0_30px_rgba(250,204,21,0.5)] scale-105' : 'bg-white/5 border-white/5 text-white/30 hover:bg-white/10 hover:text-white'}`}>
-          {teacherMode ? '👩‍🏫 TEACHER MODE ON' : '🎓 STUDENT VIEW'}
-        </button>
-
-        <div className="flex items-center gap-16">
-           <div className="flex items-center gap-4">
-             <span className="text-[14px] font-black opacity-30 tracking-[0.3em] uppercase">Tap:</span>
-             <span className="text-[14px] font-black text-purple-400 tracking-[0.3em] uppercase border-b-2 border-purple-500/30 pb-1">Pattern Reveal</span>
-           </div>
-           <button onClick={() => window.print()} className="px-12 py-4.5 rounded-full bg-white/5 border-2 border-white/5 text-white/30 hover:text-white hover:bg-white/10 transition-all font-black text-base tracking-widest uppercase shadow-2xl">
-             🖨️ Print Word Lists
-           </button>
-        </div>
-      </footer>
-
-      {/* MODAL */}
-      {infoOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-8 bg-black/80 backdrop-blur-md" onClick={() => setInfoOpen(false)}>
-           <div className="w-full max-w-4xl bg-[#1A153D] border-[3px] border-white/10 rounded-[64px] shadow-3xl overflow-hidden p-14 animate-in zoom-in-95 duration-300 shadow-[0_0_100px_rgba(0,0,0,0.8)]" onClick={e => e.stopPropagation()}>
-              <div className="flex items-center justify-between mb-12">
-                <h3 className="text-5xl font-fredoka text-white">Word Info: {infoWord}</h3>
-                <button onClick={() => setInfoOpen(false)} className="text-white/20 hover:text-white text-4xl p-2 transition-colors">✕</button>
-              </div>
-                  <div className="flex gap-12 mb-12">
-                <WordImage word={infoWord} size={240} teacherMode={teacherMode} approvedImages={approvedImages} setApprovedImages={setApprovedImages} imageOffsets={imageOffsets} setImageOffsets={setImageOffsets} />
-                <div className="flex-1 space-y-6">
-                  <div className="flex flex-col gap-3">
-                    <div className="text-[12px] font-black opacity-40 tracking-[0.4em] uppercase text-purple-400">Sentences</div>
-                    <div className="flex flex-col gap-3">
-                      {getWordStems(infoWord).map((stem, idx) => (
-                        <button key={idx} onClick={() => speakWord(stem)} 
-                          className="flex items-center gap-4 bg-white/[0.04] border-2 border-white/5 rounded-2xl p-4 text-left hover:bg-white/[0.08] transition-all group/stem">
-                          <span className="text-xl opacity-30 group-hover/stem:opacity-100 transition-opacity">✍️</span>
-                          <span className="text-xl font-bold text-white/90">{stem}</span>
-                        </button>
-                      ))}
-                    </div>
+                {/* ── LOOK (LCWC) ── */}
+                {mode === "look" && (
+                  <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "4px 5px", gap: 3, overflow: "hidden" }}>
+                    {gd.words.map((word, idx) => {
+                      const rowKey = `${week}_${g.key}_${idx}`;
+                      const step = lcwc[rowKey] ?? 0;
+                      const note = getNote(word);
+                      const isCov = step === 1;
+                      const isCheck = step === 2;
+                      return (
+                        <div key={rowKey} className="wc"
+                          onClick={() => setLcwc(p => ({ ...p, [rowKey]: p[rowKey] == null ? 1 : (p[rowKey] + 1) % 3 }))}
+                          onDoubleClick={() => openInfo(word, g.key)}
+                          style={{ flex: 1, display: "flex", alignItems: "center", borderRadius: 11, position: "relative", overflow: "hidden", background: isCov ? "rgba(0,0,0,0.42)" : "rgba(255,255,255,0.17)", border: `2px solid ${isCheck ? "rgba(134,239,172,0.8)" : isCov ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.3)"}`, padding: "0 8px", gap: 8 }}>
+                          <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: 12, color: isCov ? "rgba(255,255,255,0.2)" : g.num, minWidth: 16 }}>{idx + 1}</span>
+                          {showImages && !isCov && <WordImage word={word} size={sizes.wordImg} teacherMode={teacherMode} approvedImages={approvedImages} setApprovedImages={setApprovedImages} imageOffsets={imageOffsets} setImageOffsets={setImageOffsets} />}
+                          <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 1, overflow: "hidden" }}>
+                            <div style={{ display: "flex", alignItems: "center", justifyContent: isCov ? "center" : "space-between", gap: 6 }}>
+                              <div>
+                                {isCov
+                                  ? <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: sizes.wordHL, color: "rgba(255,255,255,0.85)", letterSpacing: 2 }}>{maskWord(word, gd.hl, revealStyle)}</span>
+                                  : <HL word={word} hl={gd.hl} size={sizes.wordHL} calm={calmMode} />
+                                }
+                              </div>
+                              {!isCov && (
+                                <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
+                                  <button className="btn-h" onClick={e => { e.stopPropagation(); speak(word, { rate: 0.9 }); }} style={{ padding: "2px 7px", borderRadius: 999, border: "1.5px solid rgba(255,255,255,0.2)", background: "rgba(255,255,255,0.09)", color: "white", fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 9 }}>🔊</button>
+                                  <button className="btn-h" onClick={e => { e.stopPropagation(); openInfo(word, g.key); }} style={{ padding: "2px 7px", borderRadius: 999, border: "1.5px solid rgba(255,255,255,0.2)", background: "rgba(255,255,255,0.09)", color: "white", fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 9 }}>ℹ️</button>
+                                </div>
+                              )}
+                            </div>
+                            {note.meaning && !isCov && <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 800, fontSize: 9, color: "rgba(255,255,255,0.7)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>💡 {note.meaning}</div>}
+                          </div>
+                          <span style={{ position: "absolute", bottom: 2, right: 6, fontFamily: "'Nunito',sans-serif", fontSize: 7, fontWeight: 800, color: "rgba(255,255,255,0.22)" }}>
+                            {step === 0 ? "tap: cover" : step === 1 ? "tap: check" : "tap: show"} · dbl: info
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
+                )}
 
-                  <div className="grid grid-cols-2 gap-6">
-                    <div className="p-8 rounded-[36px] bg-white/[0.04] border-2 border-white/10 shadow-inner text-left">
-                      <div className="text-[12px] font-black opacity-40 tracking-[0.4em] mb-4 uppercase text-purple-400">Child-Friendly Meaning</div>
-                      {teacherMode ? (
-                        <textarea value={notes[infoWord.toLowerCase()]?.meaning || ""} onChange={e => setNote(infoWord, { meaning: e.target.value })} 
-                          className="w-full bg-black/40 border-2 border-white/10 rounded-2xl p-5 text-lg focus:outline-none focus:border-purple-500 transition-all text-white" rows={3} />
-                      ) : (
-                        <p className="text-2xl font-bold text-white/95 leading-relaxed italic">"{notes[infoWord.toLowerCase()]?.meaning || "The definition for this word will be shared in class."}"</p>
-                      )}
-                    </div>
-                    <div className="p-8 rounded-[36px] bg-white/[0.04] border-2 border-white/10 shadow-inner text-left">
-                      <div className="text-[12px] font-black opacity-40 tracking-[0.4em] mb-4 uppercase text-green-400">Syllable Split</div>
-                      <div className="flex gap-4">
-                         {autoSyllables(infoWord).map((s, idx) => (
-                           <span key={idx} className="font-fredoka text-5xl text-white drop-shadow-[0_4px_10px_rgba(0,0,0,0.5)]">{s}</span>
-                         ))}
+                {/* ── SENTENCE ── */}
+                {mode === "sentence" && (
+                  <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "6px 6px", overflow: "hidden" }}>
+                    <div style={{ width: "100%", flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", borderRadius: 16, background: "rgba(255,255,255,0.14)", border: "2px solid rgba(255,255,255,0.26)", padding: "8px 8px", gap: 8, overflow: "hidden" }}>
+                      <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 10, color: "rgba(255,255,255,0.5)", letterSpacing: 2, textTransform: "uppercase" }}>Word {wordIdx + 1} of 5</div>
+                      <div key={`${g.key}-s-${wordIdx}`} style={{ animation: calmMode ? "none" : `${direction === "next" ? "slideInRight" : "slideInLeft"} 0.4s ease forwards`, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+                        {showImages && <WordImage word={gd.words[wordIdx]} size={sizes.sentImg} teacherMode={teacherMode} approvedImages={approvedImages} setApprovedImages={setApprovedImages} imageOffsets={imageOffsets} setImageOffsets={setImageOffsets} />}
+                        <HL word={gd.words[wordIdx]} hl={gd.hl} size={sizes.sentHL} calm={calmMode} />
+                      </div>
+                      {(() => {
+                        const note = getNote(gd.words[wordIdx]);
+                        const stems = (note.stems && note.stems.length ? note.stems : defaultStems(gd.words[wordIdx])).slice(0, 3);
+                        return (
+                          <div style={{ width: "94%", display: "flex", flexDirection: "column", gap: 4 }}>
+                            {stems.map((s, i) => (
+                              <div key={i} style={{ padding: "5px 9px", borderRadius: 10, background: "rgba(255,255,255,0.09)", border: "2px solid rgba(255,255,255,0.15)", fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 10, color: "rgba(255,255,255,0.88)" }}>✍️ {s}</div>
+                            ))}
+                          </div>
+                        );
+                      })()}
+                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
+                        <IBtn onClick={() => speak(gd.words[wordIdx], { rate: 0.85 })}>🔊 Say</IBtn>
+                        <IBtn onClick={() => openInfo(gd.words[wordIdx], g.key)}>ℹ️ Info</IBtn>
+                        <IBtn onClick={() => setStats(s => ({ ...s, sentences: s.sentences + 1 }))} col="rgba(16,185,129,0.15)" border="rgba(16,185,129,0.35)" fg="#A7F3D0">✅ Done</IBtn>
                       </div>
                     </div>
                   </div>
-                </div>
+                )}
+
+                {/* ── DICTATION ── */}
+                {mode === "dictation" && (
+                  <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "6px 6px", overflow: "hidden" }}>
+                    <div style={{ width: "100%", flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", borderRadius: 16, background: "rgba(255,255,255,0.14)", border: "2px solid rgba(255,255,255,0.26)", padding: "10px 8px", gap: 12, overflow: "hidden" }}>
+                      <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 9, color: "rgba(255,255,255,0.5)", letterSpacing: 2, textTransform: "uppercase" }}>🎤 Dictation Sentence</div>
+                      {dictRev[g.key]
+                        ? <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: uiMode === "board" ? 22 : 19, color: "white", textAlign: "center", lineHeight: 1.45, animation: calmMode ? "none" : "popIn 0.35s ease forwards" }}>{gd.dictation}</span>
+                        : <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "center", width: "80%" }}>
+                            {[90, 70, 50].map((w, i) => (
+                              <div key={i} style={{ width: `${w}%`, height: 4, borderRadius: 4, background: "rgba(255,255,255,0.16)", animation: calmMode ? "none" : `shimmer 2s ease ${i * 0.3}s infinite` }} />
+                            ))}
+                          </div>
+                      }
+                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
+                        <IBtn onClick={() => speak(gd.dictation, { rate: 0.9 })}>🔊 Read</IBtn>
+                        <IBtn onClick={() => speak(gd.dictation, { rate: 0.65 })}>🐢 Slow</IBtn>
+                        <IBtn onClick={() => setDictRev(p => ({ ...p, [g.key]: !p[g.key] }))} col={dictRev[g.key] ? "rgba(0,0,0,0.22)" : "rgba(255,255,255,0.92)"} fg={dictRev[g.key] ? "rgba(255,255,255,0.65)" : g.from} border="transparent">
+                          {dictRev[g.key] ? "🙈 Hide" : "✅ Reveal"}
+                        </IBtn>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* ── TEST ── */}
+                {mode === "test" && (
+                  <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "4px 5px", gap: 3, overflow: "hidden" }}>
+                    {gd.words.map((word, idx) => {
+                      const k = `${g.key}_${idx}`;
+                      const isRev = !!testRev[k];
+                      return (
+                        <div key={k} className="wc"
+                          onClick={() => { setTestRev(p => ({ ...p, [k]: !p[k] })); if (!isRev) setStats(s => ({ ...s, tests: s.tests + 1 })); }}
+                          style={{ flex: 1, display: "flex", alignItems: "center", gap: 8, borderRadius: 11, padding: "0 10px", background: isRev ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.08)", border: `2px solid ${isRev ? "rgba(255,255,255,0.42)" : "rgba(255,255,255,0.14)"}`, boxShadow: isRev ? "0 3px 14px rgba(0,0,0,0.3)" : "none" }}>
+                          <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: 22, color: g.num, minWidth: 26 }}>{idx + 1}.</span>
+                          {isRev
+                            ? <div style={{ animation: calmMode ? "none" : "revealRow 0.3s ease forwards" }}><HL word={word} hl={gd.hl} size={sizes.wordHL} calm={calmMode} /></div>
+                            : <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 6 }}>
+                                <div style={{ flex: 1, height: 3, borderRadius: 3, background: "rgba(255,255,255,0.16)", marginTop: 4 }} />
+                                <span style={{ fontFamily: "'Nunito',sans-serif", fontSize: 8, fontWeight: 800, color: "rgba(255,255,255,0.22)" }}>tap to reveal</span>
+                              </div>
+                          }
+                          <button className="btn-h" onClick={e => { e.stopPropagation(); speak(word, { rate: 0.85 }); }} style={{ padding: "3px 8px", borderRadius: 10, border: "2px solid rgba(255,255,255,0.14)", background: "rgba(255,255,255,0.06)", color: "white", fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 9 }}>🔊</button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* ── BUILD THE WORD ── */}
+                {mode === "build" && (
+                  <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "6px 6px", overflow: "hidden" }}>
+                    <div style={{ width: "100%", flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", borderRadius: 16, background: "rgba(255,255,255,0.14)", border: "2px solid rgba(255,255,255,0.26)", padding: "10px 8px", gap: 10, overflow: "hidden" }}>
+                      <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 10, color: "rgba(255,255,255,0.5)", letterSpacing: 2, textTransform: "uppercase" }}>Word {wordIdx + 1} of 5</div>
+                      <div key={`${g.key}-b-${wordIdx}`} style={{ animation: calmMode ? "none" : `${direction === "next" ? "slideInRight" : "slideInLeft"} 0.4s ease forwards`, display: "flex", alignItems: "center", justifyContent: "center", minHeight: 60 }}>
+                        {buildRev[`${g.key}_${wordIdx}`]
+                          ? <div style={{ animation: calmMode ? "none" : "popIn 0.3s ease forwards" }}><HL word={gd.words[wordIdx]} hl={gd.hl} size={uiMode === "board" ? 48 : 42} calm={calmMode} /></div>
+                          : <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: uiMode === "board" ? 40 : 36, color: "white", letterSpacing: 3, textAlign: "center" }}>{makeGap(gd.words[wordIdx], gd.hl)}</span>
+                        }
+                      </div>
+                      <div style={{ padding: "4px 12px", borderRadius: 20, background: "rgba(0,0,0,0.2)", border: "2px dashed rgba(255,255,255,0.2)" }}>
+                        <span style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 11, color: "rgba(255,255,255,0.88)", fontStyle: "italic" }}>🧩 Fill in the missing letters!</span>
+                      </div>
+                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
+                        <IBtn onClick={() => setBuildRev(p => ({ ...p, [`${g.key}_${wordIdx}`]: !p[`${g.key}_${wordIdx}`] }))} col={buildRev[`${g.key}_${wordIdx}`] ? "rgba(0,0,0,0.22)" : "rgba(255,255,255,0.92)"} fg={buildRev[`${g.key}_${wordIdx}`] ? "rgba(255,255,255,0.65)" : g.from} border="transparent">
+                          {buildRev[`${g.key}_${wordIdx}`] ? "🙈 Hide" : "✅ Reveal"}
+                        </IBtn>
+                        <IBtn onClick={() => speak(gd.words[wordIdx], { rate: 0.85 })}>🔊 Say</IBtn>
+                        <IBtn onClick={() => openInfo(gd.words[wordIdx], g.key)}>ℹ️ Info</IBtn>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* ── SPOT THE MISTAKE ── */}
+                {mode === "spot" && (
+                  <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "6px 6px", overflow: "hidden" }}>
+                    <div style={{ width: "100%", flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", borderRadius: 16, background: "rgba(255,255,255,0.14)", border: "2px solid rgba(255,255,255,0.26)", padding: "10px 8px", gap: 10, overflow: "hidden" }}>
+                      <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 10, color: "rgba(255,255,255,0.5)", letterSpacing: 2, textTransform: "uppercase" }}>Word {wordIdx + 1} · Spot the mistake!</div>
+                      <div key={`${g.key}-sp-${wordIdx}`} style={{ animation: calmMode ? "none" : `${direction === "next" ? "slideInRight" : "slideInLeft"} 0.4s ease forwards`, display: "flex", flexDirection: "column", alignItems: "center", gap: 7 }}>
+                        <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: uiMode === "board" ? 40 : 36, color: "#FCA5A5", textDecoration: "line-through", textDecorationColor: "#EF4444", textDecorationThickness: 3, textAlign: "center" }}>{gd.mistakes[wordIdx]}</span>
+                        {spotRev[`${g.key}_${wordIdx}`] && (
+                          <div style={{ animation: calmMode ? "none" : "popIn 0.3s ease forwards", display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
+                            <span style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 11, color: "#86EFAC" }}>✅ Correct spelling:</span>
+                            <HL word={gd.words[wordIdx]} hl={gd.hl} size={uiMode === "board" ? 44 : 40} calm={calmMode} />
+                          </div>
+                        )}
+                      </div>
+                      <div style={{ padding: "4px 10px", borderRadius: 20, background: "rgba(0,0,0,0.2)", border: "2px dashed rgba(255,255,255,0.2)" }}>
+                        <span style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 11, color: "rgba(255,255,255,0.88)", fontStyle: "italic" }}>🔍 Write the correct spelling in your jotter!</span>
+                      </div>
+                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
+                        <IBtn onClick={() => { const k = `${g.key}_${wordIdx}`; const was = !!spotRev[k]; setSpotRev(p => ({ ...p, [k]: !p[k] })); if (!was) setStats(s => ({ ...s, mistakesFixed: s.mistakesFixed + 1 })); }} col={spotRev[`${g.key}_${wordIdx}`] ? "rgba(0,0,0,0.22)" : "rgba(255,255,255,0.92)"} fg={spotRev[`${g.key}_${wordIdx}`] ? "rgba(255,255,255,0.65)" : g.from} border="transparent">
+                          {spotRev[`${g.key}_${wordIdx}`] ? "🙈 Hide" : "✅ Reveal"}
+                        </IBtn>
+                        <IBtn onClick={() => speak(gd.words[wordIdx], { rate: 0.85 })}>🔊 Say</IBtn>
+                        <IBtn onClick={() => openInfo(gd.words[wordIdx], g.key)}>ℹ️ Info</IBtn>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* ── JUMBLE ── */}
+                {mode === "jumble" && (
+                  <div style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "6px 6px", overflow: "hidden" }}>
+                    <div style={{ width: "100%", flex: 1, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", borderRadius: 16, background: "rgba(255,255,255,0.14)", border: "2px solid rgba(255,255,255,0.26)", padding: "10px 8px", gap: 10, overflow: "hidden" }}>
+                      <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 10, color: "rgba(255,255,255,0.5)", letterSpacing: 2, textTransform: "uppercase" }}>Word {wordIdx + 1} · Unscramble!</div>
+                      <div key={`${g.key}-j-${wordIdx}`} style={{ animation: calmMode ? "none" : `${direction === "next" ? "slideInRight" : "slideInLeft"} 0.4s ease forwards`, display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
+                        {jumbleRev[`${g.key}_${wordIdx}`]
+                          ? <div style={{ animation: calmMode ? "none" : "popIn 0.3s ease forwards" }}><HL word={gd.words[wordIdx]} hl={gd.hl} size={uiMode === "board" ? 46 : 40} calm={calmMode} /></div>
+                          : <div style={{ display: "flex", gap: 5, flexWrap: "wrap", justifyContent: "center" }}>
+                              {seededShuffle(gd.words[wordIdx], week).map((letter, li) => (
+                                <span key={li} style={{ fontFamily: "'Fredoka One',cursive", fontSize: uiMode === "board" ? 38 : 32, color: "white", background: "rgba(255,255,255,0.14)", border: "2px solid rgba(255,255,255,0.28)", borderRadius: 10, width: uiMode === "board" ? 48 : 42, height: uiMode === "board" ? 54 : 48, display: "flex", alignItems: "center", justifyContent: "center" }}>{letter}</span>
+                              ))}
+                            </div>
+                        }
+                      </div>
+                      <div style={{ padding: "4px 10px", borderRadius: 20, background: "rgba(0,0,0,0.2)", border: "2px dashed rgba(255,255,255,0.2)" }}>
+                        <span style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 900, fontSize: 11, color: "rgba(255,255,255,0.88)", fontStyle: "italic" }}>🔤 Can you unscramble the letters? Write it in your jotter!</span>
+                      </div>
+                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
+                        <IBtn onClick={() => setJumbleRev(p => ({ ...p, [`${g.key}_${wordIdx}`]: !p[`${g.key}_${wordIdx}`] }))} col={jumbleRev[`${g.key}_${wordIdx}`] ? "rgba(0,0,0,0.22)" : "rgba(255,255,255,0.92)"} fg={jumbleRev[`${g.key}_${wordIdx}`] ? "rgba(255,255,255,0.65)" : g.from} border="transparent">
+                          {jumbleRev[`${g.key}_${wordIdx}`] ? "🙈 Hide" : "✅ Reveal"}
+                        </IBtn>
+                        <IBtn onClick={() => speak(gd.words[wordIdx], { rate: 0.85 })}>🔊 Say</IBtn>
+                        <IBtn onClick={() => openInfo(gd.words[wordIdx], g.key)}>ℹ️ Info</IBtn>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
               </div>
-              <button onClick={() => setInfoOpen(false)} className="w-full py-6 rounded-[32px] bg-purple-600 font-black text-2xl hover:bg-purple-500 transition-all shadow-2xl active:scale-[0.98] uppercase tracking-[0.1em]">Close Word Info</button>
-           </div>
+            );
+          })}
         </div>
       )}
+
+      {/* ══ FOOTER ══ */}
+      <div style={{ padding: "3px 10px 5px", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, flexShrink: 0, borderTop: "1.5px solid rgba(255,255,255,0.06)" }}>
+        {mode === "look" && <span style={{ fontFamily: "'Nunito',sans-serif", fontSize: 9, fontWeight: 800, color: "rgba(255,255,255,0.25)" }}>LCWC: tap = cover → check → show again · double-tap = word info</span>}
+        {(mode === "sentence" || mode === "build" || mode === "spot" || mode === "jumble") && (<>
+          <span style={{ fontFamily: "'Nunito',sans-serif", fontSize: 9, fontWeight: 800, color: "rgba(255,255,255,0.25)" }}>
+            {mode === "sentence" ? "✍️ Use a scaffold stem" : mode === "build" ? "🧩 Fill the gap then reveal" : mode === "spot" ? "🔍 Fix the spelling then reveal" : "🔤 Unscramble then reveal"}
+          </span>
+          <IBtn onClick={goPrev} col="rgba(255,255,255,0.07)" border="rgba(255,255,255,0.14)">◀ Prev</IBtn>
+          <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: 16, color: "white" }}>{wordIdx + 1} / 5</span>
+          <IBtn onClick={goNext} col="rgba(167,139,250,0.16)" border="rgba(167,139,250,0.4)" fg="#E9D5FF">Next ▶</IBtn>
+          <IBtn onClick={randomWord} col="rgba(255,255,255,0.05)">🎲 Random</IBtn>
+        </>)}
+        {mode === "dictation" && <span style={{ fontFamily: "'Nunito',sans-serif", fontSize: 9, fontWeight: 800, color: "rgba(255,255,255,0.25)" }}>🎤 Use Read or Slow · pupils write in jotters · reveal each group to check</span>}
+        {mode === "test" && (<>
+          <span style={{ fontFamily: "'Nunito',sans-serif", fontSize: 9, fontWeight: 800, color: "rgba(255,255,255,0.25)" }}>🎤 Say each word · pupils write · tap rows to reveal</span>
+          <IBtn onClick={() => { const r: Record<string, boolean> = {}; GROUPS.forEach(grp => wd[grp.key].words.forEach((_, i) => { r[`${grp.key}_${i}`] = true; })); setTestRev(r); }}>✅ Reveal All</IBtn>
+          <IBtn onClick={() => setTestRev({})} col="rgba(239,68,68,0.1)" border="rgba(239,68,68,0.35)" fg="#FCA5A5">🔄 Reset</IBtn>
+        </>)}
+        {mode === "sort" && (<>
+          <span style={{ fontFamily: "'Nunito',sans-serif", fontSize: 9, fontWeight: 800, color: "rgba(255,255,255,0.25)" }}>🔀 Tap tiles to reveal group</span>
+          <IBtn onClick={() => { setSortRevealed({}); setSortSeed(s => s + 1); }} col="rgba(132,204,22,0.12)" border="rgba(132,204,22,0.4)" fg="#BEF264">🔀 Shuffle</IBtn>
+          <IBtn onClick={() => { const r: Record<string, boolean> = {}; sortTiles.forEach((_, i) => { r[String(i)] = true; }); setSortRevealed(r); }}>✅ Reveal All</IBtn>
+          <IBtn onClick={() => setSortRevealed({})} col="rgba(239,68,68,0.1)" border="rgba(239,68,68,0.35)" fg="#FCA5A5">🔄 Reset</IBtn>
+        </>)}
+        {mode === "syllables" && <span style={{ fontFamily: "'Nunito',sans-serif", fontSize: 9, fontWeight: 800, color: "rgba(255,255,255,0.25)" }}>👏 Tap a word row for full info · use buttons to speak word or syllables</span>}
+      </div>
+
+      {/* ══ SETTINGS MODAL ══ */}
+      <Modal open={settingsOpen} onClose={() => setSettingsOpen(false)} title="⚙️ Settings">
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: 10 }}>
+          {[
+            { title: "Display", content: (
+              <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
+                <IBtn onClick={() => setUiMode("board")} col={uiMode === "board" ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.06)"}>🖥️ Board</IBtn>
+                <IBtn onClick={() => setUiMode("ipad")} col={uiMode === "ipad" ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.06)"}>📱 iPad</IBtn>
+                <IBtn onClick={() => setCalmMode(v => !v)} col={calmMode ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.06)"}>😌 Calm mode</IBtn>
+                <IBtn onClick={() => setShowImages(v => !v)} col={showImages ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.06)"}>🖼️ {showImages ? "Images on" : "Images off"}</IBtn>
+              </div>
+            )},
+            { title: "Voice (Speech)", content: (
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {voices.length === 0
+                  ? <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 800, color: "rgba(255,255,255,0.5)", fontSize: 12 }}>No voices loaded yet…</div>
+                  : <div style={{ display: "flex", flexDirection: "column", gap: 4, maxHeight: 160, overflowY: "auto" }}>
+                      {voices.map(v => {
+                        const isScot = /scot/i.test(v.name) || v.lang === "en-GB-scotland";
+                        const isActive = activeVoice?.name === v.name;
+                        return (
+                          <button key={v.name} className="btn-h"
+                            onClick={() => { setSelectedVoiceName(v.name); localStorage.setItem("sw_voice", v.name); speak("Hello, let's practise our spelling.", { rate: 0.9 }); }}
+                            style={{ padding: "5px 10px", borderRadius: 10, border: `2px solid ${isActive ? (isScot ? "#22C55E" : "#A855F7") : "rgba(255,255,255,0.1)"}`, background: isActive ? (isScot ? "rgba(34,197,94,0.15)" : "rgba(168,85,247,0.15)") : "rgba(255,255,255,0.05)", color: isActive ? "white" : "rgba(255,255,255,0.55)", fontFamily: "'Nunito',sans-serif", fontWeight: 800, fontSize: 11, textAlign: "left", display: "flex", alignItems: "center", gap: 6 }}>
+                            {isScot ? "🏴󠁧󠁢󠁳󠁣󠁴󠁿" : "🔊"} {v.name}
+                            <span style={{ fontSize: 9, opacity: 0.6, marginLeft: "auto" }}>{v.lang}</span>
+                            {isActive && <span style={{ fontSize: 9, color: isScot ? "#86EFAC" : "#C4B5FD" }}>✓ Active</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                }
+                <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 800, fontSize: 10, color: "rgba(255,255,255,0.4)", lineHeight: 1.4 }}>
+                  💡 For Scottish: Windows → Settings → Time &amp; Language → Speech → Add voice "English (United Kingdom)". On Mac, use <em>Fiona</em> in Accessibility → Spoken Content.
+                </div>
+              </div>
+            )},
+            { title: "Accessibility", content: (
+              <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
+                <IBtn onClick={() => setFontMode("default")} col={fontMode === "default" ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.06)"}>Aa Default</IBtn>
+                <IBtn onClick={() => setFontMode("hyper")} col={fontMode === "hyper" ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.06)"}>Aa Hyperlegible</IBtn>
+              </div>
+            )},
+            { title: "Cover style (Look mode)", content: (
+              <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
+                {REVEAL_STYLES.map(r => <IBtn key={r.id} onClick={() => setRevealStyle(r.id)} col={revealStyle === r.id ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.06)"}>{r.label}</IBtn>)}
+              </div>
+            )},
+            { title: "Teacher tools", content: (
+              <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
+                <IBtn onClick={() => setTeacherMode(v => !v)} col={teacherMode ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.06)"}>🧑‍🏫 {teacherMode ? "Teacher: ON" : "Teacher: OFF"}</IBtn>
+                <IBtn onClick={prefetchWeekImages} col="rgba(6,182,212,0.12)" border="rgba(6,182,212,0.35)" fg="#A5F3FC">
+                  {prefetching ? `⬇️ ${prefProg.done}/${prefProg.total}` : "⬇️ Download images"}
+                </IBtn>
+                <IBtn onClick={() => openPrint(week, wd, notes)} col="rgba(255,255,255,0.07)">🖨️ Print / PDF</IBtn>
+              </div>
+            )},
+            { title: "Reset", content: (
+              <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
+                <IBtn onClick={() => setStats({ sentences: 0, mistakesFixed: 0, tests: 0, sorts: 0, claps: 0 })} col="rgba(239,68,68,0.1)" border="rgba(239,68,68,0.35)" fg="#FCA5A5">🔄 Reset counters</IBtn>
+                <IBtn onClick={() => setApprovedImages({})} col="rgba(255,255,255,0.06)">🧹 Clear pinned images</IBtn>
+              </div>
+            )},
+          ].map(({ title, content }) => (
+            <div key={title} style={{ borderRadius: 13, background: "rgba(255,255,255,0.05)", border: "1.5px solid rgba(255,255,255,0.11)", padding: 11, display: "flex", flexDirection: "column", gap: 9 }}>
+              <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 900, color: "white", fontSize: 12 }}>{title}</div>
+              {content}
+            </div>
+          ))}
+        </div>
+      </Modal>
+
+      {/* ══ WORD INFO MODAL ══ */}
+      <Modal open={infoOpen} onClose={() => setInfoOpen(false)} title={infoWord ? `Word Info: ${infoWord}` : "Word Info"}>
+        {infoWord && (() => {
+          const g = GROUPS.find(x => x.key === infoGroupKey) || GROUPS[0];
+          const gd = wd[infoGroupKey || g.key];
+          const note = getNote(infoWord);
+          const syls = (Array.isArray(note.syllables) && note.syllables.length) ? note.syllables : autoSyllables(infoWord);
+          const stems = (note.stems && note.stems.length ? note.stems : defaultStems(infoWord)).slice(0, 3);
+          const inputStyle: React.CSSProperties = { width: "100%", padding: "8px 10px", borderRadius: 10, border: "2px solid rgba(255,255,255,0.13)", background: "rgba(0,0,0,0.2)", color: "white", fontFamily: "inherit", fontWeight: 700, fontSize: 12 };
+
+          return (
+            <div style={{ display: "grid", gridTemplateColumns: "minmax(180px,1fr) 2fr", gap: 12 }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 9, alignItems: "center" }}>
+                {showImages && <WordImage word={infoWord} size={190} teacherMode={teacherMode} approvedImages={approvedImages} setApprovedImages={setApprovedImages} imageOffsets={imageOffsets} setImageOffsets={setImageOffsets} />}
+                <HL word={infoWord} hl={gd.hl} size={52} />
+                <div style={{ display: "flex", gap: 7, flexWrap: "wrap", justifyContent: "center" }}>
+                  <IBtn onClick={() => speak(infoWord, { rate: 0.85 })}>🔊 Word</IBtn>
+                  <IBtn onClick={() => speakSyllables(syls, 0.85)}>👏 Syllables</IBtn>
+                </div>
+                <div style={{ display: "flex", gap: 5, flexWrap: "wrap", justifyContent: "center" }}>
+                  <Pill>🔤 {gd.pattern}</Pill>
+                  <Pill>👏 {syls.join("-")}</Pill>
+                </div>
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+                {[
+                  { title: "Meaning", content: teacherMode
+                    ? <>
+                        <input value={note.meaning || ""} onChange={e => setNote(infoWord, { meaning: e.target.value })} placeholder="Child-friendly meaning (one line)" style={inputStyle} />
+                        <div style={{ display: "flex", gap: 7, marginTop: 5 }}>
+                          <input value={note.synonym || ""} onChange={e => setNote(infoWord, { synonym: e.target.value })} placeholder="Synonym" style={{ ...inputStyle, flex: 1 }} />
+                          <input value={note.phrase || ""} onChange={e => setNote(infoWord, { phrase: e.target.value })} placeholder="Phrase" style={{ ...inputStyle, flex: 1 }} />
+                        </div>
+                      </>
+                    : <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 800, color: "rgba(255,255,255,0.8)", fontSize: 12, lineHeight: 1.4 }}>
+                        {note.meaning ? `💡 ${note.meaning}` : "(No meaning added yet)"}
+                        {note.synonym && <div style={{ marginTop: 4 }}>🔁 {note.synonym}</div>}
+                        {note.phrase && <div style={{ marginTop: 4 }}>📝 {note.phrase}</div>}
+                      </div>
+                  },
+                  { title: "Trap / Tip", content: teacherMode
+                    ? <input value={note.trap || ""} onChange={e => setNote(infoWord, { trap: e.target.value })} placeholder="Common spelling trap or tip" style={inputStyle} />
+                    : <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 800, color: "rgba(255,255,255,0.8)", fontSize: 12 }}>{note.trap ? `⚠️ ${note.trap}` : "(No trap/tip added yet)"}</div>
+                  },
+                  { title: "Syllables", content: teacherMode
+                    ? <input value={syls.join("-")} onChange={e => setNote(infoWord, { syllables: e.target.value.split("-").map(x => x.trim()).filter(Boolean) })} placeholder="e.g. ad-ven-ture" style={inputStyle} />
+                    : <div style={{ fontFamily: "'Fredoka One',cursive", fontSize: 20, color: "white" }}>{syls.join(" – ")}</div>
+                  },
+                  { title: "Sentence stems", content: teacherMode
+                    ? <textarea value={stems.join("\n")} onChange={e => setNote(infoWord, { stems: e.target.value.split("\n").map(x => x.trim()).filter(Boolean) })} rows={3} placeholder="One stem per line" style={{ ...inputStyle, resize: "vertical" }} />
+                    : <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
+                        {stems.map((s, i) => (
+                          <div key={i} style={{ padding: "5px 9px", borderRadius: 9, background: "rgba(255,255,255,0.07)", fontFamily: "'Nunito',sans-serif", fontWeight: 800, fontSize: 11, color: "rgba(255,255,255,0.86)" }}>✍️ {s}</div>
+                        ))}
+                      </div>
+                  },
+                ].map(({ title, content }) => (
+                  <div key={title} style={{ borderRadius: 12, background: "rgba(255,255,255,0.05)", border: "1.5px solid rgba(255,255,255,0.1)", padding: 10, display: "flex", flexDirection: "column", gap: 7 }}>
+                    <div style={{ fontFamily: "'Nunito',sans-serif", fontWeight: 900, color: "white", fontSize: 11 }}>{title}</div>
+                    {content}
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+      </Modal>
     </div>
   );
 }
