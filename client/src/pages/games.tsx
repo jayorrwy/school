@@ -2784,15 +2784,762 @@ function ConvinceTheClass() {
 }
 
 /* ═══════════════════════════════════════════════════════════
+   FIND IT FAST — data & component
+═══════════════════════════════════════════════════════════ */
+
+const FIF_COLORS: Record<string, { bg: string; text: string; border: string }> = {
+  "Noun":            { bg:"#fde68a", text:"#92400e", border:"#f59e0b" },
+  "Verb":            { bg:"#bbf7d0", text:"#14532d", border:"#22c55e" },
+  "Describing word": { bg:"#ddd6fe", text:"#3b0764", border:"#a855f7" },
+  "Connective":      { bg:"#fed7aa", text:"#7c2d12", border:"#f97316" },
+  "Fact":            { bg:"#bfdbfe", text:"#1e3a8a", border:"#3b82f6" },
+};
+const FIF_ROUND_TYPES = ["Noun","Verb","Describing word","Connective","Fact"] as const;
+
+type FifTargets = { [K in typeof FIF_ROUND_TYPES[number]]: string[] };
+
+interface FifText { id: string; title: string; body: string; targets: FifTargets; }
+
+const FIF_TEXTS: FifText[] = [
+  {
+    id:"t1", title:"The Red Kite",
+    body:"The red kite soared gracefully above the misty Scottish hills. It swooped and dived, searching carefully for food below. Red kites are magnificent birds of prey because they have a distinctive forked tail. However, they almost disappeared from Scotland. Fortunately, they were reintroduced and their numbers are slowly growing.",
+    targets:{
+      Noun:["kite","hills","food","birds","prey","tail","Scotland","numbers"],
+      Verb:["soared","swooped","dived","searching","disappeared","reintroduced","growing"],
+      "Describing word":["red","gracefully","misty","Scottish","carefully","magnificent","distinctive","forked","slowly"],
+      Connective:["because","However","Fortunately","and"],
+      Fact:["birds of prey","forked tail","reintroduced to Scotland"],
+    }
+  },
+  {
+    id:"t2", title:"Loch Ness",
+    body:"Loch Ness is a deep, dark lake in the Scottish Highlands. It contains more water than all the lakes in England and Wales combined. Many tourists visit every year because they hope to spot the famous Nessie monster. Although no one has found proof, the legend continues to fascinate people worldwide.",
+    targets:{
+      Noun:["Loch","lake","Highlands","water","lakes","tourists","monster","proof","legend","people"],
+      Verb:["contains","visit","hope","spot","found","continues","fascinate"],
+      "Describing word":["deep","dark","Scottish","famous","worldwide","combined"],
+      Connective:["because","Although","and"],
+      Fact:["Scottish Highlands","more water","many tourists visit"],
+    }
+  },
+  {
+    id:"t3", title:"Recycling Matters",
+    body:"Every day, families throw away huge amounts of rubbish. If we recycle paper, plastic and glass, we can protect our planet. Recycling saves energy because it uses fewer raw materials. Moreover, it reduces the amount of waste sent to landfill. Small actions can make a big difference when everyone joins in.",
+    targets:{
+      Noun:["families","amounts","rubbish","paper","plastic","glass","planet","energy","materials","waste","landfill","actions","difference"],
+      Verb:["throw","recycle","protect","saves","uses","reduces","sent","make","joins"],
+      "Describing word":["huge","raw","big","Small","fewer"],
+      Connective:["If","because","Moreover","when","and"],
+      Fact:["recycling saves energy","reduces waste","protect our planet"],
+    }
+  },
+  {
+    id:"t4", title:"Glasgow Subway",
+    body:"The Glasgow Subway is an underground train that travels in a circle. People use it to get around the city quickly because the stations are close together. In the past, many workers walked long distances, but the subway helped them travel faster. Today, it is still useful for shopping trips and museum visits.",
+    targets:{
+      Noun:["Glasgow","Subway","train","circle","People","city","stations","past","workers","distances","subway","shopping","trips","museum","visits"],
+      Verb:["travels","use","get","are","walked","helped","travel","is"],
+      "Describing word":["underground","close","quickly","long","faster","useful","still"],
+      Connective:["because","but","Today","and"],
+      Fact:["underground train","travels in a circle","stations are close"],
+    }
+  },
+  {
+    id:"t5", title:"Past and Present Transport",
+    body:"Long ago, people in Glasgow used horses and carts to carry goods. Now, lorries and vans deliver food to shops every day. Transport has changed because roads and engines improved. However, walking and cycling are still important for short journeys.",
+    targets:{
+      Noun:["people","Glasgow","horses","carts","goods","lorries","vans","food","shops","day","Transport","roads","engines","walking","cycling","journeys"],
+      Verb:["used","carry","deliver","changed","improved","are"],
+      "Describing word":["Long","ago","every","still","important","short"],
+      Connective:["because","However","and","Now"],
+      Fact:["horses and carts","lorries and vans","walking and cycling"],
+    }
+  },
+  {
+    id:"t6", title:"Report Writing",
+    body:"A report shares facts about a topic. It often has a title, headings and short paragraphs. Report writers use clear language because they want the reader to understand quickly. They avoid opinions and include information that can be checked.",
+    targets:{
+      Noun:["report","facts","topic","title","headings","paragraphs","writers","language","reader","opinions","information"],
+      Verb:["shares","has","use","want","understand","avoid","include","checked"],
+      "Describing word":["short","clear","quickly"],
+      Connective:["because","and","often"],
+      Fact:["reports share facts","has headings","avoid opinions"],
+    }
+  },
+  {
+    id:"t7", title:"Discussion Writing",
+    body:"In a discussion, we look at two sides of an issue. Some pupils think homework helps because it gives extra practice. Others think homework is unfair if children do not have quiet space. A good discussion uses reasons and examples, then it reaches a balanced conclusion.",
+    targets:{
+      Noun:["discussion","sides","issue","pupils","homework","practice","children","space","reasons","examples","conclusion"],
+      Verb:["look","think","helps","gives","think","have","uses","reaches"],
+      "Describing word":["extra","unfair","quiet","good","balanced"],
+      Connective:["because","if","then","and","Others"],
+      Fact:["two sides","uses reasons","balanced conclusion"],
+    }
+  },
+  {
+    id:"t8", title:"Explanation Writing",
+    body:"An explanation tells how or why something happens. For example, a seed grows into a plant when it gets water, warmth and light. First, the seed absorbs water and swells. Then, a small root pushes down into the soil, so the plant can take in more water.",
+    targets:{
+      Noun:["explanation","seed","plant","water","warmth","light","root","soil"],
+      Verb:["tells","happens","grows","gets","absorbs","swells","pushes","take"],
+      "Describing word":["small","more"],
+      Connective:["when","First","Then","so","and"],
+      Fact:["needs water","root pushes down","absorbs water"],
+    }
+  },
+  {
+    id:"t9", title:"Halves and Quarters",
+    body:"If a pizza is cut into two equal parts, each part is a half. If it is cut into four equal parts, each part is a quarter. We can find a half of 12 by sharing into two groups of 6. We can find a quarter of 12 by sharing into four groups of 3.",
+    targets:{
+      Noun:["pizza","parts","half","quarter","groups"],
+      Verb:["is","cut","find","sharing"],
+      "Describing word":["two","four","equal"],
+      Connective:["If","by","into","and"],
+      Fact:["two equal parts","four equal parts","half of 12 is 6"],
+    }
+  },
+  {
+    id:"t10", title:"Quarter Past and Quarter To",
+    body:"Quarter past means 15 minutes after the hour. Quarter to means 15 minutes before the next hour. The minute hand points to the 3 at quarter past, but it points to the 9 at quarter to. We use this language often because it helps us read clocks quickly.",
+    targets:{
+      Noun:["Quarter","minutes","hour","minute","hand","language","clocks"],
+      Verb:["means","points","use","helps","read"],
+      "Describing word":["next","often","quickly"],
+      Connective:["but","because","before","after"],
+      Fact:["15 minutes","points to 3","points to 9"],
+    }
+  },
+  {
+    id:"t11", title:"Calendars and Months",
+    body:"A calendar helps us organise time. We can count days, weeks and months to plan events. February is shorter than March, so it has fewer days. When we look ahead, we can work out what day of the week a holiday will be.",
+    targets:{
+      Noun:["calendar","time","days","weeks","months","events","February","March","week","holiday"],
+      Verb:["helps","organise","count","plan","is","has","look","work"],
+      "Describing word":["shorter","fewer"],
+      Connective:["so","When","and"],
+      Fact:["count weeks","February is shorter","plan events"],
+    }
+  },
+  {
+    id:"t12", title:"Arrays for Multiplication",
+    body:"An array is an arrangement of objects in equal rows and columns. It helps us see multiplication clearly. For example, 4 rows of 3 make 12 altogether. If we know 4 × 3, we also know 12 ÷ 3, because multiplication and division are linked.",
+    targets:{
+      Noun:["array","arrangement","objects","rows","columns","multiplication","division"],
+      Verb:["is","helps","see","make","know","are","linked"],
+      "Describing word":["equal","clearly","altogether"],
+      Connective:["For","If","also","because","and"],
+      Fact:["equal rows","4 rows of 3","inverse operations"],
+    }
+  },
+  {
+    id:"t13", title:"Checking with the Inverse",
+    body:"When we divide, we can check our answer by multiplying. If 24 ÷ 6 = 4, then 4 × 6 should equal 24. This is useful because it helps us spot mistakes. However, we still need to be careful with our times tables.",
+    targets:{
+      Noun:["divide","answer","times","tables","mistakes"],
+      Verb:["check","multiplying","equal","is","helps","spot","need"],
+      "Describing word":["useful","careful"],
+      Connective:["If","then","because","However"],
+      Fact:["check by multiplying","4 × 6 = 24","inverse operations"],
+    }
+  },
+  {
+    id:"t14", title:"Skimming and Scanning",
+    body:"Skimming means reading quickly to get the main idea. Scanning means looking for a key word or number. We use these skills when we read timetables and information texts. For example, you can scan for 'Friday' to find the right line fast.",
+    targets:{
+      Noun:["Skimming","reading","idea","Scanning","word","number","skills","timetables","texts","example","line"],
+      Verb:["means","reading","means","looking","use","read","scan","find"],
+      "Describing word":["quickly","main","key","right","fast"],
+      Connective:["when","For","and"],
+      Fact:["skimming for main idea","scanning for key word","use in timetables"],
+    }
+  },
+  {
+    id:"t15", title:"Fact or Opinion?",
+    body:"A fact can be proved, but an opinion is what someone thinks. 'The Glasgow Subway is underground' is a fact. 'The subway is the best way to travel' is an opinion. When we read, we should look for evidence so we do not get tricked.",
+    targets:{
+      Noun:["fact","opinion","someone","Glasgow","Subway","way","evidence"],
+      Verb:["proved","is","thinks","read","look","get"],
+      "Describing word":["best","underground"],
+      Connective:["but","When","so"],
+      Fact:["facts can be proved","opinions are thoughts","look for evidence"],
+    }
+  },
+  {
+    id:"t16", title:"Character Motivation",
+    body:"Sometimes a character makes a choice for an important reason. In a story, a brave child might run back to help a friend, even though they feel scared. We can use clues from the text because the author does not always tell us everything.",
+    targets:{
+      Noun:["character","choice","reason","story","child","friend","clues","text","author"],
+      Verb:["makes","run","help","feel","use","tell"],
+      "Describing word":["important","brave","scared","always"],
+      Connective:["because","even","though","Sometimes"],
+      Fact:["use clues","characters have reasons","author does not always tell"],
+    }
+  },
+  {
+    id:"t17", title:"Extreme Earth",
+    body:"Earth can change suddenly during an earthquake. Buildings may shake, and people might feel frightened. A volcano can erupt and send hot ash into the sky. Because these events can be dangerous, scientists study them to help keep people safe.",
+    targets:{
+      Noun:["Earth","earthquake","Buildings","people","volcano","ash","sky","events","scientists"],
+      Verb:["change","shake","feel","erupt","send","study","help","keep"],
+      "Describing word":["suddenly","frightened","hot","dangerous","safe"],
+      Connective:["and","Because","to"],
+      Fact:["earthquakes shake buildings","volcanoes erupt","scientists study events"],
+    }
+  },
+  {
+    id:"t18", title:"Processes of the Planet",
+    body:"Over time, wind and rain can wear down rocks. This is called weathering. Pieces of rock can be carried away by water, and this is erosion. These processes change the land slowly, so rivers and hills can look different after many years.",
+    targets:{
+      Noun:["time","wind","rain","rocks","weathering","Pieces","rock","water","erosion","processes","land","rivers","hills","years"],
+      Verb:["wear","called","carried","change","look"],
+      "Describing word":["slowly","different","many"],
+      Connective:["and","so","after"],
+      Fact:["weathering wears rocks","erosion carries rock","changes land"],
+    }
+  },
+  {
+    id:"t19", title:"Healthy Choices",
+    body:"A healthy snack can give us energy for learning. Fruit, yoghurt and water help our bodies work well. Sugary drinks taste nice, but they can harm teeth if we have them too often. Therefore, it is smart to choose water most of the time.",
+    targets:{
+      Noun:["snack","energy","learning","Fruit","yoghurt","water","bodies","drinks","teeth","time"],
+      Verb:["give","help","work","taste","harm","have","choose","is"],
+      "Describing word":["healthy","Sugary","nice","smart","often","most"],
+      Connective:["but","if","Therefore","and"],
+      Fact:["water helps bodies","sugary drinks harm teeth","choose water"],
+    }
+  },
+  {
+    id:"t20", title:"Museum Preparation",
+    body:"Before a museum visit, we can write questions to help us learn. We might ask, 'What did people use before cars?' or 'How did the subway change the city?' If we take notes carefully, we can use them later to write a report with headings.",
+    targets:{
+      Noun:["museum","visit","questions","cars","subway","city","notes","report","headings"],
+      Verb:["write","help","learn","ask","change","take","use"],
+      "Describing word":["Before","carefully","later"],
+      Connective:["Before","or","If","to","with"],
+      Fact:["write questions","take notes","use headings"],
+    }
+  },
+];
+
+function FindItFastGame() {
+  const ROUND_TYPES = [...FIF_ROUND_TYPES];
+  const [textIdx, setTextIdx] = useState(0);
+  const [roundIdx, setRoundIdx] = useState(0);
+  const [highlights, setHighlights] = useState<Record<string, string>>({});
+  const [revealed, setRevealed] = useState(false);
+  const [checkResult, setCheckResult] = useState<{ correct: number; missed: string[]; extra: string[] } | null>(null);
+  const [timeLeft, setTimeLeft] = useState(90);
+  const [timerDuration, setTimerDuration] = useState(90);
+  const [timerRunning, setTimerRunning] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    if (timerRunning) {
+      timerRef.current = setInterval(() => {
+        setTimeLeft(t => { if (t <= 1) { setTimerRunning(false); return 0; } return t - 1; });
+      }, 1000);
+    } else {
+      if (timerRef.current) clearInterval(timerRef.current);
+    }
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [timerRunning]);
+
+  const text = FIF_TEXTS[textIdx];
+  const currentRound = ROUND_TYPES[roundIdx];
+  const rc = FIF_COLORS[currentRound];
+  const targets: string[] = (text.targets as Record<string, string[]>)[currentRound] || [];
+  const words = text.body.split(/(\s+)/);
+
+  const toggleWord = (w: string) => {
+    const clean = w.replace(/[^a-zA-Z'-]/g, "").toLowerCase();
+    if (!clean) return;
+    const next = { ...highlights };
+    if (next[clean]) { delete next[clean]; } else { next[clean] = currentRound; }
+    setHighlights(next); setCheckResult(null);
+  };
+
+  const doCheck = () => {
+    const tLower = targets.map(t => t.toLowerCase().replace(/[^a-zA-Z' -]/g, ""));
+    const hArr = Object.keys(highlights);
+    const correct = hArr.filter(h => tLower.some(t => t.includes(h) || h.includes(t))).length;
+    const missed = tLower.filter(t => !hArr.some(h => t.includes(h) || h.includes(t)));
+    const extra = hArr.filter(h => !tLower.some(t => t.includes(h) || h.includes(t)));
+    setCheckResult({ correct, missed, extra });
+    if (missed.length === 0 && extra.length === 0) confetti({ particleCount: 150, spread: 90, origin: { y: 0.5 } });
+  };
+
+  const resetText = () => { setHighlights({}); setCheckResult(null); setRevealed(false); };
+  const nextText = () => { setTextIdx(i => (i + 1) % FIF_TEXTS.length); resetText(); };
+  const randText = () => { setTextIdx(Math.floor(Math.random() * FIF_TEXTS.length)); resetText(); };
+  const setPreset = (p: number) => { setTimeLeft(p); setTimerDuration(p); setTimerRunning(false); };
+
+  const R = 38, cx = 50, cy = 50;
+  const circumference = 2 * Math.PI * R;
+  const pct = timerDuration > 0 ? timeLeft / timerDuration : 0;
+  const dash = circumference * pct;
+  const arcColor = timeLeft === 0 ? "#ef4444" : timeLeft <= 15 ? "#f97316" : pct > 0.5 ? "#22c55e" : "#eab308";
+  const mins = Math.floor(timeLeft / 60);
+  const secs = timeLeft % 60;
+
+  const bStyle = (bg: string): React.CSSProperties => ({
+    background: bg, border: "none", color: "#fff", padding: "10px 20px", borderRadius: 50,
+    fontFamily: FONT, fontSize: "1rem", cursor: "pointer", whiteSpace: "nowrap" as const,
+  });
+
+  return (
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", gap: 10, overflow: "hidden" }}>
+      {/* Row 1: title + round pills */}
+      <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", flexShrink: 0 }}>
+        <span style={{ fontFamily: FONT, fontSize: "1.8rem", color: C.purple }}>🔍 Find It Fast</span>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", flex: 1 }}>
+          {ROUND_TYPES.map((r, i) => {
+            const col = FIF_COLORS[r];
+            const active = i === roundIdx;
+            return (
+              <button key={r} data-testid={`fif-round-${r.replace(/ /g, "-")}`}
+                onClick={() => { setRoundIdx(i); setCheckResult(null); }}
+                style={{
+                  padding: "8px 16px", borderRadius: 50, border: `2px solid ${active ? col.border : "transparent"}`,
+                  background: active ? col.bg : C.surface, color: active ? col.text : C.muted,
+                  fontFamily: "Nunito,sans-serif", fontWeight: 900, fontSize: "1rem", cursor: "pointer",
+                  boxShadow: active ? `0 0 16px ${col.border}88` : "none", transition: "all .2s",
+                }}>
+                {r}
+              </button>
+            );
+          })}
+        </div>
+        <span style={{ fontFamily: "Nunito,sans-serif", fontWeight: 700, color: C.muted, fontSize: "0.95rem", flexShrink: 0 }}>
+          {textIdx + 1} / {FIF_TEXTS.length}
+        </span>
+      </div>
+
+      {/* Row 2: main area */}
+      <div style={{ flex: 1, minHeight: 0, display: "flex", gap: 12, overflow: "hidden" }}>
+        {/* Text card */}
+        <div style={{ flex: 1, background: C.surface, border: `2px solid ${C.border}`, borderRadius: 20, padding: "18px 22px", overflowY: "auto" }}>
+          <div style={{ fontFamily: FONT, fontSize: "1.4rem", color: C.yellow, marginBottom: 14 }}>{text.title}</div>
+          <div style={{ fontFamily: "Nunito,sans-serif", fontWeight: 700, fontSize: "1.55rem", lineHeight: 2.3, userSelect: "none" }}>
+            {words.map((w, i) => {
+              const clean = w.replace(/[^a-zA-Z'-]/g, "").toLowerCase();
+              const hlRound = clean ? highlights[clean] : undefined;
+              const hc = hlRound ? FIF_COLORS[hlRound] : null;
+              const isTarget = revealed && clean ? targets.some(t => {
+                const tl = t.toLowerCase().replace(/[^a-zA-Z' -]/g, "");
+                return tl.includes(clean) || clean.includes(tl);
+              }) : false;
+              return (
+                <span key={i} onClick={() => toggleWord(w)}
+                  style={{
+                    background: hc ? hc.bg : isTarget ? "rgba(255,255,255,0.18)" : "transparent",
+                    color: hc ? hc.text : C.text,
+                    borderRadius: 7, padding: clean ? "2px 5px" : 0,
+                    cursor: clean ? "pointer" : "default",
+                    fontWeight: hlRound ? 900 : 700,
+                    border: hc ? `2px solid ${hc.border}` : isTarget ? "2px dashed rgba(255,255,255,0.5)" : "2px solid transparent",
+                    transition: "background .15s", display: "inline",
+                  }}>
+                  {w}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Sidebar */}
+        <div style={{ width: 190, display: "flex", flexDirection: "column", gap: 10, flexShrink: 0, overflow: "hidden" }}>
+          {/* Arc timer */}
+          <div style={{ background: C.surface, border: `2px solid ${C.border}`, borderRadius: 18, padding: "12px 8px", display: "flex", flexDirection: "column", alignItems: "center", gap: 8, flexShrink: 0 }}>
+            <div style={{ position: "relative", width: 96, height: 96 }}>
+              <svg width="96" height="96" style={{ transform: "rotate(-90deg)" }}>
+                <circle cx={cx} cy={cy} r={R} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="8" />
+                <circle cx={cx} cy={cy} r={R} fill="none" stroke={arcColor} strokeWidth="8" strokeLinecap="round"
+                  strokeDasharray={`${dash} ${circumference}`}
+                  style={{ transition: "stroke-dasharray 0.9s linear, stroke 0.4s" }} />
+              </svg>
+              <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <span style={{ fontFamily: FONT, fontSize: timeLeft === 0 ? "1.1rem" : "1.5rem", color: timeLeft === 0 ? "#ef4444" : timeLeft <= 15 ? "#fb923c" : "#fff" }}>
+                  {timeLeft === 0 ? "⏰" : `${mins}:${secs.toString().padStart(2, "0")}`}
+                </span>
+              </div>
+            </div>
+            <div style={{ display: "flex", gap: 6 }}>
+              <button data-testid="fif-timer-toggle" onClick={() => setTimerRunning(v => !v)}
+                style={{ background: timerRunning ? "#dc2626" : "#059669", border: "none", color: "#fff", padding: "6px 14px", borderRadius: 50, cursor: "pointer", fontFamily: FONT, fontSize: "0.95rem" }}>
+                {timerRunning ? "⏸" : timeLeft === 0 ? "↺" : "▶"}
+              </button>
+              <button onClick={() => { setTimeLeft(timerDuration); setTimerRunning(false); }}
+                style={{ background: C.border, border: "none", color: "#fff", padding: "6px 10px", borderRadius: 50, cursor: "pointer", fontFamily: "Nunito,sans-serif", fontSize: "0.9rem" }}>↺</button>
+            </div>
+            <div style={{ display: "flex", gap: 4, flexWrap: "wrap", justifyContent: "center" }}>
+              {[30, 60, 90, 120].map(p => (
+                <button key={p} onClick={() => setPreset(p)}
+                  style={{ background: timerDuration === p ? "#6366f1" : C.border, border: "none", color: "#fff", padding: "3px 8px", borderRadius: 50, cursor: "pointer", fontFamily: "Nunito,sans-serif", fontSize: "0.75rem" }}>
+                  {p < 60 ? `${p}s` : `${p / 60}m`}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Results */}
+          {checkResult && (
+            <div style={{ background: C.surface, border: `2px solid ${C.border}`, borderRadius: 14, padding: "12px 14px", flexShrink: 0 }}>
+              <div style={{ color: "#34d399", fontWeight: 700, fontFamily: "Nunito,sans-serif", fontSize: "1rem" }}>✔ {checkResult.correct} correct</div>
+              {checkResult.missed.length > 0 && <div style={{ color: "#f87171", fontFamily: "Nunito,sans-serif", fontSize: "0.88rem", marginTop: 6 }}><b>Missed:</b> {checkResult.missed.join(", ")}</div>}
+              {checkResult.extra.length > 0 && <div style={{ color: "#fbbf24", fontFamily: "Nunito,sans-serif", fontSize: "0.88rem", marginTop: 6 }}><b>Extra:</b> {checkResult.extra.join(", ")}</div>}
+              {checkResult.missed.length === 0 && checkResult.extra.length === 0 && (
+                <div style={{ fontFamily: FONT, fontSize: "1.4rem", color: C.yellow, marginTop: 6 }}>🌟 Perfect!</div>
+              )}
+            </div>
+          )}
+
+          {/* Revealed answers */}
+          {revealed && (
+            <div style={{ background: C.surface, border: `2px solid ${rc.border}`, borderRadius: 14, padding: "12px 14px", flex: 1, overflowY: "auto", minHeight: 0 }}>
+              <div style={{ fontFamily: FONT, fontSize: "1rem", color: rc.border, marginBottom: 8 }}>Answers — {currentRound}</div>
+              {targets.map((t, i) => (
+                <div key={i} style={{ background: rc.bg, color: rc.text, borderRadius: 6, padding: "4px 8px", marginBottom: 4, fontFamily: "Nunito,sans-serif", fontWeight: 700, fontSize: "0.88rem" }}>{t}</div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Row 3: footer buttons */}
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", flexShrink: 0, alignItems: "center" }}>
+        <button data-testid="fif-next-text" onClick={nextText} style={bStyle(C.blue)}>Next Text ▶</button>
+        <button data-testid="fif-random" onClick={randText} style={bStyle(C.purple)}>🎲 Random</button>
+        <button data-testid="fif-clear" onClick={resetText} style={{ ...bStyle(C.surface), border: `1px solid ${C.border}`, color: C.muted }}>Clear</button>
+        <button data-testid="fif-check" onClick={doCheck} style={bStyle(C.green)}>✔ Check</button>
+        <button data-testid="fif-reveal" onClick={() => setRevealed(v => !v)} style={bStyle(revealed ? C.amber : "#92400e")}>
+          {revealed ? "🙈 Hide" : "👁 Reveal"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FEELINGS THERMOMETER — data & component
+═══════════════════════════════════════════════════════════ */
+
+const FEELS_LEVEL_COLORS = ["", "#22c55e", "#84cc16", "#eab308", "#f97316", "#ef4444"];
+const FEELS_LEVEL_EMOJIS = ["", "😊", "😐", "😟", "😢", "😰"];
+const FEELS_LEVEL_LABELS = ["", "Really good", "Okay", "A bit upset", "Quite upset", "Very upset"];
+
+interface FeelsScenario { id: string; title: string; text: string; suggested_levels: number[]; good_strategy_ids: string[]; }
+interface FeelsStrategy { id: string; label: string; emoji: string; steps: string[]; }
+
+const FEELS_SCENARIOS: FeelsScenario[] = [
+  { id:"s1",  title:"Left Out at Lunch",      text:"Your friends started a new game at lunch but didn't ask you to join. You're standing alone on the playground.", suggested_levels:[3,4], good_strategy_ids:["str1","str3","str10"] },
+  { id:"s2",  title:"The Tricky Test",         text:"You've studied hard but when you see the maths test, your mind goes blank and you can't remember anything.", suggested_levels:[3,4,5], good_strategy_ids:["str2","str4","str8","str9"] },
+  { id:"s3",  title:"Argument with a Friend",  text:"You and your best friend had a big argument. Now they're not speaking to you and you don't know what to do.", suggested_levels:[3,4], good_strategy_ids:["str1","str3","str6","str10"] },
+  { id:"s4",  title:"Something Exciting!",     text:"You've just found out you're going on a school trip to the museum. You can hardly wait!", suggested_levels:[1,2], good_strategy_ids:["str5","str10"] },
+  { id:"s5",  title:"Nervous Performance",     text:"You have to read your story aloud in front of the whole school at assembly tomorrow.", suggested_levels:[3,4], good_strategy_ids:["str2","str4","str8"] },
+  { id:"s6",  title:"Forgotten Homework",      text:"You arrive at school and realise you left your homework at home. Your tummy feels tight.", suggested_levels:[3,4], good_strategy_ids:["str2","str6","str9"] },
+  { id:"s7",  title:"Someone Laughed",         text:"You answered a question in class and someone laughed. You feel embarrassed and cross.", suggested_levels:[3,4,5], good_strategy_ids:["str2","str1","str10"] },
+  { id:"s8",  title:"Teamwork Trouble",        text:"Your group keeps talking over you and your idea is not being heard.", suggested_levels:[3,4], good_strategy_ids:["str1","str6","str4"] },
+  { id:"s9",  title:"Lost Pencil Case",        text:"You can't find your pencil case anywhere and the lesson is starting.", suggested_levels:[2,3,4], good_strategy_ids:["str3","str9","str2"] },
+  { id:"s10", title:"Planting Responsibility", text:"You forgot to water the class plant and the leaves look droopy. You feel worried.", suggested_levels:[3,4], good_strategy_ids:["str6","str9","str4"] },
+  { id:"s11", title:"Playground Bump",         text:"Someone bumped into you by accident and you both got a fright.", suggested_levels:[2,3], good_strategy_ids:["str2","str1","str10"] },
+  { id:"s12", title:"A Kind Compliment",       text:"A teacher tells you they noticed your effort and says you should feel proud.", suggested_levels:[1,2], good_strategy_ids:["str4","str5","str10"] },
+  { id:"s13", title:"Saying No",               text:"Someone tells you to do something unsafe just to look cool. You feel pressured.", suggested_levels:[4,5], good_strategy_ids:["str9","str6","str4"] },
+  { id:"s14", title:"Waiting Your Turn",       text:"You want to speak, but the teacher is helping someone else. Waiting feels hard.", suggested_levels:[2,3], good_strategy_ids:["str8","str2","str4"] },
+  { id:"s15", title:"Big Change of Plan",      text:"You were looking forward to an activity, but it gets cancelled at the last minute.", suggested_levels:[3,4], good_strategy_ids:["str3","str5","str4"] },
+  { id:"s16", title:"Friendship Mix-Up",       text:"You saw your friend playing with someone else and you felt jealous.", suggested_levels:[3,4], good_strategy_ids:["str1","str6","str10"] },
+  { id:"s17", title:"Noise Overload",          text:"The classroom is very noisy and it is hard to concentrate on your work.", suggested_levels:[3,4], good_strategy_ids:["str2","str3","str7"] },
+  { id:"s18", title:"Mistake in Your Work",    text:"You tried your best, but you made a mistake and you feel like giving up.", suggested_levels:[3,4,5], good_strategy_ids:["str4","str6","str9"] },
+  { id:"s19", title:"Someone Needs Help",      text:"You notice someone sitting alone and looking sad. You are not sure what to do.", suggested_levels:[2,3,4], good_strategy_ids:["str10","str1","str6"] },
+  { id:"s20", title:"Worried About Safety",    text:"You found medicine at home and you are not sure what it is for. You feel worried.", suggested_levels:[3,4], good_strategy_ids:["str9","str1","str2"] },
+];
+
+const FEELS_STRATEGIES: FeelsStrategy[] = [
+  { id:"str1",  label:"Talk to Someone",    emoji:"💬", steps:["Find a trusted person (friend, teacher, parent)","Use a calm voice: 'I feel… because…'","Listen to the other person","Decide one helpful next step"] },
+  { id:"str2",  label:"Breathe & Calm",     emoji:"🌬️", steps:["Breathe in slowly for 4 counts","Hold for 4 counts","Breathe out for 4 counts","Repeat 3 times until calmer"] },
+  { id:"str3",  label:"Take a Break",       emoji:"☕", steps:["Move away from the situation (if you can)","Do something quiet for a minute","Think: What is the problem?","Return when ready"] },
+  { id:"str4",  label:"Positive Self-Talk", emoji:"⭐", steps:["Notice the unkind thought","Swap it for a helpful thought","Remind yourself: 'I can try again'","Take one small next step"] },
+  { id:"str5",  label:"Write or Draw",      emoji:"✏️", steps:["Get paper","Write or draw how you feel","Circle one thing that might help","Notice if your body feels calmer"] },
+  { id:"str6",  label:"Problem-Solve",      emoji:"🧩", steps:["Stop and name the problem","Think of 2 choices","Pick the safest/kindest choice","Try it and see what happens"] },
+  { id:"str7",  label:"Move Your Body",     emoji:"🏃", steps:["Stand up tall and stretch","Roll shoulders slowly","Take 10 calm steps (if possible)","Sit back down and refocus"] },
+  { id:"str8",  label:"Count Backwards",    emoji:"🔢", steps:["Look at one spot on the wall","Count backwards from 20 to 0","Breathe out slowly as you count","Check: How do I feel now?"] },
+  { id:"str9",  label:"Ask for Help",       emoji:"🙋", steps:["Put your hand up or find an adult","Say clearly what you need","Listen to the help you are given","Say thank you and try again"] },
+  { id:"str10", label:"Kind Action",        emoji:"🤝", steps:["Choose one small kind action","Use kind words and a gentle voice","Notice how the other person feels","Notice how you feel afterwards"] },
+];
+
+const FEELS_FRIEND_STEMS = {
+  support: [
+    "I can see you're feeling… and that's okay.",
+    "That sounds hard. I'm here with you.",
+    "Do you want to sit with me for a minute?",
+    "It's okay to feel like this. Let's breathe together.",
+    "I'm glad you told me.",
+    "You're not alone. We can ask an adult.",
+    "Would you like a wee break with me?",
+    "I'm listening. Tell me what happened.",
+    "We can fix this together.",
+    "You are safe right now.",
+  ],
+  core: [
+    "When this happens to me, I try to…",
+    "Have you thought about talking to…?",
+    "One thing that might help is…",
+    "What do you need right now: help, space, or a chat?",
+    "Let's think of two choices and pick the best one.",
+    "Do you want to practise what to say?",
+    "Could you take three slow breaths with me?",
+    "What is one small step you can take next?",
+    "Let's check the facts: what do we know for sure?",
+    "I can stay with you while you sort it out.",
+  ],
+  challenge: [
+    "I wonder if there's another way to look at this…",
+    "What do you think might happen if you tried…?",
+    "Could you look at it from their point of view?",
+    "Which choice is safest and kindest, and why?",
+    "What could you say using: 'I feel… because…'?",
+    "What evidence do you have for that thought?",
+    "How might you feel in 10 minutes if you use a strategy?",
+    "What could you do next time if this happens again?",
+    "What advice would you give a friend in the same situation?",
+    "How can you solve it and still respect others?",
+  ],
+};
+
+type FeelsStemTab = "support" | "core" | "challenge";
+
+function FeelingsThermometerGame() {
+  const [scIdx, setScIdx] = useState(0);
+  const [step, setStep] = useState(1);
+  const [level, setLevel] = useState<number | null>(null);
+  const [stratId, setStratId] = useState<string | null>(null);
+  const [stemTab, setStemTab] = useState<FeelsStemTab>("core");
+  const [revealLevels, setRevealLevels] = useState(false);
+  const [revealStrats, setRevealStrats] = useState(false);
+  const [breathRunning, setBreathRunning] = useState(false);
+  const [breathPhase, setBreathPhase] = useState<"in" | "hold" | "out">("in");
+  const [breathCount, setBreathCount] = useState(4);
+  const [breathTotal, setBreathTotal] = useState(0);
+  const breathRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const scenario = FEELS_SCENARIOS[scIdx];
+  const STRAT_GRADS = ["linear-gradient(135deg,#3b82f6,#1d4ed8)","linear-gradient(135deg,#14b8a6,#0f766e)","linear-gradient(135deg,#f59e0b,#b45309)","linear-gradient(135deg,#a855f7,#7e22ce)","linear-gradient(135deg,#ec4899,#be185d)","linear-gradient(135deg,#22c55e,#15803d)","linear-gradient(135deg,#f97316,#c2410c)","linear-gradient(135deg,#06b6d4,#0e7490)","linear-gradient(135deg,#f43f5e,#be123c)","linear-gradient(135deg,#8b5cf6,#6d28d9)"];
+
+  const resetRound = () => { setStep(1); setLevel(null); setStratId(null); setRevealLevels(false); setRevealStrats(false); };
+  const nextSc = () => { setScIdx(i => (i + 1) % FEELS_SCENARIOS.length); resetRound(); };
+  const randSc = () => { setScIdx(Math.floor(Math.random() * FEELS_SCENARIOS.length)); resetRound(); };
+
+  const BREATH_SEQ: Array<{ ph: "in" | "hold" | "out"; secs: number }> = [
+    { ph:"in", secs:4 }, { ph:"hold", secs:4 }, { ph:"out", secs:4 }
+  ];
+
+  useEffect(() => {
+    if (!breathRunning) { if (breathRef.current) clearInterval(breathRef.current); return; }
+    const phaseIdx = breathTotal % 3;
+    const { ph, secs } = BREATH_SEQ[phaseIdx];
+    setBreathPhase(ph); setBreathCount(secs);
+    let c = secs;
+    breathRef.current = setInterval(() => {
+      c--; setBreathCount(c);
+      if (c <= 0) {
+        clearInterval(breathRef.current!);
+        const nextTotal = breathTotal + 1;
+        if (nextTotal >= 9) { setBreathRunning(false); setBreathTotal(0); }
+        else { setBreathTotal(nextTotal); }
+      }
+    }, 1000);
+    return () => { if (breathRef.current) clearInterval(breathRef.current); };
+  }, [breathRunning, breathTotal]);
+
+  const STEPS = ["📖 Scenario", "🌡️ Feeling", "🛟 Strategy", "💬 Support"];
+  const levelFillPct = level ? (level / 5) * 100 : 3;
+  const levelColor = level ? FEELS_LEVEL_COLORS[level] : "rgba(255,255,255,0.15)";
+
+  const bStyle = (bg: string, extra: React.CSSProperties = {}): React.CSSProperties => ({
+    background: bg, border: "none", color: "#fff", padding: "10px 20px", borderRadius: 50,
+    fontFamily: FONT, fontSize: "1rem", cursor: "pointer", ...extra,
+  });
+  const tabStyle = (t: FeelsStemTab): React.CSSProperties => ({
+    background: stemTab === t ? C.blue : C.surface, border: `2px solid ${stemTab === t ? C.blue : C.border}`,
+    color: stemTab === t ? "#fff" : C.muted, padding: "8px 18px", borderRadius: 50,
+    fontFamily: "Nunito,sans-serif", fontWeight: 900, fontSize: "0.95rem", cursor: "pointer",
+  });
+
+  return (
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", gap: 10, overflow: "hidden" }}>
+      {/* Breathing overlay */}
+      {breathRunning && (
+        <div style={{ position: "fixed", inset: 0, background: "rgba(13,27,42,0.95)", zIndex: 500, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: "1.5rem" }}>
+          <div style={{ fontFamily: FONT, fontSize: "2rem", color: "#a5f3fc" }}>
+            {breathPhase === "in" ? "Breathe In 🌬️" : breathPhase === "hold" ? "Hold… 🤫" : "Breathe Out 😌"}
+          </div>
+          <div style={{ width: 160, height: 160, borderRadius: "50%", background: "radial-gradient(circle, #67e8f9, #0e7490)", boxShadow: "0 0 60px #67e8f9aa", display: "flex", alignItems: "center", justifyContent: "center", transform: breathPhase !== "out" ? "scale(1.4)" : "scale(1)", transition: "transform 1s ease-in-out" }}>
+            <span style={{ fontFamily: FONT, fontSize: "3rem", color: "#fff" }}>{breathCount}</span>
+          </div>
+          <p style={{ color: C.muted, fontFamily: "Nunito,sans-serif" }}>Close your eyes and follow along…</p>
+          <button onClick={() => { setBreathRunning(false); setBreathTotal(0); }} style={bStyle(C.border)}>Skip</button>
+        </div>
+      )}
+
+      {/* Header: step tabs + controls */}
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0, flexWrap: "wrap" }}>
+        {STEPS.map((s, i) => (
+          <button key={i} data-testid={`feels-step-${i + 1}`} onClick={() => setStep(i + 1)}
+            style={{ padding: "8px 18px", borderRadius: 50, border: "none", cursor: "pointer", fontFamily: "Nunito,sans-serif", fontWeight: 900, fontSize: "0.95rem", background: step === i + 1 ? "#f43f5e" : step > i + 1 ? "#065f46" : C.surface, color: step >= i + 1 ? "#fff" : C.muted, transition: "all .2s" }}>
+            {s}
+          </button>
+        ))}
+        <div style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
+          <button data-testid="feels-next" onClick={nextSc} style={bStyle(C.blue, { fontSize: "0.9rem", padding: "8px 16px" })}>Next ▶</button>
+          <button data-testid="feels-random" onClick={randSc} style={bStyle(C.purple, { fontSize: "0.9rem", padding: "8px 16px" })}>🎲</button>
+          <button data-testid="feels-reset" onClick={resetRound} style={bStyle(C.border, { fontSize: "0.9rem", padding: "8px 16px" })}>↺</button>
+          <button data-testid="feels-breathe" onClick={() => { setBreathTotal(0); setBreathRunning(true); }} style={bStyle("#0e7490", { fontSize: "0.9rem", padding: "8px 16px" })}>🌬️</button>
+        </div>
+      </div>
+
+      {/* Compact scenario reminder (steps 2-4) */}
+      {step > 1 && (
+        <div style={{ background: "linear-gradient(135deg,rgba(244,63,94,0.18),rgba(99,102,241,0.18))", border: "2px solid rgba(244,63,94,0.4)", borderRadius: 14, padding: "10px 18px", flexShrink: 0, display: "flex", gap: 12, alignItems: "flex-start" }}>
+          <span style={{ fontSize: "1.4rem", flexShrink: 0 }}>📖</span>
+          <div>
+            <div style={{ fontFamily: FONT, fontSize: "0.85rem", color: "#f9a8d4", marginBottom: 2 }}>{scenario.title}</div>
+            <div style={{ fontFamily: "Nunito,sans-serif", fontWeight: 700, fontSize: "1.05rem", color: C.text, lineHeight: 1.45 }}>{scenario.text}</div>
+          </div>
+        </div>
+      )}
+
+      {/* Main content area */}
+      <div style={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
+
+        {/* STEP 1 — Scenario */}
+        {step === 1 && (
+          <div style={{ height: "100%", background: "linear-gradient(135deg,rgba(244,63,94,0.12),rgba(99,102,241,0.12))", borderRadius: 20, border: `2px solid rgba(244,63,94,0.35)`, padding: "28px 36px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+            <div style={{ fontFamily: "Nunito,sans-serif", fontWeight: 700, color: C.muted, fontSize: "1rem", marginBottom: 8 }}>Scenario {scIdx + 1} of {FEELS_SCENARIOS.length}</div>
+            <div style={{ fontFamily: FONT, fontSize: "2rem", color: "#f43f5e", marginBottom: 18 }}>{scenario.title}</div>
+            <div style={{ fontFamily: "Nunito,sans-serif", fontWeight: 900, fontSize: "1.65rem", lineHeight: 1.65, color: C.text, marginBottom: 28 }}>{scenario.text}</div>
+            <button data-testid="feels-to-step2" onClick={() => setStep(2)}
+              style={{ ...bStyle("linear-gradient(90deg,#f43f5e,#fb923c)"), fontSize: "1.2rem", padding: "14px 32px", alignSelf: "flex-start" }}>
+              How does it make you feel? →
+            </button>
+          </div>
+        )}
+
+        {/* STEP 2 — Thermometer */}
+        {step === 2 && (
+          <div style={{ height: "100%", display: "flex", gap: 28, alignItems: "center", padding: "0 12px" }}>
+            {/* Thermometer visual */}
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8, flexShrink: 0 }}>
+              <div style={{ position: "relative", width: 48, height: 240, borderRadius: "24px 24px 0 0", background: "rgba(255,255,255,0.08)", border: "3px solid rgba(255,255,255,0.2)", overflow: "hidden", boxShadow: "inset 0 0 20px rgba(0,0,0,0.4)" }}>
+                <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: `${levelFillPct}%`, background: level ? `linear-gradient(180deg, ${levelColor}, ${FEELS_LEVEL_COLORS[Math.max(1, level - 1)]})` : "rgba(255,255,255,0.12)", transition: "height 0.6s cubic-bezier(0.34,1.56,0.64,1), background 0.4s", borderRadius: level && level >= 5 ? "22px 22px 0 0" : "0" }} />
+                <div style={{ position: "absolute", top: 0, left: 7, width: 8, height: "100%", background: "linear-gradient(180deg,rgba(255,255,255,0.18),transparent)", borderRadius: 999, pointerEvents: "none" }} />
+              </div>
+              <div style={{ width: 64, height: 64, borderRadius: "50%", background: level ? `radial-gradient(circle at 35% 35%, ${levelColor}cc, ${levelColor})` : "radial-gradient(circle at 35% 35%,rgba(255,255,255,0.3),rgba(255,255,255,0.1))", border: "3px solid rgba(255,255,255,0.2)", boxShadow: level ? `0 0 28px ${levelColor}88` : "none", transition: "all 0.5s", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.8rem", marginTop: -4 }}>
+                {level ? FEELS_LEVEL_EMOJIS[level] : "?"}
+              </div>
+            </div>
+
+            {/* Level buttons */}
+            <div style={{ display: "flex", flexDirection: "column", gap: 10, flex: 1 }}>
+              <div style={{ fontFamily: FONT, fontSize: "1.6rem", color: C.text, marginBottom: 4 }}>How does this feel?</div>
+              {[5, 4, 3, 2, 1].map(lv => {
+                const col = FEELS_LEVEL_COLORS[lv];
+                const isSuggested = revealLevels && scenario.suggested_levels.includes(lv);
+                const isSelected = level === lv;
+                return (
+                  <button key={lv} data-testid={`feels-level-${lv}`} onClick={() => setLevel(lv)}
+                    style={{ display: "flex", alignItems: "center", gap: 16, padding: "14px 24px", borderRadius: 16, cursor: "pointer", border: `3px solid ${isSelected ? col : isSuggested ? col + "88" : "transparent"}`, background: isSelected ? col + "33" : isSuggested ? col + "18" : C.surface, transition: "all .2s", boxShadow: isSelected ? `0 0 24px ${col}66` : "none" }}>
+                    <span style={{ fontSize: "2rem" }}>{FEELS_LEVEL_EMOJIS[lv]}</span>
+                    <div style={{ textAlign: "left" }}>
+                      <div style={{ fontFamily: FONT, fontSize: "1.4rem", color: isSelected ? col : C.text }}>{lv} — {FEELS_LEVEL_LABELS[lv]}</div>
+                      {isSuggested && <div style={{ fontFamily: "Nunito,sans-serif", fontSize: "0.8rem", color: col, fontWeight: 700 }}>★ Suggested level</div>}
+                    </div>
+                  </button>
+                );
+              })}
+              <div style={{ display: "flex", gap: 10, marginTop: 4 }}>
+                <button onClick={() => setRevealLevels(v => !v)} style={bStyle(revealLevels ? C.amber : "#92400e", { fontSize: "0.9rem", padding: "8px 18px" })}>{revealLevels ? "Hide" : "★ Show"} Suggested</button>
+                {level && <button onClick={() => setStep(3)} style={bStyle(C.green, { fontSize: "0.9rem", padding: "8px 18px" })}>Next → Strategy</button>}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 3 — Strategies */}
+        {step === 3 && (
+          <div style={{ height: "100%", display: "flex", flexDirection: "column", gap: 12, overflow: "hidden" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
+              <span style={{ fontFamily: FONT, fontSize: "1.5rem", color: C.text }}>🛟 Pick a strategy</span>
+              <button onClick={() => setRevealStrats(v => !v)} style={bStyle(revealStrats ? C.amber : "#92400e", { fontSize: "0.85rem", padding: "7px 16px" })}>{revealStrats ? "Hide" : "★ Show"} Recommended</button>
+              {stratId && <button onClick={() => setStep(4)} style={bStyle(C.green, { fontSize: "0.85rem", padding: "7px 16px", marginLeft: "auto" })}>Next → Support 💬</button>}
+            </div>
+            <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 10, overflowY: "auto" }}>
+              {FEELS_STRATEGIES.map((s, si) => {
+                const isSelected = stratId === s.id;
+                const isRecommended = revealStrats && scenario.good_strategy_ids.includes(s.id);
+                return (
+                  <button key={s.id} data-testid={`feels-strat-${s.id}`} onClick={() => setStratId(isSelected ? null : s.id)}
+                    style={{ background: isSelected ? STRAT_GRADS[si % STRAT_GRADS.length] : isRecommended ? "rgba(255,255,255,0.1)" : C.surface, border: `3px solid ${isSelected ? "rgba(255,255,255,0.4)" : isRecommended ? "#f4d35e" : C.border}`, borderRadius: 18, padding: "16px 14px", cursor: "pointer", textAlign: "left", boxShadow: isSelected ? "0 8px 24px rgba(0,0,0,0.3)" : "none", transition: "all .2s" }}>
+                    <div style={{ fontSize: "2rem", marginBottom: 6 }}>{s.emoji}</div>
+                    <div style={{ fontFamily: FONT, fontSize: "1.1rem", color: "#fff", marginBottom: isSelected ? 10 : 0 }}>{s.label}</div>
+                    {isRecommended && !isSelected && <div style={{ fontFamily: "Nunito,sans-serif", fontSize: "0.78rem", color: C.yellow, fontWeight: 700 }}>★ Recommended</div>}
+                    {isSelected && (
+                      <div style={{ marginTop: 8 }}>
+                        {s.steps.map((st, j) => (
+                          <div key={j} style={{ display: "flex", gap: 8, marginBottom: 6, alignItems: "flex-start" }}>
+                            <span style={{ fontFamily: FONT, fontSize: "1.1rem", color: "#fff", flexShrink: 0 }}>{j + 1}.</span>
+                            <span style={{ fontFamily: "Nunito,sans-serif", fontWeight: 700, fontSize: "0.95rem", color: "rgba(255,255,255,0.92)", lineHeight: 1.35 }}>{st}</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* STEP 4 — Support stems */}
+        {step === 4 && (
+          <div style={{ height: "100%", display: "flex", flexDirection: "column", gap: 12, overflow: "hidden" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0, flexWrap: "wrap" }}>
+              <span style={{ fontFamily: FONT, fontSize: "1.5rem", color: C.text }}>💬 What could you say?</span>
+              {(["support", "core", "challenge"] as FeelsStemTab[]).map(t => (
+                <button key={t} data-testid={`feels-stem-${t}`} onClick={() => setStemTab(t)} style={tabStyle(t)}>
+                  {t === "support" ? "🌱 Support" : t === "core" ? "💡 Core" : "🚀 Challenge"}
+                </button>
+              ))}
+              <button onClick={() => { nextSc(); setStep(1); }} style={bStyle(C.green, { marginLeft: "auto", fontSize: "0.9rem", padding: "8px 16px" })}>↺ New Scenario</button>
+            </div>
+            <div style={{ flex: 1, minHeight: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 10, overflowY: "auto" }}>
+              {FEELS_FRIEND_STEMS[stemTab].map((stem, i) => (
+                <div key={i} data-testid={`feels-stem-card-${i}`}
+                  style={{ background: C.surface, border: `2px solid ${C.border}`, borderRadius: 18, padding: "18px 20px", display: "flex", alignItems: "flex-start", gap: 12 }}>
+                  <span style={{ fontSize: "1.8rem", flexShrink: 0 }}>💬</span>
+                  <span style={{ fontFamily: "Nunito,sans-serif", fontWeight: 900, fontSize: "1.2rem", color: C.text, lineHeight: 1.5 }}>{stem}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
    HUB & NAVIGATION
 ═══════════════════════════════════════════════════════════ */
 const LIT_GAMES = [
-  { id: "wordle",   name: "Wordle",           icon: "🔤", desc: "Teacher sets the word — class guesses in 6 tries",         color: C.red    },
-  { id: "flags",    name: "Guess the Flag",   icon: "🏳️", desc: "Look at the flag and pick the right country!",             color: C.green  },
-  { id: "country",  name: "Country Guesser",  icon: "🌍", desc: "Guess the secret country — distance and direction clues!", color: C.blue   },
-  { id: "sentence", name: "Sentence Fix",     icon: "✏️", desc: "Tap the red error words and fix the sentence",             color: C.purple },
-  { id: "timeline", name: "Timeline",          icon: "📅", desc: "Guess the year — how close can you get?",                  color: C.orange },
-  { id: "convince", name: "Convince the Class",icon: "🗣", desc: "Pick a motion and debate it — persuasive oracy for the whole class!", color: C.green  },
+  { id: "wordle",      name: "Wordle",               icon: "🔤", desc: "Teacher sets the word — class guesses in 6 tries",              color: C.red    },
+  { id: "flags",       name: "Guess the Flag",       icon: "🏳️", desc: "Look at the flag and pick the right country!",                  color: C.green  },
+  { id: "country",     name: "Country Guesser",      icon: "🌍", desc: "Guess the secret country — distance and direction clues!",      color: C.blue   },
+  { id: "sentence",    name: "Sentence Fix",         icon: "✏️", desc: "Tap the red error words and fix the sentence",                  color: C.purple },
+  { id: "timeline",    name: "Timeline",             icon: "📅", desc: "Guess the year — how close can you get?",                       color: C.orange },
+  { id: "convince",    name: "Convince the Class",   icon: "🗣", desc: "Pick a motion and debate it — persuasive oracy for the whole class!", color: C.green },
+  { id: "finditfast",  name: "Find It Fast",         icon: "🔍", desc: "Tap the nouns, verbs, connectives and more — spot them fast!",  color: C.purple },
+  { id: "feelings",    name: "Feelings Thermometer", icon: "🌡️", desc: "Read the scenario — how does it make you feel?",               color: "#f43f5e" },
 ];
 const NUM_GAMES = [
   { id: "factor", name: "Factor Hunter", icon: "🔍", desc: "Reveal clues to find the mystery number", color: C.purple },
@@ -2815,7 +3562,7 @@ function GameCard({ game, onClick }: { game: typeof LIT_GAMES[0]; onClick: () =>
   );
 }
 
-type GameId = "wordle"|"flags"|"country"|"sentence"|"timeline"|"convince"|"factor"|"inverse"|"fracnum"|"spotmistake"|"timeread"|null;
+type GameId = "wordle"|"flags"|"country"|"sentence"|"timeline"|"convince"|"factor"|"inverse"|"fracnum"|"spotmistake"|"timeread"|"finditfast"|"feelings"|null;
 
 export default function GamesHub() {
   const [, setLocation] = useLocation();
@@ -2834,6 +3581,8 @@ export default function GamesHub() {
     if (activeGame === "fracnum") return <FractionOfNumberGame />;
     if (activeGame === "spotmistake") return <SpotMistakeGame />;
     if (activeGame === "timeread") return <TimeReadGame />;
+    if (activeGame === "finditfast") return <FindItFastGame />;
+    if (activeGame === "feelings") return <FeelingsThermometerGame />;
     return null;
   }
 
