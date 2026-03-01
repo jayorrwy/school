@@ -1,0 +1,96 @@
+{
+  "version": "1.0",
+  "categories": ["Ready", "Respectful", "Safe", "Learning", "Friendships", "Transitions", "Digital"],
+  "items": [
+    {
+      "id": "exp-ready-1",
+      "title": "Ready to Learn",
+      "statement": "We are ready to learn straight away.",
+      "icon": "pencil",
+      "tags": ["Ready", "Learning"],
+      "looksLike": ["Jotter and pencil out", "Eyes looking this way", "Sitting still and calm"],
+      "soundsLike": ["Quiet voices", "‘I’m ready’", "Listening to instructions"],
+      "notYet": ["Fiddling with equipment", "Chatting over the teacher", "Getting up without asking"]
+    },
+    {
+      "id": "exp-respect-1",
+      "title": "Respectful Listening",
+      "statement": "We listen and respond respectfully.",
+      "icon": "ear",
+      "tags": ["Respectful", "Learning"],
+      "looksLike": ["Looking at the speaker", "Hands still", "Waiting your turn"],
+      "soundsLike": ["‘I agree because…’", "‘I think…’", "Using polite words"],
+      "notYet": ["Interrupting", "Calling out", "Eye-rolling or sighing"]
+    },
+    {
+      "id": "exp-safe-1",
+      "title": "Safe Hands",
+      "statement": "We keep hands and feet to ourselves.",
+      "icon": "hand",
+      "tags": ["Safe", "Friendships"],
+      "looksLike": ["Personal space", "Walking around others", "Hands down unless invited"],
+      "soundsLike": ["‘Excuse me’", "‘Can I get past, please?’"],
+      "notYet": ["Pushing in line", "Messing about near others", "Grabbing resources"]
+    },
+    {
+      "id": "exp-learning-1",
+      "title": "Try Even When Tricky",
+      "statement": "We try our best even when it’s tricky.",
+      "icon": "brain",
+      "tags": ["Learning"],
+      "looksLike": ["Having a go first", "Using a strategy", "Checking work"],
+      "soundsLike": ["‘I’ll try another way’", "‘Can I have a hint?’"],
+      "notYet": ["Giving up quickly", "Ripping paper / scribbling", "Saying ‘I can’t’ without trying"]
+    },
+    {
+      "id": "exp-friend-1",
+      "title": "Kind Words",
+      "statement": "We use kind words and actions.",
+      "icon": "heart",
+      "tags": ["Friendships", "Respectful"],
+      "looksLike": ["Including others", "Helping politely", "Sharing space fairly"],
+      "soundsLike": ["‘Do you want to join us?’", "‘Well done!’", "‘Are you okay?’"],
+      "notYet": ["Teasing", "Whispering about someone", "Excluding on purpose"]
+    },
+    {
+      "id": "exp-ready-2",
+      "title": "Follow First Time",
+      "statement": "We follow instructions the first time.",
+      "icon": "check",
+      "tags": ["Ready", "Transitions"],
+      "looksLike": ["Stop and look", "Do it straight away", "Stay in your space"],
+      "soundsLike": ["‘Okay’", "‘Got it’"],
+      "notYet": ["‘In a minute…’", "Doing something else first", "Needing repeated reminders"]
+    },
+    {
+      "id": "exp-room-1",
+      "title": "Look After Our Room",
+      "statement": "We look after our classroom and resources.",
+      "icon": "sparkles",
+      "tags": ["Safe", "Ready"],
+      "looksLike": ["Tidy table", "Put lids on pens", "Push chair in"],
+      "soundsLike": ["‘Where does this go?’", "‘I’ll fix it’"],
+      "notYet": ["Snapping pencils", "Leaving rubbish", "Dropping items and walking away"]
+    },
+    {
+      "id": "exp-trans-1",
+      "title": "Calm Movement",
+      "statement": "We move calmly and safely.",
+      "icon": "footprints",
+      "tags": ["Transitions", "Safe"],
+      "looksLike": ["Walking feet", "Hands by sides", "Space between people"],
+      "soundsLike": ["Quiet voices", "‘After you’"],
+      "notYet": ["Running", "Bumping others", "Shouting across the room"]
+    },
+    {
+      "id": "exp-digital-1",
+      "title": "Smart iPad Use",
+      "statement": "We use digital tools safely and responsibly.",
+      "icon": "tablet",
+      "tags": ["Digital", "Respectful"],
+      "looksLike": ["On the right app", "Careful hands", "Screen facing you"],
+      "soundsLike": ["‘I’m stuck—can you help?’", "Quiet working voice"],
+      "notYet": ["Clicking random links", "Taking photos without permission", "Changing settings"]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+Build a new module called “Class Expectations” for my Primary 4 teacher whiteboard web app.
+
+TECH STACK
+- React + TypeScript (Vite ok)
+- Use Google Font “Fredoka” for a cute child-friendly look
+- Use lucide-react icons (rounded line icons) or emoji fallback
+- Use framer-motion for smooth calm animations (respect prefers-reduced-motion)
+- No scrolling needed on a classroom whiteboard: layout must fit 1366x768 and scale up cleanly on projector.
+
+MAIN GOAL
+Teacher chooses 1–3 expectations for Today or This Week from a library, teaches them with a spotlight mode, and prints a BEAUTIFUL A3 poster (portrait default) to display in class.
+
+UI LAYOUT (3 columns)
+Left: Library Panel
+- Search bar
+- Category filter pills: Ready / Respectful / Safe / Learning / Friendships / Transitions / Digital
+- Expectation cards (pastel) with icon + short title + “Add” button or tap to add
+Center: Selected Panel
+- Toggle Today / This Week
+- “Selected Expectations (max 3)” big numbered cards
+- Drag-and-drop reorder (1–3)
+- Each selected card has buttons: Looks like / Sounds like / Not yet (tap reveal with slide animation)
+- “Teach Mode” button: dims background and spotlights the selected expectation card (big)
+- Scenario Spinner: button shows a random scenario card; teacher taps which expectation helps; show correct/incorrect feedback gently
+- Ready Meter (1–5) simple class check; smooth fill animation
+Right: Poster Preview Panel
+- Live A3 preview (portrait default, landscape option)
+- Theme picker (5 pastel themes)
+- Reduce Motion toggle
+- Buttons: Save / Reset / Print A3
+
+PASTEL THEMES
+Provide 5 built-in themes with CSS variables: Cotton Candy, Ocean Pops, Sunny Sorbet, Berry Milk, Minty Cloud.
+Use soft gradients on buttons, rounded corners (24px), soft shadows, and optional faint dot background texture.
+
+ANIMATIONS (CALM)
+- Selecting an expectation: gentle “pop” (scale 1.00→1.04→1.00) + tick appears
+- Reveal panels: slide down/up (not fast)
+- Teach Mode: spotlight scale + background dim
+- Print button: tiny pastel confetti burst (1–2 seconds) BUT disable when Reduce Motion is on.
+- Must respect prefers-reduced-motion and a UI toggle.
+
+DATA
+- Load expectation library from a local JSON file (seed it with ~20 expectations across categories)
+- Each expectation object: id, title, statement, icon, tags[], looksLike[], soundsLike[], notYet[]
+- Allow adding a custom expectation (stored in localStorage)
+- Persist Today and Week selections in localStorage
+- Maintain history of last 10 posters (title/date + selected expectations + theme)
+
+A3 PRINT
+- Create a dedicated printable component “A3Poster”
+- Use CSS @media print:
+  - Set page size to A3 (portrait/landscape)
+  - Hide all UI except poster
+  - Ensure big readable fonts and no clipped content
+- Print action: open a print window or use a print-only route and call window.print()
+- Poster layout:
+  - Top banner: “P4a Class Expectations” + date
+  - 1–3 big blocks: number badge, icon, statement
+  - Bottom strip: “How we will show it…” bullets auto from looksLike
+  - Clean margins and consistent spacing
+
+DELIVERABLES
+- New route/page or component: /expectations
+- Components: ExpectationsPage, LibraryPanel, SelectedPanel, PosterPreview, A3Poster, ScenarioSpinner, ReadyMeter
+- Provide the starter library JSON file and ensure it’s easy to edit.
