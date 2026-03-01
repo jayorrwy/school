@@ -119,7 +119,7 @@ const apps = [
 
 const container = {
   hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.045 } },
+  show: { opacity: 1, transition: { staggerChildren: 0.04 } },
 };
 
 const cardVariant = {
@@ -134,7 +134,6 @@ export default function Index() {
     <main className="h-screen w-screen relative overflow-hidden flex flex-col bg-background">
       <BackgroundBlobs />
 
-      {/* HEADER */}
       <header className="relative overflow-hidden bg-gradient-to-br from-[#1E1B4B] to-[#3730A3] py-2.5 px-6 shadow-2xl shrink-0">
         <div className="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-white/10 blur-3xl animate-pulse" />
         <div className="absolute -bottom-8 right-[10%] w-32 h-32 rounded-full bg-yellow-400/10 blur-2xl animate-pulse" style={{ animationDelay: "2s" }} />
@@ -157,50 +156,83 @@ export default function Index() {
         </div>
       </header>
 
-      {/* GRID */}
       <div className="flex-1 max-w-[1600px] mx-auto w-full px-3 py-2 flex flex-col justify-center overflow-hidden gap-2">
+
         <motion.div
-          variants={container}
-          initial="hidden"
-          animate="show"
-          className="grid grid-cols-4 gap-2.5"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.05 }}
+          className="shrink-0"
         >
-          {apps.map((app) => (
-            <motion.div key={app.key} variants={cardVariant}>
-              <button
-                onClick={() => setLocation(app.path)}
-                data-testid={`card-${app.key}`}
-                className={`group relative w-full rounded-2xl bg-gradient-to-br ${app.gradient} ${app.shadow} px-3.5 py-3 text-left transition-all duration-200 hover:scale-[1.035] hover:shadow-2xl overflow-hidden border border-white/10 flex items-center gap-3`}
-              >
-                <div className="absolute -top-4 -right-4 w-16 h-16 rounded-full bg-white/5 group-hover:bg-white/10 transition-colors" />
-                <div className="text-3xl shrink-0 group-hover:scale-110 transition-transform duration-200">
-                  {app.emoji}
-                </div>
-                <div className="flex-1 min-w-0 relative z-10">
-                  <div className="flex items-center gap-1.5 mb-0.5">
-                    <h2 className="font-display text-[13px] text-white leading-tight drop-shadow-sm">{app.title}</h2>
-                    {"badge" in app && app.badge && (
-                      <span className="text-[8px] font-display px-1.5 py-0.5 rounded-full bg-white/25 text-white shrink-0 leading-none">
-                        {app.badge}
-                      </span>
-                    )}
-                  </div>
-                  <p className="font-body text-[10px] text-white/72 font-semibold leading-snug line-clamp-2">
-                    {app.description}
-                  </p>
-                </div>
-                <ChevronRight size={14} className="shrink-0 text-white/40 group-hover:text-white/70 transition-colors" />
-              </button>
-            </motion.div>
-          ))}
+          <div className="text-[9px] font-black text-white/35 uppercase tracking-widest mb-1.5 pl-0.5">
+            📱 Pupil Kiosk
+          </div>
+          <button
+            data-testid="card-checkin"
+            onClick={() => setLocation("/checkin")}
+            className="group w-full rounded-2xl bg-gradient-to-r from-[#f97316] via-[#e879f9] to-[#ec4899] shadow-[0_6px_28px_rgba(249,115,22,0.4)] px-5 py-3 text-left border border-white/15 flex items-center gap-4 transition-all duration-200 hover:scale-[1.015] hover:shadow-xl overflow-hidden relative"
+          >
+            <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-white/10 group-hover:bg-white/15 transition-colors" />
+            <div className="text-4xl shrink-0 group-hover:scale-110 transition-transform duration-200">💛</div>
+            <div className="flex-1 min-w-0 relative z-10">
+              <div className="flex items-center gap-2 mb-0.5">
+                <h2 className="font-display text-base text-white drop-shadow-sm">Emotional Check-In (Inside Out)</h2>
+                <span className="text-[8px] font-display px-1.5 py-0.5 rounded-full bg-white/25 text-white shrink-0 leading-none">NEW</span>
+              </div>
+              <p className="font-body text-xs text-white/75 font-semibold">
+                Pupils tap their name → choose how they feel → optional help request · Teacher dashboard with period summaries, trends & CSV export
+              </p>
+            </div>
+            <ChevronRight size={18} className="shrink-0 text-white/50 group-hover:text-white/90 transition-colors" />
+          </button>
         </motion.div>
 
-        {/* Footer pills */}
+        <div className="shrink-0">
+          <div className="text-[9px] font-black text-white/35 uppercase tracking-widest mb-1.5 pl-0.5">
+            🖥️ Teacher Whiteboard Tools
+          </div>
+          <motion.div
+            variants={container}
+            initial="hidden"
+            animate="show"
+            className="grid grid-cols-4 gap-2"
+          >
+            {apps.map((app) => (
+              <motion.div key={app.key} variants={cardVariant}>
+                <button
+                  onClick={() => setLocation(app.path)}
+                  data-testid={`card-${app.key}`}
+                  className={`group relative w-full rounded-2xl bg-gradient-to-br ${app.gradient} ${app.shadow} px-3 py-2.5 text-left transition-all duration-200 hover:scale-[1.035] hover:shadow-2xl overflow-hidden border border-white/10 flex items-center gap-2.5`}
+                >
+                  <div className="absolute -top-4 -right-4 w-16 h-16 rounded-full bg-white/5 group-hover:bg-white/10 transition-colors" />
+                  <div className="text-2xl shrink-0 group-hover:scale-110 transition-transform duration-200">
+                    {app.emoji}
+                  </div>
+                  <div className="flex-1 min-w-0 relative z-10">
+                    <div className="flex items-center gap-1.5 mb-0.5">
+                      <h2 className="font-display text-[12px] text-white leading-tight drop-shadow-sm">{app.title}</h2>
+                      {"badge" in app && app.badge && (
+                        <span className="text-[7px] font-display px-1 py-0.5 rounded-full bg-white/25 text-white shrink-0 leading-none">
+                          {app.badge}
+                        </span>
+                      )}
+                    </div>
+                    <p className="font-body text-[9px] text-white/70 font-semibold leading-snug line-clamp-2">
+                      {app.description}
+                    </p>
+                  </div>
+                  <ChevronRight size={12} className="shrink-0 text-white/40 group-hover:text-white/70 transition-colors" />
+                </button>
+              </motion.div>
+            ))}
+          </motion.div>
+        </div>
+
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.55 }}
-          className="flex flex-wrap justify-center gap-2"
+          className="flex flex-wrap justify-center gap-2 shrink-0"
         >
           {[
             { emoji: "📅", label: new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) },

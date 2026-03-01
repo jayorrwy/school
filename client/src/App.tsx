@@ -18,6 +18,8 @@ import ClassJobs from "@/pages/class-jobs";
 import HandwritingToolkit from "@/pages/handwriting";
 import ClassExpectations from "@/pages/expectations";
 import LineUpShuffle from "@/pages/lineup";
+import CheckIn from "@/pages/checkin";
+import CheckInDashboard from "@/pages/checkin-dashboard";
 
 function Router() {
   return (
@@ -36,6 +38,8 @@ function Router() {
       <Route path="/handwriting" component={HandwritingToolkit} />
       <Route path="/expectations" component={ClassExpectations} />
       <Route path="/lineup" component={LineUpShuffle} />
+      <Route path="/checkin" component={CheckIn} />
+      <Route path="/checkin-dashboard" component={CheckInDashboard} />
       <Route component={NotFound} />
     </Switch>
   );
