@@ -37,6 +37,7 @@ export const checkins = pgTable("checkins", {
   contextKey:   text("context_key"),
   note:         text("note"),
   teacherNote:  text("teacher_note"),
+  reviewed:     boolean("reviewed").default(false),
   createdAt:    timestamp("created_at", { withTimezone: true }).defaultNow(),
 });
 

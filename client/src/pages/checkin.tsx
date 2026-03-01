@@ -8,7 +8,8 @@ import {
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import {
-  EMOTIONS, HELP_OPTIONS, CONTEXT_OPTIONS, PERIODS, getPeriodKey, getLocalDateStr, getLocalTimeStr,
+  EMOTIONS, HELP_OPTIONS, CONTEXT_OPTIONS, PERIODS, CONCERN_EMOTIONS,
+  getPeriodKey, getLocalDateStr, getLocalTimeStr,
   CHECKIN_THEMES, loadSettings, markDone, isDone, addToQueue, getQueue, clearQueue,
   type ThemeName, type CheckinSettings,
 } from "@/modules/checkin/constants";
@@ -206,10 +207,12 @@ export default function CheckIn() {
 
   const emotions = settings.showNostalgia ? EMOTIONS : EMOTIONS.filter((e) => e.key !== "nostalgia");
 
-  function nextAfter(from: "emotions" | "context" | "note"): Screen | "submit" {
+  function nextAfter(from: "emotions" | "context" | "note", emotionKey?: string): Screen | "submit" {
+    const key = emotionKey ?? selectedEmotion;
+    const isConcern = key ? CONCERN_EMOTIONS.has(key) : false;
     if (from === "emotions" && settings.showContext) return "context";
     if (from !== "note" && settings.showNote) return "note";
-    if (settings.showHelp) return "help";
+    if (settings.showHelp && isConcern) return "help";
     return "submit";
   }
 
@@ -223,7 +226,7 @@ export default function CheckIn() {
 
   function handleEmotionSelect(emotionKey: string) {
     setSelectedEmotion(emotionKey);
-    const next = nextAfter("emotions");
+    const next = nextAfter("emotions", emotionKey);
     if (next === "submit") submitCheckin(emotionKey, undefined);
     else setScreen(next);
   }
@@ -243,13 +246,15 @@ export default function CheckIn() {
   }
 
   function handleNoteDone() {
-    if (settings.showHelp) setScreen("help");
+    const isConcern = selectedEmotion ? CONCERN_EMOTIONS.has(selectedEmotion) : false;
+    if (settings.showHelp && isConcern) setScreen("help");
     else submitCheckin(selectedEmotion!, undefined, selectedContext ?? undefined, note.trim() || undefined);
   }
 
   function handleSkipNote() {
     setNote("");
-    if (settings.showHelp) setScreen("help");
+    const isConcern = selectedEmotion ? CONCERN_EMOTIONS.has(selectedEmotion) : false;
+    if (settings.showHelp && isConcern) setScreen("help");
     else submitCheckin(selectedEmotion!, undefined, selectedContext ?? undefined, undefined);
   }
 

@@ -26,6 +26,7 @@ export interface IStorage {
   getCheckinRange(from: string, to: string): Promise<CheckinWithName[]>;
   deleteCheckin(id: string): Promise<void>;
   updateTeacherNote(id: string, teacherNote: string): Promise<void>;
+  markReviewed(id: string, reviewed: boolean): Promise<void>;
   listEmotionImages(): Promise<Omit<EmotionImage, "imageData">[]>;
   getEmotionImage(emotionKey: string): Promise<EmotionImage | null>;
   upsertEmotionImage(data: { emotionKey: string; imageData: string; mimeType: string; sizeBytes: number }): Promise<void>;
@@ -33,19 +34,20 @@ export interface IStorage {
 }
 
 const CHECKIN_FIELDS = {
-  id: checkins.id,
-  pupilId: checkins.pupilId,
-  dateLocal: checkins.dateLocal,
-  timeLocal: checkins.timeLocal,
+  id:           checkins.id,
+  pupilId:      checkins.pupilId,
+  dateLocal:    checkins.dateLocal,
+  timeLocal:    checkins.timeLocal,
   timestampUtc: checkins.timestampUtc,
-  periodKey: checkins.periodKey,
-  emotionKey: checkins.emotionKey,
-  intensity: checkins.intensity,
-  helpKey: checkins.helpKey,
-  contextKey: checkins.contextKey,
-  note: checkins.note,
-  teacherNote: checkins.teacherNote,
-  createdAt: checkins.createdAt,
+  periodKey:    checkins.periodKey,
+  emotionKey:   checkins.emotionKey,
+  intensity:    checkins.intensity,
+  helpKey:      checkins.helpKey,
+  contextKey:   checkins.contextKey,
+  note:         checkins.note,
+  teacherNote:  checkins.teacherNote,
+  reviewed:     checkins.reviewed,
+  createdAt:    checkins.createdAt,
 };
 
 export class DatabaseStorage implements IStorage {
@@ -111,6 +113,10 @@ export class DatabaseStorage implements IStorage {
 
   async updateTeacherNote(id: string, teacherNote: string): Promise<void> {
     await db.update(checkins).set({ teacherNote }).where(eq(checkins.id, id));
+  }
+
+  async markReviewed(id: string, reviewed: boolean): Promise<void> {
+    await db.update(checkins).set({ reviewed }).where(eq(checkins.id, id));
   }
 
   async listEmotionImages(): Promise<Omit<EmotionImage, "imageData">[]> {

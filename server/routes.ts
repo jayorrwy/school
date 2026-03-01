@@ -77,10 +77,11 @@ export async function registerRoutes(
 
   app.patch("/api/checkins/:id", async (req, res) => {
     try {
-      const { teacherNote } = req.body as { teacherNote?: string };
-      await storage.updateTeacherNote(req.params.id, teacherNote ?? "");
+      const { teacherNote, reviewed } = req.body as { teacherNote?: string; reviewed?: boolean };
+      if (teacherNote !== undefined) await storage.updateTeacherNote(req.params.id, teacherNote ?? "");
+      if (reviewed !== undefined) await storage.markReviewed(req.params.id, Boolean(reviewed));
       res.json({ ok: true });
-    } catch { res.status(500).json({ message: "Failed to update teacher note" }); }
+    } catch { res.status(500).json({ message: "Failed to update check-in" }); }
   });
 
   app.delete("/api/checkins/:id", async (req, res) => {
