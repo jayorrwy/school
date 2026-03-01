@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { Home, ChevronLeft, RefreshCw, Eye } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { MARKERS, TERM_RANGES, QUESTIONS_2026 } from "../content/calendarQuestions2026";
+import type { Marker } from "../content/calendarQuestions2026";
 
 /* ─── FRACTION DATA (defined early so QC_STRANDS can reference them) ─── */
 const FN_SUPPORT = [
@@ -773,29 +776,119 @@ function TimeLabModule({ level }: { level: Level }) {
 const MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const DAY_NAMES = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
 
+const MARKER_DOT: Record<string, string> = {
+  SCOT_BANK: "#fca5a5",
+  GLASGOW_MIDTERM: "#fdba74",
+  GLASGOW_PUBLIC: "#f9a8d4",
+  EVENT: "#93c5fd",
+  NOTE: "#d1d5db",
+};
+
+const HLPAL: Record<string, { bg: string; border: string }> = {
+  weekends: { bg: "#ede9fe", border: "#a78bfa" },
+  mult2:    { bg: "#fef9c3", border: "#fde047" },
+  mult3:    { bg: "#dcfce7", border: "#4ade80" },
+  mult5:    { bg: "#dbeafe", border: "#60a5fa" },
+  breaks:   { bg: "#ffedd5", border: "#fb923c" },
+  holidays: { bg: "#fee2e2", border: "#f87171" },
+  "1": { bg: "#fce7f3", border: "#f472b6" }, "2": { bg: "#fce7f3", border: "#f472b6" },
+  "3": { bg: "#fce7f3", border: "#f472b6" }, "4": { bg: "#fce7f3", border: "#f472b6" },
+  "5": { bg: "#fce7f3", border: "#f472b6" }, "6": { bg: "#fce7f3", border: "#f472b6" },
+  "7": { bg: "#fce7f3", border: "#f472b6" }, "8": { bg: "#fce7f3", border: "#f472b6" },
+  "9": { bg: "#fce7f3", border: "#f472b6" },
+};
+
+const FULL_DAY_MAP: Record<string, string> = {
+  Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday",
+  Thu: "Thursday", Fri: "Friday", Sat: "Saturday", Sun: "Sunday",
+};
+const FULL_DAY_LONG = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+
+const CAL_SLIDE = {
+  enter: (d: number) => ({ x: d > 0 ? 300 : -300, opacity: 0 }),
+  center: { x: 0, opacity: 1 },
+  exit:  (d: number) => ({ x: d > 0 ? -300 : 300, opacity: 0 }),
+};
+
+function ordSuffix(n: number) { return n===1?"st":n===2?"nd":n===3?"rd":"th"; }
+
 function CalendarModule({ level }: { level: Level }) {
   const now = new Date();
   const [month, setMonth] = useState(now.getMonth());
   const [year, setYear] = useState(now.getFullYear());
-  const [question, setQuestion] = useState<{ text: string; answer: string }|null>(null);
+  const [direction, setDirection] = useState(1);
+  const [question, setQuestion] = useState<{ text: string; answer: string; hint?: string }|null>(null);
   const [showAns, setShowAns] = useState(false);
   const [calTab, setCalTab] = useState<"cal"|"tt">("cal");
+  const [highlight, setHighlight] = useState<string|null>(null);
+  const [selectedDay, setSelectedDay] = useState<number|null>(null);
+  const [ttQuestion, setTTQuestion] = useState<{ text: string; answer: string }|null>(null);
+  const [showTTAns, setShowTTAns] = useState(false);
 
   const firstDay = new Date(year, month, 1).getDay();
   const offset = firstDay === 0 ? 6 : firstDay - 1;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const cells = Array(offset).fill(null).concat(Array.from({ length: daysInMonth }, (_, i) => i + 1));
 
-  function dayName(d: number) {
-    return DAY_NAMES[(new Date(year, month, d).getDay() + 6) % 7];
+  function dowIdx(d: number) { return (new Date(year, month, d).getDay() + 6) % 7; }
+  function dayName(d: number) { return DAY_NAMES[dowIdx(d)]; }
+  function isWknd(d: number) { const i = dowIdx(d); return i === 5 || i === 6; }
+  function isToday(d: number) { return d === now.getDate() && month === now.getMonth() && year === now.getFullYear(); }
+  function dateStr(d: number) { return `${year}-${String(month+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`; }
+  function isTermTime(d: number) { const ds = dateStr(d); return TERM_RANGES.some(r => ds >= r.from && ds <= r.to); }
+  function dayMarkers(d: number): Marker[] { const ds = dateStr(d); return MARKERS.filter(m => m.date === ds); }
+
+  function isHighlighted(d: number): boolean {
+    if (!highlight) return false;
+    if (highlight === "weekends") return isWknd(d);
+    if (highlight === "mult2") return d % 2 === 0;
+    if (highlight === "mult3") return d % 3 === 0;
+    if (highlight === "mult5") return d % 5 === 0;
+    if (highlight === "breaks") { const ms = dayMarkers(d); return ms.some(x => x.type === "GLASGOW_MIDTERM" || x.type === "NOTE") || !isTermTime(d); }
+    if (highlight === "holidays") { const ms = dayMarkers(d); return ms.some(x => x.type === "SCOT_BANK" || x.type === "GLASGOW_PUBLIC"); }
+    return String(d).includes(highlight);
   }
+
+  function getCellStyle(day: number, selected: boolean): React.CSSProperties {
+    const weekend = isWknd(day);
+    const term = isTermTime(day);
+    const today = isToday(day);
+    const hl = highlight ? isHighlighted(day) : null;
+    let bg = "#ffffff";
+    let border = "1.5px solid #e2e8f0";
+    let opacity = 1;
+    let boxShadow = "none";
+    let outline = "none";
+    if (weekend && !term) { bg = "#f5f3ff"; border = "1.5px solid #ddd6fe"; }
+    if (term && !weekend) { bg = "#f0fdf4"; border = "1.5px solid #bbf7d0"; }
+    if (term && weekend) { bg = "#f5f3ff"; border = "1.5px solid #c4b5fd"; }
+    if (selected) { bg = "#eef2ff"; border = "2px solid #6366f1"; }
+    if (today) { outline = "2.5px solid #6366f1"; boxShadow = "0 0 0 3px #c7d2fe55"; }
+    if (highlight !== null) {
+      if (hl) { bg = HLPAL[highlight]?.bg ?? bg; border = `2px solid ${HLPAL[highlight]?.border ?? "#6366f1"}`; }
+      else { opacity = 0.32; }
+    }
+    return {
+      position: "relative", textAlign: "center", padding: "3px 1px 2px",
+      borderRadius: 8, fontFamily: "Nunito,sans-serif", fontWeight: 800,
+      fontSize: ".82rem", background: bg, border, outline, boxShadow, opacity,
+      cursor: "pointer", minHeight: 40, display: "flex", flexDirection: "column",
+      alignItems: "center", justifyContent: "flex-start", transition: "opacity 0.15s",
+    };
+  }
+
+  function prevMonth() { setDirection(-1); setSelectedDay(null); const d = new Date(year, month-1, 1); setMonth(d.getMonth()); setYear(d.getFullYear()); }
+  function nextMonth() { setDirection(1); setSelectedDay(null); const d = new Date(year, month+1, 1); setMonth(d.getMonth()); setYear(d.getFullYear()); }
 
   function genQuestion() {
     setShowAns(false);
+    if (year === 2026 && QUESTIONS_2026[month]?.length) { setQuestion(pickFrom(QUESTIONS_2026[month])); return; }
     const types = [
-      () => { const d = Math.floor(Math.random() * daysInMonth) + 1; return { text: `What day is the ${d}${d===1?"st":d===2?"nd":d===3?"rd":"th"} of ${MONTH_NAMES[month]}?`, answer: dayName(d) }; },
-      () => { const dow = DAY_NAMES[Math.floor(Math.random() * 5)]; let count = 0, first = -1; for (let d = 1; d <= daysInMonth; d++) { if (dayName(d) === dow) { count++; if (first < 0) first = d; } } return { text: `How many ${dow}days are in ${MONTH_NAMES[month]} ${year}?`, answer: String(count) }; },
-      () => { const nth = Math.floor(Math.random() * 2) + 2; const dow = DAY_NAMES[Math.floor(Math.random() * 5)]; let count = 0; for (let d = 1; d <= daysInMonth; d++) { if (dayName(d) === dow) { count++; if (count === nth) return { text: `What is the ${nth}${nth===2?"nd":"rd"} ${dow} in ${MONTH_NAMES[month]}?`, answer: `${d}th` }; } } return { text: `What is the 1st ${dow} in ${MONTH_NAMES[month]}?`, answer: "" }; },
+      () => { const d = Math.floor(Math.random()*daysInMonth)+1; return { text: `What day is the ${d}${ordSuffix(d)} of ${MONTH_NAMES[month]}?`, answer: dayName(d) }; },
+      () => { const dow = DAY_NAMES[Math.floor(Math.random()*5)]; let count=0; for(let d2=1;d2<=daysInMonth;d2++){if(dayName(d2)===dow)count++;} return { text: `How many ${FULL_DAY_MAP[dow]}s are in ${MONTH_NAMES[month]} ${year}?`, answer: String(count) }; },
+      () => { const nth=Math.floor(Math.random()*2)+2; const dow=DAY_NAMES[Math.floor(Math.random()*5)]; let count=0; for(let d2=1;d2<=daysInMonth;d2++){if(dayName(d2)===dow){count++;if(count===nth)return{text:`What is the ${nth}${ordSuffix(nth)} ${FULL_DAY_MAP[dow]} in ${MONTH_NAMES[month]}?`,answer:`${d2}th`};}} return{text:`How many days are in ${MONTH_NAMES[month]} ${year}?`,answer:String(daysInMonth)}; },
+      () => ({ text: `How many days are in ${MONTH_NAMES[month]} ${year}?`, answer: String(daysInMonth) }),
+      () => { let wk=0; for(let d2=1;d2<=daysInMonth;d2++){if(isWknd(d2))wk++;} return{text:`How many weekend days are in ${MONTH_NAMES[month]} ${year}?`,answer:String(wk)}; },
     ];
     setQuestion(pickFrom(types)());
   }
@@ -812,25 +905,30 @@ function CalendarModule({ level }: { level: Level }) {
     { subject: "Home Time", start: "3:00", end: "3:10" },
   ];
 
-  const [ttQuestion, setTTQuestion] = useState<{ text: string; answer: string }|null>(null);
-  const [showTTAns, setShowTTAns] = useState(false);
-
   function genTTQuestion() {
     setShowTTAns(false);
     const row = pickFrom(TIMETABLE.filter(r => r.subject !== "Lunch" && r.subject !== "Break"));
     const types = [
       () => ({ text: `What time does ${row.subject} start?`, answer: row.start }),
-      () => {
-        const [sh, sm] = row.start.split(":").map(Number), [eh, em] = row.end.split(":").map(Number);
-        const mins = (eh * 60 + em) - (sh * 60 + sm);
-        return { text: `How long does ${row.subject} last?`, answer: `${mins} minutes` };
-      },
-      () => ({ text: `What comes after ${row.subject}?`, answer: TIMETABLE[TIMETABLE.indexOf(row) + 1]?.subject || "End of day" }),
+      () => { const [sh,sm]=row.start.split(":").map(Number),[eh,em]=row.end.split(":").map(Number); return{text:`How long does ${row.subject} last?`,answer:`${(eh*60+em)-(sh*60+sm)} minutes`}; },
+      () => ({ text: `What comes after ${row.subject}?`, answer: TIMETABLE[TIMETABLE.indexOf(row)+1]?.subject||"End of day" }),
     ];
     setTTQuestion(pickFrom(types)());
   }
 
   useEffect(() => { genQuestion(); genTTQuestion(); }, [month, year]);
+
+  const HIGHLIGHT_BTNS: [string, string, string][] = [
+    ["weekends","Weekends","#a78bfa"],["mult2","× 2","#fde047"],["mult3","× 3","#4ade80"],
+    ["mult5","× 5","#60a5fa"],["breaks","Breaks","#fb923c"],["holidays","Holidays","#f87171"],
+  ];
+  const DIGIT_BTNS = ["2","3","4","5","6","7","8","9"];
+
+  const LEGEND: [string, string, string][] = [
+    ["#f0fdf4","#4ade80","Term time"],["#ffedd5","#fb923c","School break"],
+    ["#fee2e2","#f87171","Bank holiday"],["#dbeafe","#60a5fa","Special event"],
+    ["#f3f4f6","#9ca3af","Note"],
+  ];
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", gap: 0 }}>
@@ -840,29 +938,137 @@ function CalendarModule({ level }: { level: Level }) {
       </div>
 
       {calTab === "cal" && (
-        <div style={{ flex: 1, display: "flex", gap: 16, padding: "12px 20px", minHeight: 0, overflowY: "auto" }}>
-          <div style={{ flex: 1 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10 }}>
-              <button onClick={() => { const d = new Date(year, month - 1, 1); setMonth(d.getMonth()); setYear(d.getFullYear()); }} style={{ padding: "4px 12px", borderRadius: 8, border: `2px solid ${T.border}`, background: T.surface, cursor: "pointer", fontWeight: 900 }}>◀</button>
-              <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.4rem", color: T.accent, flex: 1, textAlign: "center" }}>{MONTH_NAMES[month]} {year}</span>
-              <button onClick={() => { const d = new Date(year, month + 1, 1); setMonth(d.getMonth()); setYear(d.getFullYear()); }} style={{ padding: "4px 12px", borderRadius: 8, border: `2px solid ${T.border}`, background: T.surface, cursor: "pointer", fontWeight: 900 }}>▶</button>
+        <div style={{ flex: 1, display: "flex", gap: 14, padding: "8px 16px 6px", minHeight: 0, overflow: "hidden" }}>
+          {/* ── Left column: calendar ── */}
+          <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 5, minWidth: 0, overflow: "hidden" }}>
+
+            {/* Month header */}
+            <div style={{ display: "flex", alignItems: "center", gap: 8, background: "linear-gradient(135deg,#eef2ff 0%,#f5f3ff 100%)", borderRadius: 12, padding: "5px 10px", flexShrink: 0, border: "1.5px solid #ddd6fe" }}>
+              <button data-testid="cal-prev-month" onClick={prevMonth} style={{ padding: "3px 10px", borderRadius: 8, border: "1.5px solid #c7d2fe", background: "#fff", cursor: "pointer", fontWeight: 900, color: "#6366f1", fontSize: ".85rem" }}>◀</button>
+              <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.4rem", color: "#4f46e5", flex: 1, textAlign: "center" }}>{MONTH_NAMES[month]} {year}</span>
+              <button data-testid="cal-next-month" onClick={nextMonth} style={{ padding: "3px 10px", borderRadius: 8, border: "1.5px solid #c7d2fe", background: "#fff", cursor: "pointer", fontWeight: 900, color: "#6366f1", fontSize: ".85rem" }}>▶</button>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 2 }}>
-              {DAY_NAMES.map(d => <div key={d} style={{ textAlign: "center", fontFamily: "Nunito,sans-serif", fontWeight: 900, fontSize: ".8rem", color: T.muted, padding: "4px 0", background: T.bg }}>{d}</div>)}
-              {cells.map((day, i) => (
-                <div key={i} style={{ textAlign: "center", padding: "8px 0", borderRadius: 8, fontFamily: "Nunito,sans-serif", fontWeight: 700, fontSize: ".9rem", background: day ? T.surface : "transparent", border: day ? `1px solid ${T.border}` : "none", color: day ? T.text : T.muted }}>
-                  {day || ""}
-                </div>
+
+            {/* Day column headers */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 2, flexShrink: 0 }}>
+              {DAY_NAMES.map((d, i) => (
+                <div key={d} style={{ textAlign: "center", fontWeight: 900, fontSize: ".7rem", color: i >= 5 ? "#6366f1" : "#475569", padding: "1px 0", letterSpacing: ".03em" }}>{d}</div>
+              ))}
+            </div>
+
+            {/* Animated calendar grid */}
+            <div style={{ flex: 1, position: "relative", overflow: "hidden" }}>
+              <AnimatePresence mode="wait" custom={direction}>
+                <motion.div
+                  key={`${year}-${month}`}
+                  custom={direction}
+                  variants={CAL_SLIDE}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.22, ease: "easeInOut" }}
+                  style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 3, position: "absolute", inset: 0, alignContent: "start" }}
+                >
+                  {cells.map((day, i) => {
+                    if (!day) return <div key={i} />;
+                    const markers = dayMarkers(day);
+                    const isSelected = selectedDay === day;
+                    const tipText = markers.map(m => m.label).join(" · ");
+                    return (
+                      <div
+                        key={i}
+                        title={tipText || undefined}
+                        data-testid={`cal-day-${day}`}
+                        style={getCellStyle(day, isSelected)}
+                        onClick={() => setSelectedDay(isSelected ? null : day)}
+                      >
+                        <span style={{ color: isToday(day) ? "#3730a3" : "#1e293b", fontWeight: isToday(day) ? 900 : 800 }}>{day}</span>
+                        {markers.length > 0 && (
+                          <div style={{ display: "flex", gap: 2, marginTop: 1, justifyContent: "center", flexWrap: "wrap" }}>
+                            {markers.slice(0, 3).map((m, mi) => (
+                              <div key={mi} style={{ width: 5, height: 5, borderRadius: "50%", background: MARKER_DOT[m.type] ?? "#d1d5db", flexShrink: 0 }} />
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            {/* Highlight bar */}
+            <div style={{ display: "flex", gap: 3, flexWrap: "wrap", flexShrink: 0, alignItems: "center" }}>
+              <span style={{ fontFamily: "Nunito,sans-serif", fontWeight: 800, fontSize: ".67rem", color: "#64748b", flexShrink: 0 }}>Highlight:</span>
+              {HIGHLIGHT_BTNS.map(([key, label, color]) => {
+                const active = highlight === key;
+                const pal = HLPAL[key];
+                return (
+                  <button key={key} data-testid={`hl-${key}`} onClick={() => setHighlight(active ? null : key)} style={{ padding: "2px 7px", borderRadius: 20, fontSize: ".66rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: active ? pal.bg : "#fff", border: active ? `2px solid ${color}` : "1.5px solid #e2e8f0", color: active ? "#1e293b" : "#64748b", cursor: "pointer" }}>{label}</button>
+                );
+              })}
+              {DIGIT_BTNS.map(d => {
+                const active = highlight === d;
+                return (
+                  <button key={d} data-testid={`hl-digit-${d}`} onClick={() => setHighlight(active ? null : d)} style={{ padding: "2px 6px", borderRadius: 20, fontSize: ".66rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: active ? "#fce7f3" : "#fff", border: active ? "2px solid #f472b6" : "1.5px solid #e2e8f0", color: active ? "#be185d" : "#64748b", cursor: "pointer" }}>{d}</button>
+                );
+              })}
+              {highlight && (
+                <button data-testid="hl-clear" onClick={() => setHighlight(null)} style={{ padding: "2px 7px", borderRadius: 20, fontSize: ".66rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: "#f1f5f9", border: "1.5px solid #cbd5e1", color: "#64748b", cursor: "pointer" }}>✕ Clear</button>
+              )}
+            </div>
+
+            {/* Legend */}
+            <div style={{ display: "flex", gap: 5, flexWrap: "wrap", flexShrink: 0, alignItems: "center" }}>
+              {LEGEND.map(([bg, border, label]) => (
+                <span key={label} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 7px", borderRadius: 20, fontSize: ".63rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: bg, border: `1.5px solid ${border}`, color: "#374151" }}>
+                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: border, display: "inline-block", flexShrink: 0 }} />
+                  {label}
+                </span>
               ))}
             </div>
           </div>
-          <div style={{ width: 280, display: "flex", flexDirection: "column", gap: 10 }}>
+
+          {/* ── Right panel ── */}
+          <div style={{ width: 248, display: "flex", flexDirection: "column", gap: 8, flexShrink: 0 }}>
+
+            {/* Day info card */}
+            {selectedDay !== null && (() => {
+              const ms = dayMarkers(selectedDay);
+              const fullDay = FULL_DAY_LONG[dowIdx(selectedDay)];
+              const weekend = isWknd(selectedDay);
+              return (
+                <div data-testid="day-info-card" style={{ background: "#fffbeb", border: "2px solid #fde68a", borderRadius: 14, padding: "10px 12px", flexShrink: 0 }}>
+                  <p style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1rem", color: "#92400e", margin: "0 0 5px" }}>
+                    {fullDay}, {selectedDay}{ordSuffix(selectedDay)} {MONTH_NAMES[month]} {year}
+                  </p>
+                  <span style={{ display: "inline-block", padding: "2px 9px", borderRadius: 20, fontSize: ".68rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: weekend ? "#f5f3ff" : "#f0fdf4", border: `1.5px solid ${weekend ? "#a78bfa" : "#4ade80"}`, color: weekend ? "#5b21b6" : "#166534", marginBottom: ms.length ? 6 : 0 }}>
+                    {weekend ? "🏖 Weekend" : "🏫 Weekday"}
+                  </span>
+                  {ms.length > 0 && (
+                    <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                      {ms.map((m, mi) => (
+                        <span key={mi} style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "3px 8px", borderRadius: 20, fontSize: ".65rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: "#fff", border: `1.5px solid ${MARKER_DOT[m.type]}` }}>
+                          <span style={{ width: 7, height: 7, borderRadius: "50%", background: MARKER_DOT[m.type], flexShrink: 0, display: "inline-block" }} />
+                          {m.label}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+
+            {/* Question card */}
             {question && (
-              <div style={{ background: T.surface, border: `2px solid ${T.accent}30`, borderRadius: 16, padding: 16 }}>
-                <p style={{ fontFamily: "Nunito,sans-serif", fontWeight: 800, fontSize: "1rem", color: T.text, margin: "0 0 10px" }}>{question.text}</p>
+              <div style={{ background: "#eef2ff", border: "2px solid #c7d2fe", borderRadius: 14, padding: "10px 12px" }}>
+                <p style={{ fontFamily: "Nunito,sans-serif", fontWeight: 800, fontSize: ".88rem", color: "#1e2a3a", margin: "0 0 6px" }}>{question.text}</p>
+                {question.hint && !showAns && (
+                  <p style={{ fontFamily: "Nunito,sans-serif", fontSize: ".73rem", color: "#6366f1", margin: "0 0 6px", fontStyle: "italic" }}>💡 {question.hint}</p>
+                )}
                 {showAns ? (
-                  <div style={{ background: `${T.green}15`, border: `2px solid ${T.green}`, borderRadius: 10, padding: "8px 14px", textAlign: "center" }}>
-                    <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.6rem", color: T.green }}>{question.answer}</span>
+                  <div style={{ background: "#dcfce7", border: "2px solid #4ade80", borderRadius: 10, padding: "5px 10px", textAlign: "center" }}>
+                    <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.3rem", color: "#166534" }}>{question.answer}</span>
                   </div>
                 ) : (
                   <Btn onClick={() => setShowAns(true)} color={T.green} sm>Reveal Answer</Btn>
