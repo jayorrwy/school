@@ -1,0 +1,111 @@
+REPLIT AI PROMPT (INSIDE OUT IMAGE PACK + PLACEHOLDERS — copy/paste ALL)
+
+Context:
+This React + TypeScript app now has (or will have) an “Emotional Check-In (Inside Out)” module that expects character images in /public/insideout/. I need you to create the folder structure, wire the image loader, and provide BEAUTIFUL fallback placeholders if the real images are not present yet.
+
+IMPORTANT COPYRIGHT NOTE:
+Do NOT download copyrighted Inside Out images automatically. Instead:
+- Create the folder and file naming conventions
+- Add placeholder artwork (simple shapes/gradients/icons) generated in-code (SVG) so the app looks beautiful immediately
+- When the teacher later uploads images, the app will automatically use them.
+
+────────────────────────────────────────────────────────────
+A) ASSET FOLDER + FILE EXPECTATIONS
+────────────────────────────────────────────────────────────
+Create folder:
+- public/insideout/
+
+Expected filenames (all lowercase):
+Inside Out 1:
+- joy.png
+- sadness.png
+- anger.png
+- fear.png
+- disgust.png
+
+Inside Out 2:
+- anxiety.png
+- envy.png
+- embarrassment.png
+- ennui.png
+
+Optional:
+- nostalgia.png
+
+Also support .jpg and .webp if provided; prefer .png if multiple exist.
+
+Implement a helper:
+- getEmotionImageSrc(emotionKey) that checks for the image in this priority order:
+  1) /insideout/{emotionKey}.png
+  2) /insideout/{emotionKey}.webp
+  3) /insideout/{emotionKey}.jpg
+If none found OR image fails to load, return null and show placeholder.
+
+Since runtime filesystem checks aren’t reliable in the browser, implement this by attempting to render <img> and using onError to switch to placeholder.
+
+────────────────────────────────────────────────────────────
+B) BEAUTIFUL PLACEHOLDER COMPONENTS (NO REAL MOVIE IMAGES)
+────────────────────────────────────────────────────────────
+Create a reusable component:
+- <EmotionCard emotionKey label theme ... />
+
+If image exists:
+- Show the image cropped nicely (object-fit: cover) with rounded corners
+- Add a soft highlight ring on selection
+
+If image missing:
+- Render an inline SVG placeholder that looks premium:
+  - A pastel gradient background (theme-based)
+  - A friendly icon in the centre (use lucide-react icons OR simple SVG shapes)
+  - The label under it (big Fredoka font)
+  - A tiny “Add image” hint on teacher mode only (not visible to pupils)
+
+Suggested icon mapping (feel free to adjust):
+- joy: sparkle/sun
+- sadness: droplet/cloud
+- anger: flame
+- fear: eye/alert
+- disgust: leaf
+- anxiety: swirl/waves
+- envy: gem
+- embarrassment: blush/face
+- ennui: sleep/moon
+- nostalgia: star/clock
+
+Placeholders must use the same pastel theme system as the rest of the app.
+
+Add calm animations (framer-motion):
+- hover/tap lift
+- selection ring fade in
+- reduce-motion support: fade only
+
+────────────────────────────────────────────────────────────
+C) TEACHER “IMAGE PACK CHECKER” (OPTIONAL BUT USEFUL)
+────────────────────────────────────────────────────────────
+Add a tiny teacher-only button in the Dashboard settings:
+- “Check image pack”
+
+It opens a panel listing each emotion with:
+- status: “Found” / “Missing”
+- expected filename (e.g., joy.png)
+
+Also include short instructions (teacher-facing only):
+1) Upload your images into public/insideout/
+2) Use these exact names: joy.png, sadness.png, etc.
+3) Refresh the app
+
+Do NOT mention downloading images from the internet.
+
+────────────────────────────────────────────────────────────
+D) STYLE REQUIREMENTS
+────────────────────────────────────────────────────────────
+- Use Fredoka font
+- Pastel themes consistent with app
+- Big tap targets for iPad
+- No scrolling on the emotion grid; use a responsive grid that fits 9–10 cards at once
+
+Deliverables:
+- Folder created: public/insideout/
+- Helper: getEmotionImageSrc + robust img onError fallback
+- Beautiful SVG placeholders for all emotions
+- Optional “image pack checker” panel in dashboard

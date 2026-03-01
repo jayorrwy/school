@@ -1,0 +1,176 @@
+REPLIT AI PROMPT (EMOTIONAL CHECK-IN — Inside Out 1 + Inside Out 2) — copy/paste ALL
+
+Context:
+This is an existing classroom whiteboard / iPad-friendly web app built in React + TypeScript. Add ONE new module/section called:
+
+“Emotional Check-In (Inside Out)”
+
+This module will run on my iPad as a pupil self-service kiosk. Pupils select their NAME then select how they are feeling using Inside Out character options. The app MUST look BEAUTIFUL (pastels + child font + calm animations) and MUST LOG data by the SCHOOL DAY PERIODS from my timetable so I can review between periods later.
+
+CRITICAL: DATA MUST PERSIST AFTER PUBLISHING
+When a Replit app is published, do NOT rely on the published filesystem for data storage (it can reset). Use Replit’s built-in SQL Database (PostgreSQL) for persistent storage. If the project does not yet have a database integration, add it (server route + env vars) and store all check-ins in the SQL database. :contentReference[oaicite:0]{index=0}
+
+────────────────────────────────────────────────────────────
+A) UX REQUIREMENTS (PUPIL KIOSK — iPad)
+────────────────────────────────────────────────────────────
+- Kiosk-style: big tap targets, no fiddly controls, minimal text.
+- No scrolling in normal use (use paging).
+- Auto-reset back to name screen after each check-in (2–3s “Thanks!” screen).
+
+FLOW
+1) Choose Your Name
+   - Pull names from my EXISTING class list source in the app (do NOT hardcode or invent names).
+   - Display as large tiles in a 2-column grid with paging: Page 1 (first half), Page 2 (second half).
+   - Include a teacher-only button (tiny in corner) “Dashboard” (PIN required).
+
+2) Choose Your Feeling (Inside Out)
+   - Show a grid of BIG character cards with images + label.
+   - Must include:
+     Inside Out 1: Joy, Sadness, Anger, Fear, Disgust
+     Inside Out 2: Anxiety, Envy, Embarrassment, Ennui
+     Optional: Nostalgia (toggle in teacher settings)
+   - These match the Inside Out 2 set of new emotions (Anxiety, Envy, Embarrassment, Ennui; Nostalgia optional). :contentReference[oaicite:1]{index=1}
+
+3) Optional step (teacher setting ON/OFF): “What would help?”
+   - 5 one-tap icon buttons (no typing):
+     - Quiet minute
+     - Talk to teacher
+     - Talk to a friend
+     - Drink water
+     - Breathing
+   - If OFF, skip straight to Thank You.
+
+4) Thank You Screen
+   - Soft animation + auto-return to name screen.
+   - Privacy default: do NOT show the chosen feeling on the name screen afterward.
+
+ANTI-MISUSE / CALM CLASSROOM
+- Default: 1 check-in per pupil per period (so children can’t spam). Teacher can allow “re-check” in Dashboard.
+
+────────────────────────────────────────────────────────────
+B) VISUAL DESIGN (BEAUTIFUL + CALM)
+────────────────────────────────────────────────────────────
+- Import Google Font: “Fredoka” (fallback: Nunito, system-ui).
+- Pastel theme system with CSS variables and 3 presets:
+  1) Cotton Candy
+  2) Ocean Pastels
+  3) Sunny Pastels
+- Rounded cards, soft shadows, lots of whitespace, high-contrast near-black text.
+- Calm animations with framer-motion (200–350ms soft easing).
+- Add “Reduce motion” toggle (respects prefers-reduced-motion). If enabled, replace movement with subtle fades.
+
+INSIDE OUT IMAGES (IMPORTANT)
+- Use local assets for reliability:
+  Create folder: /public/insideout/
+  Expected filenames:
+    joy.png, sadness.png, anger.png, fear.png, disgust.png,
+    anxiety.png, envy.png, embarrassment.png, ennui.png,
+    nostalgia.png (optional)
+- If an image file is missing, gracefully fall back to a coloured placeholder card with a big icon + label.
+- Do not hotlink random images; prefer local assets the teacher provides.
+
+────────────────────────────────────────────────────────────
+C) PERIOD LOGGING (AUTO-TAG BY TIMETABLE WINDOWS)
+────────────────────────────────────────────────────────────
+Every check-in must be tagged to one of these periods automatically (using local time Europe/London):
+
+- P1: 09:00–10:30
+- Playtime: 10:30–10:45
+- P2: 10:45–12:00
+- Lunch: 12:00–12:45
+- P3: 12:45–14:00
+- P4: 14:00–15:00
+
+These are taken from my timetable structure. :contentReference[oaicite:2]{index=2}
+
+Rules:
+- If a check-in occurs outside these ranges, tag as “Outwith day” OR “Other” (teacher can reassign in Dashboard).
+- Store both:contentReference[oaicite:3]{index=3}  - derived period_key (P1, PLAYTIME, P2, LUNCH, P3, P4, OTHER)
+
+────────────────────────────────────────────────────────────
+D) STORAGE + DATABASE (MUST SURVIVE PUBLISHING)
+────────────────────────────────────────────────────────────
+Use Replit SQL Database (PostgreSQL) for persistence. :contentReference[oaicite:4]{index=4}
+
+Create table(s):
+
+TABLE: pupils
+- id (text primary key) — from existing class list IDs
+- first_name (text)
+- active (boolean default true)
+
+TABLE: checkins
+- id (uuid primary key)
+- pupil_id (text, foreign key pupils.id)
+- date_local (date)  -- school date in local timezone
+- time_local (time)  -- for quick filtering
+- timestamp_utc (timestamptz)
+- period_key (text)  -- P1 / PLAYTIME / P2 / LUNCH / P3 / P4 / OTHER
+- emotion_key (text) -- joy/sadness/anger/fear/disgust/anxiety/envy/embarrassment/ennui/nostalgia
+- intensity (int nullable) -- optional 1/2/3
+- help_key (text nullable) -- quiet_minute/talk_teacher/talk_friend/water/breathing
+- created_at (timestamptz default now())
+
+API (server routes)
+- POST /api/checkins  (create new check-in)
+- GET  /api/checkins?date=YYYY-MM-DD  (all for a day)
+- GET  /api/checkins/summary?date=YYYY-MM-DD  (counts by period + emotion)
+- GET  /api/checkins/range?from=YYYY-MM-DD&to=YYYY-MM-DD  (for trends)
+
+If the app currently has no backend:
+- Add a minimal Node/Express server (TypeScript preferred).
+- Configure DB connection using Replit’s provided environment variables.
+- Ensure the deployed/published app still writes to the same database (production DB).
+
+Also implement a safety net:
+- If offline / request fails, temporarily queue the check-in in localStorage and retry sync when back online (small, simple).
+
+────────────────────────────────────────────────────────────
+E) TEACHER DASHBOARD (PIN-PROTECTED)
+────────────────────────────────────────────────────────────
+Access:
+- Small “Dashboard” button on name screen (top corner)
+- Requires 4-digit PIN (stored in env var or local setting)
+
+Dashboard views:
+1) Today Overview
+- For each period: show emotion counts (e.g., Joy 10, Anxiety 4, etc.)
+- Show “not yet checked in this period” list (optional toggle)
+
+2) By Period (day view)
+- Tap a period to see a simple list (names + emotion). Keep it clean and printable.
+
+3) Trends (date range)
+- Simple bar/stack view:
+  - emotions by period across dates
+  - or “morning vs afternoon” comparison
+
+4) Export
+- Export CSV for a chosen date range:
+  date, period, pupil_id, first_name, emotion, intensity, help, timestamp
+
+Admin tools:
+- Allow a pupil to “re-check” in the current period
+- Delete a single check-in (mistap)
+- Delete a day’s data (if needed)
+
+PRIVACY DEFAULTS
+- Pupil view shows only what they need to tap.
+- Dashboard is locked behind PIN.
+- Consider showing pupil names only on teacher screens.
+
+────────────────────────────────────────────────────────────
+F) IMPLEMENTATION NOTES
+────────────────────────────────────────────────────────────
+- Add module route/tab: “Emotional Check-In”.
+- Must be iPad-friendly (touch, big spacing).
+- Ensure no scrolling in normal use; use paging.
+- Use consistent theme system already used elsewhere in the app (if present).
+- Use framer-motion for calm animations + reduce-motion support.
+
+Deliver:
+- Fully working emotional check-in module
+- DB-backed persistence that survives publishing
+- Period auto-tagging with the timetable windows above
+- Beautiful UI + images via /public/insideout/
+- Teacher dashboard with summaries + export

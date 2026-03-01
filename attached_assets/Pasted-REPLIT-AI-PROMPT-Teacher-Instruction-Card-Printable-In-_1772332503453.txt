@@ -1,0 +1,69 @@
+REPLIT AI PROMPT — Teacher Instruction Card (Printable + In-App Help)
+
+Context:
+My app has an “Emotional Check-In (Inside Out)” module. It uses local images stored in /public/insideout/ and falls back to placeholders if missing. Create:
+
+1) A printable 1-page “Teacher Setup Guide” (A4) that I can print.
+2) The same content shown inside the Emotional Check-In Dashboard under a tab called “Setup Help”.
+
+Requirements:
+- British English.
+- Clear, minimal steps (no clutter).
+- Child-safe language.
+- Use the same style system as the app: Fredoka font, pastel accents, rounded boxes.
+- Printable view should look clean and professional (no massive ink-heavy backgrounds).
+- Provide a “troubleshooting” box.
+
+Content (use EXACT filenames):
+Title: “Inside Out Emotional Check-In — Setup Guide”
+
+Section 1: Upload the images
+- In Replit, open the Files panel.
+- Go to: public → insideout
+- Upload your image files into this folder.
+
+Section 2: File names (must match exactly)
+Inside Out 1:
+- joy.png
+- sadness.png
+- anger.png
+- fear.png
+- disgust.png
+
+Inside Out 2:
+- anxiety.png
+- envy.png
+- embarrassment.png
+- ennui.png
+
+Optional:
+- nostalgia.png
+
+Notes:
+- Lowercase only.
+- PNG preferred. JPG or WEBP also works.
+- If an image is missing, the app will show a pastel placeholder automatically.
+
+Section 3: Check it worked
+- Open Emotional Check-In → Dashboard (PIN)
+- Tap “Check image pack”
+- You should see “Found” next to each emotion that has an image.
+
+Troubleshooting box:
+- If images don’t appear: refresh the page/app.
+- Double-check spelling and lowercase file names.
+- Make sure files are inside public/insideout (not src).
+- If you uploaded new images and still see placeholders, hard refresh.
+
+Deliverables:
+A) Create a printable component/page:
+- /src/modules/checkin/TeacherSetupGuidePrint.tsx
+- Include a “Print this guide” button that opens print window and calls window.print()
+- Use @media print styling for A4.
+
+B) Create an in-app tab/page:
+- /src/modules/checkin/TeacherSetupHelp.tsx
+- Same content, scroll allowed here only (teacher view).
+- Link it from the Emotional Check-In Dashboard as “Setup Help”.
+
+Implement now.
