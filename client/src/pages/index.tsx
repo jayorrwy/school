@@ -199,6 +199,38 @@ export default function Index() {
           </button>
         </motion.div>
 
+        {/* Featured card — Class Expectations */}
+        <motion.div variants={item} initial="hidden" animate="show" transition={{ delay: 0.58 }}>
+          <button
+            onClick={() => setLocation("/expectations")}
+            data-testid="card-expectations"
+            className="group relative w-full rounded-[1.25rem] px-5 py-3 text-left transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl overflow-hidden border-2"
+            style={{
+              background: "linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 60%, #ede9fe 100%)",
+              borderColor: "#f9a8d4",
+              boxShadow: "0 8px 40px rgba(236,72,153,0.18)",
+            }}
+          >
+            <div className="absolute -top-6 right-[10%] w-32 h-32 rounded-full opacity-30 blur-xl transition-opacity group-hover:opacity-50" style={{ background: "#ec4899" }} />
+            <div className="absolute -bottom-4 left-[5%] w-20 h-20 rounded-full opacity-20 blur-lg transition-opacity group-hover:opacity-40" style={{ background: "#a78bfa" }} />
+            <div className="relative z-10 flex items-center gap-5">
+              <div className="text-4xl group-hover:scale-110 transition-transform duration-300 shrink-0">🏷️</div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-0.5">
+                  <h2 className="font-display text-xl leading-tight" style={{ color: "#831843" }}>Class Expectations</h2>
+                  <span className="font-display text-[10px] px-2 py-0.5 rounded-full shrink-0 text-white" style={{ background: "#ec4899" }}>NEW</span>
+                </div>
+                <p className="font-body text-[11px] font-semibold leading-relaxed" style={{ color: "#9d174d" }}>
+                  Library of 20+ expectations · Spotlight Teach Mode · Scenario Spinner · Ready Meter · Beautiful A3 poster print
+                </p>
+              </div>
+              <div className="shrink-0 inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-display text-sm transition-colors" style={{ background: "#fce7f3", color: "#be185d" }}>
+                Open →
+              </div>
+            </div>
+          </button>
+        </motion.div>
+
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

@@ -16,6 +16,7 @@ import OracyHub from "@/pages/oracy";
 import ReadingHub from "@/pages/reading";
 import ClassJobs from "@/pages/class-jobs";
 import HandwritingToolkit from "@/pages/handwriting";
+import ClassExpectations from "@/pages/expectations";
 
 function Router() {
   return (
@@ -32,6 +33,7 @@ function Router() {
       <Route path="/reading" component={ReadingHub} />
       <Route path="/class-jobs" component={ClassJobs} />
       <Route path="/handwriting" component={HandwritingToolkit} />
+      <Route path="/expectations" component={ClassExpectations} />
       <Route component={NotFound} />
     </Switch>
   );
