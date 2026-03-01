@@ -1,0 +1,155 @@
+REPLIT AI PROMPT (LINE-UP MODULE ONLY — copy/paste ALL)
+
+Context:
+This is an existing classroom whiteboard React + TypeScript app. I already have a separate Expectations feature built. You are ONLY adding a new section/module: “Line-Up Shuffle”.
+
+GOAL
+Create a beautiful, calm “Line-Up Shuffle” tool for Primary 4, optimised for a 16:9 whiteboard. It must:
+- Shuffle the line order.
+- Support “best-effort boy/girl alternation” (ONLY when teacher has tagged genders; never guess).
+- Support absences (skip absent pupils).
+- Support Reveal Next (teacher-led) to keep lining up calm.
+- Print a BEAUTIFUL A3 poster of the current line order (and optional print “strips” to cut out).
+- Use child-friendly font + pastel themes + gentle animations.
+- No scrolling in normal use.
+
+DESIGN REQUIREMENTS (BEAUTIFUL)
+- Import Google Font: Fredoka (fallback: Nunito, system-ui).
+- Pastel themes (3 presets): Cotton Candy / Ocean Pastels / Sunny Pastels.
+- Rounded cards, soft shadows, big readable text (across-the-room).
+- Use framer-motion for calm animations (200–350ms, soft easing).
+- Add a visible “Reduce motion” toggle and respect prefers-reduced-motion. If enabled, switch to simple fades.
+
+DATA
+- Read class list from local JSON seed file: src/data/p4aClassList.json (provided separately by me).
+- Persist to localStorage:
+  - theme, reduceMotion
+  - gender tags (Boy/Girl/Unspecified)
+  - absences (for today)
+  - last generated line-up order
+  - history for fairness (last 10 lineups)
+
+IMPORTANT SAFETY/LOGIC
+- DO NOT auto-detect or infer gender from names. Default gender = "unspecified".
+- “Best-effort boy/girl” only works when teacher tags pupils.
+- If most are unspecified, output will be essentially random (fine).
+
+NAVIGATION
+Add a new top-level button/tab: “Line-Up Shuffle”.
+(Integrate with existing navigation style; do not redesign the whole app.)
+
+UI LAYOUT (NO SCROLL)
+Top bar (left → right):
+- Shuffle
+- Re-shuffle
+- Lock (prevents accidental reshuffle)
+- Undo
+- Save for today
+- Print A3
+- Print strips
+
+Settings cluster (can be compact):
+- Mode: Best-effort boy/girl (default) / Random
+- Start with: Auto / Boy first / Girl first
+- Unspecified handling: Use to balance (default) / Place at end
+- View: Reveal 1 / Reveal 5 / Full list
+- Theme picker (3 themes)
+- Reduce motion toggle
+
+Main area: 2-column grid
+LEFT: Reveal panel (teacher-led)
+- Big “NEXT” card with:
+  - Large number badge (#)
+  - First name (huge)
+- Buttons:
+  - Reveal Next (or Reveal 5 depending on view)
+  - Pause/Hide (optional: dims list, keeps only NEXT)
+- “Already lined up” list (tidy, smaller text, no clutter)
+
+RIGHT: Full list panel
+- 2 columns inside panel: 1–14 and 15–28
+- Each row is a pastel rounded strip with number badge + name
+- Row interactions:
+  - Tap row toggles Absent (fade + “ABSENT” badge)
+  - Provide a “Swap” mode button: click Swap → select two pupils to swap
+- Locked mode prevents shuffle buttons from working until unlocked.
+
+CLASS LIST MANAGER (INSIDE THIS MODULE)
+Provide a “Class List” button (small) that opens a modal.
+In modal:
+- 2-column list of pupils (first names only)
+- For each pupil:
+  - Gender dropdown: Boy / Girl / Unspecified
+  - Absent toggle
+- Buttons: Save / Reset from seed / Export JSON / Import JSON (paste box)
+- Again: do NOT guess gender.
+
+ALGORITHM — BEST-EFFORT BOY/GIRL
+When generating a lineup:
+1) Start from pupils where absent = false
+2) Split into:
+   - boys (gender="boy")
+   - girls (gender="girl")
+   - unspecified (gender="unspecified")
+3) Shuffle within each group.
+4) Choose start group:
+   - If Start=Auto: start with whichever of boys/girls has more (after absences). If equal, random.
+   - If Start=Boy/Girl: obey.
+5) Interleave alternating boy/girl as long as possible.
+6) When a needed group is empty:
+   - If Unspecified handling = Use to balance: pull from unspecified to keep alternation rhythm as long as possible.
+   - Otherwise Place at end: continue with remaining boys/girls, then append unspecified at end.
+7) Result is “best effort” — don’t overcomplicate.
+
+FAIRNESS (TO REDUCE COMPLAINTS)
+Maintain last 10 generated line-ups in history.
+When generating new order, try multiple candidates (e.g., 20) and score them to reduce repeats:
+- Penalise same pupil being #1 again
+- Penalise same pupil being last again
+- (Optional) penalise top-3 repeats slightly
+Pick the best-scoring candidate. Still keep it random-feeling.
+
+REVEAL LOGIC
+- Reveal 1: shows NEXT one at a time, skipping absents automatically.
+- Reveal 5: reveals next 5 names at once (stacked cards), still skipping absents.
+- Full list: shows all (still in 2 columns, no scroll).
+
+PRINTING — MUST BE BEAUTIFUL (A3)
+Implement print via a new window with print-only HTML + inline CSS, then window.print().
+A3 poster requirements:
+- Title banner: “P4a Line-Up Order”
+- Date (auto): e.g., “Monday 1 March 2026”
+- Small subtitle: “Best-effort boy/girl (when tagged)”
+- Main list: two clean columns (1–14, 15–28)
+- Each row: pastel rounded strip, big number badge, big name text
+- Ink-friendly: no full-page heavy backgrounds; use pastel strips and banner only
+- Optional toggle before print: “Show tiny gender dots” (off by default)
+- Bottom strip: small routine reminder:
+  “Walk. Quiet voices. Hands by sides. Eyes forward.”
+
+Print strips option:
+- One strip per pupil: large number + name
+- Add faint cut lines
+- Theme accents kept light
+
+ENGINEERING
+- Components suggestion:
+  - src/modules/lineup/LineUpShuffle.tsx
+  - src/modules/lineup/ClassListModal.tsx
+  - src/modules/lineup/lineupAlgorithms.ts
+  - src/modules/lineup/printHelpers.ts
+  - src/data/p4aClassList.json (seed)
+- Types:
+  - Pupil { id, firstName, gender: "boy"|"girl"|"unspecified", absent?: boolean }
+  - LineUpState { orderIds: string[], revealedCount: number, locked: boolean, ... }
+- LocalStorage keys namespaced (e.g., "p4a.lineup.*")
+- Ensure no scroll in 16:9; use responsive scaling and two columns.
+
+DELIVERABLE
+Implement the module fully, integrate it into the existing app navigation, and verify:
+- Shuffle works
+- Best-effort boy/girl works ONLY when genders are tagged
+- Absents are skipped and printable
+- Reveal modes work
+- A3 print layout looks display-ready
+- Reduce motion works
