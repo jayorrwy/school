@@ -15,6 +15,7 @@ import NumeracyToolkit from "@/pages/numeracy";
 import OracyHub from "@/pages/oracy";
 import ReadingHub from "@/pages/reading";
 import ClassJobs from "@/pages/class-jobs";
+import HandwritingToolkit from "@/pages/handwriting";
 
 function Router() {
   return (
@@ -30,6 +31,7 @@ function Router() {
       <Route path="/oracy" component={OracyHub} />
       <Route path="/reading" component={ReadingHub} />
       <Route path="/class-jobs" component={ClassJobs} />
+      <Route path="/handwriting" component={HandwritingToolkit} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -86,6 +86,17 @@ const apps = [
   },
 ];
 
+const featuredApp = {
+  key: "handwriting",
+  title: "Handwriting Toolkit",
+  emoji: "🖊️",
+  description: "Nelson Pre-Lessons (Book 3) with PDF viewer & interactive overlay · Type Your Own cursive preview · Printable A4 pupil sheets",
+  gradient: "from-[#0f172a] via-[#1e3a5f] to-[#0c4a6e]",
+  shadow: "shadow-[0_8px_40px_rgba(15,23,42,0.6)]",
+  path: "/handwriting",
+  badge: "NEW",
+};
+
 const container = {
   hidden: { opacity: 0 },
   show: {
@@ -128,7 +139,7 @@ export default function Index() {
         </div>
       </header>
 
-      <div className="flex-1 max-w-[1600px] mx-auto w-full px-4 py-2 flex flex-col justify-center overflow-hidden">
+      <div className="flex-1 max-w-[1600px] mx-auto w-full px-4 py-2 flex flex-col justify-center overflow-hidden gap-2.5">
         <motion.div
           variants={container}
           initial="hidden"
@@ -159,6 +170,33 @@ export default function Index() {
               </button>
             </motion.div>
           ))}
+        </motion.div>
+
+        {/* Featured card — Handwriting Toolkit */}
+        <motion.div variants={item} initial="hidden" animate="show" transition={{ delay: 0.5 }}>
+          <button
+            onClick={() => setLocation(featuredApp.path)}
+            data-testid={`card-${featuredApp.key}`}
+            className={`group relative w-full rounded-[1.25rem] bg-gradient-to-br ${featuredApp.gradient} ${featuredApp.shadow} px-5 py-3 text-left transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl overflow-hidden border border-sky-400/20`}
+          >
+            <div className="absolute -top-6 right-[10%] w-32 h-32 rounded-full bg-sky-400/10 group-hover:bg-sky-400/20 blur-xl transition-colors" />
+            <div className="absolute -bottom-4 left-[5%] w-20 h-20 rounded-full bg-blue-400/10 group-hover:bg-blue-400/15 blur-lg transition-colors" />
+            <div className="relative z-10 flex items-center gap-5">
+              <div className="text-4xl group-hover:scale-110 transition-transform duration-300 shrink-0">{featuredApp.emoji}</div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-0.5">
+                  <h2 className="font-display text-xl text-white drop-shadow-sm leading-tight">{featuredApp.title}</h2>
+                  <span className="bg-sky-400 text-black font-display text-[10px] px-2 py-0.5 rounded-full shrink-0">{featuredApp.badge}</span>
+                </div>
+                <p className="font-body text-[11px] text-white/75 font-semibold leading-relaxed">
+                  {featuredApp.description}
+                </p>
+              </div>
+              <div className="shrink-0 inline-flex items-center gap-2 bg-sky-400/20 group-hover:bg-sky-400/35 rounded-full px-4 py-1.5 font-display text-sm text-sky-200 transition-colors">
+                Open →
+              </div>
+            </div>
+          </button>
         </motion.div>
 
         <motion.div

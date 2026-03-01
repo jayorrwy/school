@@ -2,7 +2,7 @@
 
 ## Overview
 
-P4 Teaching Hub is an interactive whiteboard application built for Ashpark Primary School, designed to support classroom teaching for P4 (Primary 4) students. It provides nine main learning tools (homepage: 2×4 grid, no scroll):
+P4 Teaching Hub is an interactive whiteboard application built for Ashpark Primary School, designed to support classroom teaching for P4 (Primary 4) students. It provides ten main learning tools (homepage: 3×3 grid + 1 full-width featured card, no scroll):
 
 1. **Mental Maths** (`/mental-maths`) — Dynamically generated maths questions covering multiplication, division, fractions, time, inverse operations, and quick reasoning. Supports three difficulty levels (support/core/challenge) and a 5-day weekly grid mode.
 2. **Flash & Recall** (`/flash-recall`) — Timed flashcard tool for P3 and P4 common words, with example sentences, sentence highlighting, pastel-coloured cards, configurable countdown timer (2s/3s/5s/10s or Hold mode), and scoring.
@@ -13,6 +13,7 @@ P4 Teaching Hub is an interactive whiteboard application built for Ashpark Prima
 7. **Numeracy Teaching Toolkit** (`/numeracy`) — 6-module teaching tool: Daily Starter Generator, Arrays + Inverse Builder, Fractions Lab, Time Lab, Calendar + Timetable Explorer, Quick Checks.
 8. **Speaking & Listening — Oracy Hub** (`/oracy`) — Deep purple theme. 5 whole-class oracy games: Listening Ladder Live (8 move buttons + stem display + think timer), Paraphrase Pass (sentence → paraphrase + add-on), Question Boss (scenario + 4 question type buttons + pinboard), Barrier Talk (timed reveal prompt + spatial vocab strip), Clarity Challenge (instructions rubric meter 0–12). All games share a Support/Core/Challenge stem panel at the bottom with 24 stems from the P4 oracy curriculum.
 9. **Comprehension Depth — Reading Hub** (`/reading`) — Deep teal theme. 6 reading games: Fact/Inference/Opinion Sort (tap to cycle category → reveal answers), Evidence Hunt (tap sentences to pin to Evidence Box), Sequence Surgery (↑/↓ reorder shuffled sentences), Missing Sentence (3-option gap fill + cohesion explanation), Word Choice Zoom (focus word + swap alternatives), Prediction With Proof (3-chunk reveal + prediction log). 6 original texts with full data (fio_sort, evidence_questions, sequence_cards, missing_sentence, word_choice, chunks). Text picker with tag filter + random.
+10. **Handwriting Toolkit** (`/handwriting`) — Dark navy theme. Two modes: (a) **Nelson Pre-Lessons** — PDF viewer (pdfjs-dist) rendering Nelson Handwriting Book 3 pages 6–21, Unit selector pills 1–8, Focus/Extra page toggle, left panel with teacher cue / words / sentence (Playwrite US Modern cursive) / Spot-It A/B / Quick Check, interactive overlay toolbar (Animate, Trace drawing on canvas, Highlight bands for ascenders/descenders/baseline, Reveal mask, Spot-It full-screen, Timer SVG arc, Print); (b) **Type Your Own** — textarea → live cursive preview on 4-line handwriting guides (cream background), controls for font size/letter spacing/line spacing/slant/guides toggle, reveal line-by-line, 4 quick-fill passages, print to A4 pupil sheet. Static asset: `client/public/nelson-book3.pdf`. Font: Playwrite US Modern (Google Fonts).
 
 Game scores are saved to a PostgreSQL database via a REST API.
 
