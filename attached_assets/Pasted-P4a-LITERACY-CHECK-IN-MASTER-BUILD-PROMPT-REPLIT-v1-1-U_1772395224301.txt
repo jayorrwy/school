@@ -1,0 +1,425 @@
+P4a LITERACY CHECK-IN — MASTER BUILD PROMPT (REPLIT) v1.1
+UPDATE MY EXISTING REPLIT APP (do NOT rebuild from scratch)
+
+GOAL
+Add a new module: “P4 Literacy Benchmarks Check-In” designed for:
+1) CHILD iPad SELF-RUN test (pupil selects their name on the front screen)
+2) TEACHER dashboard that gives intervention-quality data: exactly which benchmarks/skills are secure/developing/not yet, plus common error patterns, movement over time, and what to do next.
+
+CONTEXT / CONSTRAINTS
+- This is an add-on module inside my existing app (keep all existing tools).
+- The child interface must be BEAUTIFUL: pastel, rounded cards, big child-friendly font, game-show vibe, smooth animations.
+- The teacher dashboard must be BEAUTIFUL too: clean cards, charts, filters, drill-down screens; no clutter, no scrolling where possible.
+- Pupil login is by tapping their FIRST NAME from a grid on the home screen (search box + A–Z toggle + “recently used” row).
+- Data MUST be stored persistently on-device (IndexedDB recommended; localStorage acceptable as fallback).
+- Include: Export CSV + Export/Import JSON backup.
+- Add a teacher PIN gate for the dashboard.
+- No external services required; all local.
+
+CLASS LIST (NON-NEGOTIABLE) — SEED ON FIRST RUN
+Seed this roster as default pupils (editable later):
+Abbie
+Aizah
+Aurora
+Brielle
+Cila
+Emeli
+Erin
+Harper
+Jay
+Jayden
+Jessica
+Joey
+Leah
+Leo
+Liana
+Libby
+Mark
+Marley
+Mehmet
+Mia
+Michael
+Minniegh
+Muhannad
+Olivia
+Radin
+Rocco
+Ryan
+Zayan
+
+CURRICULUM / TAGS (TERM 3 FOCUS)
+Create a benchmark map that the dashboard uses. Each question must be tagged with:
+- area: Reading / Spelling-Phonics / Grammar-Punctuation / Writing / Listening-Talking
+- cfeCode: (string) e.g. “LIT 1-08a”
+- skillTag: (string) e.g. “main_idea”, “speech_marks”, “paragraphing”
+- misconceptionTag (optional): e.g. “fact_opinion_confusion”
+- impactLevel (optional): “high” | “medium” | “low” (teacher-editable; used in intervention ranking)
+
+Term 3 coverage to reflect in tags and default test packs:
+- Spelling pattern sets + spelling assessment & application in Term 3
+- WOT progression focus: paragraphing, speech marks, adverbs, subordinating conjunctions, sentence variety, sentence expansion
+- Reading comprehension: skimming/scanning; fact vs opinion; character motivation with evidence; evaluative comprehension; reading assessment in Term 3
+
+MODULE NAV (add a new top-level button)
+“Literacy Check-In”
+
+DIFFERENTIATION (NON-NEGOTIABLE): SUPPORT / CORE / CHALLENGE
+Every question item must have difficultyLevel:
+- Support
+- Core
+- Challenge
+
+The pupil test runner must support:
+A) Fixed level (teacher chooses Support/Core/Challenge)
+B) Adaptive level (recommended): starts at Core and adjusts
+
+Adaptive rules (simple + transparent):
+- Start at Core.
+- If pupil gets 2 correct in a row at a level AND confidence isn’t mostly “Guess” → offer 1 Challenge probe (same skillTag).
+- If pupil gets 2 wrong in a row at a level OR “Sure + wrong” occurs → drop to Support probe for that skillTag.
+- Always record the level of each question and whether it was a probe.
+- Tone must stay positive (no harsh red/buzzer language).
+
+DATA MODEL UPDATES (LEVEL-AWARE)
+- Add to each question:
+  - difficultyLevel: "Support" | "Core" | "Challenge"
+  - prerequisiteSkillTag (optional)
+- Add to each item response:
+  - difficultyLevel used (stored per attempt)
+  - isProbe boolean
+- Add to each session:
+  - chosenDifficultyMode: "Fixed" | "Adaptive"
+  - startingLevel (if adaptive)
+
+PAGES / SCREENS
+A) PUPIL FLOW (iPad)
+1) Welcome Screen
+   - Big title, “Pick your name”
+   - Name grid buttons + search
+   - A–Z quick jump
+   - “Recently used” row
+   - “Start Check-In” button
+   - Teacher button (PIN)
+
+2) Choose Pack
+   - Pack cards (big):
+     - Reading Comprehension Check (10–12 mins)
+     - Spelling + Grammar Check (8–10 mins)
+     - Writing Skills Check (6–8 mins)
+     - Listening & Talking Evidence (record + quick rubric, optional)
+     - Quick Check (samples all areas lightly)
+   - Each card shows: approx time + what it checks (kid-friendly)
+
+   - Difficulty choice card:
+     - Fixed: Support / Core / Challenge (big buttons)
+     - Adaptive (recommended): “Start at Core and adjust”
+
+3) Test Runner (Game Show style)
+   - One question per screen
+   - Clear round banner: “Round 2: Speech Marks”
+   - Progress bar + gentle feedback
+   - Streak + points (NO harsh buzzer)
+   - Optional sound toggle (OFF by default)
+   - After EVERY question: “How sure are you?” confidence tap (3 faces):
+     - Sure / Not sure / Guess
+   - Track time-on-question
+   - Avoid typing where possible (use MCQ/tap/order). Only use typing for spelling/dictation + very short answers.
+   - Accessibility: big buttons, high contrast, no scrolling.
+
+4) Results (child-friendly)
+   - Show badges + encouragement
+   - Do NOT show detailed benchmark labels to pupils
+   - “Done” returns to name screen.
+
+B) TEACHER DASHBOARD (PIN protected)
+Top-level tabs:
+- Overview
+- Heatmap
+- Pupil Profiles
+- Misconceptions
+- Group Builder
+- Weekly Snapshot
+- Settings / Export
+
+ROLL-UP RULE (NON-NEGOTIABLE)
+- For any selected date range, summaries must use:
+  -> each pupil’s LAST ATTEMPT within the selected date range (per pack/area).
+- If a pupil has no attempt in range for an area, show “Not assessed” (grey) and EXCLUDE from % calculations, but INCLUDE in coverage.
+
+AUTO COMPARISON (“THIS RANGE vs PREVIOUS RANGE”) — BOTH PACK/AREA AND SKILLTAG/CFE
+- Add toggle: “Compare with previous range”
+- Previous range = same length immediately before selected range.
+- Show deltas everywhere (▲▼):
+  A) Area/Pack level:
+     - % Secure/Developing/Not yet
+     - confidence mix + time flags
+     - coverage (# assessed)
+  B) SkillTag level:
+     - mastery deltas per skillTag (OFF by default behind a toggle)
+  C) CfE code level:
+     - mastery deltas per cfeCode (OFF by default behind a toggle)
+- Movement summary:
+  - # improved, # dipped, # unchanged, # newly assessed
+
+INTERVENTION PRIORITY SCORE (0–100) — USED FOR RANKING
+Compute per pupil (based on last attempt in range):
+- +30 if any “Sure + wrong” in high-impact skills
+- +20 if low accuracy in skillTag marked impactLevel=high (teacher editable)
+- +15 if very slow correct answers dominate (developing fluency)
+- +15 if repeated same misconceptionTag appears 2+ times
+- +10 if “guessing risk” is high (many Guess+correct OR very fast correct patterns)
+- +10 if stale evidence: no attempt in key area within teacher-defined threshold (default 14 days)
+LEVEL BOOSTS:
+- +15 if Not yet at Core on high-impact skillTag
+- +10 if Secure at Support but NOT Secure at Core (Support secure, Core developing/not yet)
+- +10 if Challenge probes show weakness after Core secure (stretch support)
+Rank pupils by this score in Intervention Queue + Weekly Snapshot.
+
+DASHBOARD FEATURES (INTERVENTION-GRADE)
+1) OVERVIEW
+- Coverage meter per area: “Assessed this range: Reading 18/28, Grammar 12/28…”
+- Area summary cards (Reading / Spelling-Phonics / Grammar-Punctuation / Writing / Listening-Talking):
+  - % Secure/Developing/Not yet (based on last attempt)
+  - delta vs previous range (if enabled)
+  - confidence mix (Sure/Not sure/Guess)
+  - time flags (slow correct %, very fast correct %)
+  - Level ladder mini: % Secure at Support / % Secure at Core / % Challenge attempted (and % secure if enough attempts)
+- Intervention Queue (ranked) with “why” chips:
+  - Sure+Wrong, Slow+Correct, Misconception repeated, Guessing risk, Stale evidence
+- Quick filters:
+  - “Sure + wrong only”
+  - “Not assessed this range”
+  - “High impact skills only”
+  - “Intervene at Core” (see below)
+- Toggle: “Show SkillTag deltas” (OFF by default)
+- Toggle: “Show CfE deltas” (OFF by default)
+
+INTERVENE AT CORE TOGGLE (HIGH-VALUE FILTER)
+When ON, show only pupils who meet BOTH:
+1) Secure at Support (selected area/skillTag/cfeCode)
+AND
+2) NOT Secure at Core (Developing or Not yet at Core)
+Using LAST attempt in selected date range.
+- Queue re-ranks only this subset
+- Heatmap marks these pupils with “C!” badge
+- Weekly Snapshot header includes: “Intervene at Core: X pupils flagged”
+- Optional: list top 3 flagged if space
+
+2) HEATMAP
+- Pupils (rows) × Areas (columns) with traffic lights + mini icons:
+  - ⚡ high confidence wrong present
+  - 🐢 slow correct pattern
+  - 🎲 guessing risk
+  - ⏳ not assessed in range
+  - C! = Intervene at Core flagged
+- Click any cell to jump to the pupil profile + that area.
+
+3) PUPIL PROFILE (drill-down)
+- Two columns: “Last attempt in range” vs “Previous range” (if compare enabled)
+  - area traffic lights
+  - top weak skillTags
+  - top misconceptionTags
+  - confidence + time patterns
+  - LEVEL LADDER CARD:
+    - Support: Secure/Developing/Not yet
+    - Core: Secure/Developing/Not yet
+    - Challenge: attempted? secure?
+- Item list for last attempt:
+  - prompt snapshot, response, correct answer, isCorrect, confidence, time, misconceptionTag, difficultyLevel
+  - allow teacher to add: “Teacher note” + “Intervention tag”
+- Intervention plan panel (printable):
+  - choose focus skillTags (max 3)
+  - choose strategy (dropdown)
+  - schedule re-check date
+  - mark as done
+- Trend over time charts:
+  - per area (line)
+  - optional per skillTag and cfeCode (toggle)
+
+4) MISCONCEPTION EXPLORER (class-wide)
+- Filter by area/skillTag/cfeCode/misconceptionTag/difficultyLevel
+- Show:
+  - most common misconceptionTags
+  - most common wrong options (distractor analysis for MCQ)
+  - list of pupils affected + count + priority score + level ladder status
+- “Re-teach candidate” flag:
+  - if misconception appears in >X pupils (editable), flag as whole-class reteach candidate.
+
+5) GROUP BUILDER (LEVEL-MATCHED)
+- Select 1–3 skillTags OR a misconceptionTag + choose target level (Support/Core/Challenge)
+- Output:
+  - recommended groups (size 4–8)
+  - prioritise: Sure+Wrong first, then Not yet, then Developing
+  - printable “Group Cards” (A6/A5) with:
+    - names
+    - focus skillTags
+    - target level badge
+    - quick strategy
+    - re-check date
+
+6) WEEKLY SNAPSHOT (PRINT ONE PAGE FOR A PHYSICAL FOLDER) — BEAUTIFUL
+Add a Teacher Dashboard section: “Weekly Snapshot”
+- Snapshot builder:
+  - date range quick buttons: This week / Last week / Custom
+  - packs/areas included toggles
+  - output style: A4 Portrait (1 page) / A4 Landscape (1 page)
+  - toggle: Compare with previous range (ON/OFF)
+  - button: Generate Snapshot
+  - button: Print / Save as PDF (browser print)
+- Snapshot MUST fit ONE A4 page with print CSS:
+  - hide nav/buttons
+  - force single-page layout
+  - avoid page breaks inside key cards/tables
+  - white background for print; slim pastel header only
+
+Snapshot sections (one page):
+A) Header bar
+- “P4a Literacy Weekly Snapshot”
+- Date range
+- Coverage: X pupils assessed / class total + per-area coverage mini
+- Legend for traffic lights
+- “Intervene at Core: X pupils flagged”
+
+B) Area percentages (based on last attempt in range)
+For each area:
+- % Secure / % Developing / % Not yet (stacked bar + numbers)
+- Delta vs previous range (if enabled)
+- Confidence risk:
+  - High-confidence wrong count (Sure + incorrect)
+  - Guessing risk count
+- Level ladder mini row: Support secure %, Core secure %, Challenge attempted %
+
+C) Intervention Queue (Top 6)
+- Ranked by priority score
+- Show: Name + Top 2 weak skillTags + 1 “why” chip + level focus (Support/Core)
+
+D) Class list grid (compact table)
+- All pupils listed
+- 5 area dots (traffic lights) per pupil
+- Optional “Most needs” skillTag (short label)
+- Not assessed dot shows grey
+
+E) Listening & Talking summary (teacher-judged)
+- # evidence items completed
+- % at each rubric level (Not yet / Developing / Secure)
+- Top 2 note themes (from teacher comments if present)
+
+F) Notes box
+- Blank lines for teacher notes/next actions
+
+Snapshot storage
+- Save SnapshotRecord { id, createdAt, dateRange, filters, computedMetrics, notes }
+- Snapshot history list with re-open + print.
+
+RE-TEACH RECOMMENDATIONS (WHOLE CLASS vs SMALL GROUP vs 1:1) + LEVEL-AWARE + PRINT
+Automatically recommend best intervention level for each misconception/skill gap using last attempt in range (optionally compared).
+
+Rules (editable thresholds):
+- For each skillTag and misconceptionTag, using LAST attempt in selected range:
+  - Affected pupils = Not yet OR Developing with either:
+    - high-confidence wrong present (Sure + incorrect), OR
+    - repeated misconceptionTag 2+ times, OR
+    - slow-correct rate high (toggle)
+- Determine intervention type by affected % of assessed pupils (exclude Not assessed):
+  - WHOLE CLASS reteach if ≥ 35% affected (default)
+  - SMALL GROUP reteach if 10%–34% affected (default)
+  - 1:1 / targeted check-in if < 10% affected (default)
+- Add urgency boost:
+  - If Sure+Wrong dominant → “MISCONCEPTION ALERT” + bump urgency
+  - If worsened vs previous range → “TREND DOWN”
+  - If improved vs previous range → “TREND UP”
+LEVEL-AWARE output:
+- Recommend target level (Support/Core/Challenge) based on where the gap is:
+  - Whole class (Core) if many not secure at Core
+  - Small group (Support) if subset need scaffolding
+  - Small group (Challenge) if subset ready to extend
+
+Where it appears:
+- Overview: “Next Teaching Moves” card (top 5, ranked by impactLevel then affected % then Sure+Wrong)
+  Each row shows:
+  - skillTag friendly label
+  - cfeCode(s)
+  - intervention badge: WHOLE CLASS / SMALL GROUP / 1:1
+  - target level badge: Support/Core/Challenge
+  - affected X/Y + %
+  - evidence chips: Sure+Wrong, Repeated, Slow, Trend up/down
+  - buttons: Create Group (pre-fills Group Builder), See Items (opens Misconceptions filtered)
+- Misconceptions tab: per selection show:
+  - recommended intervention + why
+  - common wrong options (distractors)
+  - pupils affected sorted by priority score
+  - “Schedule re-check” adds a reminder tag for that skill
+- Weekly Snapshot: small “Next Teaching Moves (Auto)” box showing top 3 (compact)
+
+Friendly labels:
+- Build mapping so skillTags display as teacher-friendly labels (editable in Settings).
+
+Teacher control:
+- Teacher can override a recommendation and mark:
+  - Planned this week / Deferred / Not relevant
+- Store overrides in SnapshotRecord and Settings.
+
+SETTINGS / EXPORT
+- Thresholds for mastery per skillTag and per cfeCode (editable):
+  - minAttempts default 4
+  - developingPct default 50
+  - securePct default 75
+- Confidence weighting (editable):
+  - Guess correct counts as 0.5
+  - Sure wrong increases misconception weight
+- Time flags toggles (editable):
+  - slowCorrectThresholdSeconds default 25
+  - veryFastCorrectThresholdSeconds default 4
+- Stale evidence threshold days default 14
+- Teacher PIN enable/disable + change PIN
+- Export CSV:
+  - sessions.csv (one row per session)
+  - item_responses.csv (one row per question response)
+  - snapshots.csv (one row per snapshot summary)
+- Export JSON backup (all pupils + sessions + snapshots + settings)
+- Import JSON backup (merge safely by pupil name + ids)
+
+DATA CAPTURE (INTERVENTION-GRADE)
+For every session store:
+- pupilId, pupilName
+- packId, area(s)
+- startedAt, endedAt
+- deviceMode: iPad
+- chosenDifficultyMode: Fixed/Adaptive
+- startingLevel (if adaptive)
+- per item:
+  - questionId
+  - promptSnapshot (store the prompt text)
+  - cfeCode, skillTag, misconceptionTag (if wrong), impactLevel
+  - difficultyLevel
+  - response, isCorrect (auto-mark where possible; allow teacher override)
+  - confidence: sure / not_sure / guess
+  - timeSpentSeconds
+  - isProbe boolean
+
+ADAPTIVE “CONFIRMATION PROBES”
+- If 2 wrong in same skillTag → insert 1–2 extra items from that skillTag
+- If many correct but mostly Guess → insert 1 confirmation item
+- Record probes normally (tagged).
+
+CONTENT BANK (placeholder for now)
+- Build a question bank loader that can load JSON from /public later.
+- For now include a small sample bank per pack so the module runs.
+- Must support future huge content packs (thousands of items) with tags as specified.
+
+VISUAL DESIGN REQUIREMENTS (NON-NEGOTIABLE)
+- Pastel gradients, rounded 2xl/3xl corners, soft shadows, child-friendly typography.
+- Game show feel: round transitions, subtle confetti on streaks, optional gentle sounds (off by default).
+- Teacher dashboard: modern cards, charts, clear icons, traffic lights, drill-down flow.
+- No scrolling on pupil runner. Teacher dashboard should minimise scrolling; use tabs and modals.
+
+DELIVERABLE
+Implement this module end-to-end, integrated into my existing app navigation, with:
+- seeded roster
+- pupil iPad flow with difficulty (Fixed/Adaptive)
+- sample content
+- persistent storage
+- teacher dashboard with intervention ranking + comparisons (area + skillTag + cfeCode)
+- re-teach recommendations (whole class / small group / 1:1) + level-aware
+- weekly snapshot print view + history
+- exports/imports
