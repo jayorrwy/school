@@ -826,12 +826,6 @@ function getTTKey(q){return q._ttFact?`tt_${q._ttFact.a}_${q._ttFact.b}`:null;}
 
 // ── GAME STATE ──
 let gName='',gCQ=0,gScore=0,gAns=[],gAQs=[],gSS={},gSC={},gStreak=0;
-
-function gBuildQs(count){
-  const per=count/7;let qs=[];
-  SECS.forEach(sec=>{const bank=QB[sec.id],take=Math.min(per,bank.length);for(let i=0;i<take;i++)qs.push({...bank[i],sid:sec.id});});
-  return qs;
-}
 // Floating symbols
 (function(){
   const syms=['÷','×','½','=','+','−','¼','√','%','²','⅓','π'],cs=['#00c3ff','#00ff88','#fbbf24','#f472b6','#c084fc','#2dd4bf','#fb923c'];
