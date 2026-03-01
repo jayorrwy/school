@@ -115,6 +115,16 @@ const apps = [
     path: "/lineup",
     badge: "NEW",
   },
+  {
+    key: "literacy",
+    title: "Literacy Check-In",
+    emoji: "🔤",
+    description: "Adaptive spelling & grammar · Scottish benchmarks · Intervention dashboard",
+    gradient: "from-[#064e3b] to-[#059669]",
+    shadow: "shadow-[0_6px_28px_rgba(5,150,105,0.4)]",
+    path: "/literacy-dashboard",
+    badge: "NEW",
+  },
 ];
 
 const container = {
@@ -167,24 +177,45 @@ export default function Index() {
           <div className="text-[9px] font-black text-white/35 uppercase tracking-widest mb-1.5 pl-0.5">
             📱 Pupil Kiosk
           </div>
-          <button
-            data-testid="card-checkin"
-            onClick={() => setLocation("/checkin")}
-            className="group w-full rounded-2xl bg-gradient-to-r from-[#f97316] via-[#e879f9] to-[#ec4899] shadow-[0_6px_28px_rgba(249,115,22,0.4)] px-5 py-3 text-left border border-white/15 flex items-center gap-4 transition-all duration-200 hover:scale-[1.015] hover:shadow-xl overflow-hidden relative"
-          >
-            <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-white/10 group-hover:bg-white/15 transition-colors" />
-            <div className="text-4xl shrink-0 group-hover:scale-110 transition-transform duration-200">💛</div>
-            <div className="flex-1 min-w-0 relative z-10">
-              <div className="flex items-center gap-2 mb-0.5">
-                <h2 className="font-display text-base text-white drop-shadow-sm">Emotional Check-In (Inside Out)</h2>
-                <span className="text-[8px] font-display px-1.5 py-0.5 rounded-full bg-white/25 text-white shrink-0 leading-none">NEW</span>
+          <div className="flex flex-col gap-1.5">
+            <button
+              data-testid="card-checkin"
+              onClick={() => setLocation("/checkin")}
+              className="group w-full rounded-2xl bg-gradient-to-r from-[#f97316] via-[#e879f9] to-[#ec4899] shadow-[0_6px_28px_rgba(249,115,22,0.4)] px-5 py-3 text-left border border-white/15 flex items-center gap-4 transition-all duration-200 hover:scale-[1.015] hover:shadow-xl overflow-hidden relative"
+            >
+              <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-white/10 group-hover:bg-white/15 transition-colors" />
+              <div className="text-4xl shrink-0 group-hover:scale-110 transition-transform duration-200">💛</div>
+              <div className="flex-1 min-w-0 relative z-10">
+                <div className="flex items-center gap-2 mb-0.5">
+                  <h2 className="font-display text-base text-white drop-shadow-sm">Emotional Check-In (Inside Out)</h2>
+                  <span className="text-[8px] font-display px-1.5 py-0.5 rounded-full bg-white/25 text-white shrink-0 leading-none">NEW</span>
+                </div>
+                <p className="font-body text-xs text-white/75 font-semibold">
+                  Pupils tap their name → choose how they feel → optional help request · Teacher dashboard with period summaries, trends & CSV export
+                </p>
               </div>
-              <p className="font-body text-xs text-white/75 font-semibold">
-                Pupils tap their name → choose how they feel → optional help request · Teacher dashboard with period summaries, trends & CSV export
-              </p>
-            </div>
-            <ChevronRight size={18} className="shrink-0 text-white/50 group-hover:text-white/90 transition-colors" />
-          </button>
+              <ChevronRight size={18} className="shrink-0 text-white/50 group-hover:text-white/90 transition-colors" />
+            </button>
+
+            <button
+              data-testid="card-literacy-kiosk"
+              onClick={() => setLocation("/literacy")}
+              className="group w-full rounded-2xl bg-gradient-to-r from-[#064e3b] via-[#047857] to-[#059669] shadow-[0_6px_28px_rgba(5,150,105,0.4)] px-5 py-3 text-left border border-white/15 flex items-center gap-4 transition-all duration-200 hover:scale-[1.015] hover:shadow-xl overflow-hidden relative"
+            >
+              <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-white/10 group-hover:bg-white/15 transition-colors" />
+              <div className="text-4xl shrink-0 group-hover:scale-110 transition-transform duration-200">📚</div>
+              <div className="flex-1 min-w-0 relative z-10">
+                <div className="flex items-center gap-2 mb-0.5">
+                  <h2 className="font-display text-base text-white drop-shadow-sm">Literacy Check-In</h2>
+                  <span className="text-[8px] font-display px-1.5 py-0.5 rounded-full bg-white/25 text-white shrink-0 leading-none">NEW</span>
+                </div>
+                <p className="font-body text-xs text-white/75 font-semibold">
+                  Pupils tap their name → adaptive spelling & grammar test → benchmarks tracked · Teacher intervention dashboard with heatmap & profiles
+                </p>
+              </div>
+              <ChevronRight size={18} className="shrink-0 text-white/50 group-hover:text-white/90 transition-colors" />
+            </button>
+          </div>
         </motion.div>
 
         <div className="shrink-0">

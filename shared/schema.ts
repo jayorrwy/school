@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, timestamp, uuid, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp, uuid, boolean, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -54,3 +54,57 @@ export const emotionImages = pgTable("emotion_images", {
 });
 
 export type EmotionImage = typeof emotionImages.$inferSelect;
+
+// ── Literacy Check-In ──────────────────────────────────────────────────────
+
+export const literacyQuestions = pgTable("literacy_questions", {
+  id:                   text("id").primaryKey(),
+  packId:               text("pack_id").notNull(),
+  stage:                text("stage"),
+  area:                 text("area").notNull(),
+  cfeCode:              text("cfe_code"),
+  skillTag:             text("skill_tag").notNull(),
+  impactLevel:          text("impact_level"),
+  difficultyLevel:      text("difficulty_level").notNull(),
+  type:                 text("type").notNull(),
+  prompt:               text("prompt").notNull(),
+  choices:              jsonb("choices").$type<string[]>(),
+  answer:               text("answer").notNull(),
+  acceptedAnswers:      jsonb("accepted_answers").$type<string[]>(),
+  hint:                 text("hint"),
+  misconceptionTag:     text("misconception_tag"),
+  prerequisiteSkillTag: text("prerequisite_skill_tag"),
+});
+
+export type LiteracyQuestion = typeof literacyQuestions.$inferSelect;
+
+export const literacySessions = pgTable("literacy_sessions", {
+  id:             uuid("id").primaryKey().defaultRandom(),
+  pupilId:        text("pupil_id").references(() => pupils.id),
+  packId:         text("pack_id").notNull(),
+  startedAt:      timestamp("started_at", { withTimezone: true }).defaultNow(),
+  completedAt:    timestamp("completed_at", { withTimezone: true }),
+  difficultyMode: text("difficulty_mode").notNull(),
+  startingLevel:  text("starting_level"),
+  totalQuestions: integer("total_questions"),
+  correctCount:   integer("correct_count"),
+  teacherNote:    text("teacher_note"),
+});
+
+export type LiteracySession = typeof literacySessions.$inferSelect;
+
+export const literacyResponses = pgTable("literacy_responses", {
+  id:              uuid("id").primaryKey().defaultRandom(),
+  sessionId:       uuid("session_id").references(() => literacySessions.id),
+  questionId:      text("question_id").references(() => literacyQuestions.id),
+  pupilId:         text("pupil_id"),
+  givenAnswer:     text("given_answer").notNull(),
+  isCorrect:       boolean("is_correct").notNull(),
+  confidence:      text("confidence"),
+  timeMs:          integer("time_ms"),
+  difficultyLevel: text("difficulty_level").notNull(),
+  isProbe:         boolean("is_probe").default(false),
+  answeredAt:      timestamp("answered_at", { withTimezone: true }).defaultNow(),
+});
+
+export type LiteracyResponse = typeof literacyResponses.$inferSelect;

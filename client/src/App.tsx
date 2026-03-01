@@ -20,6 +20,8 @@ import ClassExpectations from "@/pages/expectations";
 import LineUpShuffle from "@/pages/lineup";
 import CheckIn from "@/pages/checkin";
 import CheckInDashboard from "@/pages/checkin-dashboard";
+import LiteracyCheckIn from "@/pages/literacy";
+import LiteracyDashboard from "@/pages/literacy-dashboard";
 
 function Router() {
   return (
@@ -40,6 +42,8 @@ function Router() {
       <Route path="/lineup" component={LineUpShuffle} />
       <Route path="/checkin" component={CheckIn} />
       <Route path="/checkin-dashboard" component={CheckInDashboard} />
+      <Route path="/literacy" component={LiteracyCheckIn} />
+      <Route path="/literacy-dashboard" component={LiteracyDashboard} />
       <Route component={NotFound} />
     </Switch>
   );
