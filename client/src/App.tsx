@@ -17,6 +17,7 @@ import ReadingHub from "@/pages/reading";
 import ClassJobs from "@/pages/class-jobs";
 import HandwritingToolkit from "@/pages/handwriting";
 import ClassExpectations from "@/pages/expectations";
+import LineUpShuffle from "@/pages/lineup";
 
 function Router() {
   return (
@@ -34,6 +35,7 @@ function Router() {
       <Route path="/class-jobs" component={ClassJobs} />
       <Route path="/handwriting" component={HandwritingToolkit} />
       <Route path="/expectations" component={ClassExpectations} />
+      <Route path="/lineup" component={LineUpShuffle} />
       <Route component={NotFound} />
     </Switch>
   );
