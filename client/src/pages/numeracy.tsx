@@ -869,10 +869,10 @@ function CalendarModule({ level }: { level: Level }) {
       else { opacity = 0.32; }
     }
     return {
-      position: "relative", textAlign: "center", padding: "3px 1px 2px",
-      borderRadius: 8, fontFamily: "Nunito,sans-serif", fontWeight: 800,
-      fontSize: ".82rem", background: bg, border, outline, boxShadow, opacity,
-      cursor: "pointer", minHeight: 40, display: "flex", flexDirection: "column",
+      position: "relative", textAlign: "center", padding: "5px 2px 3px",
+      borderRadius: 10, fontFamily: "Nunito,sans-serif", fontWeight: 800,
+      fontSize: "1rem", background: bg, border, outline, boxShadow, opacity,
+      cursor: "pointer", minHeight: 62, display: "flex", flexDirection: "column",
       alignItems: "center", justifyContent: "flex-start", transition: "opacity 0.15s",
     };
   }
@@ -938,90 +938,87 @@ function CalendarModule({ level }: { level: Level }) {
       </div>
 
       {calTab === "cal" && (
-        <div style={{ flex: 1, display: "flex", gap: 14, padding: "8px 16px 6px", minHeight: 0, overflow: "hidden" }}>
-          {/* ── Left column: calendar ── */}
-          <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 5, minWidth: 0, overflow: "hidden" }}>
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", padding: "8px 16px 6px", minHeight: 0, overflow: "hidden", gap: 5 }}>
 
-            {/* Month header */}
-            <div style={{ display: "flex", alignItems: "center", gap: 8, background: "linear-gradient(135deg,#eef2ff 0%,#f5f3ff 100%)", borderRadius: 12, padding: "5px 10px", flexShrink: 0, border: "1.5px solid #ddd6fe" }}>
-              <button data-testid="cal-prev-month" onClick={prevMonth} style={{ padding: "3px 10px", borderRadius: 8, border: "1.5px solid #c7d2fe", background: "#fff", cursor: "pointer", fontWeight: 900, color: "#6366f1", fontSize: ".85rem" }}>◀</button>
-              <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.4rem", color: "#4f46e5", flex: 1, textAlign: "center" }}>{MONTH_NAMES[month]} {year}</span>
-              <button data-testid="cal-next-month" onClick={nextMonth} style={{ padding: "3px 10px", borderRadius: 8, border: "1.5px solid #c7d2fe", background: "#fff", cursor: "pointer", fontWeight: 900, color: "#6366f1", fontSize: ".85rem" }}>▶</button>
-            </div>
+          {/* Month header — full width */}
+          <div style={{ display: "flex", alignItems: "center", gap: 8, background: "linear-gradient(135deg,#eef2ff 0%,#f5f3ff 100%)", borderRadius: 12, padding: "6px 12px", flexShrink: 0, border: "1.5px solid #ddd6fe" }}>
+            <button data-testid="cal-prev-month" onClick={prevMonth} style={{ padding: "5px 14px", borderRadius: 8, border: "1.5px solid #c7d2fe", background: "#fff", cursor: "pointer", fontWeight: 900, color: "#6366f1", fontSize: ".95rem" }}>◀</button>
+            <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.6rem", color: "#4f46e5", flex: 1, textAlign: "center" }}>{MONTH_NAMES[month]} {year}</span>
+            <button data-testid="cal-next-month" onClick={nextMonth} style={{ padding: "5px 14px", borderRadius: 8, border: "1.5px solid #c7d2fe", background: "#fff", cursor: "pointer", fontWeight: 900, color: "#6366f1", fontSize: ".95rem" }}>▶</button>
+          </div>
 
-            {/* Day column headers */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 2, flexShrink: 0 }}>
-              {DAY_NAMES.map((d, i) => (
-                <div key={d} style={{ textAlign: "center", fontWeight: 900, fontSize: ".7rem", color: i >= 5 ? "#6366f1" : "#475569", padding: "1px 0", letterSpacing: ".03em" }}>{d}</div>
-              ))}
-            </div>
+          {/* Day column headers — full width */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 3, flexShrink: 0 }}>
+            {DAY_NAMES.map((d, i) => (
+              <div key={d} style={{ textAlign: "center", fontWeight: 900, fontSize: ".8rem", color: i >= 5 ? "#6366f1" : "#475569", padding: "3px 0", letterSpacing: ".04em" }}>{d}</div>
+            ))}
+          </div>
 
-            {/* Animated calendar grid */}
-            <div style={{ flex: 1, position: "relative", overflow: "hidden" }}>
-              <AnimatePresence mode="wait" custom={direction}>
-                <motion.div
-                  key={`${year}-${month}`}
-                  custom={direction}
-                  variants={CAL_SLIDE}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: 0.22, ease: "easeInOut" }}
-                  style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 3, position: "absolute", inset: 0, alignContent: "start" }}
-                >
-                  {cells.map((day, i) => {
-                    if (!day) return <div key={i} />;
-                    const markers = dayMarkers(day);
-                    const isSelected = selectedDay === day;
-                    const tipText = markers.map(m => m.label).join(" · ");
-                    return (
-                      <div
-                        key={i}
-                        title={tipText || undefined}
-                        data-testid={`cal-day-${day}`}
-                        style={getCellStyle(day, isSelected)}
-                        onClick={() => setSelectedDay(isSelected ? null : day)}
-                      >
-                        <span style={{ color: isToday(day) ? "#3730a3" : "#1e293b", fontWeight: isToday(day) ? 900 : 800 }}>{day}</span>
-                        {markers.length > 0 && (
-                          <div style={{ display: "flex", gap: 2, marginTop: 1, justifyContent: "center", flexWrap: "wrap" }}>
-                            {markers.slice(0, 3).map((m, mi) => (
-                              <div key={mi} style={{ width: 5, height: 5, borderRadius: "50%", background: MARKER_DOT[m.type] ?? "#d1d5db", flexShrink: 0 }} />
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </motion.div>
-              </AnimatePresence>
-            </div>
+          {/* Animated calendar grid — full width, grows to fill space */}
+          <div style={{ flex: 1, position: "relative", overflow: "hidden" }}>
+            <AnimatePresence mode="wait" custom={direction}>
+              <motion.div
+                key={`${year}-${month}`}
+                custom={direction}
+                variants={CAL_SLIDE}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.22, ease: "easeInOut" }}
+                style={{ display: "grid", gridTemplateColumns: "repeat(7,1fr)", gap: 4, position: "absolute", inset: 0, alignContent: "start" }}
+              >
+                {cells.map((day, i) => {
+                  if (!day) return <div key={i} />;
+                  const markers = dayMarkers(day);
+                  const isSelected = selectedDay === day;
+                  const tipText = markers.map(m => m.label).join(" · ");
+                  return (
+                    <div
+                      key={i}
+                      title={tipText || undefined}
+                      data-testid={`cal-day-${day}`}
+                      style={getCellStyle(day, isSelected)}
+                      onClick={() => setSelectedDay(isSelected ? null : day)}
+                    >
+                      <span style={{ color: isToday(day) ? "#3730a3" : "#1e293b", fontWeight: isToday(day) ? 900 : 800 }}>{day}</span>
+                      {markers.length > 0 && (
+                        <div style={{ display: "flex", gap: 2, marginTop: 3, justifyContent: "center", flexWrap: "wrap" }}>
+                          {markers.slice(0, 3).map((m, mi) => (
+                            <div key={mi} style={{ width: 8, height: 8, borderRadius: "50%", background: MARKER_DOT[m.type] ?? "#d1d5db", flexShrink: 0 }} />
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
-            {/* Highlight bar */}
-            <div style={{ display: "flex", gap: 3, flexWrap: "wrap", flexShrink: 0, alignItems: "center" }}>
+          {/* Highlight bar + Legend — single compact row */}
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexShrink: 0, gap: 8, borderTop: "1.5px solid #e2e8f0", paddingTop: 5 }}>
+            <div style={{ display: "flex", gap: 3, alignItems: "center", flexWrap: "wrap" }}>
               <span style={{ fontFamily: "Nunito,sans-serif", fontWeight: 800, fontSize: ".67rem", color: "#64748b", flexShrink: 0 }}>Highlight:</span>
               {HIGHLIGHT_BTNS.map(([key, label, color]) => {
                 const active = highlight === key;
                 const pal = HLPAL[key];
                 return (
-                  <button key={key} data-testid={`hl-${key}`} onClick={() => setHighlight(active ? null : key)} style={{ padding: "2px 7px", borderRadius: 20, fontSize: ".66rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: active ? pal.bg : "#fff", border: active ? `2px solid ${color}` : "1.5px solid #e2e8f0", color: active ? "#1e293b" : "#64748b", cursor: "pointer" }}>{label}</button>
+                  <button key={key} data-testid={`hl-${key}`} onClick={() => setHighlight(active ? null : key)} style={{ padding: "2px 7px", borderRadius: 20, fontSize: ".65rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: active ? pal.bg : "#fff", border: active ? `2px solid ${color}` : "1.5px solid #e2e8f0", color: active ? "#1e293b" : "#64748b", cursor: "pointer" }}>{label}</button>
                 );
               })}
               {DIGIT_BTNS.map(d => {
                 const active = highlight === d;
                 return (
-                  <button key={d} data-testid={`hl-digit-${d}`} onClick={() => setHighlight(active ? null : d)} style={{ padding: "2px 6px", borderRadius: 20, fontSize: ".66rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: active ? "#fce7f3" : "#fff", border: active ? "2px solid #f472b6" : "1.5px solid #e2e8f0", color: active ? "#be185d" : "#64748b", cursor: "pointer" }}>{d}</button>
+                  <button key={d} data-testid={`hl-digit-${d}`} onClick={() => setHighlight(active ? null : d)} style={{ padding: "2px 6px", borderRadius: 20, fontSize: ".65rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: active ? "#fce7f3" : "#fff", border: active ? "2px solid #f472b6" : "1.5px solid #e2e8f0", color: active ? "#be185d" : "#64748b", cursor: "pointer" }}>{d}</button>
                 );
               })}
               {highlight && (
-                <button data-testid="hl-clear" onClick={() => setHighlight(null)} style={{ padding: "2px 7px", borderRadius: 20, fontSize: ".66rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: "#f1f5f9", border: "1.5px solid #cbd5e1", color: "#64748b", cursor: "pointer" }}>✕ Clear</button>
+                <button data-testid="hl-clear" onClick={() => setHighlight(null)} style={{ padding: "2px 7px", borderRadius: 20, fontSize: ".65rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: "#f1f5f9", border: "1.5px solid #cbd5e1", color: "#64748b", cursor: "pointer" }}>✕ Clear</button>
               )}
             </div>
-
-            {/* Legend */}
-            <div style={{ display: "flex", gap: 5, flexWrap: "wrap", flexShrink: 0, alignItems: "center" }}>
+            <div style={{ display: "flex", gap: 5, alignItems: "center", flexShrink: 0 }}>
               {LEGEND.map(([bg, border, label]) => (
-                <span key={label} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 7px", borderRadius: 20, fontSize: ".63rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: bg, border: `1.5px solid ${border}`, color: "#374151" }}>
+                <span key={label} style={{ display: "inline-flex", alignItems: "center", gap: 3, padding: "2px 7px", borderRadius: 20, fontSize: ".62rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: bg, border: `1.5px solid ${border}`, color: "#374151", whiteSpace: "nowrap" }}>
                   <span style={{ width: 6, height: 6, borderRadius: "50%", background: border, display: "inline-block", flexShrink: 0 }} />
                   {label}
                 </span>
@@ -1029,53 +1026,61 @@ function CalendarModule({ level }: { level: Level }) {
             </div>
           </div>
 
-          {/* ── Right panel ── */}
-          <div style={{ width: 248, display: "flex", flexDirection: "column", gap: 8, flexShrink: 0 }}>
+          {/* Bottom panel — Day info (left) + Question (right) */}
+          <div style={{ display: "flex", gap: 12, flexShrink: 0, borderTop: "2px solid #e2e8f0", paddingTop: 8, maxHeight: 148, overflow: "hidden" }}>
 
-            {/* Day info card */}
-            {selectedDay !== null && (() => {
-              const ms = dayMarkers(selectedDay);
-              const fullDay = FULL_DAY_LONG[dowIdx(selectedDay)];
-              const weekend = isWknd(selectedDay);
-              return (
-                <div data-testid="day-info-card" style={{ background: "#fffbeb", border: "2px solid #fde68a", borderRadius: 14, padding: "10px 12px", flexShrink: 0 }}>
-                  <p style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1rem", color: "#92400e", margin: "0 0 5px" }}>
-                    {fullDay}, {selectedDay}{ordSuffix(selectedDay)} {MONTH_NAMES[month]} {year}
-                  </p>
-                  <span style={{ display: "inline-block", padding: "2px 9px", borderRadius: 20, fontSize: ".68rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: weekend ? "#f5f3ff" : "#f0fdf4", border: `1.5px solid ${weekend ? "#a78bfa" : "#4ade80"}`, color: weekend ? "#5b21b6" : "#166534", marginBottom: ms.length ? 6 : 0 }}>
-                    {weekend ? "🏖 Weekend" : "🏫 Weekday"}
-                  </span>
-                  {ms.length > 0 && (
-                    <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-                      {ms.map((m, mi) => (
-                        <span key={mi} style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "3px 8px", borderRadius: 20, fontSize: ".65rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: "#fff", border: `1.5px solid ${MARKER_DOT[m.type]}` }}>
+            {/* Left: day info or placeholder */}
+            <div style={{ flex: "0 0 38%", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+              {selectedDay !== null ? (() => {
+                const ms = dayMarkers(selectedDay);
+                const fullDay = FULL_DAY_LONG[dowIdx(selectedDay)];
+                const weekend = isWknd(selectedDay);
+                return (
+                  <div data-testid="day-info-card" style={{ background: "#fffbeb", border: "2px solid #fde68a", borderRadius: 14, padding: "8px 14px" }}>
+                    <p style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.3rem", color: "#92400e", margin: "0 0 4px", lineHeight: 1.2 }}>
+                      {fullDay}, {selectedDay}{ordSuffix(selectedDay)} {MONTH_NAMES[month]} {year}
+                    </p>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                      <span style={{ padding: "2px 10px", borderRadius: 20, fontSize: ".72rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: weekend ? "#f5f3ff" : "#f0fdf4", border: `1.5px solid ${weekend ? "#a78bfa" : "#4ade80"}`, color: weekend ? "#5b21b6" : "#166534" }}>
+                        {weekend ? "🏖 Weekend" : "🏫 Weekday"}
+                      </span>
+                      {ms.slice(0, 2).map((m, mi) => (
+                        <span key={mi} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 8px", borderRadius: 20, fontSize: ".68rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: "#fff", border: `1.5px solid ${MARKER_DOT[m.type]}` }}>
                           <span style={{ width: 7, height: 7, borderRadius: "50%", background: MARKER_DOT[m.type], flexShrink: 0, display: "inline-block" }} />
                           {m.label}
                         </span>
                       ))}
                     </div>
+                  </div>
+                );
+              })() : (
+                <div style={{ background: "#f8fafc", border: "2px dashed #cbd5e1", borderRadius: 14, padding: "10px 16px", textAlign: "center" }}>
+                  <p style={{ fontFamily: "Nunito,sans-serif", fontWeight: 700, fontSize: ".85rem", color: "#94a3b8", margin: 0 }}>👆 Click any date to see details</p>
+                </div>
+              )}
+            </div>
+
+            {/* Right: question — big and prominent */}
+            <div style={{ flex: 1, display: "flex", gap: 10, alignItems: "stretch" }}>
+              {question && (
+                <div style={{ flex: 1, background: "#eef2ff", border: "2px solid #c7d2fe", borderRadius: 14, padding: "8px 16px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+                  <p style={{ fontFamily: "Nunito,sans-serif", fontWeight: 900, fontSize: "1.1rem", color: "#1e2a3a", margin: "0 0 6px", lineHeight: 1.3 }}>{question.text}</p>
+                  {question.hint && !showAns && (
+                    <p style={{ fontFamily: "Nunito,sans-serif", fontSize: ".78rem", color: "#6366f1", margin: "0 0 6px", fontStyle: "italic" }}>💡 {question.hint}</p>
+                  )}
+                  {showAns && (
+                    <div style={{ background: "#dcfce7", border: "2px solid #4ade80", borderRadius: 10, padding: "4px 14px", textAlign: "center", display: "inline-block" }}>
+                      <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "2rem", color: "#166534" }}>{question.answer}</span>
+                    </div>
                   )}
                 </div>
-              );
-            })()}
-
-            {/* Question card */}
-            {question && (
-              <div style={{ background: "#eef2ff", border: "2px solid #c7d2fe", borderRadius: 14, padding: "10px 12px" }}>
-                <p style={{ fontFamily: "Nunito,sans-serif", fontWeight: 800, fontSize: ".88rem", color: "#1e2a3a", margin: "0 0 6px" }}>{question.text}</p>
-                {question.hint && !showAns && (
-                  <p style={{ fontFamily: "Nunito,sans-serif", fontSize: ".73rem", color: "#6366f1", margin: "0 0 6px", fontStyle: "italic" }}>💡 {question.hint}</p>
-                )}
-                {showAns ? (
-                  <div style={{ background: "#dcfce7", border: "2px solid #4ade80", borderRadius: 10, padding: "5px 10px", textAlign: "center" }}>
-                    <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.3rem", color: "#166534" }}>{question.answer}</span>
-                  </div>
-                ) : (
-                  <Btn onClick={() => setShowAns(true)} color={T.green} sm>Reveal Answer</Btn>
-                )}
+              )}
+              <div style={{ display: "flex", flexDirection: "column", gap: 6, justifyContent: "center", flexShrink: 0 }}>
+                {!showAns && <Btn onClick={() => setShowAns(true)} color={T.green} sm>Reveal</Btn>}
+                <Btn onClick={genQuestion} sm color={T.accent}>New Question</Btn>
               </div>
-            )}
-            <Btn onClick={genQuestion} sm color={T.accent}>New Question</Btn>
+            </div>
+
           </div>
         </div>
       )}
