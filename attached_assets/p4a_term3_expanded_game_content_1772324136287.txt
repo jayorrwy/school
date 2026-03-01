@@ -1,0 +1,329 @@
+P4a Term 3 Expanded Game Content (drop-in pack)
+-----------------------------------------------------
+
+HOW TO USE (quick):
+1) Open your file: quick-classroom-games (1).tsx
+2) Find the constants:
+   - DEFAULT_FIND_IT_FAST
+   - DEFAULT_FEELINGS
+3) Replace each constant with the matching block below.
+
+=====================================================
+REPLACE: DEFAULT_FIND_IT_FAST
+=====================================================
+
+const DEFAULT_FIND_IT_FAST = {
+  round_types: ["Noun", "Verb", "Describing word", "Connective", "Fact"],
+  texts: [
+    {
+      id: "t1", title: "The Red Kite",
+      body: "The red kite soared gracefully above the misty Scottish hills. It swooped and dived, searching carefully for food below. Red kites are magnificent birds of prey because they have a distinctive forked tail. However, they almost disappeared from Scotland. Fortunately, they were reintroduced and their numbers are slowly growing.",
+      targets: {
+        Noun: ["kite","hills","food","birds","prey","tail","Scotland","numbers"],
+        Verb: ["soared","swooped","dived","searching","disappeared","reintroduced","growing"],
+        "Describing word": ["red","gracefully","misty","Scottish","carefully","magnificent","distinctive","forked","slowly"],
+        Connective: ["because","However","Fortunately","and"],
+        Fact: ["birds of prey","forked tail","reintroduced to Scotland"]
+      }
+    },
+    {
+      id: "t2", title: "Loch Ness",
+      body: "Loch Ness is a deep, dark lake in the Scottish Highlands. It contains more water than all the lakes in England and Wales combined. Many tourists visit every year because they hope to spot the famous Nessie monster. Although no one has found proof, the legend continues to fascinate people worldwide.",
+      targets: {
+        Noun: ["Loch","lake","Highlands","water","lakes","tourists","monster","proof","legend","people"],
+        Verb: ["contains","visit","hope","spot","found","continues","fascinate"],
+        "Describing word": ["deep","dark","Scottish","famous","worldwide","combined"],
+        Connective: ["because","Although","and"],
+        Fact: ["Scottish Highlands","more water","many tourists visit"]
+      }
+    },
+    {
+      id: "t3", title: "Recycling Matters",
+      body: "Every day, families throw away huge amounts of rubbish. If we recycle paper, plastic and glass, we can protect our planet. Recycling saves energy because it uses fewer raw materials. Moreover, it reduces the amount of waste sent to landfill. Small actions can make a big difference when everyone joins in.",
+      targets: {
+        Noun: ["families","amounts","rubbish","paper","plastic","glass","planet","energy","materials","waste","landfill","actions","difference"],
+        Verb: ["throw","recycle","protect","saves","uses","reduces","sent","make","joins"],
+        "Describing word": ["huge","raw","big","Small","fewer"],
+        Connective: ["If","because","Moreover","when","and"],
+        Fact: ["recycling saves energy","reduces waste","protect our planet"]
+      }
+    },
+
+    // ─────────────── NEW TEXTS (Term 3 linked) ───────────────
+
+    {
+      id: "t4", title: "Glasgow Subway",
+      body: "The Glasgow Subway is an underground train that travels in a circle. People use it to get around the city quickly because the stations are close together. In the past, many workers walked long distances, but the subway helped them travel faster. Today, it is still useful for shopping trips and museum visits.",
+      targets: {
+        Noun: ["Glasgow","Subway","train","circle","People","city","stations","past","workers","distances","subway","shopping","trips","museum","visits"],
+        Verb: ["travels","use","get","are","walked","helped","travel","is"],
+        "Describing word": ["underground","close","quickly","long","faster","useful","still"],
+        Connective: ["because","but","Today","and"],
+        Fact: ["underground train","travels in a circle","stations are close"]
+      }
+    },
+    {
+      id: "t5", title: "Past and Present Transport",
+      body: "Long ago, people in Glasgow used horses and carts to carry goods. Now, lorries and vans deliver food to shops every day. Transport has changed because roads and engines improved. However, walking and cycling are still important for short journeys.",
+      targets: {
+        Noun: ["people","Glasgow","horses","carts","goods","lorries","vans","food","shops","day","Transport","roads","engines","walking","cycling","journeys"],
+        Verb: ["used","carry","deliver","changed","improved","are"],
+        "Describing word": ["Long","ago","every","still","important","short"],
+        Connective: ["because","However","and","Now"],
+        Fact: ["horses and carts","lorries and vans","walking and cycling"]
+      }
+    },
+    {
+      id: "t6", title: "Report Writing",
+      body: "A report shares facts about a topic. It often has a title, headings and short paragraphs. Report writers use clear language because they want the reader to understand quickly. They avoid opinions and include information that can be checked.",
+      targets: {
+        Noun: ["report","facts","topic","title","headings","paragraphs","writers","language","reader","opinions","information"],
+        Verb: ["shares","has","use","want","understand","avoid","include","checked"],
+        "Describing word": ["short","clear","quickly"],
+        Connective: ["because","and","often"],
+        Fact: ["reports share facts","has headings","avoid opinions"]
+      }
+    },
+    {
+      id: "t7", title: "Discussion Writing",
+      body: "In a discussion, we look at two sides of an issue. Some pupils think homework helps because it gives extra practice. Others think homework is unfair if children do not have quiet space. A good discussion uses reasons and examples, then it reaches a balanced conclusion.",
+      targets: {
+        Noun: ["discussion","sides","issue","pupils","homework","practice","children","space","reasons","examples","conclusion"],
+        Verb: ["look","think","helps","gives","think","have","uses","reaches"],
+        "Describing word": ["extra","unfair","quiet","good","balanced"],
+        Connective: ["because","if","then","and","Others"],
+        Fact: ["two sides","uses reasons","balanced conclusion"]
+      }
+    },
+    {
+      id: "t8", title: "Explanation Writing",
+      body: "An explanation tells how or why something happens. For example, a seed grows into a plant when it gets water, warmth and light. First, the seed absorbs water and swells. Then, a small root pushes down into the soil, so the plant can take in more water.",
+      targets: {
+        Noun: ["explanation","how","why","seed","plant","water","warmth","light","First","seed","root","soil","plant"],
+        Verb: ["tells","happens","grows","gets","absorbs","swells","pushes","take"],
+        "Describing word": ["small","more"],
+        Connective: ["when","First","Then","so","and"],
+        Fact: ["needs water","root pushes down","absorbs water"]
+      }
+    },
+    {
+      id: "t9", title: "Halves and Quarters",
+      body: "If a pizza is cut into two equal parts, each part is a half. If it is cut into four equal parts, each part is a quarter. We can find a half of 12 by sharing into two groups of 6. We can find a quarter of 12 by sharing into four groups of 3.",
+      targets: {
+        Noun: ["pizza","parts","half","quarter","half","12","groups"],
+        Verb: ["is","cut","is","find","sharing"],
+        "Describing word": ["two","four","equal"],
+        Connective: ["If","by","into","and"],
+        Fact: ["two equal parts","four equal parts","half of 12 is 6"]
+      }
+    },
+    {
+      id: "t10", title: "Quarter Past and Quarter To",
+      body: "Quarter past means 15 minutes after the hour. Quarter to means 15 minutes before the next hour. The minute hand points to the 3 at quarter past, but it points to the 9 at quarter to. We use this language often because it helps us read clocks quickly.",
+      targets: {
+        Noun: ["Quarter","minutes","hour","next","minute","hand","3","9","language","clocks"],
+        Verb: ["means","means","points","points","use","helps","read"],
+        "Describing word": ["next","often","quickly"],
+        Connective: ["but","because","before","after"],
+        Fact: ["15 minutes","points to 3","points to 9"]
+      }
+    },
+    {
+      id: "t11", title: "Calendars and Months",
+      body: "A calendar helps us organise time. We can count days, weeks and months to plan events. February is shorter than March, so it has fewer days. When we look ahead, we can work out what day of the week a holiday will be.",
+      targets: {
+        Noun: ["calendar","time","days","weeks","months","events","February","March","days","week","holiday"],
+        Verb: ["helps","organise","count","plan","is","has","look","work"],
+        "Describing word": ["shorter","fewer"],
+        Connective: ["so","When","and"],
+        Fact: ["count weeks","February is shorter","plan events"]
+      }
+    },
+    {
+      id: "t12", title: "Arrays for Multiplication",
+      body: "An array is an arrangement of objects in equal rows and columns. It helps us see multiplication clearly. For example, 4 rows of 3 make 12 altogether. If we know 4 × 3, we also know 12 ÷ 3, because multiplication and division are linked.",
+      targets: {
+        Noun: ["array","arrangement","objects","rows","columns","multiplication","example","rows","12","division"],
+        Verb: ["is","helps","see","make","know","are","linked"],
+        "Describing word": ["equal","clearly","altogether"],
+        Connective: ["For","If","also","because","and"],
+        Fact: ["equal rows","4 rows of 3","inverse operations"]
+      }
+    },
+    {
+      id: "t13", title: "Checking with the Inverse",
+      body: "When we divide, we can check our answer by multiplying. If 24 ÷ 6 = 4, then 4 × 6 should equal 24. This is useful because it helps us spot mistakes. However, we still need to be careful with our times tables.",
+      targets: {
+        Noun: ["divide","answer","24","6","4","times","tables","mistakes"],
+        Verb: ["check","multiplying","equal","is","helps","spot","need"],
+        "Describing word": ["useful","careful"],
+        Connective: ["If","then","because","However"],
+        Fact: ["check by multiplying","4 × 6 = 24","inverse operations"]
+      }
+    },
+    {
+      id: "t14", title: "Skimming and Scanning",
+      body: "Skimming means reading quickly to get the main idea. Scanning means looking for a key word or number. We use these skills when we read timetables and information texts. For example, you can scan for 'Friday' to find the right line fast.",
+      targets: {
+        Noun: ["Skimming","reading","idea","Scanning","word","number","skills","timetables","texts","example","Friday","line"],
+        Verb: ["means","reading","means","looking","use","read","scan","find"],
+        "Describing word": ["quickly","main","key","right","fast"],
+        Connective: ["when","For","and"],
+        Fact: ["skimming for main idea","scanning for key word","use in timetables"]
+      }
+    },
+    {
+      id: "t15", title: "Fact or Opinion?",
+      body: "A fact can be proved, but an opinion is what someone thinks. 'The Glasgow Subway is underground' is a fact. 'The subway is the best way to travel' is an opinion. When we read, we should look for evidence so we do not get tricked.",
+      targets: {
+        Noun: ["fact","opinion","someone","Glasgow","Subway","way","evidence"],
+        Verb: ["proved","is","thinks","read","look","get"],
+        "Describing word": ["best","underground"],
+        Connective: ["but","When","so","do not"],
+        Fact: ["facts can be proved","opinions are thoughts","look for evidence"]
+      }
+    },
+    {
+      id: "t16", title: "Character Motivation",
+      body: "Sometimes a character makes a choice for an important reason. In a story, a brave child might run back to help a friend, even though they feel scared. We can use clues from the text because the author does not always tell us everything.",
+      targets: {
+        Noun: ["character","choice","reason","story","child","friend","clues","text","author"],
+        Verb: ["makes","run","help","feel","use","tell"],
+        "Describing word": ["important","brave","scared","always"],
+        Connective: ["because","even","though","Sometimes"],
+        Fact: ["use clues","characters have reasons","author does not always tell"]
+      }
+    },
+    {
+      id: "t17", title: "Extreme Earth",
+      body: "Earth can change suddenly during an earthquake. Buildings may shake, and people might feel frightened. A volcano can erupt and send hot ash into the sky. Because these events can be dangerous, scientists study them to help keep people safe.",
+      targets: {
+        Noun: ["Earth","earthquake","Buildings","people","volcano","ash","sky","events","scientists"],
+        Verb: ["change","shake","feel","erupt","send","study","help","keep"],
+        "Describing word": ["suddenly","frightened","hot","dangerous","safe"],
+        Connective: ["and","Because","to"],
+        Fact: ["earthquakes shake buildings","volcanoes erupt","scientists study events"]
+      }
+    },
+    {
+      id: "t18", title: "Processes of the Planet",
+      body: "Over time, wind and rain can wear down rocks. This is called weathering. Pieces of rock can be carried away by water, and this is erosion. These processes change the land slowly, so rivers and hills can look different after many years.",
+      targets: {
+        Noun: ["time","wind","rain","rocks","weathering","Pieces","rock","water","erosion","processes","land","rivers","hills","years"],
+        Verb: ["wear","called","carried","change","look"],
+        "Describing word": ["slowly","different","many"],
+        Connective: ["and","so","after"],
+        Fact: ["weathering wears rocks","erosion carries rock","changes land"]
+      }
+    },
+    {
+      id: "t19", title: "Healthy Choices",
+      body: "A healthy snack can give us energy for learning. Fruit, yoghurt and water help our bodies work well. Sugary drinks taste nice, but they can harm teeth if we have them too often. Therefore, it is smart to choose water most of the time.",
+      targets: {
+        Noun: ["snack","energy","learning","Fruit","yoghurt","water","bodies","drinks","teeth","time"],
+        Verb: ["give","help","work","taste","harm","have","choose","is"],
+        "Describing word": ["healthy","Sugary","nice","smart","often","most"],
+        Connective: ["but","if","Therefore","and"],
+        Fact: ["water helps bodies","sugary drinks harm teeth","choose water"]
+      }
+    },
+    {
+      id: "t20", title: "Museum Preparation",
+      body: "Before a museum visit, we can write questions to help us learn. We might ask, 'What did people use before cars?' or 'How did the subway change the city?' If we take notes carefully, we can use them later to write a report with headings.",
+      targets: {
+        Noun: ["museum","visit","questions","cars","subway","city","notes","report","headings"],
+        Verb: ["write","help","learn","ask","change","take","use"],
+        "Describing word": ["Before","carefully","later"],
+        Connective: ["Before","or","If","to","with"],
+        Fact: ["write questions","take notes","use headings"]
+      }
+    }
+  ]
+};
+
+=====================================================
+REPLACE: DEFAULT_FEELINGS
+=====================================================
+
+const DEFAULT_FEELINGS = {
+  scenarios: [
+    { id:"s1", title:"Left Out at Lunch", text:"Your friends started a new game at lunch but didn't ask you to join. You're standing alone on the playground.", suggested_levels:[3,4], good_strategy_ids:["str1","str3","str10"] },
+    { id:"s2", title:"The Tricky Test", text:"You've studied hard but when you see the maths test, your mind goes blank and you can't remember anything.", suggested_levels:[3,4,5], good_strategy_ids:["str2","str4","str8","str9"] },
+    { id:"s3", title:"Argument with a Friend", text:"You and your best friend had a big argument. Now they're not speaking to you and you don't know what to do.", suggested_levels:[3,4], good_strategy_ids:["str1","str3","str6","str10"] },
+    { id:"s4", title:"Something Exciting!", text:"You've just found out you're going on a school trip to the museum. You can hardly wait!", suggested_levels:[1,2], good_strategy_ids:["str5","str10"] },
+    { id:"s5", title:"Nervous Performance", text:"You have to read your story aloud in front of the whole school at assembly tomorrow.", suggested_levels:[3,4], good_strategy_ids:["str2","str4","str8"] },
+
+    // ─────────────── NEW SCENARIOS (Term 3 HWB linked) ───────────────
+
+    { id:"s6", title:"Forgotten Homework", text:"You arrive at school and realise you left your homework at home. Your tummy feels tight.", suggested_levels:[3,4], good_strategy_ids:["str2","str6","str9"] },
+    { id:"s7", title:"Someone Laughed", text:"You answered a question in class and someone laughed. You feel embarrassed and cross.", suggested_levels:[3,4,5], good_strategy_ids:["str2","str1","str10"] },
+    { id:"s8", title:"Teamwork Trouble", text:"Your group keeps talking over you and your idea is not being heard.", suggested_levels:[3,4], good_strategy_ids:["str1","str6","str4"] },
+    { id:"s9", title:"Lost Pencil Case", text:"You can't find your pencil case anywhere and the lesson is starting.", suggested_levels:[2,3,4], good_strategy_ids:["str3","str9","str2"] },
+    { id:"s10", title:"Planting Responsibility", text:"You forgot to water the class plant and the leaves look droopy. You feel worried.", suggested_levels:[3,4], good_strategy_ids:["str6","str9","str4"] },
+    { id:"s11", title:"Playground Bump", text:"Someone bumped into you by accident and you both got a fright.", suggested_levels:[2,3], good_strategy_ids:["str2","str1","str10"] },
+    { id:"s12", title:"A Kind Compliment", text:"A teacher tells you they noticed your effort and says you should feel proud.", suggested_levels:[1,2], good_strategy_ids:["str4","str5","str10"] },
+    { id:"s13", title:"Saying No", text:"Someone tells you to do something unsafe just to look cool. You feel pressured.", suggested_levels:[4,5], good_strategy_ids:["str9","str6","str4"] },
+    { id:"s14", title:"Waiting Your Turn", text:"You want to speak, but the teacher is helping someone else. Waiting feels hard.", suggested_levels:[2,3], good_strategy_ids:["str8","str2","str4"] },
+    { id:"s15", title:"Big Change of Plan", text:"You were looking forward to an activity, but it gets cancelled at the last minute.", suggested_levels:[3,4], good_strategy_ids:["str3","str5","str4"] },
+    { id:"s16", title:"Friendship Mix-Up", text:"You saw your friend playing with someone else and you felt jealous.", suggested_levels:[3,4], good_strategy_ids:["str1","str6","str10"] },
+    { id:"s17", title:"Noise Overload", text:"The classroom is very noisy and it is hard to concentrate on your work.", suggested_levels:[3,4], good_strategy_ids:["str2","str3","str7"] },
+    { id:"s18", title:"Mistake in Your Work", text:"You tried your best, but you made a mistake and you feel like giving up.", suggested_levels:[3,4,5], good_strategy_ids:["str4","str6","str9"] },
+    { id:"s19", title:"Someone Needs Help", text:"You notice someone sitting alone and looking sad. You are not sure what to do.", suggested_levels:[2,3,4], good_strategy_ids:["str10","str1","str6"] },
+    { id:"s20", title:"Worried About Safety", text:"You found medicine at home and you are not sure what it is for. You feel worried.", suggested_levels:[3,4], good_strategy_ids:["str9","str1","str2"] }
+  ],
+
+  strategies: [
+    { id:"str1", label:"Talk to Someone", emoji:"💬", steps:["Find a trusted person (friend, teacher, parent)","Use a calm voice: 'I feel… because…'","Listen to the other person","Decide one helpful next step"] },
+    { id:"str2", label:"Breathe & Calm", emoji:"🌬️", steps:["Breathe in slowly for 4 counts","Hold for 4 counts","Breathe out for 4 counts","Repeat 3 times until calmer"] },
+    { id:"str3", label:"Take a Break", emoji:"☕", steps:["Move away from the situation (if you can)","Do something quiet for a minute","Think: What is the problem?","Return when ready"] },
+    { id:"str4", label:"Positive Self-Talk", emoji:"⭐", steps:["Notice the unkind thought","Swap it for a helpful thought","Remind yourself: 'I can try again'","Take one small next step"] },
+    { id:"str5", label:"Write or Draw", emoji:"✏️", steps:["Get paper","Write or draw how you feel","Circle one thing that might help","Notice if your body feels calmer"] },
+
+    // New strategies
+    { id:"str6", label:"Problem-Solve Steps", emoji:"🧩", steps:["Stop and name the problem","Think of 2 choices","Pick the safest/kindest choice","Try it and see what happens"] },
+    { id:"str7", label:"Move Your Body", emoji:"🏃", steps:["Stand up tall and stretch","Roll shoulders slowly","Take 10 calm steps (if possible)","Sit back down and refocus"] },
+    { id:"str8", label:"Count Backwards", emoji:"🔢", steps:["Look at one spot on the wall","Count backwards from 20 to 0","Breathe out slowly as you count","Check: How do I feel now?"] },
+    { id:"str9", label:"Ask for Help", emoji:"🙋", steps:["Put your hand up or find an adult","Say clearly what you need","Listen to the help you are given","Say thank you and try again"] },
+    { id:"str10", label:"Kind Action", emoji:"🤝", steps:["Choose one small kind action","Use kind words and a gentle voice","Notice how the other person feels","Notice how you feel afterwards"] }
+  ],
+
+  friend_stems: {
+    support: [
+      "I can see you're feeling… and that's okay.",
+      "That sounds hard. I'm here with you.",
+      "Do you want to sit with me for a minute?",
+      "It's okay to feel like this. Let's breathe together.",
+      "I'm glad you told me.",
+      "You're not alone. We can ask an adult.",
+      "Would you like a wee break with me?",
+      "I'm listening. Tell me what happened.",
+      "We can fix this together.",
+      "You are safe right now."
+    ],
+    core: [
+      "When this happens to me, I try to…",
+      "Have you thought about talking to…?",
+      "One thing that might help is…",
+      "What do you need right now: help, space, or a chat?",
+      "Let's think of two choices and pick the best one.",
+      "Do you want to practise what to say?",
+      "Could you take three slow breaths with me?",
+      "What is one small step you can take next?",
+      "Let's check the facts: what do we know for sure?",
+      "I can stay with you while you sort it out."
+    ],
+    challenge: [
+      "I wonder if there's another way to look at this…",
+      "What do you think might happen if you tried…?",
+      "Could you look at it from their point of view?",
+      "Which choice is safest and kindest, and why?",
+      "What could you say using: 'I feel… because…'?",
+      "What evidence do you have for that thought?",
+      "How might you feel in 10 minutes if you use a strategy?",
+      "What could you do next time if this happens again?",
+      "What advice would you give a friend in the same situation?",
+      "How can you solve it and still respect others?"
+    ]
+  }
+};
+

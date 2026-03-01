@@ -1,0 +1,85 @@
+P4 Listening & Talking Games — Content Pack (Term 3)
+
+Includes: Listening Ladder Live / Paraphrase Pass / Question Boss / Barrier Talk / Clarity Challenge
+
+NOTE: This file mirrors the JSON pack but in human-readable format.
+
+LISTENING LADDER LIVE — ROUNDS (first 10 shown)
+LL-001: Plants need light, water and air to grow. | Task: Check understanding | Think: 5s
+LL-002: Quarter past is 15 minutes after the hour. | Task: Paraphrase | Think: 12s
+LL-003: A report is non-fiction and uses facts. | Task: Build on | Think: 5s
+LL-004: Opinions are what you think; facts can be checked. | Task: Agree/Disagree | Think: 5s
+LL-005: We should listen without interrupting. | Task: Paraphrase | Think: 5s
+LL-006: The Subway goes underground through Glasgow. | Task: Build on | Think: 7s
+LL-007: Skimming helps you find the main idea quickly. | Task: Paraphrase | Think: 5s
+LL-008: Scanning helps you find a specific detail. | Task: Summarise | Think: 5s
+LL-009: We can disagree respectfully. | Task: Paraphrase | Think: 12s
+LL-010: An explanation tells how or why something happens. | Task: Build on | Think: 12s
+
+PARAPHRASE PASS — SENTENCES (first 25 shown)
+PP-001 (Core): My group paraphrased the speaker in a discussion about feelings to check I understood.
+PP-002 (Challenge): Our class waited until the speaker finished during a class debate to show good listening.
+PP-003 (Support): An opinion is what you think.
+PP-004 (Support): I can speak respectfully.
+PP-005 (Core): Our class used a time opener in a reading group to organise my ideas.
+PP-006 (Support): Plants need water.
+PP-007 (Core): We summarised the main idea when we edited writing in my own words.
+PP-008 (Support): I can ask questions quietly.
+PP-009 (Core): I waited for my turn when we edited writing so I didn’t interrupt.
+PP-010 (Core): If I can’t hear the speaker, I can politely ask them to speak louder.
+PP-011 (Challenge): Our class used a calm voice during our plants lesson so the room stayed quiet.
+PP-012 (Challenge): A good listener used evidence from the text in a maths talk about fractions so the audience could learn.
+PP-013 (Support): I can build on ideas politely.
+PP-014 (Support): I can wait respectfully.
+PP-015 (Support): The Subway goes underground.
+PP-016 (Core): A friend explained their thinking during our Glasgow Subway topic so everyone understood.
+PP-017 (Support): I spoke the key word.
+PP-018 (Support): I can speak clearly.
+PP-019 (Core): I paraphrased the speaker in a discussion about feelings to check I understood.
+PP-020 (Support): I can ask questions carefully.
+PP-021 (Core): We added one example during our plants lesson to help others understand.
+PP-022 (Core): My group paraphrased the speaker during our plants lesson to check I understood.
+PP-023 (Core): I paraphrased the speaker when we edited writing to check I understood.
+PP-024 (Support): Half means two equal parts.
+PP-025 (Support): I asked my thinking.
+
+QUESTION BOSS — SCENARIOS (first 15 shown)
+QB-001: Someone says: “The playground rules are unfair.” [focus: opinions & reasons]
+QB-002: You hear: “Plants grow faster in the dark.” [focus: fact check]
+QB-003: A classmate says: “Quarter to is the same as quarter past.” [focus: clarify misunderstanding]
+QB-004: You hear: “Glasgow Subway only has one line.” [focus: find supporting detail]
+QB-005: Someone says: “We should have longer playtime.” [focus: persuasion]
+QB-006: A classmate says: “I’m upset but I don’t know why.” [focus: feelings & support]
+QB-007: You hear: “I can’t do fractions.” [focus: confidence & strategy]
+QB-008: Someone says: “This report is boring.” [focus: improving writing]
+QB-009: A friend says: “I lost my homework.” [focus: problem solving]
+QB-010: You hear: “The best book is always the funniest.” [focus: preferences]
+QB-011: Someone says: “We should ban football at break.” [focus: discussion & fairness]
+QB-012: A classmate says: “I saw a strange insect in the playground.” [focus: investigation]
+QB-013: You hear: “I think the character is lying.” [focus: evidence from text]
+QB-014: Someone says: “I don’t understand the instructions.” [focus: clarity]
+QB-015: A classmate says: “The clock is confusing.” [focus: time strategies]
+
+BARRIER TALK — PROMPTS (first 10 shown)
+BT-001 (Support): Draw a large rectangle in the middle. / Draw a square below the rectangle. / Draw a triangle to the left of the rectangle.
+BT-002 (Support): Draw a small triangle in the middle. / Draw a square above the triangle. / Draw a star to the left of the square.
+BT-003 (Support): Draw a medium star in the middle. / Draw a circle to the left of the star. / Draw a triangle to the left of the star.
+BT-004 (Support): Draw a large square in the middle. / Draw a triangle next to the square. / Draw a rectangle to the left of the square.
+BT-005 (Support): Draw a small circle in the middle. / Draw a rectangle to the right of the circle. / Draw a triangle to the right of the circle.
+BT-006 (Support): Draw a small triangle in the middle. / Draw a rectangle below the triangle. / Draw a square to the right of the triangle.
+BT-007 (Support): Draw a medium circle in the middle. / Draw a star to the right of the circle. / Draw a square to the right of the star.
+BT-008 (Support): Draw a large circle in the middle. / Draw a square to the left of the circle. / Draw a triangle below the circle.
+BT-009 (Support): Draw a large star in the middle. / Draw a circle to the left of the star. / Draw a triangle above the circle.
+BT-010 (Support): Draw a small circle in the middle. / Draw a triangle next to the circle. / Draw a rectangle above the triangle.
+
+CLARITY CHALLENGE — CARDS (first 10 shown)
+CC-001 rating 2: Do the page about time. -> Open your jotter. Write today’s date and ‘Time’. Complete questions 1–5 on the worksheet, then check answers with a partner.
+CC-002 rating 2: Draw the plant. -> Draw a sunflower in your science jotter. Label: root, stem, leaf, flower. Add one sentence: ‘A plant needs ___ to grow.’
+CC-003 rating 1: Make it better. -> Reread your paragraph. Improve 2 sentences by adding: (1) a connective and (2) one extra detail. Underline the improvements.
+CC-004 rating 1: Write about Glasgow. -> Write 5 facts about the Glasgow Subway. Use headings: Trains, Stations, Route, History, Interesting fact.
+CC-005 rating 2: Put the shapes in the right place. -> On a 4x4 grid, draw: a circle in A1, a square in B3, a triangle in D2, and a star in C4.
+CC-006 rating 3: Explain your answer. -> Write one sentence explaining your answer using ‘because’.
+CC-007 rating 3: Share your idea. -> Turn and talk for 20 seconds. Use the stem: ‘I think… because…’
+CC-008 rating 2: Ask good questions. -> Write 3 questions: one Who/What/Where, one Why/How, and one ‘What might happen if…?’
+CC-009 rating 3: Fix your writing. -> Check your writing for: capital letters, full stops, and finger spaces. Fix any mistakes you find.
+CC-010 rating 2: Make a poster. -> Create an A4 poster about plants. Include a title, 3 facts, and a labelled diagram.

@@ -1027,25 +1027,25 @@ function CalendarModule({ level }: { level: Level }) {
           </div>
 
           {/* Bottom panel — Day info (left) + Question (right) */}
-          <div style={{ display: "flex", gap: 12, flexShrink: 0, borderTop: "2px solid #e2e8f0", paddingTop: 8, maxHeight: 148, overflow: "hidden" }}>
+          <div style={{ display: "flex", gap: 12, flexShrink: 0, borderTop: "2px solid #e2e8f0", paddingTop: 8, maxHeight: 200, overflow: "hidden" }}>
 
             {/* Left: day info or placeholder */}
-            <div style={{ flex: "0 0 38%", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+            <div style={{ flex: "0 0 30%", display: "flex", flexDirection: "column", justifyContent: "center" }}>
               {selectedDay !== null ? (() => {
                 const ms = dayMarkers(selectedDay);
                 const fullDay = FULL_DAY_LONG[dowIdx(selectedDay)];
                 const weekend = isWknd(selectedDay);
                 return (
-                  <div data-testid="day-info-card" style={{ background: "#fffbeb", border: "2px solid #fde68a", borderRadius: 14, padding: "8px 14px" }}>
-                    <p style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.3rem", color: "#92400e", margin: "0 0 4px", lineHeight: 1.2 }}>
+                  <div data-testid="day-info-card" style={{ background: "#fffbeb", border: "2px solid #fde68a", borderRadius: 14, padding: "10px 16px" }}>
+                    <p style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.5rem", color: "#92400e", margin: "0 0 6px", lineHeight: 1.2 }}>
                       {fullDay}, {selectedDay}{ordSuffix(selectedDay)} {MONTH_NAMES[month]} {year}
                     </p>
                     <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                      <span style={{ padding: "2px 10px", borderRadius: 20, fontSize: ".72rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: weekend ? "#f5f3ff" : "#f0fdf4", border: `1.5px solid ${weekend ? "#a78bfa" : "#4ade80"}`, color: weekend ? "#5b21b6" : "#166534" }}>
+                      <span style={{ padding: "3px 12px", borderRadius: 20, fontSize: ".78rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: weekend ? "#f5f3ff" : "#f0fdf4", border: `1.5px solid ${weekend ? "#a78bfa" : "#4ade80"}`, color: weekend ? "#5b21b6" : "#166534" }}>
                         {weekend ? "🏖 Weekend" : "🏫 Weekday"}
                       </span>
                       {ms.slice(0, 2).map((m, mi) => (
-                        <span key={mi} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 8px", borderRadius: 20, fontSize: ".68rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: "#fff", border: `1.5px solid ${MARKER_DOT[m.type]}` }}>
+                        <span key={mi} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "3px 10px", borderRadius: 20, fontSize: ".72rem", fontWeight: 800, fontFamily: "Nunito,sans-serif", background: "#fff", border: `1.5px solid ${MARKER_DOT[m.type]}` }}>
                           <span style={{ width: 7, height: 7, borderRadius: "50%", background: MARKER_DOT[m.type], flexShrink: 0, display: "inline-block" }} />
                           {m.label}
                         </span>
@@ -1054,28 +1054,28 @@ function CalendarModule({ level }: { level: Level }) {
                   </div>
                 );
               })() : (
-                <div style={{ background: "#f8fafc", border: "2px dashed #cbd5e1", borderRadius: 14, padding: "10px 16px", textAlign: "center" }}>
-                  <p style={{ fontFamily: "Nunito,sans-serif", fontWeight: 700, fontSize: ".85rem", color: "#94a3b8", margin: 0 }}>👆 Click any date to see details</p>
+                <div style={{ background: "#f8fafc", border: "2px dashed #cbd5e1", borderRadius: 14, padding: "14px 20px", textAlign: "center" }}>
+                  <p style={{ fontFamily: "Nunito,sans-serif", fontWeight: 700, fontSize: "1rem", color: "#94a3b8", margin: 0 }}>👆 Click any date to see details</p>
                 </div>
               )}
             </div>
 
-            {/* Right: question — big and prominent */}
+            {/* Right: question — BIG and prominent */}
             <div style={{ flex: 1, display: "flex", gap: 10, alignItems: "stretch" }}>
               {question && (
-                <div style={{ flex: 1, background: "#eef2ff", border: "2px solid #c7d2fe", borderRadius: 14, padding: "8px 16px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-                  <p style={{ fontFamily: "Nunito,sans-serif", fontWeight: 900, fontSize: "1.1rem", color: "#1e2a3a", margin: "0 0 6px", lineHeight: 1.3 }}>{question.text}</p>
+                <div style={{ flex: 1, background: "#eef2ff", border: "2px solid #c7d2fe", borderRadius: 14, padding: "10px 20px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
+                  <p style={{ fontFamily: "Nunito,sans-serif", fontWeight: 900, fontSize: "1.55rem", color: "#1e2a3a", margin: "0 0 8px", lineHeight: 1.25 }}>{question.text}</p>
                   {question.hint && !showAns && (
-                    <p style={{ fontFamily: "Nunito,sans-serif", fontSize: ".78rem", color: "#6366f1", margin: "0 0 6px", fontStyle: "italic" }}>💡 {question.hint}</p>
+                    <p style={{ fontFamily: "Nunito,sans-serif", fontSize: ".9rem", color: "#6366f1", margin: "0 0 6px", fontStyle: "italic" }}>💡 {question.hint}</p>
                   )}
                   {showAns && (
-                    <div style={{ background: "#dcfce7", border: "2px solid #4ade80", borderRadius: 10, padding: "4px 14px", textAlign: "center", display: "inline-block" }}>
-                      <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "2rem", color: "#166534" }}>{question.answer}</span>
+                    <div style={{ background: "#dcfce7", border: "2px solid #4ade80", borderRadius: 12, padding: "4px 20px", textAlign: "center", display: "inline-block", alignSelf: "flex-start" }}>
+                      <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "2.6rem", color: "#166534" }}>{question.answer}</span>
                     </div>
                   )}
                 </div>
               )}
-              <div style={{ display: "flex", flexDirection: "column", gap: 6, justifyContent: "center", flexShrink: 0 }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 8, justifyContent: "center", flexShrink: 0 }}>
                 {!showAns && <Btn onClick={() => setShowAns(true)} color={T.green} sm>Reveal</Btn>}
                 <Btn onClick={genQuestion} sm color={T.accent}>New Question</Btn>
               </div>
