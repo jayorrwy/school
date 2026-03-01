@@ -4,19 +4,21 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft, Download, Printer, CheckCircle, XCircle, ChevronLeft, ChevronRight,
-  Trash2, BarChart2, Calendar, Settings, BookOpen, ImageIcon, RefreshCw,
-  ChevronDown, ChevronUp, User, Upload, X, FileImage,
+  Trash2, BarChart2, Calendar, Settings, BookOpen, RefreshCw,
+  ChevronDown, ChevronUp, User, Upload, X, FileImage, HeartPulse,
+  AlertCircle, Pencil, Check,
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import {
-  EMOTIONS, PERIODS, CHECKIN_THEMES, loadSettings, saveSettings,
+  EMOTIONS, PERIODS, CONTEXT_OPTIONS, CONCERN_EMOTIONS, HIGH_CONCERN,
+  CHECKIN_THEMES, loadSettings, saveSettings,
   type ThemeName, type CheckinSettings,
 } from "@/modules/checkin/constants";
 import type { Checkin } from "@shared/schema";
 
 type CheckinWithName = Checkin & { firstName: string };
 type SummaryRow = { periodKey: string; emotionKey: string; count: number };
-type Tab = "today" | "byperiod" | "trends" | "export" | "settings" | "setup";
+type Tab = "today" | "wellbeing" | "byperiod" | "trends" | "export" | "settings" | "setup";
 type TrendView = "emotion" | "pupil";
 
 const ALL_PERIOD_KEYS = [...PERIODS.map((p) => p.key), "OTHER"] as const;
@@ -29,9 +31,8 @@ function daysAgo(n: number): string {
   d.setDate(d.getDate() - n);
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(d);
 }
-function emotionInfo(key: string) {
-  return EMOTIONS.find((e) => e.key === key);
-}
+function emotionInfo(key: string) { return EMOTIONS.find((e) => e.key === key); }
+function contextInfo(key: string) { return CONTEXT_OPTIONS.find((c) => c.key === key); }
 function periodInfo(key: string) {
   return PERIODS.find((p) => p.key === key) ?? { key, label: key, time: "" };
 }
@@ -42,6 +43,10 @@ function advanceDay(base: string, delta: number): string {
 }
 function fmtDate(s: string) {
   return new Date(s + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+function trunc(s: string | null | undefined, n: number) {
+  if (!s) return "—";
+  return s.length > n ? s.slice(0, n) + "…" : s;
 }
 
 export default function CheckInDashboard() {
@@ -60,6 +65,7 @@ export default function CheckInDashboard() {
   const [tab, setTab] = useState<Tab>("today");
 
   const [todayDate, setTodayDate] = useState(todayStr());
+  const [wellbeingDate, setWellbeingDate] = useState(todayStr());
   const [byPeriodDate, setByPeriodDate] = useState(todayStr());
   const [byPeriodSelected, setByPeriodSelected] = useState<string | null>(null);
   const [expandedPeriods, setExpandedPeriods] = useState<Set<string>>(new Set());
@@ -72,9 +78,53 @@ export default function CheckInDashboard() {
   const [exportFrom, setExportFrom] = useState(daysAgo(6));
   const [exportTo, setExportTo] = useState(todayStr());
 
+  const [editingNoteId, setEditingNoteId] = useState<string | null>(null);
+  const [teacherNoteInput, setTeacherNoteInput] = useState("");
+
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+
+  const [newPinStep, setNewPinStep] = useState<"idle" | "current" | "new" | "confirm">("idle");
+  const [pinChange, setPinChange] = useState({ current: "", new: "", confirm: "" });
+  const [pinChangeMsg, setPinChangeMsg] = useState("");
+
+  // ── Queries ───────────────────────────────────────────────────────────────
+  const { data: summaryData = [] } = useQuery<SummaryRow[]>({
+    queryKey: ["/api/checkins/summary", todayDate],
+    queryFn: () => fetch(`/api/checkins/summary?date=${todayDate}`).then((r) => r.json()),
+    enabled: unlocked,
+  });
+
+  const { data: todayDetail = [] } = useQuery<CheckinWithName[]>({
+    queryKey: ["/api/checkins", todayDate],
+    queryFn: () => fetch(`/api/checkins?date=${todayDate}`).then((r) => r.json()),
+    enabled: unlocked,
+  });
+
+  const { data: wellbeingRaw = [] } = useQuery<CheckinWithName[]>({
+    queryKey: ["/api/checkins", wellbeingDate],
+    queryFn: () => fetch(`/api/checkins?date=${wellbeingDate}`).then((r) => r.json()),
+    enabled: unlocked && tab === "wellbeing",
+  });
+
+  const { data: byPeriodData = [] } = useQuery<CheckinWithName[]>({
+    queryKey: ["/api/checkins", byPeriodDate],
+    queryFn: () => fetch(`/api/checkins?date=${byPeriodDate}`).then((r) => r.json()),
+    enabled: unlocked && tab === "byperiod",
+  });
+
+  const { data: trendData = [] } = useQuery<CheckinWithName[]>({
+    queryKey: ["/api/checkins/range", trendFrom, trendTo],
+    queryFn: () => fetch(`/api/checkins/range?from=${trendFrom}&to=${trendTo}`).then((r) => r.json()),
+    enabled: unlocked && tab === "trends",
+  });
+
+  const { data: exportData = [] } = useQuery<CheckinWithName[]>({
+    queryKey: ["/api/checkins/range", exportFrom, exportTo],
+    queryFn: () => fetch(`/api/checkins/range?from=${exportFrom}&to=${exportTo}`).then((r) => r.json()),
+    enabled: unlocked && tab === "export",
+  });
 
   const { data: imageList = [], refetch: refetchImages } = useQuery<
     { emotionKey: string; mimeType: string; sizeBytes: number | null; updatedAt: string | null }[]
@@ -82,6 +132,71 @@ export default function CheckInDashboard() {
     queryKey: ["/api/insideout"],
     queryFn: () => fetch("/api/insideout").then((r) => r.json()),
     enabled: unlocked,
+  });
+
+  // ── Derived data ──────────────────────────────────────────────────────────
+  const concerningCheckins = [...wellbeingRaw]
+    .filter((r) => CONCERN_EMOTIONS.has(r.emotionKey))
+    .sort((a, b) => {
+      const aH = HIGH_CONCERN.has(a.emotionKey) ? 0 : 1;
+      const bH = HIGH_CONCERN.has(b.emotionKey) ? 0 : 1;
+      if (aH !== bH) return aH - bH;
+      return new Date(b.timestampUtc!).getTime() - new Date(a.timestampUtc!).getTime();
+    });
+
+  const activePeriodData = byPeriodDate === todayDate ? todayDetail : byPeriodData;
+  const byPeriodFiltered = byPeriodSelected
+    ? activePeriodData.filter((r) => r.periodKey === byPeriodSelected)
+    : activePeriodData;
+
+  const periodSummary: Record<string, SummaryRow[]> = {};
+  for (const row of summaryData) {
+    if (!periodSummary[row.periodKey]) periodSummary[row.periodKey] = [];
+    periodSummary[row.periodKey].push(row);
+  }
+
+  const periodDetail: Record<string, CheckinWithName[]> = {};
+  for (const row of todayDetail) {
+    if (!periodDetail[row.periodKey]) periodDetail[row.periodKey] = [];
+    periodDetail[row.periodKey].push(row);
+  }
+
+  const emotionTotals: Record<string, number> = {};
+  for (const row of trendData) {
+    emotionTotals[row.emotionKey] = (emotionTotals[row.emotionKey] ?? 0) + 1;
+  }
+  const maxTrend = Math.max(1, ...Object.values(emotionTotals));
+
+  const pupilTrendMap: Record<string, { firstName: string; checkins: CheckinWithName[] }> = {};
+  for (const row of trendData) {
+    const pid = row.pupilId ?? "unknown";
+    if (!pupilTrendMap[pid]) pupilTrendMap[pid] = { firstName: row.firstName, checkins: [] };
+    pupilTrendMap[pid].checkins.push(row);
+  }
+  const pupilTrendList = Object.entries(pupilTrendMap)
+    .map(([id, data]) => ({ id, ...data }))
+    .sort((a, b) => b.checkins.length - a.checkins.length || a.firstName.localeCompare(b.firstName));
+
+  const uploadedKeys = new Set(imageList.map((i) => i.emotionKey));
+
+  // ── Mutations ─────────────────────────────────────────────────────────────
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => apiRequest("DELETE", `/api/checkins/${id}`),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["/api/checkins"] });
+      qc.invalidateQueries({ queryKey: ["/api/checkins/summary"] });
+    },
+  });
+
+  const updateTeacherNoteMutation = useMutation({
+    mutationFn: ({ id, teacherNote }: { id: string; teacherNote: string }) =>
+      apiRequest("PATCH", `/api/checkins/${id}`, { teacherNote }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["/api/checkins"] });
+      qc.invalidateQueries({ queryKey: ["/api/checkins/range"] });
+      setEditingNoteId(null);
+      setTeacherNoteInput("");
+    },
   });
 
   const uploadImageMutation = useMutation({
@@ -96,74 +211,7 @@ export default function CheckInDashboard() {
     onSuccess: () => refetchImages(),
   });
 
-  function handleFileSelect(emotionKey: string, file: File) {
-    const MAX_MB = 3;
-    if (file.size > MAX_MB * 1024 * 1024) {
-      setUploadError(`File too large — max ${MAX_MB} MB. (${(file.size / 1024 / 1024).toFixed(1)} MB selected)`);
-      return;
-    }
-    const allowed = ["image/png", "image/jpeg", "image/webp", "image/gif"];
-    if (!allowed.includes(file.type)) {
-      setUploadError("Unsupported file type. Use PNG, JPG, WEBP, or GIF.");
-      return;
-    }
-    setUploadError(null);
-    setUploadingKey(emotionKey);
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const dataUrl = e.target?.result as string;
-      const base64 = dataUrl.split(",")[1];
-      uploadImageMutation.mutate({ key: emotionKey, imageData: base64, mimeType: file.type });
-    };
-    reader.readAsDataURL(file);
-  }
-
-  const uploadedKeys = new Set(imageList.map((i) => i.emotionKey));
-
-  const [newPinStep, setNewPinStep] = useState<"idle" | "current" | "new" | "confirm">("idle");
-  const [pinChange, setPinChange] = useState({ current: "", new: "", confirm: "" });
-  const [pinChangeMsg, setPinChangeMsg] = useState("");
-
-  const { data: summaryData = [] } = useQuery<SummaryRow[]>({
-    queryKey: ["/api/checkins/summary", todayDate],
-    queryFn: () => fetch(`/api/checkins/summary?date=${todayDate}`).then((r) => r.json()),
-    enabled: unlocked,
-  });
-
-  const { data: todayDetail = [] } = useQuery<CheckinWithName[]>({
-    queryKey: ["/api/checkins", todayDate],
-    queryFn: () => fetch(`/api/checkins?date=${todayDate}`).then((r) => r.json()),
-    enabled: unlocked,
-  });
-
-  const { data: byPeriodData = [] } = useQuery<CheckinWithName[]>({
-    queryKey: ["/api/checkins", byPeriodDate],
-    queryFn: () => fetch(`/api/checkins?date=${byPeriodDate}`).then((r) => r.json()),
-    enabled: unlocked && byPeriodDate !== todayDate,
-  });
-
-  const activePeriodData = byPeriodDate === todayDate ? todayDetail : byPeriodData;
-
-  const { data: trendData = [] } = useQuery<CheckinWithName[]>({
-    queryKey: ["/api/checkins/range", trendFrom, trendTo],
-    queryFn: () => fetch(`/api/checkins/range?from=${trendFrom}&to=${trendTo}`).then((r) => r.json()),
-    enabled: unlocked,
-  });
-
-  const { data: exportData = [] } = useQuery<CheckinWithName[]>({
-    queryKey: ["/api/checkins/range", exportFrom, exportTo],
-    queryFn: () => fetch(`/api/checkins/range?from=${exportFrom}&to=${exportTo}`).then((r) => r.json()),
-    enabled: unlocked && tab === "export",
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: (id: string) => apiRequest("DELETE", `/api/checkins/${id}`),
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["/api/checkins"] });
-      qc.invalidateQueries({ queryKey: ["/api/checkins/summary"] });
-    },
-  });
-
+  // ── Handlers ──────────────────────────────────────────────────────────────
   function handlePin(digit: string) {
     if (lockoutUntil && Date.now() < lockoutUntil) {
       const secs = Math.ceil((lockoutUntil - Date.now()) / 1000);
@@ -197,14 +245,14 @@ export default function CheckInDashboard() {
   }
 
   function exportCSV() {
-    const rows = exportData;
-    const lines = ["date,period,pupil_id,first_name,emotion,intensity,help,timestamp"];
-    rows.forEach((r) => {
+    const lines = ["date,period,pupil_id,first_name,emotion,intensity,help,context,note,teacher_note,timestamp"];
+    exportData.forEach((r) => {
       lines.push([
         r.dateLocal, r.periodKey, r.pupilId ?? "", r.firstName,
         r.emotionKey, r.intensity ?? "", r.helpKey ?? "",
+        r.contextKey ?? "", r.note ?? "", r.teacherNote ?? "",
         r.timestampUtc ? new Date(r.timestampUtc).toISOString() : "",
-      ].join(","));
+      ].map((v) => (String(v).includes(",") ? `"${v}"` : v)).join(","));
     });
     const blob = new Blob([lines.join("\n")], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
@@ -213,82 +261,145 @@ export default function CheckInDashboard() {
     URL.revokeObjectURL(url);
   }
 
+  function handleFileSelect(emotionKey: string, file: File) {
+    if (file.size > 3 * 1024 * 1024) { setUploadError("File too large — max 3 MB."); return; }
+    const allowed = ["image/png", "image/jpeg", "image/webp", "image/gif"];
+    if (!allowed.includes(file.type)) { setUploadError("Unsupported file type. Use PNG, JPG, WEBP, or GIF."); return; }
+    setUploadError(null); setUploadingKey(emotionKey);
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const dataUrl = e.target?.result as string;
+      uploadImageMutation.mutate({ key: emotionKey, imageData: dataUrl.split(",")[1], mimeType: file.type });
+    };
+    reader.readAsDataURL(file);
+  }
+
   function togglePeriodExpand(pkey: string) {
     setExpandedPeriods((prev) => {
       const next = new Set(prev);
-      if (next.has(pkey)) next.delete(pkey);
-      else next.add(pkey);
+      if (next.has(pkey)) next.delete(pkey); else next.add(pkey);
       return next;
     });
   }
 
-  const periodSummary: Record<string, SummaryRow[]> = {};
-  for (const row of summaryData) {
-    if (!periodSummary[row.periodKey]) periodSummary[row.periodKey] = [];
-    periodSummary[row.periodKey].push(row);
+  function startEditNote(checkin: CheckinWithName) {
+    setEditingNoteId(checkin.id);
+    setTeacherNoteInput(checkin.teacherNote ?? "");
   }
 
-  const periodDetail: Record<string, CheckinWithName[]> = {};
-  for (const row of todayDetail) {
-    if (!periodDetail[row.periodKey]) periodDetail[row.periodKey] = [];
-    periodDetail[row.periodKey].push(row);
+  // ── Reusable sub-components ────────────────────────────────────────────────
+  function TeacherNoteSection({ checkin }: { checkin: CheckinWithName }) {
+    const isEditing = editingNoteId === checkin.id;
+    return (
+      <div className="mt-2 pt-2 border-t" style={{ borderColor: theme.soft }}>
+        <div className="flex items-start gap-2">
+          <span className="text-xs font-bold opacity-50 shrink-0 mt-0.5" style={{ color: theme.text }}>📝 Teacher:</span>
+          {isEditing ? (
+            <div className="flex-1 space-y-1.5">
+              <textarea
+                autoFocus
+                value={teacherNoteInput}
+                onChange={(e) => setTeacherNoteInput(e.target.value)}
+                rows={2}
+                className="w-full rounded-xl px-3 py-2 text-sm resize-none outline-none"
+                style={{ background: theme.soft, color: theme.text, fontFamily: "inherit" }}
+                placeholder="Add your observation here..."
+              />
+              <div className="flex gap-2">
+                <button
+                  data-testid={`save-teacher-note-${checkin.id}`}
+                  onClick={() => updateTeacherNoteMutation.mutate({ id: checkin.id, teacherNote: teacherNoteInput })}
+                  disabled={updateTeacherNoteMutation.isPending}
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white"
+                  style={{ background: "#16a34a" }}>
+                  <Check size={12} /> Save
+                </button>
+                <button onClick={() => { setEditingNoteId(null); setTeacherNoteInput(""); }}
+                  className="px-3 py-1.5 rounded-lg text-xs font-bold opacity-60"
+                  style={{ color: theme.text }}>Cancel</button>
+              </div>
+            </div>
+          ) : checkin.teacherNote ? (
+            <div className="flex-1 flex items-start gap-2">
+              <span className="text-xs italic flex-1" style={{ color: theme.text }}>{checkin.teacherNote}</span>
+              <button data-testid={`edit-teacher-note-${checkin.id}`} onClick={() => startEditNote(checkin)}
+                className="p-1 rounded-lg opacity-40 hover:opacity-80 shrink-0"
+                style={{ color: theme.text }}>
+                <Pencil size={12} />
+              </button>
+            </div>
+          ) : (
+            <button data-testid={`add-teacher-note-${checkin.id}`} onClick={() => startEditNote(checkin)}
+              className="text-xs font-semibold opacity-50 hover:opacity-80 flex items-center gap-1"
+              style={{ color: theme.text }}>
+              <Pencil size={11} /> Add note
+            </button>
+          )}
+        </div>
+      </div>
+    );
   }
 
-  const emotionTotals: Record<string, number> = {};
-  for (const row of trendData) {
-    emotionTotals[row.emotionKey] = (emotionTotals[row.emotionKey] ?? 0) + 1;
+  function ContextNoteBadges({ checkin, compact = false }: { checkin: CheckinWithName; compact?: boolean }) {
+    const ctx = checkin.contextKey ? contextInfo(checkin.contextKey) : null;
+    if (!ctx && !checkin.note && !checkin.teacherNote) return null;
+    return (
+      <div className={`flex flex-col gap-0.5 ${compact ? "mt-0.5" : "mt-1"}`}>
+        {ctx && (
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold w-fit"
+            style={{ background: ctx.bgTo, color: "#1e1b4b" }}>
+            {ctx.emoji} {ctx.label}
+          </span>
+        )}
+        {checkin.note && (
+          <span className="text-xs italic opacity-70" style={{ color: theme.text }}>
+            💬 "{checkin.note}"
+          </span>
+        )}
+        {!compact && checkin.teacherNote && (
+          <span className="text-xs italic opacity-60 mt-0.5" style={{ color: theme.text }}>
+            📝 {checkin.teacherNote}
+          </span>
+        )}
+      </div>
+    );
   }
-  const maxTrend = Math.max(1, ...Object.values(emotionTotals));
-
-  const pupilTrendMap: Record<string, { firstName: string; checkins: CheckinWithName[] }> = {};
-  for (const row of trendData) {
-    const pid = row.pupilId ?? "unknown";
-    if (!pupilTrendMap[pid]) pupilTrendMap[pid] = { firstName: row.firstName, checkins: [] };
-    pupilTrendMap[pid].checkins.push(row);
-  }
-  const pupilTrendList = Object.entries(pupilTrendMap)
-    .map(([id, data]) => ({ id, ...data }))
-    .sort((a, b) => b.checkins.length - a.checkins.length || a.firstName.localeCompare(b.firstName));
-
-  const byPeriodFiltered = byPeriodSelected
-    ? activePeriodData.filter((r) => r.periodKey === byPeriodSelected)
-    : activePeriodData;
 
   const TABS: { key: Tab; label: string; icon: React.ReactNode }[] = [
-    { key: "today",    label: "Today",      icon: <Calendar size={15} /> },
-    { key: "byperiod", label: "By Period",  icon: <BarChart2 size={15} /> },
-    { key: "trends",   label: "Trends",     icon: <RefreshCw size={15} /> },
-    { key: "export",   label: "Export",     icon: <Download size={15} /> },
-    { key: "settings", label: "Settings",   icon: <Settings size={15} /> },
-    { key: "setup",    label: "Setup Help", icon: <BookOpen size={15} /> },
+    { key: "today",     label: "Today",     icon: <Calendar size={14} /> },
+    { key: "wellbeing", label: "Wellbeing", icon: <HeartPulse size={14} /> },
+    { key: "byperiod",  label: "By Period", icon: <BarChart2 size={14} /> },
+    { key: "trends",    label: "Trends",    icon: <User size={14} /> },
+    { key: "export",    label: "Export",    icon: <Download size={14} /> },
+    { key: "settings",  label: "Settings",  icon: <Settings size={14} /> },
+    { key: "setup",     label: "Images",    icon: <FileImage size={14} /> },
   ];
 
+  // ── PIN screen ─────────────────────────────────────────────────────────────
   if (!unlocked) {
     return (
-      <main
-        className="h-screen w-screen overflow-hidden flex flex-col items-center justify-center gap-6"
-        style={{ background: theme.bg, fontFamily: "'Fredoka', 'Nunito', system-ui, sans-serif" }}
-      >
-        <button onClick={() => setLocation("/checkin")} className="absolute top-4 left-4 flex items-center gap-1 text-sm font-semibold opacity-50 hover:opacity-80" style={{ color: theme.text }}>
+      <main className="h-screen w-screen overflow-hidden flex flex-col items-center justify-center gap-6"
+        style={{ background: theme.bg, fontFamily: "'Fredoka', 'Nunito', system-ui, sans-serif" }}>
+        <button onClick={() => setLocation("/checkin")} className="absolute top-4 left-4 flex items-center gap-1 text-sm font-semibold opacity-50 hover:opacity-80"
+          style={{ color: theme.text }}>
           <ArrowLeft size={16} /> Back
         </button>
         <h1 className="text-3xl font-bold" style={{ color: theme.text }}>📊 Teacher Dashboard</h1>
         <p className="text-sm opacity-60" style={{ color: theme.text }}>Enter your 4-digit PIN</p>
         <div className="flex gap-3 mb-2">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="w-10 h-10 rounded-xl flex items-center justify-center text-2xl font-bold shadow-sm" style={{ background: theme.card, color: theme.text }}>
+          {[0,1,2,3].map((i) => (
+            <div key={i} className="w-10 h-10 rounded-xl flex items-center justify-center text-2xl font-bold shadow-sm"
+              style={{ background: theme.card, color: theme.text }}>
               {pinInput[i] ? "●" : "○"}
             </div>
           ))}
         </div>
         {pinError && <p className="text-sm font-semibold text-red-500">{pinError}</p>}
         <div className="grid grid-cols-3 gap-3" style={{ width: 220 }}>
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
+          {[1,2,3,4,5,6,7,8,9].map((d) => (
             <button key={d} data-testid={`pin-${d}`} onClick={() => handlePin(String(d))}
               className="w-16 h-16 rounded-2xl text-2xl font-bold shadow-md transition-transform active:scale-95"
-              style={{ background: theme.card, color: theme.text }}>
-              {d}
-            </button>
+              style={{ background: theme.card, color: theme.text }}>{d}</button>
           ))}
           <div />
           <button data-testid="pin-0" onClick={() => handlePin("0")}
@@ -305,18 +416,27 @@ export default function CheckInDashboard() {
   return (
     <main className="h-screen w-screen overflow-hidden flex flex-col"
       style={{ background: theme.bg, fontFamily: "'Fredoka', 'Nunito', system-ui, sans-serif" }}>
-      <header className="shrink-0 flex items-center gap-2 px-4 py-2 overflow-x-auto" style={{ background: theme.soft }}>
+
+      <header className="shrink-0 flex items-center gap-1.5 px-3 py-2 overflow-x-auto" style={{ background: theme.soft }}>
         <button data-testid="dashboard-back" onClick={() => setLocation("/checkin")}
-          className="flex items-center gap-1 text-sm font-semibold opacity-60 hover:opacity-100 shrink-0"
+          className="flex items-center gap-1 text-sm font-semibold opacity-50 hover:opacity-80 shrink-0"
           style={{ color: theme.text }}>
-          <ArrowLeft size={16} /> Kiosk
+          <ArrowLeft size={15} /> Kiosk
         </button>
-        <div className="w-px h-5 bg-current opacity-20 shrink-0" />
+        <div className="w-px h-4 bg-current opacity-20 shrink-0" />
         {TABS.map((t) => (
           <button key={t.key} data-testid={`tab-${t.key}`} onClick={() => setTab(t.key)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-bold shrink-0 transition-all"
-            style={{ background: tab === t.key ? theme.btn : theme.card, color: tab === t.key ? "#fff" : theme.text }}>
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all"
+            style={{
+              background: tab === t.key ? (t.key === "wellbeing" ? "#dc2626" : theme.btn) : theme.card,
+              color: tab === t.key ? "#fff" : theme.text,
+            }}>
             {t.icon} {t.label}
+            {t.key === "wellbeing" && concerningCheckins.length > 0 && tab !== "wellbeing" && (
+              <span className="ml-0.5 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center font-bold">
+                {concerningCheckins.length}
+              </span>
+            )}
           </button>
         ))}
       </header>
@@ -326,17 +446,16 @@ export default function CheckInDashboard() {
         {/* ── TODAY ──────────────────────────────────────────────── */}
         {tab === "today" && (
           <div className="space-y-3 max-w-4xl mx-auto">
-            <div className="flex items-center gap-3 mb-3">
+            <div className="flex items-center gap-3 mb-3 flex-wrap">
               <h2 className="text-xl font-bold" style={{ color: theme.text }}>Today's Overview</h2>
               <div className="flex items-center gap-1">
-                <button onClick={() => setTodayDate(advanceDay(todayDate, -1))} className="p-1 rounded-full" style={{ background: theme.card }}><ChevronLeft size={16} /></button>
+                <button onClick={() => setTodayDate(advanceDay(todayDate, -1))} className="p-1 rounded-full" style={{ background: theme.card }}><ChevronLeft size={15} /></button>
                 <span className="text-sm font-semibold px-2" style={{ color: theme.text }}>{todayDate}</span>
-                <button onClick={() => setTodayDate(advanceDay(todayDate, 1))} className="p-1 rounded-full" style={{ background: theme.card }}><ChevronRight size={16} /></button>
+                <button onClick={() => setTodayDate(advanceDay(todayDate, 1))} className="p-1 rounded-full" style={{ background: theme.card }}><ChevronRight size={15} /></button>
               </div>
-              <span className="text-xs opacity-50 font-semibold" style={{ color: theme.text }}>
-                {todayDetail.length} check-in{todayDetail.length !== 1 ? "s" : ""} total
-              </span>
+              <span className="text-xs opacity-40 font-semibold" style={{ color: theme.text }}>{todayDetail.length} check-in{todayDetail.length !== 1 ? "s" : ""}</span>
             </div>
+
             {ALL_PERIOD_KEYS.map((pkey) => {
               const pInfo = periodInfo(pkey);
               const summaryRows = periodSummary[pkey] ?? [];
@@ -345,33 +464,27 @@ export default function CheckInDashboard() {
 
               return (
                 <div key={pkey} className="rounded-2xl shadow-sm overflow-hidden" style={{ background: theme.card }}>
-                  <button
-                    className="w-full flex items-center gap-3 px-4 py-3 text-left hover:opacity-90 transition-opacity"
-                    onClick={() => togglePeriodExpand(pkey)}
-                  >
+                  <button className="w-full flex items-center gap-3 px-4 py-3 text-left hover:opacity-90"
+                    onClick={() => togglePeriodExpand(pkey)}>
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1.5">
-                        <h3 className="font-bold text-sm" style={{ color: theme.text }}>
-                          {pInfo.label}
-                        </h3>
+                        <h3 className="font-bold text-sm" style={{ color: theme.text }}>{pInfo.label}</h3>
                         {"time" in pInfo && pInfo.time
-                          ? <span className="font-normal opacity-50 text-xs" style={{ color: theme.text }}>({pInfo.time})</span>
-                          : null}
+                          ? <span className="opacity-40 text-xs" style={{ color: theme.text }}>({pInfo.time})</span> : null}
                         {detailRows.length > 0 && (
-                          <span className="ml-1 text-xs font-bold px-2 py-0.5 rounded-full text-white" style={{ background: theme.btn }}>
+                          <span className="text-xs font-bold px-2 py-0.5 rounded-full text-white" style={{ background: theme.btn }}>
                             {detailRows.length} pupil{detailRows.length !== 1 ? "s" : ""}
                           </span>
                         )}
                       </div>
                       {summaryRows.length === 0 ? (
-                        <p className="text-xs opacity-40 font-semibold" style={{ color: theme.text }}>No check-ins yet</p>
+                        <p className="text-xs opacity-30 font-semibold" style={{ color: theme.text }}>No check-ins yet</p>
                       ) : (
                         <div className="flex flex-wrap gap-1.5">
                           {summaryRows.map((r) => {
                             const e = emotionInfo(r.emotionKey);
                             return (
-                              <span key={r.emotionKey}
-                                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold shadow-sm"
+                              <span key={r.emotionKey} className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold shadow-sm"
                                 style={{ background: e ? e.bgTo : "#ddd", color: "#1e1b4b" }}>
                                 {e?.emoji} {e?.label ?? r.emotionKey} × {r.count}
                               </span>
@@ -381,48 +494,49 @@ export default function CheckInDashboard() {
                       )}
                     </div>
                     <div style={{ color: theme.text }} className="opacity-40 shrink-0">
-                      {isExpanded ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+                      {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
                     </div>
                   </button>
 
                   <AnimatePresence>
                     {isExpanded && detailRows.length > 0 && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className="overflow-hidden"
-                      >
+                      <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
                         <div className="border-t" style={{ borderColor: theme.soft }}>
                           {detailRows.map((r, i) => {
                             const e = emotionInfo(r.emotionKey);
+                            const isHigh = HIGH_CONCERN.has(r.emotionKey);
                             return (
-                              <div key={r.id}
-                                className="flex items-center gap-3 px-4 py-2.5 border-b last:border-b-0"
-                                style={{ borderColor: theme.soft, background: i % 2 === 0 ? "transparent" : `${theme.soft}55` }}>
-                                <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-white text-xs font-bold"
-                                  style={{ background: theme.btn }}>
-                                  {r.firstName.charAt(0)}
-                                </div>
-                                <span className="font-bold text-sm w-28 shrink-0" style={{ color: theme.text }}>{r.firstName}</span>
-                                <span className="flex items-center gap-1 text-sm font-semibold px-2.5 py-1 rounded-full"
-                                  style={{ background: e ? e.bgFrom : "#eee", color: "#1e1b4b" }}>
-                                  {e?.emoji} {e?.label ?? r.emotionKey}
-                                </span>
-                                <span className="text-xs opacity-50 font-semibold" style={{ color: theme.text }}>{r.timeLocal}</span>
-                                {r.helpKey && (
-                                  <span className="text-xs opacity-70 font-semibold px-2 py-0.5 rounded-full"
-                                    style={{ background: theme.soft, color: theme.text }}>
-                                    💬 {r.helpKey.replace(/_/g, " ")}
+                              <div key={r.id} className="px-4 py-2.5 border-b last:border-b-0"
+                                style={{ borderColor: theme.soft, background: i % 2 === 0 ? "transparent" : `${theme.soft}44` }}>
+                                <div className="flex items-center gap-3">
+                                  {CONCERN_EMOTIONS.has(r.emotionKey) && (
+                                    <div className={`w-2 h-2 rounded-full shrink-0 ${isHigh ? "bg-red-500" : "bg-amber-400"}`} />
+                                  )}
+                                  <div className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-white text-xs font-bold"
+                                    style={{ background: theme.btn }}>{r.firstName.charAt(0)}</div>
+                                  <span className="font-bold text-sm w-24 shrink-0" style={{ color: theme.text }}>{r.firstName}</span>
+                                  <span className="flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full"
+                                    style={{ background: e ? e.bgFrom : "#eee", color: "#1e1b4b" }}>
+                                    {e?.emoji} {e?.label ?? r.emotionKey}
                                   </span>
-                                )}
-                                <button data-testid={`delete-checkin-${r.id}`}
-                                  onClick={() => deleteMutation.mutate(r.id)}
-                                  className="ml-auto p-1 rounded-full opacity-30 hover:opacity-100 hover:text-red-500 transition-all"
-                                  style={{ color: theme.text }}>
-                                  <Trash2 size={13} />
-                                </button>
+                                  <span className="text-xs opacity-40 font-semibold" style={{ color: theme.text }}>{r.timeLocal}</span>
+                                  {r.helpKey && (
+                                    <span className="text-xs px-2 py-0.5 rounded-full opacity-70 font-semibold"
+                                      style={{ background: theme.soft, color: theme.text }}>
+                                      💬 {r.helpKey.replace(/_/g, " ")}
+                                    </span>
+                                  )}
+                                  <button data-testid={`delete-checkin-${r.id}`} onClick={() => deleteMutation.mutate(r.id)}
+                                    className="ml-auto p-1 rounded-full opacity-30 hover:opacity-100 hover:text-red-500 transition-all"
+                                    style={{ color: theme.text }}><Trash2 size={12} /></button>
+                                </div>
+                                <div className="pl-12">
+                                  <ContextNoteBadges checkin={r} compact />
+                                </div>
+                                <div className="pl-12">
+                                  <TeacherNoteSection checkin={r} />
+                                </div>
                               </div>
                             );
                           })}
@@ -436,15 +550,101 @@ export default function CheckInDashboard() {
           </div>
         )}
 
+        {/* ── WELLBEING ──────────────────────────────────────────── */}
+        {tab === "wellbeing" && (
+          <div className="max-w-3xl mx-auto space-y-3">
+            <div className="flex items-center gap-3 mb-3 flex-wrap">
+              <div className="flex items-center gap-2">
+                <HeartPulse size={20} className="text-red-500 shrink-0" />
+                <h2 className="text-xl font-bold" style={{ color: theme.text }}>Wellbeing</h2>
+              </div>
+              <div className="flex items-center gap-1">
+                <button onClick={() => setWellbeingDate(advanceDay(wellbeingDate, -1))} className="p-1 rounded-full" style={{ background: theme.card }}><ChevronLeft size={15} /></button>
+                <span className="text-sm font-semibold px-2" style={{ color: theme.text }}>{wellbeingDate}</span>
+                <button onClick={() => setWellbeingDate(advanceDay(wellbeingDate, 1))} className="p-1 rounded-full" style={{ background: theme.card }}><ChevronRight size={15} /></button>
+              </div>
+              {concerningCheckins.length > 0 && (
+                <span className="text-xs font-bold px-3 py-1 rounded-full text-white bg-red-500">
+                  {concerningCheckins.length} flagged
+                </span>
+              )}
+            </div>
+
+            {concerningCheckins.length === 0 ? (
+              <div className="rounded-2xl p-6 text-center shadow-sm" style={{ background: theme.card }}>
+                <div className="text-4xl mb-3">🌟</div>
+                <p className="font-bold text-base" style={{ color: theme.text }}>All looking good today!</p>
+                <p className="text-sm opacity-60 mt-1" style={{ color: theme.text }}>No concerning emotions recorded for this date.</p>
+              </div>
+            ) : (
+              concerningCheckins.map((r) => {
+                const e = emotionInfo(r.emotionKey);
+                const isHigh = HIGH_CONCERN.has(r.emotionKey);
+                const ctx = r.contextKey ? contextInfo(r.contextKey) : null;
+                return (
+                  <div key={r.id} className="rounded-2xl shadow-sm overflow-hidden" style={{ background: theme.card }}>
+                    <div className="px-4 pt-3 pb-1">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-3 h-3 rounded-full shrink-0 ${isHigh ? "bg-red-500" : "bg-amber-400"}`} />
+                        <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0"
+                          style={{ background: theme.btn }}>{r.firstName.charAt(0)}</div>
+                        <span className="font-bold text-base" style={{ color: theme.text }}>{r.firstName}</span>
+                        <span className="flex items-center gap-1 px-2.5 py-1 rounded-full text-sm font-bold"
+                          style={{ background: e ? e.bgTo : "#ddd", color: "#1e1b4b" }}>
+                          {e?.emoji} {e?.label ?? r.emotionKey}
+                        </span>
+                        <span className="text-xs opacity-50 font-semibold" style={{ color: theme.text }}>{r.timeLocal}</span>
+                        <span className="text-xs opacity-50 font-semibold" style={{ color: theme.text }}>{periodInfo(r.periodKey).label}</span>
+                        <button data-testid={`delete-checkin-${r.id}`} onClick={() => deleteMutation.mutate(r.id)}
+                          className="ml-auto p-1 rounded-full opacity-30 hover:opacity-100 hover:text-red-500 transition-all shrink-0"
+                          style={{ color: theme.text }}><Trash2 size={13} /></button>
+                      </div>
+
+                      {(ctx || r.note) && (
+                        <div className="pl-11 mt-1.5 flex flex-col gap-1">
+                          {ctx && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold w-fit"
+                              style={{ background: ctx.bgTo, color: "#1e1b4b" }}>
+                              {ctx.emoji} {ctx.label}
+                            </span>
+                          )}
+                          {r.note && (
+                            <span className="text-sm italic opacity-80" style={{ color: theme.text }}>
+                              💬 "{r.note}"
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      {r.helpKey && (
+                        <div className="pl-11 mt-1">
+                          <span className="text-xs px-2 py-0.5 rounded-full font-semibold opacity-70"
+                            style={{ background: theme.soft, color: theme.text }}>
+                            🤝 {r.helpKey.replace(/_/g, " ")}
+                          </span>
+                        </div>
+                      )}
+
+                      <div className="pl-11 mt-2 mb-2">
+                        <TeacherNoteSection checkin={r} />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        )}
+
         {/* ── BY PERIOD ──────────────────────────────────────────── */}
         {tab === "byperiod" && (
-          <div className="max-w-4xl mx-auto space-y-4">
+          <div className="max-w-5xl mx-auto space-y-4">
             <div className="flex items-center flex-wrap gap-3 mb-3">
               <h2 className="text-xl font-bold" style={{ color: theme.text }}>By Period</h2>
               <div className="flex items-center gap-1">
-                <button onClick={() => setByPeriodDate(advanceDay(byPeriodDate, -1))} className="p-1 rounded-full" style={{ background: theme.card }}><ChevronLeft size={16} /></button>
+                <button onClick={() => setByPeriodDate(advanceDay(byPeriodDate, -1))} className="p-1 rounded-full" style={{ background: theme.card }}><ChevronLeft size={15} /></button>
                 <span className="text-sm font-semibold px-2" style={{ color: theme.text }}>{byPeriodDate}</span>
-                <button onClick={() => setByPeriodDate(advanceDay(byPeriodDate, 1))} className="p-1 rounded-full" style={{ background: theme.card }}><ChevronRight size={16} /></button>
+                <button onClick={() => setByPeriodDate(advanceDay(byPeriodDate, 1))} className="p-1 rounded-full" style={{ background: theme.card }}><ChevronRight size={15} /></button>
               </div>
             </div>
             <div className="flex flex-wrap gap-2 mb-3">
@@ -462,43 +662,44 @@ export default function CheckInDashboard() {
             {byPeriodFiltered.length === 0 ? (
               <p className="opacity-50 text-sm" style={{ color: theme.text }}>No check-ins for this date/period.</p>
             ) : (
-              <div className="rounded-2xl overflow-hidden shadow-sm" style={{ background: theme.card }}>
-                <table className="w-full text-sm">
+              <div className="rounded-2xl overflow-auto shadow-sm" style={{ background: theme.card }}>
+                <table className="w-full text-sm min-w-[800px]">
                   <thead>
                     <tr style={{ background: theme.soft }}>
-                      <th className="text-left p-3 font-bold" style={{ color: theme.text }}>Name</th>
-                      <th className="text-left p-3 font-bold" style={{ color: theme.text }}>Emotion</th>
-                      <th className="text-left p-3 font-bold" style={{ color: theme.text }}>Period</th>
-                      <th className="text-left p-3 font-bold" style={{ color: theme.text }}>Time</th>
-                      <th className="text-left p-3 font-bold" style={{ color: theme.text }}>Help requested</th>
-                      <th className="p-3" />
+                      {["Name","Emotion","Period","Time","Help","Context","Note","Teacher Note",""].map((h) => (
+                        <th key={h} className="text-left p-2.5 font-bold text-xs" style={{ color: theme.text }}>{h}</th>
+                      ))}
                     </tr>
                   </thead>
                   <tbody>
                     {byPeriodFiltered.map((r, i) => {
                       const e = emotionInfo(r.emotionKey);
+                      const ctx = r.contextKey ? contextInfo(r.contextKey) : null;
                       return (
                         <tr key={r.id} className="border-t" style={{ borderColor: theme.soft, background: i % 2 === 0 ? "transparent" : `${theme.soft}44` }}>
-                          <td className="p-3">
+                          <td className="p-2.5">
                             <div className="flex items-center gap-2">
                               <div className="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0" style={{ background: theme.btn }}>{r.firstName.charAt(0)}</div>
                               <span className="font-bold" style={{ color: theme.text }}>{r.firstName}</span>
                             </div>
                           </td>
-                          <td className="p-3">
+                          <td className="p-2.5">
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: e ? e.bgTo : "#ddd", color: "#1e1b4b" }}>
                               {e?.emoji} {e?.label ?? r.emotionKey}
                             </span>
                           </td>
-                          <td className="p-3 text-xs font-semibold opacity-70" style={{ color: theme.text }}>{periodInfo(r.periodKey).label}</td>
-                          <td className="p-3 text-xs font-semibold opacity-70" style={{ color: theme.text }}>{r.timeLocal}</td>
-                          <td className="p-3 text-xs font-semibold opacity-70" style={{ color: theme.text }}>
-                            {r.helpKey ? r.helpKey.replace(/_/g, " ") : "—"}
+                          <td className="p-2.5 text-xs font-semibold opacity-60" style={{ color: theme.text }}>{periodInfo(r.periodKey).label}</td>
+                          <td className="p-2.5 text-xs font-semibold opacity-60" style={{ color: theme.text }}>{r.timeLocal}</td>
+                          <td className="p-2.5 text-xs opacity-60" style={{ color: theme.text }}>{r.helpKey ? r.helpKey.replace(/_/g, " ") : "—"}</td>
+                          <td className="p-2.5">
+                            {ctx ? <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: ctx.bgTo, color: "#1e1b4b" }}>{ctx.emoji} {ctx.label}</span> : <span className="opacity-30 text-xs" style={{ color: theme.text }}>—</span>}
                           </td>
-                          <td className="p-3">
+                          <td className="p-2.5 text-xs italic opacity-70 max-w-[140px]" style={{ color: theme.text }}>{trunc(r.note, 35)}</td>
+                          <td className="p-2.5 text-xs italic opacity-60 max-w-[140px]" style={{ color: theme.text }}>{trunc(r.teacherNote, 35)}</td>
+                          <td className="p-2.5">
                             <button data-testid={`delete-checkin-${r.id}`} onClick={() => deleteMutation.mutate(r.id)}
                               className="p-1 rounded-full opacity-30 hover:opacity-100 hover:text-red-500 transition-all"
-                              style={{ color: theme.text }}><Trash2 size={13} /></button>
+                              style={{ color: theme.text }}><Trash2 size={12} /></button>
                           </td>
                         </tr>
                       );
@@ -526,17 +727,13 @@ export default function CheckInDashboard() {
                   style={{ background: theme.card, color: theme.text }} />
               </div>
               <div className="flex rounded-xl overflow-hidden shadow-sm">
-                <button
-                  data-testid="trend-view-emotion"
-                  onClick={() => setTrendView("emotion")}
-                  className="px-3 py-1.5 text-sm font-bold transition-all"
+                <button data-testid="trend-view-emotion" onClick={() => setTrendView("emotion")}
+                  className="px-3 py-1.5 text-sm font-bold"
                   style={{ background: trendView === "emotion" ? theme.btn : theme.card, color: trendView === "emotion" ? "#fff" : theme.text }}>
                   By Emotion
                 </button>
-                <button
-                  data-testid="trend-view-pupil"
-                  onClick={() => setTrendView("pupil")}
-                  className="px-3 py-1.5 text-sm font-bold transition-all flex items-center gap-1"
+                <button data-testid="trend-view-pupil" onClick={() => setTrendView("pupil")}
+                  className="px-3 py-1.5 text-sm font-bold flex items-center gap-1"
                   style={{ background: trendView === "pupil" ? theme.btn : theme.card, color: trendView === "pupil" ? "#fff" : theme.text }}>
                   <User size={13} /> By Pupil
                 </button>
@@ -545,8 +742,8 @@ export default function CheckInDashboard() {
 
             {trendView === "emotion" && (
               <div className="rounded-2xl p-4 shadow-sm space-y-3" style={{ background: theme.card }}>
-                <p className="text-xs font-bold opacity-50 uppercase tracking-wide mb-3" style={{ color: theme.text }}>
-                  All check-ins {trendFrom} → {trendTo} · {trendData.length} total
+                <p className="text-xs font-bold opacity-40 uppercase tracking-wide mb-3" style={{ color: theme.text }}>
+                  {trendFrom} → {trendTo} · {trendData.length} total
                 </p>
                 {EMOTIONS.map((e) => {
                   const count = emotionTotals[e.key] ?? 0;
@@ -564,102 +761,72 @@ export default function CheckInDashboard() {
                     </div>
                   );
                 })}
-                {Object.keys(emotionTotals).length === 0 && (
-                  <p className="opacity-50 text-sm" style={{ color: theme.text }}>No data for this date range.</p>
-                )}
               </div>
             )}
 
             {trendView === "pupil" && (
               <div className="space-y-2">
-                <p className="text-xs font-bold opacity-50 uppercase tracking-wide mb-3" style={{ color: theme.text }}>
-                  {pupilTrendList.length} pupil{pupilTrendList.length !== 1 ? "s" : ""} checked in · {trendData.length} total check-ins
+                <p className="text-xs font-bold opacity-40 uppercase tracking-wide mb-3" style={{ color: theme.text }}>
+                  {pupilTrendList.length} pupil{pupilTrendList.length !== 1 ? "s" : ""} · {trendData.length} check-ins
                 </p>
-                {pupilTrendList.length === 0 && (
-                  <p className="opacity-50 text-sm" style={{ color: theme.text }}>No data for this date range.</p>
-                )}
-                {pupilTrendList.map(({ id, firstName, checkins }) => {
+                {pupilTrendList.map(({ id, firstName, checkins: pc }) => {
                   const isOpen = expandedPupil === id;
-                  const pupilEmotionCounts: Record<string, number> = {};
-                  for (const c of checkins) {
-                    pupilEmotionCounts[c.emotionKey] = (pupilEmotionCounts[c.emotionKey] ?? 0) + 1;
-                  }
-                  const topEmotion = Object.entries(pupilEmotionCounts).sort((a, b) => b[1] - a[1])[0];
-                  const topE = topEmotion ? emotionInfo(topEmotion[0]) : null;
-                  const sortedCheckins = [...checkins].sort((a, b) =>
+                  const eCounts: Record<string, number> = {};
+                  for (const c of pc) eCounts[c.emotionKey] = (eCounts[c.emotionKey] ?? 0) + 1;
+                  const sorted = [...pc].sort((a, b) =>
                     new Date(b.timestampUtc!).getTime() - new Date(a.timestampUtc!).getTime()
                   );
-
                   return (
                     <div key={id} className="rounded-2xl overflow-hidden shadow-sm" style={{ background: theme.card }}>
-                      <button
-                        data-testid={`pupil-trend-${id}`}
-                        className="w-full flex items-center gap-3 px-4 py-3 text-left hover:opacity-90 transition-opacity"
-                        onClick={() => setExpandedPupil(isOpen ? null : id)}
-                      >
-                        <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0"
-                          style={{ background: theme.btn }}>
-                          {firstName.charAt(0)}
-                        </div>
+                      <button data-testid={`pupil-trend-${id}`}
+                        className="w-full flex items-center gap-3 px-4 py-3 text-left hover:opacity-90"
+                        onClick={() => setExpandedPupil(isOpen ? null : id)}>
+                        <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0" style={{ background: theme.btn }}>{firstName.charAt(0)}</div>
                         <span className="font-bold w-28 shrink-0" style={{ color: theme.text }}>{firstName}</span>
                         <div className="flex flex-wrap gap-1.5 flex-1">
-                          {Object.entries(pupilEmotionCounts)
-                            .sort((a, b) => b[1] - a[1])
-                            .map(([ekey, cnt]) => {
-                              const e = emotionInfo(ekey);
-                              return (
-                                <span key={ekey}
-                                  className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-xs font-bold"
-                                  style={{ background: e ? e.bgTo : "#ddd", color: "#1e1b4b" }}>
-                                  {e?.emoji} {cnt}
-                                </span>
-                              );
-                            })}
+                          {Object.entries(eCounts).sort((a, b) => b[1] - a[1]).map(([ekey, cnt]) => {
+                            const e = emotionInfo(ekey);
+                            return (
+                              <span key={ekey} className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-xs font-bold"
+                                style={{ background: e ? e.bgTo : "#ddd", color: "#1e1b4b" }}>
+                                {e?.emoji} {cnt}
+                              </span>
+                            );
+                          })}
                         </div>
-                        <span className="text-xs font-semibold opacity-50 shrink-0" style={{ color: theme.text }}>
-                          {checkins.length} check-in{checkins.length !== 1 ? "s" : ""}
-                        </span>
-                        <div style={{ color: theme.text }} className="opacity-40 shrink-0">
-                          {isOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-                        </div>
+                        <span className="text-xs opacity-40 shrink-0" style={{ color: theme.text }}>{pc.length} check-in{pc.length !== 1 ? "s" : ""}</span>
+                        <div style={{ color: theme.text }} className="opacity-40 shrink-0">{isOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</div>
                       </button>
-
                       <AnimatePresence>
                         {isOpen && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.2 }}
-                            className="overflow-hidden"
-                          >
+                          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
                             <div className="border-t" style={{ borderColor: theme.soft }}>
-                              {sortedCheckins.map((c, i) => {
+                              {sorted.map((c, i) => {
                                 const e = emotionInfo(c.emotionKey);
+                                const ctx = c.contextKey ? contextInfo(c.contextKey) : null;
                                 return (
-                                  <div key={c.id}
-                                    className="flex items-center gap-3 px-4 py-2 border-b last:border-b-0 text-sm"
-                                    style={{ borderColor: theme.soft, background: i % 2 === 0 ? "transparent" : `${theme.soft}55` }}>
-                                    <span className="w-20 font-semibold opacity-60 text-xs shrink-0" style={{ color: theme.text }}>
-                                      {fmtDate(c.dateLocal)}
-                                    </span>
-                                    <span className="text-xs opacity-50 w-12 shrink-0" style={{ color: theme.text }}>{c.timeLocal}</span>
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold"
-                                      style={{ background: e ? e.bgTo : "#ddd", color: "#1e1b4b" }}>
-                                      {e?.emoji} {e?.label ?? c.emotionKey}
-                                    </span>
-                                    <span className="text-xs opacity-50 shrink-0" style={{ color: theme.text }}>
-                                      {periodInfo(c.periodKey).label}
-                                    </span>
-                                    {c.helpKey && (
-                                      <span className="text-xs opacity-60 px-2 py-0.5 rounded-full"
-                                        style={{ background: theme.soft, color: theme.text }}>
-                                        💬 {c.helpKey.replace(/_/g, " ")}
+                                  <div key={c.id} className="px-4 py-2 border-b last:border-b-0 text-sm"
+                                    style={{ borderColor: theme.soft, background: i % 2 === 0 ? "transparent" : `${theme.soft}44` }}>
+                                    <div className="flex items-center gap-3">
+                                      <span className="w-16 font-semibold opacity-50 text-xs shrink-0" style={{ color: theme.text }}>{fmtDate(c.dateLocal)}</span>
+                                      <span className="text-xs opacity-40 w-10 shrink-0" style={{ color: theme.text }}>{c.timeLocal}</span>
+                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold"
+                                        style={{ background: e ? e.bgTo : "#ddd", color: "#1e1b4b" }}>
+                                        {e?.emoji} {e?.label ?? c.emotionKey}
                                       </span>
+                                      <span className="text-xs opacity-40 shrink-0" style={{ color: theme.text }}>{periodInfo(c.periodKey).label}</span>
+                                      {ctx && <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: ctx.bgTo, color: "#1e1b4b" }}>{ctx.emoji}</span>}
+                                      <button data-testid={`delete-checkin-${c.id}`} onClick={() => deleteMutation.mutate(c.id)}
+                                        className="ml-auto p-1 rounded-full opacity-30 hover:opacity-100 hover:text-red-500 transition-all"
+                                        style={{ color: theme.text }}><Trash2 size={11} /></button>
+                                    </div>
+                                    {(c.note || c.teacherNote) && (
+                                      <div className="pl-28 mt-0.5 space-y-0.5">
+                                        {c.note && <p className="text-xs italic opacity-60" style={{ color: theme.text }}>💬 "{c.note}"</p>}
+                                        {c.teacherNote && <p className="text-xs italic opacity-50" style={{ color: theme.text }}>📝 {c.teacherNote}</p>}
+                                      </div>
                                     )}
-                                    <button data-testid={`delete-checkin-${c.id}`} onClick={() => deleteMutation.mutate(c.id)}
-                                      className="ml-auto p-1 rounded-full opacity-30 hover:opacity-100 hover:text-red-500 transition-all"
-                                      style={{ color: theme.text }}><Trash2 size={12} /></button>
                                   </div>
                                 );
                               })}
@@ -670,6 +837,7 @@ export default function CheckInDashboard() {
                     </div>
                   );
                 })}
+                {pupilTrendList.length === 0 && <p className="opacity-40 text-sm" style={{ color: theme.text }}>No data for this date range.</p>}
               </div>
             )}
           </div>
@@ -694,16 +862,16 @@ export default function CheckInDashboard() {
                     style={{ background: theme.soft, color: theme.text }} />
                 </div>
               </div>
-              <p className="text-sm opacity-60" style={{ color: theme.text }}>
-                {exportData.length > 0 ? `${exportData.length} check-ins found in this range.` : "Select a date range above."}
+              <p className="text-sm opacity-50" style={{ color: theme.text }}>
+                {exportData.length > 0 ? `${exportData.length} check-ins in range.` : "Select a date range above."}
               </p>
               <button data-testid="export-csv-btn" onClick={exportCSV}
                 className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-white shadow transition-transform active:scale-95"
                 style={{ background: theme.btn }}>
                 <Download size={18} /> Download CSV
               </button>
-              <p className="text-xs opacity-50" style={{ color: theme.text }}>
-                Columns: date, period, pupil_id, first_name, emotion, intensity, help, timestamp
+              <p className="text-xs opacity-40" style={{ color: theme.text }}>
+                Columns: date, period, pupil_id, first_name, emotion, intensity, help, context, note, teacher_note, timestamp
               </p>
             </div>
           </div>
@@ -715,14 +883,16 @@ export default function CheckInDashboard() {
             <h2 className="text-xl font-bold mb-4" style={{ color: theme.text }}>Settings</h2>
             <div className="rounded-2xl p-5 shadow-sm space-y-4" style={{ background: theme.card }}>
               {[
-                { key: "showHelp",      label: "Show 'What would help?' screen", desc: "Gives pupils an optional second step" },
-                { key: "showNostalgia", label: "Show Nostalgia emotion",          desc: "Adds a 10th emotion card" },
-                { key: "allowRecheck",  label: "Allow re-check in same period",   desc: "Lets pupils check in more than once per period" },
+                { key: "showHelp",      label: "Show 'What would help?' screen",      desc: "Gives pupils an optional second step" },
+                { key: "showContext",   label: "Show 'Where is this from?' screen",   desc: "Asks if feeling is home, school, friends or other" },
+                { key: "showNote",      label: "Show free-text note screen",           desc: "Lets pupils optionally type a few words" },
+                { key: "showNostalgia", label: "Show Nostalgia emotion",              desc: "Adds a 10th emotion card" },
+                { key: "allowRecheck",  label: "Allow re-check in same period",       desc: "Lets pupils check in more than once per period" },
               ].map((opt) => (
                 <div key={opt.key} className="flex items-center justify-between gap-4">
                   <div>
                     <p className="font-bold text-sm" style={{ color: theme.text }}>{opt.label}</p>
-                    <p className="text-xs opacity-60" style={{ color: theme.text }}>{opt.desc}</p>
+                    <p className="text-xs opacity-50" style={{ color: theme.text }}>{opt.desc}</p>
                   </div>
                   <button data-testid={`setting-${opt.key}`}
                     onClick={() => updateSettings({ [opt.key]: !settings[opt.key as keyof CheckinSettings] } as Partial<CheckinSettings>)}
@@ -737,8 +907,7 @@ export default function CheckInDashboard() {
                 <p className="font-bold text-sm mb-2" style={{ color: theme.text }}>Theme</p>
                 <div className="flex gap-3">
                   {Object.entries(CHECKIN_THEMES).map(([name, t]) => (
-                    <button key={name}
-                      data-testid={`theme-${name.replace(/\s+/g, "-").toLowerCase()}`}
+                    <button key={name} data-testid={`theme-${name.replace(/\s+/g, "-").toLowerCase()}`}
                       onClick={() => updateSettings({ theme: name as ThemeName })}
                       className="w-10 h-10 rounded-full border-4 transition-all"
                       style={{ background: t.accent, borderColor: settings.theme === name ? t.text : "transparent" }}
@@ -749,10 +918,9 @@ export default function CheckInDashboard() {
               <div className="flex items-center justify-between border-t pt-4" style={{ borderColor: theme.soft }}>
                 <div>
                   <p className="font-bold text-sm" style={{ color: theme.text }}>Reduce motion</p>
-                  <p className="text-xs opacity-60" style={{ color: theme.text }}>Replaces animations with simple fades</p>
+                  <p className="text-xs opacity-50" style={{ color: theme.text }}>Replaces animations with simple fades</p>
                 </div>
-                <button data-testid="setting-reduceMotion"
-                  onClick={() => updateSettings({ reduceMotion: !settings.reduceMotion })}
+                <button data-testid="setting-reduceMotion" onClick={() => updateSettings({ reduceMotion: !settings.reduceMotion })}
                   className="w-12 h-6 rounded-full transition-all shrink-0 relative"
                   style={{ background: settings.reduceMotion ? theme.btn : theme.soft }}>
                   <div className="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-all"
@@ -763,8 +931,7 @@ export default function CheckInDashboard() {
             <div className="rounded-2xl p-5 shadow-sm space-y-3" style={{ background: theme.card }}>
               <p className="font-bold text-sm" style={{ color: theme.text }}>Change PIN</p>
               {newPinStep === "idle" ? (
-                <button data-testid="change-pin-btn"
-                  onClick={() => { setNewPinStep("current"); setPinChange({ current: "", new: "", confirm: "" }); setPinChangeMsg(""); }}
+                <button data-testid="change-pin-btn" onClick={() => { setNewPinStep("current"); setPinChange({ current: "", new: "", confirm: "" }); setPinChangeMsg(""); }}
                   className="px-4 py-2 rounded-xl text-sm font-bold text-white"
                   style={{ background: theme.btn }}>Change PIN</button>
               ) : (
@@ -790,14 +957,12 @@ export default function CheckInDashboard() {
                         else setPinChangeMsg("PIN must be 4 digits.");
                       } else {
                         if (pinChange.new === pinChange.confirm) {
-                          updateSettings({ pin: pinChange.new });
-                          setNewPinStep("idle");
-                          setPinChangeMsg("PIN changed successfully.");
-                        } else { setPinChangeMsg("PINs don't match."); }
+                          updateSettings({ pin: pinChange.new }); setNewPinStep("idle"); setPinChangeMsg("PIN changed successfully.");
+                        } else setPinChangeMsg("PINs don't match.");
                       }
                     }} className="px-3 py-1.5 rounded-lg text-sm font-bold text-white" style={{ background: theme.btn }}>Next</button>
                     <button onClick={() => { setNewPinStep("idle"); setPinChangeMsg(""); }}
-                      className="px-3 py-1.5 rounded-lg text-sm font-bold opacity-60" style={{ color: theme.text }}>Cancel</button>
+                      className="px-3 py-1.5 rounded-lg text-sm font-bold opacity-50" style={{ color: theme.text }}>Cancel</button>
                   </div>
                   {pinChangeMsg && <p className="text-sm font-semibold" style={{ color: pinChangeMsg.includes("success") ? "#16a34a" : "#dc2626" }}>{pinChangeMsg}</p>}
                 </div>
@@ -806,62 +971,46 @@ export default function CheckInDashboard() {
           </div>
         )}
 
-        {/* ── SETUP / IMAGE UPLOAD ──────────────────────────────── */}
+        {/* ── IMAGES / SETUP ─────────────────────────────────────── */}
         {tab === "setup" && (
           <div className="max-w-3xl mx-auto space-y-5">
-            {/* Image Manager */}
             <div className="rounded-2xl overflow-hidden shadow-sm" style={{ background: theme.card }}>
               <div className="px-5 py-4 flex items-center justify-between" style={{ background: theme.soft }}>
                 <div>
                   <h2 className="text-lg font-bold" style={{ color: theme.text }}>📸 Emotion Image Manager</h2>
-                  <p className="text-xs opacity-60 mt-0.5" style={{ color: theme.text }}>
-                    Images saved here are stored in the database — they survive publishing and redeployment.
-                  </p>
+                  <p className="text-xs opacity-50 mt-0.5" style={{ color: theme.text }}>Images are stored in the database — they survive publishing and redeployment.</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold px-3 py-1 rounded-full" style={{ background: theme.btn + "33", color: theme.btn }}>
                     {uploadedKeys.size} / {EMOTIONS.length} uploaded
                   </span>
                   <button data-testid="refresh-images-btn" onClick={() => refetchImages()}
-                    className="p-2 rounded-xl transition-all hover:opacity-70"
-                    style={{ background: theme.card, color: theme.text }}>
-                    <RefreshCw size={15} />
+                    className="p-2 rounded-xl hover:opacity-70" style={{ background: theme.card, color: theme.text }}>
+                    <RefreshCw size={14} />
                   </button>
                 </div>
               </div>
-
               {uploadError && (
                 <div className="mx-4 mt-3 px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 bg-red-50 text-red-600">
-                  <XCircle size={16} className="shrink-0" />
-                  {uploadError}
-                  <button onClick={() => setUploadError(null)} className="ml-auto"><X size={14} /></button>
+                  <XCircle size={15} className="shrink-0" />{uploadError}
+                  <button onClick={() => setUploadError(null)} className="ml-auto"><X size={13} /></button>
                 </div>
               )}
-
               <div className="p-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {EMOTIONS.map((e) => {
                   const isUploaded = uploadedKeys.has(e.key);
                   const meta = imageList.find((i) => i.emotionKey === e.key);
                   const isUploading = uploadingKey === e.key;
-
                   return (
-                    <div key={e.key}
-                      data-testid={`image-card-${e.key}`}
+                    <div key={e.key} data-testid={`image-card-${e.key}`}
                       className="rounded-2xl overflow-hidden border-2 transition-all"
-                      style={{
-                        background: theme.soft,
-                        borderColor: isUploaded ? "#22c55e" : theme.card,
-                      }}>
+                      style={{ background: theme.soft, borderColor: isUploaded ? "#22c55e" : theme.card }}>
                       <div className="relative aspect-square w-full overflow-hidden" style={{ background: `linear-gradient(135deg, ${e.bgFrom}, ${e.bgTo})` }}>
                         {isUploaded ? (
-                          <img
-                            src={`/api/insideout/${e.key}?t=${Date.now()}`}
-                            alt={e.label}
-                            className="w-full h-full object-cover"
-                          />
+                          <img src={`/api/insideout/${e.key}?t=${Date.now()}`} alt={e.label} className="w-full h-full object-cover" />
                         ) : (
-                          <div className="w-full h-full flex flex-col items-center justify-center gap-1 opacity-50">
-                            <FileImage size={32} style={{ color: e.border }} />
+                          <div className="w-full h-full flex flex-col items-center justify-center gap-1 opacity-40">
+                            <FileImage size={28} style={{ color: e.border }} />
                             <span className="text-xs font-bold" style={{ color: e.border }}>No image</span>
                           </div>
                         )}
@@ -871,90 +1020,68 @@ export default function CheckInDashboard() {
                           </div>
                         )}
                         {isUploaded && !isUploading && (
-                          <div className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-green-500 flex items-center justify-center shadow">
-                            <CheckCircle size={14} className="text-white" />
+                          <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-green-500 flex items-center justify-center shadow">
+                            <CheckCircle size={12} className="text-white" />
                           </div>
                         )}
                       </div>
-
                       <div className="px-3 py-2.5">
-                        <div className="flex items-center gap-1.5 mb-0.5">
+                        <div className="flex items-center gap-1 mb-1">
                           <span className="text-base">{e.emoji}</span>
                           <span className="font-bold text-sm" style={{ color: theme.text }}>{e.label}</span>
                         </div>
-                        {meta && (
-                          <p className="text-xs opacity-50 mb-2" style={{ color: theme.text }}>
-                            {meta.sizeBytes ? `${(meta.sizeBytes / 1024).toFixed(0)} KB` : ""}
-                            {meta.updatedAt ? ` · ${new Date(meta.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : ""}
-                          </p>
-                        )}
-                        <div className="flex gap-1.5 mt-1.5">
-                          <button
-                            data-testid={`upload-btn-${e.key}`}
-                            disabled={isUploading}
+                        {meta && <p className="text-xs opacity-40 mb-1.5" style={{ color: theme.text }}>
+                          {meta.sizeBytes ? `${(meta.sizeBytes / 1024).toFixed(0)} KB` : ""}
+                          {meta.updatedAt ? ` · ${new Date(meta.updatedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}` : ""}
+                        </p>}
+                        <div className="flex gap-1.5">
+                          <button data-testid={`upload-btn-${e.key}`} disabled={isUploading}
                             onClick={() => fileInputRefs.current[e.key]?.click()}
-                            className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-xl text-xs font-bold text-white transition-all active:scale-95 disabled:opacity-50"
+                            className="flex-1 flex items-center justify-center gap-1 py-1.5 rounded-xl text-xs font-bold text-white active:scale-95 disabled:opacity-50"
                             style={{ background: theme.btn }}>
-                            <Upload size={12} /> {isUploaded ? "Replace" : "Upload"}
+                            <Upload size={11} /> {isUploaded ? "Replace" : "Upload"}
                           </button>
                           {isUploaded && (
-                            <button
-                              data-testid={`remove-btn-${e.key}`}
-                              disabled={deleteImageMutation.isPending}
+                            <button data-testid={`remove-btn-${e.key}`} disabled={deleteImageMutation.isPending}
                               onClick={() => deleteImageMutation.mutate(e.key)}
-                              className="p-1.5 rounded-xl text-xs font-bold transition-all active:scale-95 disabled:opacity-50"
+                              className="p-1.5 rounded-xl active:scale-95 disabled:opacity-50"
                               style={{ background: "#fee2e2", color: "#dc2626" }}>
-                              <Trash2 size={12} />
+                              <Trash2 size={11} />
                             </button>
                           )}
                         </div>
-                        <input
-                          ref={(el) => { fileInputRefs.current[e.key] = el; }}
-                          type="file"
-                          accept="image/png,image/jpeg,image/webp,image/gif"
-                          className="hidden"
-                          onChange={(ev) => {
-                            const file = ev.target.files?.[0];
-                            if (file) handleFileSelect(e.key, file);
-                            ev.target.value = "";
-                          }}
-                        />
+                        <input ref={(el) => { fileInputRefs.current[e.key] = el; }}
+                          type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden"
+                          onChange={(ev) => { const f = ev.target.files?.[0]; if (f) handleFileSelect(e.key, f); ev.target.value = ""; }} />
                       </div>
                     </div>
                   );
                 })}
               </div>
-
               <div className="px-5 pb-4">
-                <p className="text-xs opacity-50 font-semibold" style={{ color: theme.text }}>
-                  Accepted formats: PNG · JPG · WEBP · GIF · Max 3 MB per image
-                </p>
+                <p className="text-xs opacity-40 font-semibold" style={{ color: theme.text }}>PNG · JPG · WEBP · GIF · Max 3 MB per image</p>
               </div>
             </div>
 
-            {/* Print guide */}
-            <div className="rounded-2xl p-5 shadow-sm print-area" style={{ background: theme.card }}>
-              <style>{`@media print { body > *:not(.print-area) { display: none !important; } .no-print { display: none !important; } }`}</style>
-              <div className="flex items-center justify-between mb-4">
+            <div className="rounded-2xl p-5 shadow-sm" style={{ background: theme.card }}>
+              <div className="flex items-center justify-between mb-3">
                 <h3 className="font-bold text-base" style={{ color: theme.text }}>📋 Quick Setup Guide</h3>
                 <button data-testid="print-setup-btn" onClick={() => window.print()}
-                  className="no-print flex items-center gap-2 px-3 py-1.5 rounded-xl font-bold text-white text-sm shadow"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-bold text-white text-sm shadow"
                   style={{ background: theme.btn }}>
-                  <Printer size={14} /> Print
+                  <Printer size={13} /> Print
                 </button>
               </div>
               <ol className="list-decimal list-inside space-y-2 text-sm" style={{ color: theme.text }}>
-                <li>Open <strong>Teacher Dashboard → Setup Help</strong> tab.</li>
-                <li>For each Inside Out character, tap <strong>Upload</strong> and pick the image from your computer.</li>
-                <li>The image is saved to the database — it will appear on the kiosk immediately and persist after publishing.</li>
-                <li>If you need to swap an image, tap <strong>Replace</strong>. To remove it, tap the <Trash2 size={11} className="inline" /> bin icon.</li>
+                <li>Go to the <strong>Images</strong> tab in the dashboard.</li>
+                <li>Tap <strong>Upload</strong> next to each Inside Out character and pick the image from your computer.</li>
+                <li>Images are saved to the database — they persist after publishing.</li>
+                <li>To swap an image tap <strong>Replace</strong>. To remove it tap the bin icon.</li>
               </ol>
               <div className="mt-4 p-3 rounded-xl text-xs font-semibold space-y-1" style={{ background: theme.soft, color: theme.text }}>
-                <p className="font-bold opacity-70 uppercase tracking-wide text-xs mb-1">Character → Emotion key</p>
+                <p className="font-bold opacity-50 uppercase tracking-wide text-xs mb-1">Character → key name</p>
                 <div className="grid grid-cols-2 gap-x-4">
-                  {EMOTIONS.map((e) => (
-                    <span key={e.key}>{e.emoji} {e.label} → <code>{e.key}</code></span>
-                  ))}
+                  {EMOTIONS.map((e) => <span key={e.key}>{e.emoji} {e.label} → <code>{e.key}</code></span>)}
                 </div>
               </div>
             </div>

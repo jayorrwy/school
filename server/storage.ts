@@ -25,11 +25,28 @@ export interface IStorage {
   getCheckinSummary(date: string): Promise<SummaryRow[]>;
   getCheckinRange(from: string, to: string): Promise<CheckinWithName[]>;
   deleteCheckin(id: string): Promise<void>;
+  updateTeacherNote(id: string, teacherNote: string): Promise<void>;
   listEmotionImages(): Promise<Omit<EmotionImage, "imageData">[]>;
   getEmotionImage(emotionKey: string): Promise<EmotionImage | null>;
   upsertEmotionImage(data: { emotionKey: string; imageData: string; mimeType: string; sizeBytes: number }): Promise<void>;
   deleteEmotionImage(emotionKey: string): Promise<void>;
 }
+
+const CHECKIN_FIELDS = {
+  id: checkins.id,
+  pupilId: checkins.pupilId,
+  dateLocal: checkins.dateLocal,
+  timeLocal: checkins.timeLocal,
+  timestampUtc: checkins.timestampUtc,
+  periodKey: checkins.periodKey,
+  emotionKey: checkins.emotionKey,
+  intensity: checkins.intensity,
+  helpKey: checkins.helpKey,
+  contextKey: checkins.contextKey,
+  note: checkins.note,
+  teacherNote: checkins.teacherNote,
+  createdAt: checkins.createdAt,
+};
 
 export class DatabaseStorage implements IStorage {
   async getScores(): Promise<Score[]> {
@@ -57,13 +74,7 @@ export class DatabaseStorage implements IStorage {
 
   async getCheckins(date: string): Promise<CheckinWithName[]> {
     const rows = await db
-      .select({
-        id: checkins.id, pupilId: checkins.pupilId, dateLocal: checkins.dateLocal,
-        timeLocal: checkins.timeLocal, timestampUtc: checkins.timestampUtc,
-        periodKey: checkins.periodKey, emotionKey: checkins.emotionKey,
-        intensity: checkins.intensity, helpKey: checkins.helpKey, createdAt: checkins.createdAt,
-        firstName: pupils.firstName,
-      })
+      .select({ ...CHECKIN_FIELDS, firstName: pupils.firstName })
       .from(checkins)
       .leftJoin(pupils, eq(checkins.pupilId, pupils.id))
       .where(eq(checkins.dateLocal, date))
@@ -86,13 +97,7 @@ export class DatabaseStorage implements IStorage {
 
   async getCheckinRange(from: string, to: string): Promise<CheckinWithName[]> {
     const rows = await db
-      .select({
-        id: checkins.id, pupilId: checkins.pupilId, dateLocal: checkins.dateLocal,
-        timeLocal: checkins.timeLocal, timestampUtc: checkins.timestampUtc,
-        periodKey: checkins.periodKey, emotionKey: checkins.emotionKey,
-        intensity: checkins.intensity, helpKey: checkins.helpKey, createdAt: checkins.createdAt,
-        firstName: pupils.firstName,
-      })
+      .select({ ...CHECKIN_FIELDS, firstName: pupils.firstName })
       .from(checkins)
       .leftJoin(pupils, eq(checkins.pupilId, pupils.id))
       .where(and(gte(checkins.dateLocal, from), lte(checkins.dateLocal, to)))
@@ -102,6 +107,10 @@ export class DatabaseStorage implements IStorage {
 
   async deleteCheckin(id: string): Promise<void> {
     await db.delete(checkins).where(eq(checkins.id, id));
+  }
+
+  async updateTeacherNote(id: string, teacherNote: string): Promise<void> {
+    await db.update(checkins).set({ teacherNote }).where(eq(checkins.id, id));
   }
 
   async listEmotionImages(): Promise<Omit<EmotionImage, "imageData">[]> {

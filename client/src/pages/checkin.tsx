@@ -4,32 +4,54 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   Sun, Droplets, Flame, AlertTriangle, Leaf, Wind, Gem, Heart, Moon, Star,
-  ChevronLeft, ChevronRight, LayoutDashboard, ArrowLeft, SkipForward,
+  ChevronLeft, LayoutDashboard, ArrowLeft, SkipForward,
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import {
-  EMOTIONS, HELP_OPTIONS, PERIODS, getPeriodKey, getLocalDateStr, getLocalTimeStr,
+  EMOTIONS, HELP_OPTIONS, CONTEXT_OPTIONS, PERIODS, getPeriodKey, getLocalDateStr, getLocalTimeStr,
   CHECKIN_THEMES, loadSettings, markDone, isDone, addToQueue, getQueue, clearQueue,
   type ThemeName, type CheckinSettings,
 } from "@/modules/checkin/constants";
 import type { Pupil } from "@shared/schema";
 
-type Screen = "names" | "emotions" | "help" | "thankyou";
-
-const PAGE_SIZE = 14;
+type Screen = "names" | "emotions" | "context" | "note" | "help" | "thankyou";
 
 const ICON_MAP: Record<string, React.ReactNode> = {
-  Sun:           <Sun size={40} />,
-  Droplets:      <Droplets size={40} />,
-  Flame:         <Flame size={40} />,
-  AlertTriangle: <AlertTriangle size={40} />,
-  Leaf:          <Leaf size={40} />,
-  Wind:          <Wind size={40} />,
-  Gem:           <Gem size={40} />,
-  Heart:         <Heart size={40} />,
-  Moon:          <Moon size={40} />,
-  Star:          <Star size={40} />,
+  Sun:           <Sun size={36} />,
+  Droplets:      <Droplets size={36} />,
+  Flame:         <Flame size={36} />,
+  AlertTriangle: <AlertTriangle size={36} />,
+  Leaf:          <Leaf size={36} />,
+  Wind:          <Wind size={36} />,
+  Gem:           <Gem size={36} />,
+  Heart:         <Heart size={36} />,
+  Moon:          <Moon size={36} />,
+  Star:          <Star size={36} />,
 };
+
+const NAME_PALETTES = [
+  { from: "#fef9c3", to: "#fbbf24", text: "#713f12" },
+  { from: "#dbeafe", to: "#93c5fd", text: "#1e3a5f" },
+  { from: "#dcfce7", to: "#86efac", text: "#14532d" },
+  { from: "#fce7f3", to: "#f9a8d4", text: "#831843" },
+  { from: "#f3e8ff", to: "#c084fc", text: "#4a1d96" },
+  { from: "#fee2e2", to: "#fca5a5", text: "#7f1d1d" },
+  { from: "#d1fae5", to: "#6ee7b7", text: "#064e3b" },
+  { from: "#fef3c7", to: "#fcd34d", text: "#78350f" },
+  { from: "#e0e7ff", to: "#a5b4fc", text: "#312e81" },
+  { from: "#fff1f2", to: "#fb7185", text: "#881337" },
+  { from: "#ecfdf5", to: "#34d399", text: "#065f46" },
+  { from: "#fdf4ff", to: "#e879f9", text: "#4a044e" },
+  { from: "#fffbeb", to: "#fde68a", text: "#92400e" },
+  { from: "#f0f9ff", to: "#38bdf8", text: "#0c4a6e" },
+];
+
+const NAME_EMOJIS = [
+  "🦁","🐯","🦊","🐻","🐼","🐨","🐸","🦋",
+  "🐬","🦄","🐙","🦉","🐧","🦜","🐺","🦝",
+  "🐮","🦩","🐝","🦔","🐱","🦕","🐳","🦭",
+  "🦤","🐦","🐊","🦀",
+];
 
 function EmotionCard({
   emotionKey, label, bgFrom, bgTo, border, icon, emoji,
@@ -53,7 +75,7 @@ function EmotionCard({
         background: `linear-gradient(135deg, ${bgFrom}, ${bgTo})`,
         border: selected ? `3px solid ${border}` : "2px solid transparent",
         boxShadow: selected ? `0 0 0 3px ${border}44, 0 8px 24px ${border}33` : undefined,
-        minHeight: 140,
+        minHeight: 130,
       }}
     >
       {!imgFailed && (
@@ -79,7 +101,6 @@ function EmotionCard({
 
 function ProgressBar({ onDone, reduceMotion }: { onDone: () => void; reduceMotion: boolean }) {
   const [progress, setProgress] = useState(0);
-
   useEffect(() => {
     const start = Date.now();
     const duration = 3000;
@@ -88,24 +109,16 @@ function ProgressBar({ onDone, reduceMotion }: { onDone: () => void; reduceMotio
       const elapsed = Date.now() - start;
       const p = Math.min(elapsed / duration, 1);
       setProgress(p);
-      if (p < 1) {
-        frame = requestAnimationFrame(tick);
-      } else {
-        onDone();
-      }
+      if (p < 1) frame = requestAnimationFrame(tick);
+      else onDone();
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [onDone]);
-
   if (reduceMotion) return null;
-
   return (
     <div className="w-48 h-2 rounded-full overflow-hidden bg-white/30">
-      <div
-        className="h-full rounded-full transition-none"
-        style={{ width: `${progress * 100}%`, background: "rgba(255,255,255,0.8)" }}
-      />
+      <div className="h-full rounded-full transition-none" style={{ width: `${progress * 100}%`, background: "rgba(255,255,255,0.8)" }} />
     </div>
   );
 }
@@ -124,6 +137,8 @@ async function retryQueue() {
         periodKey: item.periodKey,
         emotionKey: item.emotionKey,
         helpKey: item.helpKey ?? null,
+        contextKey: item.contextKey ?? null,
+        note: item.note ?? null,
       });
     } catch {
       remaining.push(item);
@@ -141,16 +156,22 @@ export default function CheckIn() {
   const theme = CHECKIN_THEMES[settings.theme];
 
   const [screen, setScreen] = useState<Screen>("names");
-  const [page, setPage] = useState(0);
   const [selectedPupil, setSelectedPupil] = useState<Pupil | null>(null);
   const [selectedEmotion, setSelectedEmotion] = useState<string | null>(null);
+  const [selectedContext, setSelectedContext] = useState<string | null>(null);
+  const [note, setNote] = useState("");
   const [alreadyDone, setAlreadyDone] = useState(false);
   const [showRecheckPrompt, setShowRecheckPrompt] = useState(false);
   const currentPeriod = useRef(getPeriodKey());
+  const noteRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => { retryQueue(); }, []);
 
   useEffect(() => {
-    retryQueue();
-  }, []);
+    if (screen === "note" && noteRef.current) {
+      setTimeout(() => noteRef.current?.focus(), 100);
+    }
+  }, [screen]);
 
   const { data: pupils = [] } = useQuery<Pupil[]>({
     queryKey: ["/api/pupils"],
@@ -159,6 +180,7 @@ export default function CheckIn() {
   const checkinMutation = useMutation({
     mutationFn: async (payload: {
       pupilId: string; emotionKey: string; helpKey?: string;
+      contextKey?: string; note?: string;
     }) => {
       const now = new Date();
       const body = {
@@ -168,55 +190,80 @@ export default function CheckIn() {
         timestampUtc: now.toISOString(),
         periodKey: currentPeriod.current,
         emotionKey: payload.emotionKey,
-        helpKey: payload.helpKey,
+        helpKey: payload.helpKey ?? null,
+        contextKey: payload.contextKey ?? null,
+        note: payload.note ?? null,
       };
       try {
-        await apiRequest("POST", "/api/checkins", { ...body, helpKey: body.helpKey ?? null });
+        await apiRequest("POST", "/api/checkins", body);
       } catch {
-        addToQueue(body);
+        addToQueue({ ...body, timestampUtc: now.toISOString() });
       }
       markDone(payload.pupilId, currentPeriod.current);
     },
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ["/api/checkins"] });
-    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["/api/checkins"] }); },
   });
 
   const emotions = settings.showNostalgia ? EMOTIONS : EMOTIONS.filter((e) => e.key !== "nostalgia");
+
+  function nextAfter(from: "emotions" | "context" | "note"): Screen | "submit" {
+    if (from === "emotions" && settings.showContext) return "context";
+    if (from !== "note" && settings.showNote) return "note";
+    if (settings.showHelp) return "help";
+    return "submit";
+  }
 
   function handleNameTap(pupil: Pupil) {
     currentPeriod.current = getPeriodKey();
     const done = isDone(pupil.id, currentPeriod.current);
     setSelectedPupil(pupil);
-    if (done) {
-      setAlreadyDone(true);
-      setShowRecheckPrompt(true);
-    } else {
-      setAlreadyDone(false);
-      setScreen("emotions");
-    }
+    if (done) { setAlreadyDone(true); setShowRecheckPrompt(true); }
+    else { setAlreadyDone(false); setScreen("emotions"); }
   }
 
   function handleEmotionSelect(emotionKey: string) {
     setSelectedEmotion(emotionKey);
-    if (settings.showHelp) {
-      setScreen("help");
-    } else {
-      submitCheckin(emotionKey, undefined);
-    }
+    const next = nextAfter("emotions");
+    if (next === "submit") submitCheckin(emotionKey, undefined);
+    else setScreen(next);
+  }
+
+  function handleContextSelect(contextKey: string) {
+    setSelectedContext(contextKey);
+    const next = nextAfter("context");
+    if (next === "submit") submitCheckin(selectedEmotion!, undefined, contextKey);
+    else setScreen(next);
+  }
+
+  function handleSkipContext() {
+    setSelectedContext(null);
+    const next = nextAfter("context");
+    if (next === "submit") submitCheckin(selectedEmotion!, undefined, undefined);
+    else setScreen(next);
+  }
+
+  function handleNoteDone() {
+    if (settings.showHelp) setScreen("help");
+    else submitCheckin(selectedEmotion!, undefined, selectedContext ?? undefined, note.trim() || undefined);
+  }
+
+  function handleSkipNote() {
+    setNote("");
+    if (settings.showHelp) setScreen("help");
+    else submitCheckin(selectedEmotion!, undefined, selectedContext ?? undefined, undefined);
   }
 
   function handleHelpSelect(helpKey: string) {
-    if (selectedEmotion) submitCheckin(selectedEmotion, helpKey);
+    submitCheckin(selectedEmotion!, helpKey, selectedContext ?? undefined, note.trim() || undefined);
   }
 
   function handleSkipHelp() {
-    if (selectedEmotion) submitCheckin(selectedEmotion, undefined);
+    submitCheckin(selectedEmotion!, undefined, selectedContext ?? undefined, note.trim() || undefined);
   }
 
-  function submitCheckin(emotionKey: string, helpKey?: string) {
+  function submitCheckin(emotionKey: string, helpKey?: string, contextKey?: string, noteVal?: string) {
     if (!selectedPupil) return;
-    checkinMutation.mutate({ pupilId: selectedPupil.id, emotionKey, helpKey });
+    checkinMutation.mutate({ pupilId: selectedPupil.id, emotionKey, helpKey, contextKey, note: noteVal });
     setScreen("thankyou");
   }
 
@@ -224,19 +271,18 @@ export default function CheckIn() {
     setScreen("names");
     setSelectedPupil(null);
     setSelectedEmotion(null);
+    setSelectedContext(null);
+    setNote("");
     setAlreadyDone(false);
     setShowRecheckPrompt(false);
   }
-
-  const paged = pupils.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
-  const totalPages = Math.ceil(pupils.length / PAGE_SIZE);
 
   const fade = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.2 } };
   const slide = (dir: number) => ({
     initial: { opacity: 0, x: dir * 40 },
     animate: { opacity: 1, x: 0 },
     exit:    { opacity: 0, x: dir * -40 },
-    transition: { duration: settings.reduceMotion ? 0 : 0.25 },
+    transition: { duration: settings.reduceMotion ? 0 : 0.22 },
   });
 
   return (
@@ -246,191 +292,240 @@ export default function CheckIn() {
     >
       <AnimatePresence mode="wait">
 
+        {/* ── NAMES ──────────────────────────────────────────────── */}
         {screen === "names" && (
-          <motion.div key="names" className="flex flex-col h-full" {...(settings.reduceMotion ? fade : slide(1))}>
-            <header className="shrink-0 flex items-center justify-between px-6 py-3" style={{ background: theme.soft }}>
+          <motion.div key="names" className="flex flex-col h-full" {...(settings.reduceMotion ? fade : slide(-1))}>
+            <header className="shrink-0 flex items-center justify-between px-6 py-2.5" style={{ background: theme.soft }}>
               <button
                 data-testid="checkin-back-home"
                 onClick={() => setLocation("/")}
-                className="flex items-center gap-1 text-sm font-semibold opacity-60 hover:opacity-100 transition-opacity"
+                className="flex items-center gap-1 text-sm font-semibold opacity-50 hover:opacity-80 transition-opacity"
                 style={{ color: theme.text }}
               >
-                <ArrowLeft size={16} /> Home
+                <ArrowLeft size={15} /> Home
               </button>
-              <h1 className="text-2xl md:text-3xl font-bold text-center" style={{ color: theme.text }}>
+              <h1 className="text-2xl font-bold text-center" style={{ color: theme.text }}>
                 🧡 How are you feeling today?
               </h1>
               <button
                 data-testid="checkin-dashboard-btn"
                 onClick={() => setLocation("/checkin-dashboard")}
-                className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full opacity-50 hover:opacity-80 transition-opacity"
+                className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full opacity-40 hover:opacity-70 transition-opacity"
                 style={{ background: theme.card, color: theme.text }}
               >
-                <LayoutDashboard size={14} /> Dashboard
+                <LayoutDashboard size={13} /> Dashboard
               </button>
             </header>
 
             {showRecheckPrompt && selectedPupil && (
-              <div className="shrink-0 mx-6 mt-3 rounded-2xl px-5 py-3 flex items-center gap-4" style={{ background: theme.soft, border: `2px solid ${theme.accent}` }}>
-                <span className="text-xl">🌟</span>
+              <div className="shrink-0 mx-4 mt-2 rounded-2xl px-4 py-2.5 flex items-center gap-3" style={{ background: theme.soft, border: `2px solid ${theme.accent}` }}>
+                <span className="text-lg">🌟</span>
                 <div className="flex-1">
-                  <p className="font-bold" style={{ color: theme.text }}>
-                    {selectedPupil.firstName} has already checked in this period!
-                  </p>
-                  {settings.allowRecheck && (
-                    <p className="text-sm opacity-70" style={{ color: theme.text }}>Would you like to check in again?</p>
-                  )}
+                  <p className="font-bold text-sm" style={{ color: theme.text }}>{selectedPupil.firstName} has already checked in this period!</p>
+                  {settings.allowRecheck && <p className="text-xs opacity-70" style={{ color: theme.text }}>Would you like to check in again?</p>}
                 </div>
                 {settings.allowRecheck && (
-                  <button
-                    onClick={() => { setShowRecheckPrompt(false); setScreen("emotions"); }}
-                    className="px-3 py-1.5 rounded-full text-sm font-bold text-white"
-                    style={{ background: theme.btn }}
-                  >
-                    Check again
-                  </button>
+                  <button onClick={() => { setShowRecheckPrompt(false); setScreen("emotions"); }}
+                    className="px-3 py-1.5 rounded-full text-sm font-bold text-white shrink-0"
+                    style={{ background: theme.btn }}>Check again</button>
                 )}
-                <button
-                  onClick={resetToNames}
-                  className="px-3 py-1.5 rounded-full text-sm font-semibold opacity-60"
-                  style={{ background: theme.card, color: theme.text }}
-                >
-                  Back
-                </button>
+                <button onClick={resetToNames}
+                  className="px-3 py-1.5 rounded-full text-sm font-semibold opacity-60 shrink-0"
+                  style={{ background: theme.card, color: theme.text }}>Back</button>
               </div>
             )}
 
-            <div className="flex-1 overflow-hidden px-4 pt-3 pb-2">
-              <div className="grid grid-cols-2 gap-2.5 h-full content-start" style={{ gridTemplateRows: "repeat(7, 1fr)" }}>
-                {paged.map((pupil) => {
+            <div className="flex-1 overflow-hidden px-3 pt-2 pb-2">
+              <div
+                className="grid gap-2 h-full"
+                style={{ gridTemplateColumns: "repeat(4, 1fr)", gridTemplateRows: "repeat(7, 1fr)" }}
+              >
+                {pupils.map((pupil, index) => {
                   const done = isDone(pupil.id, currentPeriod.current);
+                  const pal = NAME_PALETTES[index % NAME_PALETTES.length];
+                  const emoji = NAME_EMOJIS[index % NAME_EMOJIS.length];
                   return (
                     <motion.button
                       key={pupil.id}
                       data-testid={`name-${pupil.id}`}
                       onClick={() => handleNameTap(pupil)}
-                      whileTap={settings.reduceMotion ? {} : { scale: 0.96 }}
-                      className="relative rounded-2xl shadow-sm flex items-center justify-center font-bold transition-all duration-150"
+                      whileTap={settings.reduceMotion ? {} : { scale: 0.94 }}
+                      className="relative rounded-2xl flex flex-col items-center justify-center gap-0.5 font-bold transition-all duration-150 overflow-hidden"
                       style={{
-                        background: done ? `${theme.card}99` : theme.card,
-                        color: done ? `${theme.text}66` : theme.text,
-                        border: `2px solid ${done ? theme.soft : theme.soft}`,
-                        fontSize: "1.3rem",
-                        opacity: done ? 0.7 : 1,
+                        background: done
+                          ? "linear-gradient(135deg, #e5e7eb, #d1d5db)"
+                          : `linear-gradient(135deg, ${pal.from}, ${pal.to})`,
+                        color: done ? "#9ca3af" : pal.text,
+                        border: `2px solid ${done ? "#d1d5db" : pal.to}`,
+                        boxShadow: done ? "none" : `0 2px 8px ${pal.to}44`,
+                        filter: done ? "grayscale(55%)" : "none",
+                        opacity: done ? 0.65 : 1,
                       }}
                     >
-                      {pupil.firstName}
+                      <span className="text-2xl leading-none">{emoji}</span>
+                      <span className="text-sm font-bold leading-tight px-1 text-center">{pupil.firstName}</span>
                       {done && (
-                        <span className="absolute top-1.5 right-2 text-xs opacity-60">✓</span>
+                        <span className="absolute top-1 right-1.5 text-xs font-bold opacity-70">✓</span>
                       )}
                     </motion.button>
                   );
                 })}
               </div>
             </div>
-
-            <footer className="shrink-0 flex items-center justify-center gap-4 py-2" style={{ background: theme.soft }}>
-              <button
-                data-testid="checkin-prev-page"
-                onClick={() => setPage((p) => Math.max(0, p - 1))}
-                disabled={page === 0}
-                className="p-2 rounded-full disabled:opacity-30 transition-opacity"
-                style={{ background: theme.card, color: theme.text }}
-              >
-                <ChevronLeft size={22} />
-              </button>
-              <span className="font-bold text-sm" style={{ color: theme.text }}>
-                Page {page + 1} / {totalPages}
-              </span>
-              <button
-                data-testid="checkin-next-page"
-                onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
-                disabled={page >= totalPages - 1}
-                className="p-2 rounded-full disabled:opacity-30 transition-opacity"
-                style={{ background: theme.card, color: theme.text }}
-              >
-                <ChevronRight size={22} />
-              </button>
-            </footer>
           </motion.div>
         )}
 
+        {/* ── EMOTIONS ───────────────────────────────────────────── */}
         {screen === "emotions" && selectedPupil && (
           <motion.div key="emotions" className="flex flex-col h-full" {...(settings.reduceMotion ? fade : slide(1))}>
             <header className="shrink-0 flex items-center gap-3 px-6 py-3" style={{ background: theme.soft }}>
-              <button
-                data-testid="emotion-back"
-                onClick={() => setScreen("names")}
+              <button data-testid="emotion-back" onClick={() => setScreen("names")}
                 className="flex items-center gap-1 text-sm font-semibold opacity-60 hover:opacity-100"
-                style={{ color: theme.text }}
-              >
+                style={{ color: theme.text }}>
                 <ChevronLeft size={18} /> Back
               </button>
-              <h2 className="flex-1 text-center text-xl md:text-2xl font-bold" style={{ color: theme.text }}>
+              <h2 className="flex-1 text-center text-xl font-bold" style={{ color: theme.text }}>
                 Hi {selectedPupil.firstName}! How are you feeling? 🌟
               </h2>
               <div className="w-14" />
             </header>
             <div className="flex-1 overflow-hidden p-4">
-              <div
-                className="grid gap-3 h-full"
-                style={{ gridTemplateColumns: `repeat(${emotions.length === 10 ? 5 : 5}, 1fr)`, gridTemplateRows: `repeat(2, 1fr)` }}
-              >
+              <div className="grid gap-3 h-full"
+                style={{ gridTemplateColumns: `repeat(5, 1fr)`, gridTemplateRows: `repeat(2, 1fr)` }}>
                 {emotions.map((e) => (
-                  <EmotionCard
-                    key={e.key}
-                    emotionKey={e.key}
-                    label={e.label}
-                    bgFrom={e.bgFrom}
-                    bgTo={e.bgTo}
-                    border={e.border}
-                    icon={e.icon}
-                    emoji={e.emoji}
+                  <EmotionCard key={e.key} emotionKey={e.key} label={e.label}
+                    bgFrom={e.bgFrom} bgTo={e.bgTo} border={e.border} icon={e.icon} emoji={e.emoji}
                     selected={selectedEmotion === e.key}
                     onClick={() => handleEmotionSelect(e.key)}
-                    reduceMotion={settings.reduceMotion}
-                  />
+                    reduceMotion={settings.reduceMotion} />
                 ))}
               </div>
             </div>
           </motion.div>
         )}
 
+        {/* ── CONTEXT ────────────────────────────────────────────── */}
+        {screen === "context" && selectedPupil && (
+          <motion.div key="context" className="flex flex-col h-full" {...(settings.reduceMotion ? fade : slide(1))}>
+            <header className="shrink-0 flex items-center gap-3 px-6 py-3" style={{ background: theme.soft }}>
+              <button data-testid="context-back" onClick={() => setScreen("emotions")}
+                className="flex items-center gap-1 text-sm font-semibold opacity-60 hover:opacity-100"
+                style={{ color: theme.text }}>
+                <ChevronLeft size={18} /> Back
+              </button>
+              <h2 className="flex-1 text-center text-xl font-bold" style={{ color: theme.text }}>
+                Where is this feeling coming from? 🤔
+              </h2>
+              <button data-testid="context-skip" onClick={handleSkipContext}
+                className="flex items-center gap-1 text-sm font-semibold px-3 py-1.5 rounded-full opacity-60 hover:opacity-100"
+                style={{ background: theme.card, color: theme.text }}>
+                <SkipForward size={14} /> Skip
+              </button>
+            </header>
+            <div className="flex-1 overflow-hidden p-5">
+              <div className="grid grid-cols-2 gap-4 h-full" style={{ gridTemplateRows: "repeat(2, 1fr)" }}>
+                {CONTEXT_OPTIONS.map((c) => (
+                  <motion.button
+                    key={c.key}
+                    data-testid={`context-${c.key}`}
+                    onClick={() => handleContextSelect(c.key)}
+                    whileTap={settings.reduceMotion ? {} : { scale: 0.96 }}
+                    whileHover={settings.reduceMotion ? {} : { scale: 1.02 }}
+                    className="flex flex-col items-center justify-center gap-3 rounded-3xl shadow-md"
+                    style={{
+                      background: `linear-gradient(135deg, ${c.bgFrom}, ${c.bgTo})`,
+                      border: `2px solid ${c.border}`,
+                      boxShadow: `0 4px 16px ${c.border}33`,
+                    }}
+                  >
+                    <span className="text-6xl">{c.emoji}</span>
+                    <span className="font-bold text-xl" style={{ color: "#1e1b4b" }}>{c.label}</span>
+                  </motion.button>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {/* ── NOTE ───────────────────────────────────────────────── */}
+        {screen === "note" && selectedPupil && (
+          <motion.div key="note" className="flex flex-col h-full" {...(settings.reduceMotion ? fade : slide(1))}>
+            <header className="shrink-0 flex items-center gap-3 px-6 py-3" style={{ background: theme.soft }}>
+              <button data-testid="note-back" onClick={() => setScreen(settings.showContext ? "context" : "emotions")}
+                className="flex items-center gap-1 text-sm font-semibold opacity-60 hover:opacity-100"
+                style={{ color: theme.text }}>
+                <ChevronLeft size={18} /> Back
+              </button>
+              <div className="flex-1 text-center">
+                <h2 className="text-xl font-bold" style={{ color: theme.text }}>Want to tell us a little more? 😊</h2>
+                <p className="text-sm opacity-60 mt-0.5" style={{ color: theme.text }}>Just a few words — completely optional</p>
+              </div>
+              <button data-testid="note-skip" onClick={handleSkipNote}
+                className="flex items-center gap-1 text-sm font-semibold px-3 py-1.5 rounded-full opacity-60 hover:opacity-100"
+                style={{ background: theme.card, color: theme.text }}>
+                <SkipForward size={14} /> Skip
+              </button>
+            </header>
+            <div className="flex-1 flex flex-col items-center justify-center px-8 gap-4">
+              <div className="w-full max-w-2xl relative">
+                <textarea
+                  ref={noteRef}
+                  data-testid="note-textarea"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value.slice(0, 150))}
+                  placeholder="Type here... 😊"
+                  rows={5}
+                  className="w-full rounded-3xl p-5 text-lg resize-none outline-none shadow-md"
+                  style={{ background: theme.card, color: theme.text, fontFamily: "inherit" }}
+                />
+                <span className="absolute bottom-3 right-4 text-xs font-semibold opacity-40" style={{ color: theme.text }}>
+                  {note.length} / 150
+                </span>
+              </div>
+              <div className="flex gap-4">
+                <button data-testid="note-skip-btn" onClick={handleSkipNote}
+                  className="px-8 py-3 rounded-2xl text-base font-bold border-2 transition-all active:scale-95"
+                  style={{ borderColor: theme.btn, color: theme.btn, background: "transparent" }}>
+                  Skip →
+                </button>
+                <button data-testid="note-done-btn" onClick={handleNoteDone}
+                  className="px-8 py-3 rounded-2xl text-base font-bold text-white shadow-md transition-all active:scale-95"
+                  style={{ background: theme.btn }}>
+                  Done ✓
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {/* ── HELP ───────────────────────────────────────────────── */}
         {screen === "help" && selectedPupil && (
           <motion.div key="help" className="flex flex-col h-full" {...(settings.reduceMotion ? fade : slide(1))}>
             <header className="shrink-0 flex items-center gap-3 px-6 py-3" style={{ background: theme.soft }}>
-              <button
-                data-testid="help-back"
-                onClick={() => setScreen("emotions")}
+              <button data-testid="help-back"
+                onClick={() => setScreen(settings.showNote ? "note" : settings.showContext ? "context" : "emotions")}
                 className="flex items-center gap-1 text-sm font-semibold opacity-60 hover:opacity-100"
-                style={{ color: theme.text }}
-              >
+                style={{ color: theme.text }}>
                 <ChevronLeft size={18} /> Back
               </button>
-              <h2 className="flex-1 text-center text-xl md:text-2xl font-bold" style={{ color: theme.text }}>
+              <h2 className="flex-1 text-center text-xl font-bold" style={{ color: theme.text }}>
                 What might help? 🌿
               </h2>
-              <button
-                data-testid="help-skip"
-                onClick={handleSkipHelp}
+              <button data-testid="help-skip" onClick={handleSkipHelp}
                 className="flex items-center gap-1 text-sm font-semibold px-3 py-1.5 rounded-full opacity-60 hover:opacity-100"
-                style={{ background: theme.card, color: theme.text }}
-              >
+                style={{ background: theme.card, color: theme.text }}>
                 <SkipForward size={14} /> Skip
               </button>
             </header>
             <div className="flex-1 flex items-center justify-center p-6">
               <div className="grid grid-cols-5 gap-4 w-full max-w-3xl">
                 {HELP_OPTIONS.map((h) => (
-                  <motion.button
-                    key={h.key}
-                    data-testid={`help-${h.key}`}
+                  <motion.button key={h.key} data-testid={`help-${h.key}`}
                     onClick={() => handleHelpSelect(h.key)}
                     whileTap={settings.reduceMotion ? {} : { scale: 0.93 }}
                     whileHover={settings.reduceMotion ? {} : { scale: 1.05, y: -4 }}
                     className="flex flex-col items-center gap-2 p-4 rounded-2xl shadow-md font-bold transition-all"
-                    style={{ background: theme.card, color: theme.text, minHeight: 120 }}
-                  >
+                    style={{ background: theme.card, color: theme.text, minHeight: 120 }}>
                     <span className="text-4xl">{h.emoji}</span>
                     <span className="text-sm text-center leading-tight">{h.label}</span>
                   </motion.button>
@@ -440,6 +535,7 @@ export default function CheckIn() {
           </motion.div>
         )}
 
+        {/* ── THANK YOU ──────────────────────────────────────────── */}
         {screen === "thankyou" && selectedPupil && (
           <motion.div
             key="thankyou"
@@ -452,29 +548,20 @@ export default function CheckIn() {
               animate={{ scale: 1, opacity: 1 }}
               transition={{ type: "spring", stiffness: 300, damping: 20 }}
               className="text-8xl"
-            >
-              ✨
-            </motion.div>
+            >✨</motion.div>
             <div className="text-center">
               <h2 className="text-4xl font-bold mb-2" style={{ color: theme.text }}>
                 Thank you, {selectedPupil.firstName}! 🌟
               </h2>
-              <p className="text-lg opacity-70" style={{ color: theme.text }}>
-                Your check-in is saved.
-              </p>
+              <p className="text-lg opacity-70" style={{ color: theme.text }}>Your check-in is saved.</p>
             </div>
             {selectedEmotion && (
-              <div className="text-4xl">
-                {EMOTIONS.find((e) => e.key === selectedEmotion)?.emoji}
-              </div>
+              <div className="text-4xl">{EMOTIONS.find((e) => e.key === selectedEmotion)?.emoji}</div>
             )}
             <ProgressBar onDone={resetToNames} reduceMotion={settings.reduceMotion} />
-            <button
-              data-testid="thankyou-back"
-              onClick={resetToNames}
+            <button data-testid="thankyou-back" onClick={resetToNames}
               className="mt-2 px-6 py-2 rounded-full text-sm font-bold text-white shadow"
-              style={{ background: theme.btn }}
-            >
+              style={{ background: theme.btn }}>
               Back to names
             </button>
           </motion.div>

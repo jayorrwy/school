@@ -23,6 +23,21 @@ export const HELP_OPTIONS = [
 
 export type HelpKey = typeof HELP_OPTIONS[number]["key"];
 
+export const CONTEXT_OPTIONS = [
+  { key: "home",    label: "Home / family",    emoji: "🏠", bgFrom: "#fef9c3", bgTo: "#fde68a", border: "#d97706" },
+  { key: "school",  label: "School / learning", emoji: "🏫", bgFrom: "#dbeafe", bgTo: "#93c5fd", border: "#3b82f6" },
+  { key: "friends", label: "Friends / social",  emoji: "👫", bgFrom: "#dcfce7", bgTo: "#86efac", border: "#22c55e" },
+  { key: "other",   label: "Something else",    emoji: "🌍", bgFrom: "#f3e8ff", bgTo: "#c084fc", border: "#a855f7" },
+] as const;
+
+export type ContextKey = typeof CONTEXT_OPTIONS[number]["key"];
+
+export const CONCERN_EMOTIONS = new Set([
+  "sadness", "anger", "fear", "disgust", "anxiety", "embarrassment", "ennui", "envy",
+]);
+
+export const HIGH_CONCERN = new Set(["anger", "anxiety", "fear", "sadness"]);
+
 export const PERIODS = [
   { key: "P1",       label: "Period 1",  time: "09:00–10:30", startH: 9,  startM: 0,  endH: 10, endM: 30 },
   { key: "PLAYTIME", label: "Playtime",  time: "10:30–10:45", startH: 10, startM: 30, endH: 10, endM: 45 },
@@ -78,6 +93,8 @@ export interface CheckinSettings {
   showHelp: boolean;
   showNostalgia: boolean;
   allowRecheck: boolean;
+  showContext: boolean;
+  showNote: boolean;
   pin: string;
   theme: ThemeName;
   reduceMotion: boolean;
@@ -87,13 +104,36 @@ export const DEFAULT_SETTINGS: CheckinSettings = {
   showHelp: true,
   showNostalgia: false,
   allowRecheck: false,
+  showContext: true,
+  showNote: true,
   pin: "1234",
   theme: "Cotton Candy",
   reduceMotion: false,
 };
 
+const SETTINGS_VERSION = 2;
+
+export function resetSettingsIfStale(): void {
+  try {
+    const raw = localStorage.getItem("p4a.checkin.settings");
+    if (!raw) return;
+    const stored = JSON.parse(raw);
+    if (!stored.__v || stored.__v < SETTINGS_VERSION) {
+      const merged = { ...DEFAULT_SETTINGS, ...stored, __v: SETTINGS_VERSION };
+      if (stored.__v === undefined || stored.__v < SETTINGS_VERSION) {
+        merged.showContext = DEFAULT_SETTINGS.showContext;
+        merged.showNote = DEFAULT_SETTINGS.showNote;
+      }
+      localStorage.setItem("p4a.checkin.settings", JSON.stringify(merged));
+    }
+  } catch {
+    // ignore
+  }
+}
+
 export function loadSettings(): CheckinSettings {
   try {
+    resetSettingsIfStale();
     const raw = localStorage.getItem("p4a.checkin.settings");
     if (!raw) return { ...DEFAULT_SETTINGS };
     return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
@@ -135,6 +175,8 @@ export interface QueuedCheckin {
   periodKey: string;
   emotionKey: string;
   helpKey?: string;
+  contextKey?: string;
+  note?: string;
 }
 
 export function getQueue(): QueuedCheckin[] {

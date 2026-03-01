@@ -5,7 +5,7 @@ import { api } from "@shared/routes";
 import { z } from "zod";
 import { insertCheckinSchema } from "@shared/schema";
 
-const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MB base64 string limit
+const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 
 export async function registerRoutes(
   httpServer: Server,
@@ -13,11 +13,8 @@ export async function registerRoutes(
 ): Promise<Server> {
 
   app.get(api.scores.list.path, async (_req, res) => {
-    try {
-      res.json(await storage.getScores());
-    } catch {
-      res.status(500).json({ message: "Failed to fetch scores" });
-    }
+    try { res.json(await storage.getScores()); }
+    catch { res.status(500).json({ message: "Failed to fetch scores" }); }
   });
 
   app.post(api.scores.create.path, async (req, res) => {
@@ -78,19 +75,25 @@ export async function registerRoutes(
     }
   });
 
+  app.patch("/api/checkins/:id", async (req, res) => {
+    try {
+      const { teacherNote } = req.body as { teacherNote?: string };
+      await storage.updateTeacherNote(req.params.id, teacherNote ?? "");
+      res.json({ ok: true });
+    } catch { res.status(500).json({ message: "Failed to update teacher note" }); }
+  });
+
   app.delete("/api/checkins/:id", async (req, res) => {
     try { await storage.deleteCheckin(req.params.id); res.json({ ok: true }); }
     catch { res.status(500).json({ message: "Failed to delete check-in" }); }
   });
 
   // ── EMOTION IMAGES ────────────────────────────────────────────────────────
-  // GET /api/insideout           → list of uploaded images (no binary data)
   app.get("/api/insideout", async (_req, res) => {
     try { res.json(await storage.listEmotionImages()); }
     catch { res.status(500).json({ message: "Failed to list images" }); }
   });
 
-  // GET /api/insideout/:key      → serve image binary (from DB)
   app.get("/api/insideout/:key", async (req, res) => {
     try {
       const img = await storage.getEmotionImage(req.params.key);
@@ -103,7 +106,6 @@ export async function registerRoutes(
     } catch { res.status(500).json({ message: "Failed to serve image" }); }
   });
 
-  // POST /api/insideout/:key     → upload / replace image
   app.post("/api/insideout/:key", async (req, res) => {
     try {
       const { imageData, mimeType } = req.body as { imageData: string; mimeType: string };
@@ -111,13 +113,12 @@ export async function registerRoutes(
       if (imageData.length > MAX_IMAGE_BYTES) return res.status(413).json({ message: "Image too large (max 3 MB)" });
       const allowedTypes = ["image/png", "image/jpeg", "image/webp", "image/gif"];
       if (!allowedTypes.includes(mimeType)) return res.status(400).json({ message: "Unsupported image type" });
-      const sizeBytes = Math.round(imageData.length * 0.75); // base64 → bytes approx
+      const sizeBytes = Math.round(imageData.length * 0.75);
       await storage.upsertEmotionImage({ emotionKey: req.params.key, imageData, mimeType, sizeBytes });
       res.json({ ok: true, sizeBytes });
     } catch { res.status(500).json({ message: "Failed to save image" }); }
   });
 
-  // DELETE /api/insideout/:key   → remove image
   app.delete("/api/insideout/:key", async (req, res) => {
     try { await storage.deleteEmotionImage(req.params.key); res.json({ ok: true }); }
     catch { res.status(500).json({ message: "Failed to delete image" }); }

@@ -34,6 +34,9 @@ export const checkins = pgTable("checkins", {
   emotionKey:   text("emotion_key").notNull(),
   intensity:    integer("intensity"),
   helpKey:      text("help_key"),
+  contextKey:   text("context_key"),
+  note:         text("note"),
+  teacherNote:  text("teacher_note"),
   createdAt:    timestamp("created_at", { withTimezone: true }).defaultNow(),
 });
 
