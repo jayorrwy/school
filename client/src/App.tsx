@@ -22,6 +22,7 @@ import CheckIn from "@/pages/checkin";
 import CheckInDashboard from "@/pages/checkin-dashboard";
 import LiteracyCheckIn from "@/pages/literacy";
 import LiteracyDashboard from "@/pages/literacy-dashboard";
+import MathsMillionaire from "@/pages/maths-millionaire";
 
 function Router() {
   return (
@@ -44,6 +45,7 @@ function Router() {
       <Route path="/checkin-dashboard" component={CheckInDashboard} />
       <Route path="/literacy" component={LiteracyCheckIn} />
       <Route path="/literacy-dashboard" component={LiteracyDashboard} />
+      <Route path="/maths-millionaire" component={MathsMillionaire} />
       <Route component={NotFound} />
     </Switch>
   );

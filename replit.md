@@ -2,7 +2,7 @@
 
 ## Overview
 
-P4 Teaching Hub is an interactive whiteboard application built for Ashpark Primary School, designed to support classroom teaching for P4 (Primary 4) students. It provides eleven main learning tools (homepage: 3×3 grid + 2 full-width featured cards, no scroll):
+P4 Teaching Hub is an interactive whiteboard application built for Ashpark Primary School, designed to support classroom teaching for P4 (Primary 4) students. Homepage is scrollable with 3 pupil kiosk cards in a row + 4 labelled sections (Literacy & Language, Numeracy & Games, Classroom, Dashboards). Tools include:
 
 1. **Mental Maths** (`/mental-maths`) — Dynamically generated maths questions covering multiplication, division, fractions, time, inverse operations, and quick reasoning. Supports three difficulty levels (support/core/challenge) and a 5-day weekly grid mode.
 2. **Flash & Recall** (`/flash-recall`) — Timed flashcard tool for P3 and P4 common words, with example sentences, sentence highlighting, pastel-coloured cards, configurable countdown timer (2s/3s/5s/10s or Hold mode), and scoring.
@@ -16,7 +16,12 @@ P4 Teaching Hub is an interactive whiteboard application built for Ashpark Prima
 10. **Handwriting Toolkit** (`/handwriting`) — Dark navy theme. Two modes: (a) **Nelson Pre-Lessons** — PDF viewer (pdfjs-dist) rendering Nelson Handwriting Book 3 pages 6–21, Unit selector pills 1–8, Focus/Extra page toggle, left panel with teacher cue / words / sentence (Playwrite US Modern cursive) / Spot-It A/B / Quick Check, interactive overlay toolbar (Animate, Trace drawing on canvas, Highlight bands for ascenders/descenders/baseline, Reveal mask, Spot-It full-screen, Timer SVG arc, Print); (b) **Type Your Own** — textarea → live cursive preview on 4-line handwriting guides (cream background), controls for font size/letter spacing/line spacing/slant/guides toggle, reveal line-by-line, 4 quick-fill passages, print to A4 pupil sheet. Static asset: `client/public/nelson-book3.pdf`. Font: Playwrite US Modern (Google Fonts).
 11. **Class Expectations** (`/expectations`) — Pastel-themed 3-panel layout. **Library panel** (left, w-72): 20+ expectations across 7 categories (Ready/Respectful/Safe/Learning/Friendships/Transitions/Digital), search bar, multi-select category filter pills, each card with SVG blob sticker + title + statement, tap to add (max 3). **Selected panel** (centre, flex-1): up to 3 selected expectations with reveal tabs (Looks Like / Sounds Like / Not Yet — AnimatePresence slide-open), Teach Mode overlay (full-screen spotlight with ◀▶ navigation, ESC to close), Scenario Spinner (random classroom scenario + answer buttons with correct/incorrect feedback), Ready Meter (5 emoji tap levels + animated fill bar). **Poster Preview** (right, w-72): live A3 thumbnail, 5 pastel themes (Cotton Candy/Ocean Pops/Sunny Sorbet/Berry Milk/Minty Cloud), portrait/landscape toggle, Reduce Motion toggle, Print A3 (canvas-confetti burst + window.open print popup). **Data files**: `client/src/data/expectations.ts` (20 expectations, 10 scenarios, THEMES, CATEGORY_COLORS, CONFETTI_COLORS). **Sticker library**: `client/src/components/stickers.tsx` (24 SVG blob stickers using lucide-react icons, one per sticker ID). All state persisted to localStorage.
 
-Game scores are saved to a PostgreSQL database via a REST API.
+12. **Maths Millionaire** (`/maths-millionaire`) — Full-screen iframe of `client/public/maths-millionaire.html` (self-contained 1689-line space/gold UI game). Pupils select their name (fetched from `/api/pupils`), play through 7 benchmark sections (times tables, division, fractions, time, calendar). Results saved to `maths_scores` DB table via `POST /api/maths-scores`. Teacher dashboard (PIN: 1234) shows heatmap, benchmarks, intervention planner and error analysis — all data fetched from DB.
+13. **Emotional Check-In** (`/checkin`) — Pupil kiosk. Full DB persistence via PostgreSQL. Teacher dashboard at `/checkin-dashboard`.
+14. **Literacy Check-In** (`/literacy`) — Pupil kiosk with adaptive spelling & grammar. Full DB persistence. Teacher dashboard at `/literacy-dashboard`.
+15. **Class Jobs** (`/class-jobs`) — DB-backed via `app_store` table. State syncs from DB on load; every `lsSet` call also mirrors to DB via `PUT /api/store/:key`. Module at `client/src/modules/class-jobs/useStore.ts`.
+
+Game scores and all key state saved to PostgreSQL database.
 
 ---
 

@@ -108,3 +108,24 @@ export const literacyResponses = pgTable("literacy_responses", {
 });
 
 export type LiteracyResponse = typeof literacyResponses.$inferSelect;
+
+// ── Maths Millionaire Scores ────────────────────────────────────────────────
+
+export const mathsScores = pgTable("maths_scores", {
+  id:         serial("id").primaryKey(),
+  playerName: text("player_name").notNull(),
+  result:     jsonb("result").$type<Record<string, unknown>>().notNull(),
+  playedAt:   timestamp("played_at", { withTimezone: true }).defaultNow(),
+});
+
+export type MathsScore = typeof mathsScores.$inferSelect;
+
+// ── Generic App Store (key-value, replaces localStorage for Class Jobs) ─────
+
+export const appStore = pgTable("app_store", {
+  key:       text("key").primaryKey(),
+  value:     jsonb("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
+});
+
+export type AppStoreEntry = typeof appStore.$inferSelect;

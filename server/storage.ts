@@ -1,11 +1,13 @@
 import {
   scores, pupils, checkins, emotionImages,
   literacyQuestions, literacySessions, literacyResponses,
+  mathsScores, appStore,
   type Score, type InsertScore, type Pupil, type Checkin, type InsertCheckin,
   type EmotionImage, type LiteracyQuestion, type LiteracySession, type LiteracyResponse,
+  type MathsScore,
 } from "@shared/schema";
 import { db } from "./db";
-import { desc, eq, and, gte, lte, sql, inArray } from "drizzle-orm";
+import { desc, eq, and, gte, lte, sql, inArray, like } from "drizzle-orm";
 
 export interface SummaryRow {
   periodKey: string;
@@ -183,6 +185,14 @@ export interface IStorage {
   getLiteracyOverview(from: string, to: string): Promise<OverviewData>;
   getLiteracyAllPupils(from: string, to: string): Promise<PupilSummary[]>;
   getLiteracyPupilDetail(pupilId: string, from: string, to: string): Promise<PupilDetail | null>;
+  // Maths Millionaire
+  getMathsScores(): Promise<Record<string, unknown>[]>;
+  saveMathsScore(result: Record<string, unknown>): Promise<{ id: number }>;
+  clearMathsScores(): Promise<void>;
+  // App Store (generic key-value for Class Jobs etc)
+  getStoreValue(key: string): Promise<unknown | null>;
+  setStoreValue(key: string, value: unknown): Promise<void>;
+  getStoreByPrefix(prefix: string): Promise<{ key: string; value: unknown }[]>;
 }
 
 // ── CHECKIN_FIELDS ─────────────────────────────────────────────────────────
@@ -569,6 +579,35 @@ export class DatabaseStorage implements IStorage {
       skillStats, itemList,
       teacherNote: lastSession?.teacherNote ?? null,
     };
+  }
+
+  // ── Maths Millionaire ──────────────────────────────────────────────────
+  async getMathsScores(): Promise<Record<string, unknown>[]> {
+    const rows = await db.select().from(mathsScores).orderBy(desc(mathsScores.playedAt));
+    return rows.map((r) => r.result as Record<string, unknown>);
+  }
+  async saveMathsScore(result: Record<string, unknown>): Promise<{ id: number }> {
+    const playerName = (result.name as string) ?? "Unknown";
+    const [row] = await db.insert(mathsScores).values({ playerName, result }).returning({ id: mathsScores.id });
+    return { id: row.id };
+  }
+  async clearMathsScores(): Promise<void> {
+    await db.delete(mathsScores);
+  }
+
+  // ── App Store ──────────────────────────────────────────────────────────
+  async getStoreValue(key: string): Promise<unknown | null> {
+    const [row] = await db.select().from(appStore).where(eq(appStore.key, key));
+    return row ? row.value : null;
+  }
+  async setStoreValue(key: string, value: unknown): Promise<void> {
+    await db.insert(appStore)
+      .values({ key, value: value as Record<string, unknown>, updatedAt: new Date() })
+      .onConflictDoUpdate({ target: appStore.key, set: { value: value as Record<string, unknown>, updatedAt: new Date() } });
+  }
+  async getStoreByPrefix(prefix: string): Promise<{ key: string; value: unknown }[]> {
+    const rows = await db.select().from(appStore).where(like(appStore.key, `${prefix}%`));
+    return rows.map((r) => ({ key: r.key, value: r.value }));
   }
 }
 

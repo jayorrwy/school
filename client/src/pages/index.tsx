@@ -3,14 +3,35 @@ import { BackgroundBlobs } from "@/components/BackgroundBlobs";
 import { motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 
-const apps = [
+const cardVariant = {
+  hidden: { opacity: 0, y: 10 },
+  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 340, damping: 28 } },
+};
+
+const container = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { staggerChildren: 0.035 } },
+};
+
+interface AppCard {
+  key: string;
+  title: string;
+  emoji: string;
+  description: string;
+  gradient: string;
+  shadow: string;
+  path: string;
+  badge?: string;
+}
+
+const literacyApps: AppCard[] = [
   {
     key: "writing",
     title: "Writing Whiteboard",
     emoji: "✏️",
     description: "Have-a-Go prompts, Report & Explanation writing, Sentence Builder, Word Banks",
     gradient: "from-[#1E1B4B] to-[#3730A3]",
-    shadow: "shadow-[0_6px_28px_rgba(30,27,75,0.4)]",
+    shadow: "shadow-[0_4px_20px_rgba(30,27,75,0.4)]",
     path: "/writing",
   },
   {
@@ -19,7 +40,7 @@ const apps = [
     emoji: "⭐",
     description: "Timed flashcards for P3 & P4 common words with sentences and scoring",
     gradient: "from-[#667eea] to-[#764ba2]",
-    shadow: "shadow-[0_6px_28px_rgba(118,75,162,0.4)]",
+    shadow: "shadow-[0_4px_20px_rgba(118,75,162,0.4)]",
     path: "/flash-recall",
   },
   {
@@ -28,7 +49,7 @@ const apps = [
     emoji: "📚",
     description: "Look & Learn, Dictation, Test, Build the Word, Spot the Mistake and more",
     gradient: "from-[#7C3AED] to-[#0F0A2E]",
-    shadow: "shadow-[0_6px_28px_rgba(124,58,237,0.4)]",
+    shadow: "shadow-[0_4px_20px_rgba(124,58,237,0.4)]",
     path: "/spelling-wall",
   },
   {
@@ -37,35 +58,8 @@ const apps = [
     emoji: "✍️",
     description: "18 interactive WoT lessons — tap to fix errors in I Do, We Do, You Do",
     gradient: "from-[#78350F] to-[#D97706]",
-    shadow: "shadow-[0_6px_28px_rgba(217,119,6,0.4)]",
+    shadow: "shadow-[0_4px_20px_rgba(217,119,6,0.4)]",
     path: "/grammar",
-  },
-  {
-    key: "games",
-    title: "P4 Games Hub",
-    emoji: "🎮",
-    description: "Wordle, Country Guesser, Sentence Fix, Factor Hunter, Inverse It and more",
-    gradient: "from-[#0d1b2a] to-[#1b3a6b]",
-    shadow: "shadow-[0_6px_28px_rgba(13,27,42,0.5)]",
-    path: "/games",
-  },
-  {
-    key: "numeracy",
-    title: "Numeracy Toolkit",
-    emoji: "🔢",
-    description: "Daily Starter, Arrays, Fractions Lab, Colour-coded Clock, Calendar & Checks",
-    gradient: "from-[#0f4c2a] to-[#16a34a]",
-    shadow: "shadow-[0_6px_28px_rgba(22,163,74,0.4)]",
-    path: "/numeracy",
-  },
-  {
-    key: "oracy",
-    title: "Speaking & Listening",
-    emoji: "🗣",
-    description: "Listening Ladder, Paraphrase Pass, Question Boss, Barrier Talk & Clarity",
-    gradient: "from-[#1a0533] to-[#7c3aed]",
-    shadow: "shadow-[0_6px_28px_rgba(124,58,237,0.4)]",
-    path: "/oracy",
   },
   {
     key: "reading",
@@ -73,27 +67,50 @@ const apps = [
     emoji: "📖",
     description: "Fact/Inference Sort, Evidence Hunt, Sequence Surgery, Word Choice Zoom & more",
     gradient: "from-[#0c2a2a] to-[#0d9488]",
-    shadow: "shadow-[0_6px_28px_rgba(13,148,136,0.4)]",
+    shadow: "shadow-[0_4px_20px_rgba(13,148,136,0.4)]",
     path: "/reading",
   },
+];
+
+const numeracyApps: AppCard[] = [
+  {
+    key: "numeracy",
+    title: "Numeracy Toolkit",
+    emoji: "🔢",
+    description: "Daily Starter, Arrays, Fractions Lab, Colour-coded Clock, Calendar & Checks",
+    gradient: "from-[#0f4c2a] to-[#16a34a]",
+    shadow: "shadow-[0_4px_20px_rgba(22,163,74,0.4)]",
+    path: "/numeracy",
+  },
+  {
+    key: "games",
+    title: "P4 Games Hub",
+    emoji: "🎮",
+    description: "Wordle, Country Guesser, Sentence Fix, Factor Hunter, Inverse It and more",
+    gradient: "from-[#0d1b2a] to-[#1b3a6b]",
+    shadow: "shadow-[0_4px_20px_rgba(13,27,42,0.5)]",
+    path: "/games",
+  },
+  {
+    key: "oracy",
+    title: "Speaking & Listening",
+    emoji: "🗣",
+    description: "Listening Ladder, Paraphrase Pass, Question Boss, Barrier Talk & Clarity",
+    gradient: "from-[#1a0533] to-[#7c3aed]",
+    shadow: "shadow-[0_4px_20px_rgba(124,58,237,0.4)]",
+    path: "/oracy",
+  },
+];
+
+const classroomApps: AppCard[] = [
   {
     key: "classjobs",
     title: "Class Jobs",
     emoji: "📋",
     description: "Smart weekly job rotation — fair assignment, drag & drop, history & wall-print",
     gradient: "from-[#431407] to-[#c2410c]",
-    shadow: "shadow-[0_6px_28px_rgba(194,65,12,0.4)]",
+    shadow: "shadow-[0_4px_20px_rgba(194,65,12,0.4)]",
     path: "/class-jobs",
-  },
-  {
-    key: "handwriting",
-    title: "Handwriting Toolkit",
-    emoji: "🖊️",
-    description: "Nelson Pre-Lessons Book 3 with PDF viewer, overlay tools & cursive print",
-    gradient: "from-[#0f172a] via-[#1e3a5f] to-[#0c4a6e]",
-    shadow: "shadow-[0_6px_28px_rgba(15,23,42,0.5)]",
-    path: "/handwriting",
-    badge: "NEW",
   },
   {
     key: "expectations",
@@ -101,7 +118,7 @@ const apps = [
     emoji: "🏷️",
     description: "Sticker library, Teach Mode spotlight, Scenario Spinner, A3 poster print",
     gradient: "from-[#4a044e] to-[#9f1239]",
-    shadow: "shadow-[0_6px_28px_rgba(159,18,57,0.4)]",
+    shadow: "shadow-[0_4px_20px_rgba(159,18,57,0.4)]",
     path: "/expectations",
     badge: "NEW",
   },
@@ -111,37 +128,99 @@ const apps = [
     emoji: "🎯",
     description: "Best-effort alternation, Reveal Next, absent toggle, A3 poster & print strips",
     gradient: "from-[#312e81] to-[#7c3aed]",
-    shadow: "shadow-[0_6px_28px_rgba(109,40,217,0.45)]",
+    shadow: "shadow-[0_4px_20px_rgba(109,40,217,0.45)]",
     path: "/lineup",
     badge: "NEW",
   },
   {
-    key: "literacy",
-    title: "Literacy Check-In",
-    emoji: "🔤",
-    description: "Adaptive spelling & grammar · Scottish benchmarks · Intervention dashboard",
-    gradient: "from-[#064e3b] to-[#059669]",
-    shadow: "shadow-[0_6px_28px_rgba(5,150,105,0.4)]",
-    path: "/literacy-dashboard",
+    key: "handwriting",
+    title: "Handwriting Toolkit",
+    emoji: "🖊️",
+    description: "Nelson Pre-Lessons Book 3 with PDF viewer, overlay tools & cursive print",
+    gradient: "from-[#0f172a] via-[#1e3a5f] to-[#0c4a6e]",
+    shadow: "shadow-[0_4px_20px_rgba(15,23,42,0.5)]",
+    path: "/handwriting",
     badge: "NEW",
   },
 ];
 
-const container = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.04 } },
-};
+const dashboardApps: AppCard[] = [
+  {
+    key: "checkin-dash",
+    title: "Check-In Dashboard",
+    emoji: "💛",
+    description: "Emotional check-in logs, period summaries, trends & CSV export",
+    gradient: "from-[#431200] to-[#92400e]",
+    shadow: "shadow-[0_4px_20px_rgba(249,115,22,0.3)]",
+    path: "/checkin-dashboard",
+  },
+  {
+    key: "literacy-dash",
+    title: "Literacy Dashboard",
+    emoji: "🔤",
+    description: "Adaptive spelling & grammar benchmarks · Heatmap · Intervention planner",
+    gradient: "from-[#064e3b] to-[#059669]",
+    shadow: "shadow-[0_4px_20px_rgba(5,150,105,0.3)]",
+    path: "/literacy-dashboard",
+  },
+  {
+    key: "maths-dash",
+    title: "Maths Millionaire",
+    emoji: "⭐",
+    description: "Times tables · Fractions · Calendar · Benchmark & intervention dashboard",
+    gradient: "from-[#1a1000] to-[#4a2c00]",
+    shadow: "shadow-[0_4px_20px_rgba(255,165,0,0.3)]",
+    path: "/maths-millionaire",
+    badge: "NEW",
+  },
+];
 
-const cardVariant = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 340, damping: 28 } },
-};
+function SectionHeader({ emoji, label }: { emoji: string; label: string }) {
+  return (
+    <div className="flex items-center gap-3 mb-3">
+      <span className="text-base">{emoji}</span>
+      <h3 className="font-display text-xs text-white/50 uppercase tracking-widest whitespace-nowrap">{label}</h3>
+      <div className="flex-1 h-px bg-white/10" />
+    </div>
+  );
+}
+
+function ToolCard({ app, onClick }: { app: AppCard; onClick: () => void }) {
+  return (
+    <motion.div variants={cardVariant}>
+      <button
+        onClick={onClick}
+        data-testid={`card-${app.key}`}
+        className={`group relative w-full rounded-2xl bg-gradient-to-br ${app.gradient} ${app.shadow} px-4 py-4 text-left transition-all duration-200 hover:scale-[1.03] hover:shadow-2xl overflow-hidden border border-white/10 flex items-start gap-3`}
+      >
+        <div className="absolute -top-4 -right-4 w-16 h-16 rounded-full bg-white/5 group-hover:bg-white/10 transition-colors" />
+        <div className="text-3xl shrink-0 group-hover:scale-110 transition-transform duration-200 mt-0.5">
+          {app.emoji}
+        </div>
+        <div className="flex-1 min-w-0 relative z-10">
+          <div className="flex items-center gap-1.5 mb-1">
+            <h2 className="font-display text-[14px] text-white leading-tight drop-shadow-sm">{app.title}</h2>
+            {app.badge && (
+              <span className="text-[7px] font-display px-1.5 py-0.5 rounded-full bg-white/25 text-white shrink-0 leading-none">
+                {app.badge}
+              </span>
+            )}
+          </div>
+          <p className="font-body text-[11px] text-white/70 font-semibold leading-snug line-clamp-2">
+            {app.description}
+          </p>
+        </div>
+        <ChevronRight size={13} className="shrink-0 text-white/35 group-hover:text-white/70 transition-colors mt-1" />
+      </button>
+    </motion.div>
+  );
+}
 
 export default function Index() {
   const [, setLocation] = useLocation();
 
   return (
-    <main className="h-screen w-screen relative overflow-hidden flex flex-col bg-background">
+    <main className="h-screen w-screen relative flex flex-col bg-background overflow-hidden">
       <BackgroundBlobs />
 
       <header className="relative overflow-hidden bg-gradient-to-br from-[#1E1B4B] to-[#3730A3] py-2.5 px-6 shadow-2xl shrink-0">
@@ -166,118 +245,98 @@ export default function Index() {
         </div>
       </header>
 
-      <div className="flex-1 max-w-[1600px] mx-auto w-full px-3 py-2 flex flex-col justify-center overflow-hidden gap-2">
+      <div className="flex-1 overflow-y-auto">
+        <div className="max-w-5xl mx-auto px-5 py-5 space-y-6">
 
-        <motion.div
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
-          className="shrink-0"
-        >
-          <div className="text-[9px] font-black text-white/35 uppercase tracking-widest mb-1.5 pl-0.5">
-            📱 Pupil Kiosk
-          </div>
-          <div className="flex flex-col gap-1.5">
-            <button
-              data-testid="card-checkin"
-              onClick={() => setLocation("/checkin")}
-              className="group w-full rounded-2xl bg-gradient-to-r from-[#f97316] via-[#e879f9] to-[#ec4899] shadow-[0_6px_28px_rgba(249,115,22,0.4)] px-5 py-3 text-left border border-white/15 flex items-center gap-4 transition-all duration-200 hover:scale-[1.015] hover:shadow-xl overflow-hidden relative"
-            >
-              <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-white/10 group-hover:bg-white/15 transition-colors" />
-              <div className="text-4xl shrink-0 group-hover:scale-110 transition-transform duration-200">💛</div>
-              <div className="flex-1 min-w-0 relative z-10">
-                <div className="flex items-center gap-2 mb-0.5">
-                  <h2 className="font-display text-base text-white drop-shadow-sm">Emotional Check-In (Inside Out)</h2>
-                  <span className="text-[8px] font-display px-1.5 py-0.5 rounded-full bg-white/25 text-white shrink-0 leading-none">NEW</span>
+          {/* Pupil Kiosk */}
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
+            <div className="text-[9px] font-black text-white/35 uppercase tracking-widest mb-2 pl-0.5">
+              📱 Pupil Kiosk
+            </div>
+            <div className="grid grid-cols-3 gap-3">
+              <button
+                data-testid="card-checkin"
+                onClick={() => setLocation("/checkin")}
+                className="group rounded-2xl bg-gradient-to-br from-[#f97316] via-[#e879f9] to-[#ec4899] shadow-[0_6px_28px_rgba(249,115,22,0.4)] px-4 py-5 text-left border border-white/15 flex flex-col items-center gap-2 transition-all duration-200 hover:scale-[1.02] hover:shadow-xl overflow-hidden relative"
+              >
+                <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-white/10 group-hover:bg-white/15 transition-colors" />
+                <div className="text-4xl group-hover:scale-110 transition-transform duration-200">💛</div>
+                <div className="text-center relative z-10">
+                  <div className="font-display text-[15px] text-white drop-shadow-sm leading-tight">Emotional Check-In</div>
+                  <div className="font-body text-[10px] text-white/65 font-semibold mt-0.5">Inside Out · Pupil kiosk</div>
                 </div>
-                <p className="font-body text-xs text-white/75 font-semibold">
-                  Pupils tap their name → choose how they feel → optional help request · Teacher dashboard with period summaries, trends & CSV export
-                </p>
-              </div>
-              <ChevronRight size={18} className="shrink-0 text-white/50 group-hover:text-white/90 transition-colors" />
-            </button>
+              </button>
 
-            <button
-              data-testid="card-literacy-kiosk"
-              onClick={() => setLocation("/literacy")}
-              className="group w-full rounded-2xl bg-gradient-to-r from-[#064e3b] via-[#047857] to-[#059669] shadow-[0_6px_28px_rgba(5,150,105,0.4)] px-5 py-3 text-left border border-white/15 flex items-center gap-4 transition-all duration-200 hover:scale-[1.015] hover:shadow-xl overflow-hidden relative"
-            >
-              <div className="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-white/10 group-hover:bg-white/15 transition-colors" />
-              <div className="text-4xl shrink-0 group-hover:scale-110 transition-transform duration-200">📚</div>
-              <div className="flex-1 min-w-0 relative z-10">
-                <div className="flex items-center gap-2 mb-0.5">
-                  <h2 className="font-display text-base text-white drop-shadow-sm">Literacy Check-In</h2>
-                  <span className="text-[8px] font-display px-1.5 py-0.5 rounded-full bg-white/25 text-white shrink-0 leading-none">NEW</span>
+              <button
+                data-testid="card-literacy-kiosk"
+                onClick={() => setLocation("/literacy")}
+                className="group rounded-2xl bg-gradient-to-br from-[#064e3b] via-[#047857] to-[#059669] shadow-[0_6px_28px_rgba(5,150,105,0.4)] px-4 py-5 text-left border border-white/15 flex flex-col items-center gap-2 transition-all duration-200 hover:scale-[1.02] hover:shadow-xl overflow-hidden relative"
+              >
+                <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-white/10 group-hover:bg-white/15 transition-colors" />
+                <div className="text-4xl group-hover:scale-110 transition-transform duration-200">🔤</div>
+                <div className="text-center relative z-10">
+                  <div className="font-display text-[15px] text-white drop-shadow-sm leading-tight">Literacy Check-In</div>
+                  <div className="font-body text-[10px] text-white/65 font-semibold mt-0.5">Spelling & Grammar · Pupil kiosk</div>
                 </div>
-                <p className="font-body text-xs text-white/75 font-semibold">
-                  Pupils tap their name → adaptive spelling & grammar test → benchmarks tracked · Teacher intervention dashboard with heatmap & profiles
-                </p>
-              </div>
-              <ChevronRight size={18} className="shrink-0 text-white/50 group-hover:text-white/90 transition-colors" />
-            </button>
-          </div>
-        </motion.div>
+              </button>
 
-        <div className="shrink-0">
-          <div className="text-[9px] font-black text-white/35 uppercase tracking-widest mb-1.5 pl-0.5">
-            🖥️ Teacher Whiteboard Tools
-          </div>
-          <motion.div
-            variants={container}
-            initial="hidden"
-            animate="show"
-            className="grid grid-cols-4 gap-2"
-          >
-            {apps.map((app) => (
-              <motion.div key={app.key} variants={cardVariant}>
-                <button
-                  onClick={() => setLocation(app.path)}
-                  data-testid={`card-${app.key}`}
-                  className={`group relative w-full rounded-2xl bg-gradient-to-br ${app.gradient} ${app.shadow} px-3 py-2.5 text-left transition-all duration-200 hover:scale-[1.035] hover:shadow-2xl overflow-hidden border border-white/10 flex items-center gap-2.5`}
-                >
-                  <div className="absolute -top-4 -right-4 w-16 h-16 rounded-full bg-white/5 group-hover:bg-white/10 transition-colors" />
-                  <div className="text-2xl shrink-0 group-hover:scale-110 transition-transform duration-200">
-                    {app.emoji}
-                  </div>
-                  <div className="flex-1 min-w-0 relative z-10">
-                    <div className="flex items-center gap-1.5 mb-0.5">
-                      <h2 className="font-display text-[12px] text-white leading-tight drop-shadow-sm">{app.title}</h2>
-                      {"badge" in app && app.badge && (
-                        <span className="text-[7px] font-display px-1 py-0.5 rounded-full bg-white/25 text-white shrink-0 leading-none">
-                          {app.badge}
-                        </span>
-                      )}
-                    </div>
-                    <p className="font-body text-[9px] text-white/70 font-semibold leading-snug line-clamp-2">
-                      {app.description}
-                    </p>
-                  </div>
-                  <ChevronRight size={12} className="shrink-0 text-white/40 group-hover:text-white/70 transition-colors" />
-                </button>
-              </motion.div>
-            ))}
+              <button
+                data-testid="card-maths-kiosk"
+                onClick={() => setLocation("/maths-millionaire")}
+                className="group rounded-2xl bg-gradient-to-br from-[#1a0e00] via-[#3d2200] to-[#1a0e00] shadow-[0_6px_28px_rgba(255,165,0,0.3)] px-4 py-5 text-left border border-[rgba(255,215,0,0.3)] flex flex-col items-center gap-2 transition-all duration-200 hover:scale-[1.02] hover:shadow-xl overflow-hidden relative"
+              >
+                <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-yellow-400/5 group-hover:bg-yellow-400/10 transition-colors" />
+                <div className="text-4xl group-hover:scale-110 transition-transform duration-200">⭐</div>
+                <div className="text-center relative z-10">
+                  <div className="font-display text-[15px] text-white drop-shadow-sm leading-tight">Maths Millionaire</div>
+                  <div className="font-body text-[10px] text-white/65 font-semibold mt-0.5">Times tables · Fractions · Pupil kiosk</div>
+                </div>
+                <span className="text-[8px] font-display px-1.5 py-0.5 rounded-full bg-yellow-400/20 text-yellow-300 leading-none">NEW</span>
+              </button>
+            </div>
           </motion.div>
-        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.55 }}
-          className="flex flex-wrap justify-center gap-2 shrink-0"
-        >
-          {[
-            { emoji: "📅", label: new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) },
-            { emoji: "🖥️", label: "Whiteboard Optimised" },
-            { emoji: "👆", label: "Touch Friendly" },
-          ].map((it) => (
-            <span
-              key={it.label}
-              className="inline-flex items-center gap-1.5 bg-white/80 backdrop-blur-md border border-white/50 rounded-full px-3 py-1 font-body text-xs font-bold text-slate-700 shadow-sm"
-            >
-              <span className="text-sm">{it.emoji}</span> {it.label}
-            </span>
-          ))}
-        </motion.div>
+          {/* Literacy & Language */}
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+            <SectionHeader emoji="📝" label="Literacy & Language" />
+            <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-4 gap-2.5">
+              {literacyApps.map((app) => (
+                <ToolCard key={app.key} app={app} onClick={() => setLocation(app.path)} />
+              ))}
+            </motion.div>
+          </motion.div>
+
+          {/* Numeracy & Games */}
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+            <SectionHeader emoji="🔢" label="Numeracy & Games" />
+            <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-4 gap-2.5">
+              {numeracyApps.map((app) => (
+                <ToolCard key={app.key} app={app} onClick={() => setLocation(app.path)} />
+              ))}
+            </motion.div>
+          </motion.div>
+
+          {/* Classroom */}
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+            <SectionHeader emoji="🏫" label="Classroom" />
+            <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-4 gap-2.5">
+              {classroomApps.map((app) => (
+                <ToolCard key={app.key} app={app} onClick={() => setLocation(app.path)} />
+              ))}
+            </motion.div>
+          </motion.div>
+
+          {/* Dashboards */}
+          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
+            <SectionHeader emoji="📊" label="Dashboards" />
+            <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-4 gap-2.5">
+              {dashboardApps.map((app) => (
+                <ToolCard key={app.key} app={app} onClick={() => setLocation(app.path)} />
+              ))}
+            </motion.div>
+          </motion.div>
+
+        </div>
       </div>
     </main>
   );

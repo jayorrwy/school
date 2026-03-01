@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
+import { useClassJobsSync } from "@/modules/class-jobs/useStore";
 import { useLocation } from "wouter";
 import { ChevronLeft, Printer, Users, BarChart2, Clock, Settings, Maximize2, Plus, Minus, X, Check, RefreshCw, ListOrdered, Trash2, Lock, ChevronDown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -85,7 +86,14 @@ type View = "week" | "stats" | "log" | "pupils";
 function lsGet<T>(key: string, fb: T): T {
   try { const v = localStorage.getItem(key); return v !== null ? JSON.parse(v) : fb; } catch { return fb; }
 }
-function lsSet(key: string, val: unknown) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
+function lsSet(key: string, val: unknown) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  fetch(`/api/store/${encodeURIComponent(key)}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ value: val }),
+  }).catch(() => {});
+}
 function todayStr() {
   const d = new Date();
   return String(d.getDate()).padStart(2,"0") + "/" + String(d.getMonth()+1).padStart(2,"0");
@@ -354,6 +362,7 @@ function PupilStatsModal({ pupil, history, jobs, onClose }: {
 
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
 export default function ClassJobs() {
+  const { ready } = useClassJobsSync();
   const [, setLocation] = useLocation();
   const mainRef = useRef<HTMLDivElement>(null);
 
@@ -552,6 +561,14 @@ ${freeHtml}
   }, [rota, pupils, absent]);
 
   const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+  if (!ready) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50" data-testid="class-jobs-loading">
+        <div className="text-slate-400 text-lg font-medium">Loading class data…</div>
+      </div>
+    );
+  }
 
   return (
     <div ref={mainRef} className="fixed inset-0 flex flex-col overflow-hidden bg-slate-50" data-testid="class-jobs-page">

@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Maths Millionaire — P4 Term 3</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Boogaloo&family=Nunito:wght@700;800;900&family=JetBrains+Mono:wght@500;700&family=Syne:wght@700;800&display=swap');
+:root{
+  --gold:#FFD700;--gold2:#FFA500;
+  --gbg:#07081a;--gblue:#00c3ff;--ggreen:#00ff88;--gred:#ff4466;--gyellow:#ffe600;
+  --gpink:#f472b6;--gpurple:#c084fc;--gamber:#fbbf24;--gteal:#2dd4bf;--gdim:#7a8ab0;
+  --dbg:#090909;--ds1:#0f0f0f;--ds2:#141414;--ds3:#1a1a1a;--ds4:#222;
+  --dbrd:rgba(255,255,255,0.06);--dbrd2:rgba(255,255,255,0.11);
+  --dt1:#efefef;--dt2:#888;--dt3:#444;
+  --dacc:#00ff88;--dacc2:#00c3ff;
+  --dg:#22c55e;--da:#f59e0b;--dr:#ef4444;--db:#3b82f6;
+  --dg-d:rgba(34,197,94,.09);--da-d:rgba(245,158,11,.09);--dr-d:rgba(239,68,68,.09);--db-d:rgba(59,130,246,.09);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{min-height:100vh;overflow-x:hidden;}
+/* ── GAME SHELL ── */
+#gs{font-family:"Nunito",sans-serif;background:var(--gbg);min-height:100vh;}
+.gstars{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(1.5px 1.5px at 8% 12%,rgba(255,255,255,.7) 0%,transparent 100%),radial-gradient(1px 1px at 25% 45%,rgba(255,255,255,.4) 0%,transparent 100%),radial-gradient(2px 2px at 50% 18%,rgba(255,255,255,.5) 0%,transparent 100%),radial-gradient(1px 1px at 72% 62%,rgba(255,255,255,.4) 0%,transparent 100%),radial-gradient(1.5px 1.5px at 88% 8%,rgba(255,255,255,.6) 0%,transparent 100%),radial-gradient(1px 1px at 15% 85%,rgba(255,255,255,.3) 0%,transparent 100%),radial-gradient(1px 1px at 92% 78%,rgba(255,255,255,.4) 0%,transparent 100%),radial-gradient(1.5px 1.5px at 40% 92%,rgba(255,255,255,.3) 0%,transparent 100%),radial-gradient(1px 1px at 3% 58%,rgba(255,255,255,.4) 0%,transparent 100%);}
+.gglow{position:fixed;top:-200px;left:50%;transform:translateX(-50%);width:600px;height:600px;background:radial-gradient(ellipse,rgba(10,60,180,.28) 0%,transparent 65%);pointer-events:none;z-index:0;}
+.gapp{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0 16px 48px;}
+.gscr{display:none;width:100%;max-width:640px;flex-direction:column;align-items:center;}
+.gscr.on{display:flex;}
+/* topbar */
+.gtop{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 4px 10px;position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--gbg) 60%,transparent);}
+.gtoplogo{font-family:"Boogaloo",cursive;font-size:20px;color:var(--gold);letter-spacing:1px;text-shadow:0 0 16px rgba(255,215,0,.5);}
+.gpill{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#18205a,#0d1440);border:2px solid var(--gold);border-radius:40px;padding:6px 16px;box-shadow:0 0 14px rgba(255,215,0,.25);transition:box-shadow .3s;}
+.gpill.gshim{box-shadow:0 0 30px rgba(255,215,0,.7),0 0 60px rgba(255,215,0,.3);}
+.gscore{font-family:"Boogaloo",cursive;font-size:24px;color:var(--gold);min-width:52px;text-align:right;}
+/* welcome */
+.gwelc{width:100%;text-align:center;padding:28px 0 8px;}
+.glogo{font-family:"Boogaloo",cursive;font-size:clamp(36px,11vw,60px);line-height:1.1;background:linear-gradient(135deg,#FFE259,#FFA751,#FFE259);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:gpulse 2.5s ease-in-out infinite;filter:drop-shadow(0 0 20px rgba(255,180,0,.4));}
+@keyframes gpulse{0%,100%{filter:drop-shadow(0 0 15px rgba(255,180,0,.3));}50%{filter:drop-shadow(0 0 40px rgba(255,180,0,.8));}}
+.glogosub{font-size:13px;color:var(--gdim);font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-top:6px;}
+.gspin{font-size:28px;margin:10px 0;display:inline-block;animation:gspinanim 4s linear infinite;}
+@keyframes gspinanim{to{transform:rotate(360deg);}}
+.gncard{background:linear-gradient(145deg,#141c42,#0f1435);border:2px solid rgba(255,215,0,.25);border-radius:20px;padding:28px 22px;width:100%;margin-top:18px;box-shadow:0 10px 50px rgba(0,0,0,.6);}
+.gnlbl{font-size:13px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:2px;margin-bottom:10px;display:block;}
+.gninp{width:100%;background:rgba(0,0,0,.45);border:2px solid rgba(255,215,0,.35);border-radius:12px;padding:14px 18px;font-size:22px;font-family:"Nunito",sans-serif;font-weight:800;color:white;outline:none;transition:border-color .2s,box-shadow .2s;}
+.gninp:focus{border-color:var(--gold);box-shadow:0 0 18px rgba(255,215,0,.3);}
+.gninp::placeholder{color:rgba(255,255,255,.2);}
+.gqshow{margin-top:14px;text-align:center;font-size:15px;font-weight:700;color:var(--gdim);}
+.gqshow span{color:var(--gold);font-family:"Boogaloo",cursive;font-size:20px;}
+.gbplay{margin-top:14px;width:100%;padding:18px;background:linear-gradient(135deg,#FFD700,#FF8C00);border:none;border-radius:14px;font-family:"Boogaloo",cursive;font-size:28px;color:#08091a;cursor:pointer;box-shadow:0 6px 28px rgba(255,165,0,.45);transition:transform .15s;letter-spacing:1px;}
+.gbplay:active{transform:scale(.97) translateY(2px);}
+.gbplay:disabled{opacity:.3;cursor:not-allowed;}
+.gnamebtn{padding:11px 6px;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.1);border-radius:10px;font-family:"Nunito",sans-serif;font-size:13px;font-weight:800;color:rgba(255,255,255,.8);cursor:pointer;transition:all .15s;text-align:center;}
+.gnamebtn:hover{background:rgba(0,195,255,.1);border-color:rgba(0,195,255,.35);color:white;}
+.gnamebtn.selected{background:rgba(255,215,0,.15);border-color:var(--gold);color:var(--gold);box-shadow:0 0 14px rgba(255,215,0,.3);}
+.gbghost{margin-top:10px;width:100%;padding:13px;background:transparent;border:2px solid rgba(122,138,176,.3);border-radius:12px;font-family:"Nunito",sans-serif;font-size:14px;font-weight:700;color:var(--gdim);cursor:pointer;}
+/* floats */
+.gfloats{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.gfsym{position:absolute;font-family:"Boogaloo",cursive;animation:gfloatanim linear infinite;opacity:0;}
+@keyframes gfloatanim{0%{transform:translateY(110vh) rotate(0);opacity:0;}10%{opacity:1;}90%{opacity:1;}100%{transform:translateY(-10vh) rotate(360deg);opacity:0;}}
+/* splash */
+#gsplash{position:fixed;inset:0;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+#gsplash.on{display:flex;}
+.gsplashbg{position:absolute;inset:0;animation:gbeamanim 3s linear infinite;}
+@keyframes gbeamanim{from{transform:rotate(0);}to{transform:rotate(360deg);}}
+.gsplashcon{position:relative;z-index:2;}
+.gspemoji{font-size:90px;animation:gbncaim .6s cubic-bezier(.34,1.56,.64,1);}
+@keyframes gbncaim{from{transform:scale(0) rotate(-30deg);}to{transform:scale(1) rotate(0);}}
+.gsptitle{font-family:"Boogaloo",cursive;font-size:clamp(32px,9vw,52px);color:white;text-shadow:0 0 30px currentColor;margin-top:12px;}
+.gspsub{font-size:16px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-top:8px;opacity:.7;}
+.gspbar{width:200px;height:5px;background:rgba(255,255,255,.2);border-radius:3px;margin:20px auto 0;overflow:hidden;}
+.gspfill{height:100%;width:0;border-radius:3px;animation:gspfill 1.8s ease forwards;}
+@keyframes gspfill{to{width:100%;}}
+/* streak */
+#gstreak{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:50;display:none;padding:12px 28px;border-radius:14px;font-family:"Boogaloo",cursive;font-size:24px;white-space:nowrap;animation:gstreakin .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes gstreakin{from{opacity:0;transform:translateX(-50%) scale(.6);}to{opacity:1;transform:translateX(-50%) scale(1);}}
+/* progress */
+.gpwrap{margin-bottom:14px;}
+.gptop{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.gplbl{font-size:12px;font-weight:800;color:var(--gdim);text-transform:uppercase;letter-spacing:1px;}
+.gppct{font-family:"Boogaloo",cursive;font-size:16px;color:var(--gblue);}
+.gptrack{height:10px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden;}
+.gpfill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--gblue),var(--ggreen));box-shadow:0 0 10px rgba(0,195,255,.6);transition:width .5s ease;}
+/* roundbar */
+.grbr{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px;}
+.grchip{font-family:"Boogaloo",cursive;font-size:17px;color:white;padding:5px 16px;border-radius:30px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);}
+.gptchip{font-family:"Boogaloo",cursive;font-size:17px;color:var(--gold);padding:5px 16px;border-radius:30px;background:rgba(255,215,0,.1);border:1.5px solid rgba(255,215,0,.35);}
+/* qcard */
+.gqcard{background:linear-gradient(150deg,#141c42 0%,#0f1332 100%);border:2px solid rgba(0,195,255,.2);border-radius:22px;padding:26px 22px 22px;width:100%;box-shadow:0 14px 60px rgba(0,0,0,.6);animation:gcardpop .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes gcardpop{from{opacity:0;transform:translateY(28px) scale(.94);}to{opacity:1;transform:none;}}
+.gschip{display:inline-flex;align-items:center;gap:6px;padding:4px 14px;border-radius:20px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px;border:1.5px solid;}
+.gqtxt{font-size:clamp(17px,4.5vw,22px);font-weight:800;color:white;line-height:1.55;margin-bottom:18px;}
+.gqgfx{display:flex;justify-content:center;align-items:center;margin-bottom:16px;}
+.gclkwrap{display:flex;justify-content:center;margin-bottom:18px;}
+.gclksvg{width:150px;height:150px;filter:drop-shadow(0 0 18px rgba(0,195,255,.35));}
+/* options */
+.gopts{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.gopt{padding:14px 10px;min-height:62px;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.12);border-radius:14px;font-family:"Nunito",sans-serif;font-size:clamp(14px,3.8vw,18px);font-weight:800;color:white;cursor:pointer;display:flex;align-items:center;gap:10px;text-align:center;transition:all .15s;}
+.gopt:active{transform:scale(.96);}
+.gopt:disabled{cursor:default;}
+.goptL{flex-shrink:0;width:28px;height:28px;border-radius:8px;font-family:"Boogaloo",cursive;font-size:18px;display:flex;align-items:center;justify-content:center;}
+.gopt:nth-child(1) .goptL{background:rgba(0,195,255,.3);color:var(--gblue);}
+.gopt:nth-child(2) .goptL{background:rgba(244,114,182,.3);color:var(--gpink);}
+.gopt:nth-child(3) .goptL{background:rgba(251,191,36,.3);color:var(--gamber);}
+.gopt:nth-child(4) .goptL{background:rgba(0,255,136,.3);color:var(--ggreen);}
+.gopt:nth-child(1){border-color:rgba(0,195,255,.18);}
+.gopt:nth-child(2){border-color:rgba(244,114,182,.18);}
+.gopt:nth-child(3){border-color:rgba(251,191,36,.18);}
+.gopt:nth-child(4){border-color:rgba(0,255,136,.18);}
+.gopt.goc{background:rgba(0,255,136,.14);border-color:var(--ggreen);color:var(--ggreen);box-shadow:0 0 22px rgba(0,255,136,.4);animation:gcorrpop .4s ease;}
+.gopt.goc .goptL{animation:glspin .5s ease;}
+.gopt.gow{background:rgba(255,68,102,.1);border-color:var(--gred);color:var(--gred);animation:gshake .4s ease;}
+@keyframes gcorrpop{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+@keyframes glspin{0%{transform:rotate(0);}50%{transform:rotate(180deg);}100%{transform:rotate(360deg);}}
+@keyframes gshake{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-5px);}80%{transform:translateX(5px);}}
+/* input */
+.ginwrap{display:flex;flex-direction:column;gap:11px;}
+.gninp2{background:rgba(0,0,0,.5);border:2px solid rgba(0,195,255,.4);border-radius:14px;padding:16px;font-family:"Boogaloo",cursive;font-size:40px;color:white;text-align:center;outline:none;width:100%;transition:border-color .2s,box-shadow .2s;}
+.gninp2:focus{border-color:var(--gblue);box-shadow:0 0 20px rgba(0,195,255,.4);}
+.gninp2.goc{border-color:var(--ggreen);box-shadow:0 0 22px rgba(0,255,136,.45);color:var(--ggreen);}
+.gninp2.gow{border-color:var(--gred);box-shadow:0 0 18px rgba(255,68,102,.4);color:var(--gred);animation:gshake .4s ease;}
+.gbchk{padding:15px;background:linear-gradient(135deg,var(--gblue),#0055bb);border:none;border-radius:14px;font-family:"Boogaloo",cursive;font-size:24px;color:white;cursor:pointer;box-shadow:0 4px 20px rgba(0,195,255,.35);}
+.gbchk:disabled{opacity:.35;cursor:not-allowed;}
+.gfb{display:none;padding:13px 16px;border-radius:12px;font-size:17px;font-weight:800;text-align:center;animation:gfbin .3s ease;}
+@keyframes gfbin{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
+.gfb.goc{display:block;background:rgba(0,255,136,.13);border:2px solid var(--ggreen);color:var(--ggreen);}
+.gfb.gow{display:block;background:rgba(255,68,102,.12);border:2px solid var(--gred);color:#ff6680;}
+/* next */
+.gbnext{margin-top:14px;width:100%;padding:18px;display:none;background:linear-gradient(135deg,#FFD700,#FF8C00);border:none;border-radius:14px;font-family:"Boogaloo",cursive;font-size:26px;color:#08091a;cursor:pointer;box-shadow:0 6px 28px rgba(255,165,0,.4);letter-spacing:1px;animation:gnextpop .5s cubic-bezier(.34,1.56,.64,1);}
+@keyframes gnextpop{from{opacity:0;transform:scale(.82);}to{opacity:1;transform:scale(1);}}
+/* effects */
+.gptburst{position:fixed;font-family:"Boogaloo",cursive;font-size:46px;color:var(--gold);text-shadow:0 0 22px rgba(255,215,0,.8);pointer-events:none;z-index:9999;animation:gburstup 1.2s ease-out forwards;}
+@keyframes gburstup{0%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(-130px) scale(1.6);}}
+.gcfetti{position:fixed;width:9px;height:9px;pointer-events:none;z-index:9999;animation:gcfall 1.4s ease-in forwards;}
+@keyframes gcfall{0%{opacity:1;transform:translateY(0) rotate(0);}100%{opacity:0;transform:translateY(220px) rotate(720deg);}}
+/* results */
+.grstage{width:100%;text-align:center;padding:18px 0 8px;}
+.grtrophy{font-size:80px;animation:gtrophyin .8s cubic-bezier(.34,1.56,.64,1);}
+@keyframes gtrophyin{from{transform:scale(0) rotate(-25deg);}to{transform:scale(1) rotate(0);}}
+.grhl{font-family:"Boogaloo",cursive;font-size:clamp(30px,9vw,48px);color:var(--gold);text-shadow:0 0 30px rgba(255,215,0,.55);margin-top:8px;}
+.grsub{font-size:15px;color:var(--gdim);font-weight:700;margin-top:4px;}
+.gscorecard{background:linear-gradient(135deg,#1a2265,#0f1440);border:3px solid var(--gold);border-radius:22px;padding:24px;margin:18px 0;width:100%;box-shadow:0 0 45px rgba(255,215,0,.18);text-align:center;}
+.gscorebig{font-family:"Boogaloo",cursive;font-size:76px;color:var(--gold);line-height:1;text-shadow:0 0 30px rgba(255,215,0,.6);}
+.gscorelbl{font-size:14px;color:var(--gdim);font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+.gmaxlbl{font-size:13px;color:rgba(255,215,0,.5);font-weight:700;margin-top:2px;}
+.gstarsres{font-size:34px;margin-top:12px;letter-spacing:4px;}
+.gbmlist{width:100%;display:flex;flex-direction:column;gap:9px;}
+.gbmrow{background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.08);border-radius:14px;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;animation:gbmin .4s ease both;}
+@keyframes gbmin{from{opacity:0;transform:translateX(-18px);}to{opacity:1;transform:none;}}
+.gbml{display:flex;flex-direction:column;align-items:flex-start;flex:1;}
+.gbmname{font-size:14px;font-weight:800;color:white;}
+.gbmcode{font-size:11px;color:var(--gdim);font-weight:700;margin-top:2px;}
+.gbmr{display:flex;align-items:center;gap:9px;flex-shrink:0;}
+.gbmscore{font-family:"Boogaloo",cursive;font-size:22px;color:white;}
+.gbmbarbg{width:65px;height:7px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden;}
+.gbmbar{height:100%;border-radius:4px;}
+.gbmbadge{font-size:17px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;}
+.gbp{background:rgba(0,255,136,.14);color:var(--ggreen);}
+.gba{background:rgba(255,230,0,.12);color:var(--gyellow);}
+.gbf{background:rgba(255,68,102,.12);color:var(--gred);}
+.gmsgcard{background:linear-gradient(135deg,rgba(255,215,0,.08),rgba(255,140,0,.04));border:2px solid rgba(255,215,0,.25);border-radius:16px;padding:16px 18px;font-size:17px;font-weight:800;color:var(--gold);text-align:center;width:100%;margin-top:6px;}
+.gbfinish{margin-top:10px;width:100%;padding:18px;background:linear-gradient(135deg,var(--gblue),#0050aa);border:none;border-radius:14px;font-family:"Boogaloo",cursive;font-size:24px;color:white;cursor:pointer;letter-spacing:1px;}
+/* pin */
+.gpincard{background:linear-gradient(145deg,#141c42,#0f1435);border:2px solid rgba(255,215,0,.28);border-radius:22px;padding:38px 28px;text-align:center;width:100%;margin-top:32px;}
+.gpintitle{font-family:"Boogaloo",cursive;font-size:30px;color:white;margin:8px 0 4px;}
+.gpinsub{font-size:14px;color:var(--gdim);font-weight:700;margin-bottom:24px;}
+.gpininp{background:rgba(0,0,0,.4);border:2px solid rgba(255,215,0,.35);border-radius:12px;padding:13px;font-family:"Boogaloo",cursive;font-size:38px;color:var(--gold);text-align:center;letter-spacing:10px;width:190px;outline:none;display:block;margin:0 auto 16px;}
+.gpinerr{color:#ff4466;font-size:14px;font-weight:800;margin-top:10px;display:none;}
+.gbpin{background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;border-radius:12px;padding:13px 44px;font-family:"Boogaloo",cursive;font-size:22px;color:#08091a;cursor:pointer;}
+/* teacher panel */
+.gtpanel{width:100%;background:linear-gradient(145deg,#141c42,#0f1435);border:1.5px solid rgba(255,255,255,.08);border-radius:20px;padding:24px;margin-top:8px;}
+.gtphead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px;}
+.gtptitle{font-family:"Boogaloo",cursive;font-size:26px;color:white;}
+.gtpbtns{display:flex;gap:8px;flex-wrap:wrap;}
+.gtpbtn{padding:9px 16px;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.15);border-radius:10px;font-family:"Nunito",sans-serif;font-size:13px;font-weight:800;color:white;cursor:pointer;}
+.gtpbtn.acc{background:rgba(0,195,255,.12);border-color:rgba(0,195,255,.4);color:var(--gblue);}
+.gtpbtn.dan{background:rgba(255,68,102,.1);border-color:rgba(255,68,102,.4);color:#ff6680;}
+.gqcsect{margin-bottom:20px;}
+.gqclbl{font-size:12px;font-weight:800;color:var(--gold);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:10px;display:block;}
+.gqcchips{display:flex;gap:8px;flex-wrap:wrap;}
+.gqchip{padding:10px 20px;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.12);border-radius:12px;font-family:"Boogaloo",cursive;font-size:20px;color:white;cursor:pointer;transition:all .2s;}
+.gqchip.on{background:rgba(255,215,0,.12);border-color:var(--gold);color:var(--gold);box-shadow:0 0 16px rgba(255,215,0,.25);}
+.gqchipsub{display:block;font-family:"Nunito",sans-serif;font-size:10px;color:var(--gdim);font-weight:700;margin-top:2px;}
+.gqtbl{width:100%;border-collapse:collapse;font-size:12px;}
+.gqtbl th{padding:8px 10px;text-align:left;font-size:10px;font-weight:800;color:var(--gdim);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid rgba(255,255,255,.08);}
+.gqtbl td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.04);color:white;font-weight:700;}
+.gqtbl tr:last-child td{border-bottom:none;}
+.gqtbl tr:hover td{background:rgba(255,255,255,.03);}
+</style><style>
+/* ── DASHBOARD ── */
+#ds{display:none;position:fixed;inset:0;z-index:1000;background:var(--dbg);font-family:"Syne","Nunito",sans-serif;overflow-y:auto;}
+#ds.on{display:flex;}
+.dlayout{display:flex;min-height:100vh;width:100%;}
+.dside{width:196px;background:var(--ds1);border-right:1px solid var(--dbrd);display:flex;flex-direction:column;padding:14px 0;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;}
+.dmain{flex:1;overflow-x:hidden;min-width:0;}
+.dsidelogo{padding:0 16px 14px;border-bottom:1px solid var(--dbrd);margin-bottom:8px;}
+.dsidelogo h1{font-family:"Syne",sans-serif;font-size:13px;font-weight:800;color:var(--dt1);letter-spacing:-.2px;line-height:1.4;}
+.dsidelogo p{font-size:9px;color:var(--dt3);margin-top:3px;letter-spacing:.8px;text-transform:uppercase;}
+.dnav{display:flex;flex-direction:column;gap:1px;padding:0 8px;}
+.dnavitem{display:flex;align-items:center;gap:9px;padding:8px 10px;font-size:12px;font-weight:700;color:var(--dt3);cursor:pointer;transition:all .15s;border-radius:7px;}
+.dnavitem:hover{color:var(--dt1);background:rgba(255,255,255,.04);}
+.dnavitem.on{color:var(--dacc);background:rgba(0,255,136,.07);}
+.dnavico{font-size:14px;width:16px;text-align:center;}
+.dsidefooter{margin-top:auto;padding:12px 14px;border-top:1px solid var(--dbrd);}
+.ddemobadge{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.18);border-radius:6px;padding:8px 10px;font-size:10px;color:var(--da);font-weight:700;line-height:1.5;margin-bottom:7px;}
+.dbtnclear{width:100%;padding:7px;background:transparent;border:1px solid rgba(239,68,68,.28);border-radius:6px;color:var(--dr);font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s;margin-bottom:5px;}
+.dbtnclear:hover{background:var(--dr-d);}
+.dbtnback{width:100%;padding:7px;background:rgba(255,255,255,.04);border:1px solid var(--dbrd2);border-radius:6px;color:var(--dt2);font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s;}
+.dbtnback:hover{color:var(--dt1);}
+/* views */
+.dview{display:none;padding:26px 30px;max-width:1240px;}
+.dview.on{display:block;}
+/* page header */
+.dph{margin-bottom:22px;}
+.dph h2{font-family:"Syne",sans-serif;font-size:22px;font-weight:800;color:var(--dt1);letter-spacing:-.4px;}
+.dph p{font-size:11px;color:var(--dt3);margin-top:3px;}
+.dbc{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--dt3);margin-bottom:5px;}
+.dbc span{cursor:pointer;transition:color .15s;}
+.dbc span:hover{color:var(--dacc);}
+/* stat cards */
+.dstatgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
+.dstat{background:var(--ds1);border:1px solid var(--dbrd);border-radius:9px;padding:14px 16px;position:relative;overflow:hidden;}
+.dstat::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;border-radius:9px 9px 0 0;}
+.dstat.cg::before{background:var(--dg);}
+.dstat.cb::before{background:var(--dacc2);}
+.dstat.ca::before{background:var(--da);}
+.dstat.cr::before{background:var(--dr);}
+.dstat-ico{font-size:17px;margin-bottom:7px;}
+.dstat-lbl{font-size:9px;color:var(--dt3);font-weight:700;text-transform:uppercase;letter-spacing:.8px;}
+.dstat-val{font-family:"Syne",sans-serif;font-size:24px;font-weight:800;color:var(--dt1);margin:3px 0 2px;line-height:1;}
+.dstat-sub{font-size:10px;color:var(--dt3);}
+/* panels */
+.dpanel{background:var(--ds1);border:1px solid var(--dbrd);border-radius:9px;overflow:hidden;margin-bottom:14px;}
+.dphdr{padding:12px 16px;border-bottom:1px solid var(--dbrd);display:flex;align-items:center;justify-content:space-between;}
+.dptitle{font-size:12px;font-weight:800;color:var(--dt1);letter-spacing:-.1px;}
+.dpsub{font-size:10px;color:var(--dt3);margin-top:2px;}
+.dpbody{padding:16px;}
+/* grids */
+.d2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+/* benchmark bars */
+.dbmrow{display:flex;align-items:center;gap:10px;padding:6px 8px;cursor:pointer;transition:background .12s;border-radius:6px;margin:0 -8px;}
+.dbmrow:hover{background:rgba(255,255,255,.03);}
+.dbmlbl{width:148px;flex-shrink:0;}
+.dbmlbl-name{font-size:11px;font-weight:700;color:var(--dt2);}
+.dbmlbl-code{font-family:"JetBrains Mono",monospace;font-size:8.5px;color:var(--dt3);margin-top:1px;}
+.dbmtrack{flex:1;height:18px;background:var(--ds3);border-radius:4px;overflow:hidden;}
+.dbmfill{height:100%;border-radius:4px;transition:width .8s cubic-bezier(.4,0,.2,1);display:flex;align-items:center;padding-left:7px;}
+.dbmfill span{font-size:9.5px;font-weight:800;color:rgba(0,0,0,.65);}
+.dbmpct{width:36px;text-align:right;font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;}
+/* pupil table */
+.dptbl{width:100%;border-collapse:collapse;}
+.dptbl th{padding:8px 10px;text-align:left;font-size:9.5px;font-weight:700;color:var(--dt3);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--dbrd);}
+.dptbl td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.03);font-size:11px;vertical-align:middle;}
+.dptbl tr:last-child td{border-bottom:none;}
+.dptbl tr{cursor:pointer;transition:background .1s;}
+.dptbl tr:hover td{background:rgba(255,255,255,.02);}
+.dpname{font-weight:800;color:var(--dt1);font-size:12px;}
+.dppct{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;}
+.dbmics{display:flex;gap:3px;}
+.dbmic{width:17px;height:17px;border-radius:3px;font-size:8.5px;display:flex;align-items:center;justify-content:center;font-weight:900;}
+.dbmic.dip{background:rgba(34,197,94,.11);color:var(--dg);}
+.dbmic.dia{background:rgba(245,158,11,.11);color:var(--da);}
+.dbmic.dif{background:rgba(239,68,68,.11);color:var(--dr);}
+.dbmic.din{background:var(--ds3);color:var(--dt3);}
+.dattbdg{background:rgba(59,130,246,.1);color:var(--db);border-radius:20px;padding:1px 6px;font-size:9.5px;font-weight:800;}
+/* filter */
+.dfbar{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+.dfbtn{padding:4px 11px;border-radius:20px;border:1px solid var(--dbrd);background:transparent;color:var(--dt3);font-size:10.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s;}
+.dfbtn.on{background:rgba(0,255,136,.07);border-color:rgba(0,255,136,.28);color:var(--dacc);}
+/* heatmap */
+.dhmwrap{overflow-x:auto;}
+.dhm{border-collapse:collapse;}
+.dhm th{padding:4px 2px;text-align:center;font-size:8.5px;color:var(--dt3);font-weight:700;min-width:22px;}
+.dhm th.dpcol{text-align:left;min-width:88px;padding-right:8px;}
+.dhm td{width:20px;height:20px;text-align:center;border:1px solid var(--ds1);cursor:pointer;transition:transform .1s;}
+.dhm td:hover{transform:scale(1.5);z-index:5;position:relative;}
+.dhm td.dhc{background:rgba(34,197,94,.68);}
+.dhm td.dhw{background:rgba(239,68,68,.58);}
+.dhm td.dhn{background:var(--ds3);}
+.dhm .dpc{background:transparent!important;text-align:left;font-weight:800;color:var(--dt1);padding-right:7px;cursor:pointer;white-space:nowrap;font-size:11px;}
+.dhm .dpc:hover{color:var(--dacc);}
+/* profile */
+.dprofhdr{display:flex;align-items:flex-start;gap:14px;margin-bottom:18px;padding:16px;background:var(--ds1);border:1px solid var(--dbrd);border-radius:9px;}
+.dprofav{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;font-weight:800;}
+.dprofinfo{flex:1;}
+.dprofname{font-family:"Syne",sans-serif;font-size:18px;font-weight:800;color:var(--dt1);}
+.dprofmeta{font-size:10px;color:var(--dt3);margin-top:3px;}
+.dprofscore{text-align:right;}
+.dprofscorenum{font-family:"Syne",sans-serif;font-size:28px;font-weight:800;line-height:1;}
+.dprofscorelbls{font-size:9px;color:var(--dt3);margin-top:2px;}
+/* attempt chart */
+.dattch{display:flex;align-items:flex-end;gap:7px;height:65px;}
+.dattbw{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;}
+.dattb{width:100%;border-radius:3px 3px 0 0;min-height:3px;}
+.dattl{font-size:9px;color:var(--dt3);font-weight:700;}
+.dattv{font-family:"JetBrains Mono",monospace;font-size:9.5px;color:var(--dt2);font-weight:700;}
+/* bm detail row */
+.dbmdrow{border:1px solid var(--dbrd);border-radius:7px;padding:11px 13px;margin-bottom:7px;}
+.dbmdhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+.dbmdtitle{font-size:12px;font-weight:800;color:var(--dt1);}
+.dbmdcode{font-family:"JetBrains Mono",monospace;font-size:8.5px;color:var(--dt3);margin-top:1px;}
+.dbmdmini{height:4px;background:var(--ds3);border-radius:2px;overflow:hidden;margin-bottom:6px;}
+.dbmdminifill{height:100%;border-radius:2px;}
+.dwrongchips{display:flex;flex-wrap:wrap;gap:4px;}
+.dwchip{background:var(--dr-d);border:1px solid rgba(239,68,68,.18);border-radius:5px;padding:2px 7px;font-size:9.5px;color:var(--dr);}
+.dwchip .dwa{color:var(--dt3);}
+/* tt */
+.dttrow{display:flex;align-items:center;gap:9px;padding:5px 0;border-bottom:1px solid var(--dbrd);}
+.dttfact{width:75px;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;color:var(--dt1);}
+.dtttrack{flex:1;height:7px;background:var(--ds3);border-radius:3px;overflow:hidden;}
+.dttfill{height:100%;border-radius:3px;}
+/* dot plot */
+.ddotplot{display:flex;flex-direction:column;gap:4px;}
+.ddotrow{display:flex;align-items:center;gap:6px;}
+.ddotlbl{width:36px;font-size:9.5px;font-family:"JetBrains Mono",monospace;color:var(--dt3);text-align:right;flex-shrink:0;}
+.ddotdots{display:flex;flex-wrap:wrap;gap:3px;align-items:center;}
+.ddot{width:15px;height:15px;border-radius:50%;font-size:7.5px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s;font-weight:800;}
+.ddot:hover{transform:scale(1.5);}
+.ddot.ddp{background:rgba(34,197,94,.12);color:var(--dg);border:1px solid rgba(34,197,94,.28);}
+.ddot.dda{background:rgba(245,158,11,.12);color:var(--da);border:1px solid rgba(245,158,11,.28);}
+.ddot.ddf{background:rgba(239,68,68,.12);color:var(--dr);border:1px solid rgba(239,68,68,.28);}
+/* q diff */
+.dqdrow{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.dqdlbl{width:165px;flex-shrink:0;font-size:10px;color:var(--dt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dqdtrack{flex:1;height:11px;background:var(--ds3);border-radius:3px;overflow:hidden;}
+.dqdfill{height:100%;border-radius:3px;}
+.dqdpct{width:32px;text-align:right;font-family:"JetBrains Mono",monospace;font-size:9.5px;color:var(--dt3);}
+/* next steps */
+.dnsteps{background:rgba(0,255,136,.03);border:1px solid rgba(0,255,136,.12);border-radius:7px;padding:13px 15px;}
+.dnstitle{font-size:9.5px;font-weight:800;color:var(--dacc);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;}
+.dnstext{font-size:11px;color:var(--dt2);line-height:1.7;}
+.dnstext strong{color:var(--dt1);}
+/* tags */
+.dtag{display:inline-block;padding:1px 6px;border-radius:20px;font-size:9.5px;font-weight:800;}
+.dtag-g{background:var(--dg-d);color:var(--dg);}
+.dtag-a{background:var(--da-d);color:var(--da);}
+.dtag-r{background:var(--dr-d);color:var(--dr);}
+.dtag-b{background:var(--db-d);color:var(--db);}
+/* tooltip */
+#dtooltip{position:fixed;background:#1a1a1a;border:1px solid var(--dbrd2);border-radius:6px;padding:6px 10px;font-size:10px;color:var(--dt1);pointer-events:none;z-index:9999;max-width:175px;line-height:1.5;display:none;}
+/* scrollbar */
+#ds ::-webkit-scrollbar{width:4px;height:4px;}
+#ds ::-webkit-scrollbar-track{background:transparent;}
+#ds ::-webkit-scrollbar-thumb{background:var(--ds3);border-radius:2px;}
+@media print{
+  #gs{display:none!important;}
+  #ds{position:static;display:flex!important;}
+  .dside,.dfbar,.dbtnclear,.dbtnback,.dnav{display:none;}
+  .dview.on{padding:16px;}
+  #dview-intervene{color:#000!important;}
+  #dview-intervene *{color:#000!important;background:transparent!important;border-color:#ccc!important;}
+  #dview-intervene .dprofscorenum,#dview-intervene [style*="color:var(--dg)"],#dview-intervene [style*="color:var(--dr)"],#dview-intervene [style*="color:var(--da)"]{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  body{background:white;}
+}
+@media(max-width:768px){
+  .dside{width:46px;}
+  .dnavitem span:not(.dnavico),.dsidelogo h1,.dsidelogo p,.ddemobadge,.dbtnclear,.dbtnback{display:none;}
+  .dstatgrid{grid-template-columns:1fr 1fr;}
+  .d2col{grid-template-columns:1fr;}
+  .dview{padding:12px;}
+}
+</style></head>
+<body>
+<div id="dtooltip"></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     GAME SHELL
+═══════════════════════════════════════════════════════ -->
+<div id="gs">
+<div class="gstars"></div><div class="gglow"></div>
+<div class="gfloats" id="gfloats"></div>
+<div id="gsplash">
+  <div class="gsplashbg" id="gsplashbg"></div>
+  <div class="gsplashcon">
+    <div class="gspemoji" id="gspemoji">✖️</div>
+    <div class="gsptitle" id="gsptitle">Times Tables</div>
+    <div class="gspsub" id="gspsub">ROUND 1</div>
+    <div class="gspbar"><div class="gspfill" id="gspfill"></div></div>
+  </div>
+</div>
+<div id="gstreak"></div>
+<div class="gapp">
+
+<!-- WELCOME -->
+<div id="gscr-welcome" class="gscr on" style="padding-top:18px;">
+  <div class="gwelc">
+    <div style="text-align:left;margin-bottom:8px;"><a href="/" style="color:rgba(255,215,0,.5);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;text-decoration:none;">&#8592; Back to Hub</a></div>
+    <div class="glogo">⭐ Maths Millionaire ⭐</div>
+    <div class="glogosub">P4 · Term 3 · First Level</div>
+    <div class="gspin">✦✦✦</div>
+  </div>
+  <div class="gncard">
+    <span class="gnlbl">👋 Who are you?</span>
+    <div id="gnamegrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-height:320px;overflow-y:auto;padding:2px;"></div>
+    <div class="gqshow" style="margin-top:12px;">Today's game: <span id="gqclbl">35</span> questions</div>
+    <button class="gbplay" id="gbplay" disabled onclick="gStart()">Let's Play! 🚀</button>
+  </div>
+  <button class="gbghost" onclick="gShowPin()">📊 Teacher View</button>
+</div>
+
+<!-- QUESTION -->
+<div id="gscr-question" class="gscr">
+  <div class="gtop">
+    <div class="gtoplogo">⭐ Maths Millionaire</div>
+    <div class="gpill" id="gpill"><span style="font-size:18px;">⭐</span><span class="gscore" id="gscoreel">0</span></div>
+  </div>
+  <div style="width:100%;">
+    <div class="gpwrap">
+      <div class="gptop"><span class="gplbl" id="gplbl">Question 1</span><span class="gppct" id="gppct">0%</span></div>
+      <div class="gptrack"><div class="gpfill" id="gpfill" style="width:0%"></div></div>
+    </div>
+    <div class="grbr"><span class="grchip" id="grchip">Q1</span><span class="gptchip" id="gptchip">+10 pts</span></div>
+    <div class="gqcard" id="gqcard"></div>
+    <button class="gbnext" id="gbnext">Next ➜</button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="gscr-results" class="gscr" style="padding-top:14px;">
+  <div class="grstage">
+    <div class="grtrophy" id="grtrophy">🏆</div>
+    <div class="grhl" id="grhl">Amazing!</div>
+    <div class="grsub" id="grsub"></div>
+  </div>
+  <div class="gscorecard">
+    <div class="gscorebig" id="gresbig">0</div>
+    <div class="gscorelbl">points earned</div>
+    <div class="gmaxlbl" id="gresmax"></div>
+    <div class="gstarsres" id="gresstars">⭐⭐⭐</div>
+  </div>
+  <div class="gbmlist" id="gbmlist"></div>
+  <div class="gmsgcard" id="gresmsg"></div>
+  <button class="gbfinish" onclick="gHome()">🏠 Finish</button>
+</div>
+
+<!-- PIN -->
+<div id="gscr-pin" class="gscr">
+  <div class="gpincard">
+    <div style="font-size:46px;">🔐</div>
+    <div class="gpintitle">Teacher Access</div>
+    <div class="gpinsub">Enter your 4-digit PIN</div>
+    <input class="gpininp" id="gpininp" type="number" maxlength="4" placeholder="••••" oninput="this.value=this.value.slice(0,4)">
+    <button class="gbpin" onclick="gCheckPin()">Enter</button>
+    <div class="gpinerr" id="gpinerr">❌ Wrong PIN. Try again.</div>
+  </div>
+  <button class="gbghost" onclick="gHome()" style="margin-top:12px;">← Back</button>
+</div>
+
+<!-- TEACHER -->
+<div id="gscr-teacher" class="gscr" style="padding-top:8px;">
+  <div class="gtpanel">
+    <div class="gtphead">
+      <div class="gtptitle">📊 Teacher View</div>
+      <div class="gtpbtns">
+        <button class="gtpbtn acc" onclick="openDash()">🔬 Full Dashboard</button>
+        <button class="gtpbtn" onclick="window.print()">🖨️ Print</button>
+        <button class="gtpbtn dan" onclick="gClearAll()">🗑️ Clear</button>
+      </div>
+    </div>
+    <div class="gqcsect">
+      <span class="gqclbl">⚙️ Questions Per Assessment</span>
+      <div class="gqcchips">
+        <button class="gqchip" data-q="7" onclick="gSetQ(7)">7<span class="gqchipsub">1 per section</span></button>
+        <button class="gqchip" data-q="14" onclick="gSetQ(14)">14<span class="gqchipsub">2 per section</span></button>
+        <button class="gqchip" data-q="21" onclick="gSetQ(21)">21<span class="gqchipsub">3 per section</span></button>
+        <button class="gqchip" data-q="35" onclick="gSetQ(35)">35<span class="gqchipsub">Full test</span></button>
+      </div>
+    </div>
+    <div id="gquicktbl"></div>
+  </div>
+  <button class="gbghost" onclick="gHome()" style="margin-top:12px;">← Back to Start</button>
+</div>
+
+</div></div><!-- /gapp /gs -->
+
+<!-- ═══════════════════════════════════════════════════════
+     DASHBOARD SHELL
+═══════════════════════════════════════════════════════ -->
+<div id="ds">
+  <nav class="dside">
+    <div class="dsidelogo"><h1>P4 Analytics</h1><p>Term 3 · First Level</p></div>
+    <div class="dnav">
+      <div class="dnavitem on" id="dnav-overview" onclick="dShow('overview')"><span class="dnavico">📊</span><span>Overview</span></div>
+      <div class="dnavitem" id="dnav-heatmap" onclick="dShow('heatmap')"><span class="dnavico">🔥</span><span>Heatmap</span></div>
+      <div class="dnavitem" id="dnav-benchmarks" onclick="dShow('benchmarks')"><span class="dnavico">🎯</span><span>Benchmarks</span></div>
+      <div class="dnavitem" id="dnav-pupils" onclick="dShow('pupils')"><span class="dnavico">👤</span><span>Pupils</span></div>
+      <div class="dnavitem" id="dnav-intervene" onclick="dShow('intervene')"><span class="dnavico">🎯</span><span>Interventions</span></div>
+      <div class="dnavitem" id="dnav-errors" onclick="dShow('errors')"><span class="dnavico">🔍</span><span>Error Analysis</span></div>
+    </div>
+    <div class="dsidefooter">
+      <div class="ddemobadge" id="ddemobadge">⚠️ Demo data loaded. Clear when real results arrive.</div>
+      <button class="dbtnclear" onclick="dClearDemo()">🗑️ Clear Demo Data</button>
+      <button class="dbtnback" onclick="closeDash()">← Back to Game</button>
+    </div>
+  </nav>
+  <main class="dmain">
+    <div class="dview on" id="dview-overview"></div>
+    <div class="dview" id="dview-heatmap"></div>
+    <div class="dview" id="dview-benchmarks"></div>
+    <div class="dview" id="dview-pupils"></div>
+    <div class="dview" id="dview-intervene"></div>
+    <div class="dview" id="dview-errors"></div>
+  </main>
+</div>
+<script>
+'use strict';
+// ── CONSTANTS ──
+const PIN='1234',SK='p4_t3_results',QK='p4_t3_qcount';
+const SECS=[
+  {id:'mult_recall',  label:'Times Tables',        code:'MNU 1-03a (i)',   emoji:'✖️', color:'#00c3ff',pts:10},
+  {id:'mult_div',     label:'Arrays & Division',   code:'MNU 1-03a (ii)',  emoji:'🔢', color:'#00ff88',pts:10},
+  {id:'division',     label:'Division Problems',   code:'MNU 1-03a (iii)',emoji:'➗', color:'#c084fc',pts:10},
+  {id:'fractions_id', label:'Fractions — Shapes',  code:'MNU 1-07a',       emoji:'🔷', color:'#fbbf24',pts:10},
+  {id:'fractions_q',  label:'Fractions of Amounts',code:'MNU 1-07b',       emoji:'🍕', color:'#f472b6',pts:10},
+  {id:'time',         label:'Telling the Time',    code:'MNU 1-10a',       emoji:'🕐', color:'#2dd4bf',pts:10},
+  {id:'calendar',     label:'Calendar Knowledge',  code:'MNU 1-10c',       emoji:'📅', color:'#fb923c',pts:10},
+];
+const QMETA=[
+  {id:'mr1',s:'mult_recall',label:'4×5',full:'What is 4 × 5?',answer:'20'},
+  {id:'mr2',s:'mult_recall',label:'3×6',full:'What is 3 × 6?',answer:'18'},
+  {id:'mr3',s:'mult_recall',label:'2×9',full:'What is 2 × 9?',answer:'18'},
+  {id:'mr4',s:'mult_recall',label:'5×8',full:'What is 5 × 8?',answer:'40'},
+  {id:'mr5',s:'mult_recall',label:'10×7',full:'What is 10 × 7?',answer:'70'},
+  {id:'md1',s:'mult_div',label:'3×4 array',full:'Array: 3 rows × 4',answer:'3×4=12'},
+  {id:'md2',s:'mult_div',label:'20 in 4s',full:'20 apples, groups of 4',answer:'5 groups'},
+  {id:'md3',s:'mult_div',label:'3 groups of 3',full:'3 groups shown',answer:'3×3=9'},
+  {id:'md4',s:'mult_div',label:'15÷3 array',full:'15÷3 — which array?',answer:'3 rows of 5'},
+  {id:'md5',s:'mult_div',label:'4 boxes of 5',full:'4 boxes of 5 eggs',answer:'20'},
+  {id:'dv1',s:'division',label:'18÷3',full:'18 pencils shared between 3',answer:'6'},
+  {id:'dv2',s:'division',label:'24÷4',full:'24 crayons in groups of 4',answer:'6'},
+  {id:'dv3',s:'division',label:'30÷5',full:'30 ÷ 5 = ?',answer:'6'},
+  {id:'dv4',s:'division',label:'20÷4',full:'20 stickers, 4 each',answer:'5'},
+  {id:'dv5',s:'division',label:'40÷10',full:'40 ÷ 10 = ?',answer:'4'},
+  {id:'fi1',s:'fractions_id',label:'¼ pizza',full:'Pizza in 4, eat 1',answer:'¼'},
+  {id:'fi2',s:'fractions_id',label:'½ shaded',full:'Rectangle in 2, one shaded',answer:'½'},
+  {id:'fi3',s:'fractions_id',label:'Largest fraction',full:'Largest: ½ ¼ ⅓ ⅕?',answer:'½'},
+  {id:'fi4',s:'fractions_id',label:'¾ coloured',full:'Shape in 4, 3 coloured',answer:'¾'},
+  {id:'fi5',s:'fractions_id',label:'Denominator',full:'What does denominator mean?',answer:'Equal parts total'},
+  {id:'fq1',s:'fractions_q',label:'½ of 16',full:'What is ½ of 16?',answer:'8'},
+  {id:'fq2',s:'fractions_q',label:'¼ of 20',full:'What is ¼ of 20?',answer:'5'},
+  {id:'fq3',s:'fractions_q',label:'½ of 12',full:'12 sweets, eat ½',answer:'6'},
+  {id:'fq4',s:'fractions_q',label:'¼ of 24',full:'What is ¼ of 24?',answer:'6'},
+  {id:'fq5',s:'fractions_q',label:'⅓ of 30',full:'30 children, ⅓ walk',answer:'10'},
+  {id:'tm1',s:'time',label:'3:00',full:'Clock shows 3:00',answer:"3 o'clock"},
+  {id:'tm2',s:'time',label:'7:30',full:'Clock shows 7:30',answer:'Half past 7'},
+  {id:'tm3',s:'time',label:'11:15',full:'Clock shows 11:15',answer:'Quarter past 11'},
+  {id:'tm4',s:'time',label:'9:45',full:'Clock shows 9:45',answer:'Quarter to 10'},
+  {id:'tm5',s:'time',label:'5:30',full:'Clock shows 5:30',answer:'Half past 5'},
+  {id:'ca1',s:'calendar',label:'Days/week',full:'Days in a week?',answer:'7'},
+  {id:'ca2',s:'calendar',label:'Months/year',full:'Months in a year?',answer:'12'},
+  {id:'ca3',s:'calendar',label:'After August',full:'Month after August?',answer:'September'},
+  {id:'ca4',s:'calendar',label:'Days/month',full:'Days in most months?',answer:'30 or 31'},
+  {id:'ca5',s:'calendar',label:'Wed+3',full:'Wednesday + 3 days?',answer:'Saturday'},
+];
+const TTF={mr1:{a:4,b:5},mr2:{a:3,b:6},mr3:{a:2,b:9},mr4:{a:5,b:8},mr5:{a:10,b:7}};
+
+// ── STORAGE ──
+let _cachedResults=null;
+async function loadR(){
+  if(_cachedResults!==null)return _cachedResults;
+  try{const res=await fetch('/api/maths-scores');_cachedResults=res.ok?await res.json():[];}
+  catch{_cachedResults=[];}
+  return _cachedResults;
+}
+async function saveR(result){
+  _cachedResults=null;
+  try{await fetch('/api/maths-scores',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(result)});}
+  catch{}
+}
+function getQC(){return parseInt(localStorage.getItem(QK)||'35');}
+
+// ── SVG HELPERS ──
+function ndot(x,y,r,c){return`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity=".9"/><circle cx="${x}" cy="${y}" r="${r+4}" fill="${c}" opacity=".12"/>`;}
+function arrDots(rows,cols,c='#00ff88'){
+  const R=8,g=26,px=18,py=18,W=cols*g+px*2-g+R*2,H=rows*g+py*2-g+R*2;
+  let d='';for(let r=0;r<rows;r++)for(let cc=0;cc<cols;cc++)d+=ndot(px+R+cc*g,py+R+r*g,R,c);
+  return`<svg viewBox="0 0 ${W} ${H}" style="max-width:100%;max-height:150px;filter:drop-shadow(0 0 5px ${c});">${d}</svg>`;
+}
+function grpDots(grps,dpg,c='#c084fc'){
+  const R=7,g=20,gg=30,px=14,py=14,cols=Math.ceil(Math.sqrt(dpg)),rows=Math.ceil(dpg/cols);
+  const gW=cols*g+R,gH=rows*g+R,tW=grps*(gW+gg)-gg+px*2,tH=gH+py*2;
+  let s='';
+  for(let i=0;i<grps;i++){const gx=px+i*(gW+gg);
+    s+=`<rect x="${gx-5}" y="${py-5}" width="${gW+10}" height="${gH+10}" rx="7" fill="${c}" opacity=".07" stroke="${c}" stroke-width="1.2" stroke-opacity=".25"/>`;
+    for(let d=0;d<dpg;d++){const dc=d%cols,dr=Math.floor(d/cols);s+=ndot(gx+R+dc*g,py+R+dr*g,R,c);}
+  }
+  return`<svg viewBox="0 0 ${tW} ${tH}" style="max-width:100%;max-height:130px;filter:drop-shadow(0 0 4px ${c});">${s}</svg>`;
+}
+function fracRect(n,d,c='#fbbf24'){
+  const W=240,H=52,p=8,g=4,sW=(W-p*2-(d-1)*g)/d;
+  let r='';for(let i=0;i<d;i++){const x=p+i*(sW+g),f=i<n;r+=`<rect x="${x}" y="${p}" width="${sW}" height="${H-p*2}" rx="4" fill="${f?c:'none'}" stroke="${c}" stroke-width="1.8" opacity="${f?.88:.28}"/>`;}
+  return`<svg viewBox="0 0 ${W} ${H}" style="max-width:280px;max-height:65px;filter:drop-shadow(0 0 5px ${c});">${r}</svg>`;
+}
+function fracPie(n,d,c='#fbbf24'){
+  const cx=70,cy=70,r=56,sa=360/d;let p='';
+  for(let i=0;i<d;i++){
+    const s2=(i*sa-90)*Math.PI/180,e2=((i+1)*sa-90)*Math.PI/180,lg=sa>180?1:0,f=i<n;
+    const x1=cx+r*Math.cos(s2),y1=cy+r*Math.sin(s2),x2=cx+r*Math.cos(e2),y2=cy+r*Math.sin(e2);
+    p+=`<path d="M${cx},${cy} L${x1.toFixed(2)},${y1.toFixed(2)} A${r},${r} 0 ${lg},1 ${x2.toFixed(2)},${y2.toFixed(2)} Z" fill="${f?c:'none'}" stroke="${c}" stroke-width="2" opacity="${f?.86:.22}"/>`;
+  }
+  return`<svg viewBox="0 0 140 140" style="max-width:140px;max-height:140px;filter:drop-shadow(0 0 7px ${c});">${p}<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${c}" stroke-width="2.5" opacity=".4"/></svg>`;
+}
+function qtyDots(tot,hi,c='#f472b6'){
+  const R=8,g=24,pr=Math.min(tot,8),rows=Math.ceil(tot/pr),px=14,py=14;
+  const W=pr*g+px*2-g+R*2,H=rows*g+py*2-g+R*2;
+  let d='';
+  for(let i=0;i<tot;i++){const col2=i%pr,ro=Math.floor(i/pr);d+=ndot(px+R+col2*g,py+R+ro*g,R,i<hi?c:'rgba(255,255,255,.18)');}
+  if(hi>0&&hi<tot){const lx=px+R+(hi%pr===0?pr-1:hi%pr-1)*g+g;d+=`<line x1="${lx}" y1="${py-4}" x2="${lx}" y2="${H-py+4}" stroke="${c}" stroke-width="2" stroke-dasharray="4 3" opacity=".55"/>`;}
+  return`<svg viewBox="0 0 ${W} ${H}" style="max-width:100%;max-height:120px;filter:drop-shadow(0 0 4px ${c});">${d}</svg>`;
+}
+function fracBars(){
+  const bars=[{l:'½',n:1,d:2},{l:'¼',n:1,d:4},{l:'⅓',n:1,d:3},{l:'⅕',n:1,d:5}];
+  const cs=['#00c3ff','#f472b6','#fbbf24','#c084fc'],W=240,bH=16,g=9,p=8,lW=24,H=bars.length*(bH+g)+p*2;
+  let s='';
+  bars.forEach((b,i)=>{const y=p+i*(bH+g),fw=(W-p*2-lW-8)*(b.n/b.d);
+    s+=`<text x="${p}" y="${y+bH-2}" font-size="14" font-weight="bold" font-family="Nunito,sans-serif" fill="${cs[i]}">${b.l}</text>`;
+    s+=`<rect x="${p+lW}" y="${y}" width="${W-p*2-lW}" height="${bH}" rx="3" fill="rgba(255,255,255,.05)" stroke="${cs[i]}" stroke-width="1.2" opacity=".28"/>`;
+    s+=`<rect x="${p+lW}" y="${y}" width="${fw.toFixed(1)}" height="${bH}" rx="3" fill="${cs[i]}" opacity=".82"/>`;});
+  return`<svg viewBox="0 0 ${W} ${H}" style="max-width:260px;max-height:110px;filter:drop-shadow(0 0 4px #fbbf24);">${s}</svg>`;
+}
+function drawClock(h,m){
+  const cx=80,cy=80,r=70,col='#2dd4bf',rad=a=>a*Math.PI/180;
+  const ha=((h%12)+m/60)*30-90,ma=m*6-90;
+  const hx=cx+r*.47*Math.cos(rad(ha)),hy=cy+r*.47*Math.sin(rad(ha));
+  const mx=cx+r*.71*Math.cos(rad(ma)),my=cy+r*.71*Math.sin(rad(ma));
+  let tk='';
+  for(let i=0;i<60;i++){const a=rad(i*6-90),big=i%5===0,inn=big?r-12:r-5;
+    const x1=cx+inn*Math.cos(a),y1=cy+inn*Math.sin(a),x2=cx+(r-1)*Math.cos(a),y2=cy+(r-1)*Math.sin(a);
+    tk+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${big?'#fff':'rgba(255,255,255,.22)'}" stroke-width="${big?2.5:1}"/>`;}
+  let nm='';[12,1,2,3,4,5,6,7,8,9,10,11].forEach((n,i)=>{const a=rad(i*30-90),nx=cx+(r-22)*Math.cos(a),ny=cy+(r-22)*Math.sin(a);nm+=`<text x="${nx.toFixed(1)}" y="${(ny+5).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="bold" font-family="Nunito,sans-serif" fill="white">${n}</text>`;});
+  return`<svg class="gclksvg" viewBox="0 0 160 160"><defs><radialGradient id="cg"><stop offset="0%" stop-color="#1e2d70"/><stop offset="100%" stop-color="#0a1040"/></radialGradient></defs><circle cx="${cx}" cy="${cy}" r="${r+6}" fill="url(#cg)" stroke="${col}" stroke-width="3.5"/>${tk}${nm}<line x1="${cx}" y1="${cy}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="white" stroke-width="5.5" stroke-linecap="round"/><line x1="${cx}" y1="${cy}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="5" fill="white"/></svg>`;
+}
+
+// ── QUESTION BANK ──
+// Times tables: all facts for 2,3,4,5,6,8,10
+const TT_TABLES=[2,3,4,5,6,8,10];
+const TT_ALL_FACTS=(()=>{
+  const facts=[];
+  TT_TABLES.forEach(a=>{
+    for(let b=2;b<=10;b++){
+      facts.push({id:`tt_${a}_${b}`,a,b,ans:a*b});
+    }
+  });
+  return facts;
+})();
+
+// Static question pools — 3× each section, sampled randomly each attempt
+const QB_POOL={
+  mult_div:[
+    {t:'mc',q:'What multiplication does this array show?',g:()=>arrDots(3,4,'#00ff88'),o:['3 × 4 = 12','4 × 5 = 20','3 × 5 = 15','2 × 6 = 12'],c:0},
+    {t:'mc',q:'20 apples in equal groups of 4.\nHow many groups?',g:()=>grpDots(5,4,'#00ff88'),o:['4','5','6','8'],c:1},
+    {t:'mc',q:'What multiplication matches these 3 groups?',g:()=>grpDots(3,3,'#00ff88'),o:['3 × 2 = 6','3 × 3 = 9','2 × 4 = 8','4 × 3 = 12'],c:1},
+    {t:'mc',q:'15 ÷ 3 = ?\nWhich array shows this?',g:()=>arrDots(3,5,'#00ff88'),o:['3 rows of 5','5 rows of 4','3 rows of 6','2 rows of 8'],c:0},
+    {t:'mc',q:'A farmer has 4 boxes of 5 eggs.\nHow many altogether?',g:()=>grpDots(4,5,'#00ff88'),o:['9','15','20','25'],c:2},
+    {t:'mc',q:'What does this array show?',g:()=>arrDots(2,6,'#00ff88'),o:['2 × 6 = 12','3 × 4 = 12','6 × 3 = 18','2 × 5 = 10'],c:0},
+    {t:'mc',q:'24 books in groups of 4.\nHow many groups?',g:()=>grpDots(6,4,'#00ff88'),o:['4','5','6','8'],c:2},
+    {t:'mc',q:'What multiplication matches these 5 groups of 2?',g:()=>grpDots(5,2,'#00ff88'),o:['5 × 3 = 15','5 × 2 = 10','2 × 6 = 12','4 × 2 = 8'],c:1},
+    {t:'mc',q:'20 ÷ 4 = ?\nWhich array shows this?',g:()=>arrDots(4,5,'#00ff88'),o:['4 rows of 5','5 rows of 6','3 rows of 7','4 rows of 6'],c:0},
+    {t:'mc',q:'A shop has 3 shelves of 8 tins.\nHow many tins altogether?',g:()=>grpDots(3,8,'#00ff88'),o:['11','21','24','32'],c:2},
+    {t:'mc',q:'18 children in groups of 3.\nHow many groups?',g:()=>grpDots(6,3,'#00ff88'),o:['4','5','6','7'],c:2},
+    {t:'mc',q:'What does this array show?',g:()=>arrDots(4,3,'#00ff88'),o:['4 × 3 = 12','3 × 5 = 15','4 × 4 = 16','3 × 3 = 9'],c:0},
+    {t:'mc',q:'30 chairs in rows of 5.\nHow many rows?',g:()=>grpDots(6,5,'#00ff88'),o:['4','5','6','7'],c:2},
+    {t:'mc',q:'What multiplication matches 4 groups of 6?',g:()=>grpDots(4,6,'#00ff88'),o:['4 × 5 = 20','6 × 3 = 18','4 × 6 = 24','5 × 4 = 20'],c:2},
+    {t:'mc',q:'16 ÷ 2 = ?\nWhich array shows this?',g:()=>arrDots(2,8,'#00ff88'),o:['2 rows of 8','4 rows of 4','2 rows of 6','3 rows of 5'],c:0},
+  ],
+  division:[
+    {t:'input',q:'18 pencils shared equally between 3 children.\nHow many each?',g:()=>grpDots(3,6,'#c084fc'),a:6},
+    {t:'input',q:'24 crayons put into groups of 4.\nHow many groups?',g:()=>grpDots(6,4,'#c084fc'),a:6},
+    {t:'input',q:'30 ÷ 5 = ?',g:null,a:6},
+    {t:'input',q:'A teacher has 20 stickers.\nShe gives 4 to each child.\nHow many children?',g:()=>grpDots(5,4,'#c084fc'),a:5},
+    {t:'input',q:'40 ÷ 10 = ?',g:null,a:4},
+    {t:'input',q:'36 apples shared between 4 bags.\nHow many in each bag?',g:()=>grpDots(4,9,'#c084fc'),a:9},
+    {t:'input',q:'16 ÷ 2 = ?',g:null,a:8},
+    {t:'input',q:'45 children in groups of 5.\nHow many groups?',g:()=>grpDots(9,5,'#c084fc'),a:9},
+    {t:'input',q:'32 eggs packed into boxes of 8.\nHow many boxes?',g:()=>grpDots(4,8,'#c084fc'),a:4},
+    {t:'input',q:'60 ÷ 10 = ?',g:null,a:6},
+    {t:'input',q:'21 ÷ 3 = ?',g:null,a:7},
+    {t:'input',q:'48 stickers shared between 6 children.\nHow many each?',g:()=>grpDots(6,8,'#c084fc'),a:8},
+    {t:'input',q:'28 counters in groups of 4.\nHow many groups?',g:()=>grpDots(7,4,'#c084fc'),a:7},
+    {t:'input',q:'50 ÷ 5 = ?',g:null,a:10},
+    {t:'input',q:'24 ÷ 8 = ?',g:null,a:3},
+  ],
+  fractions_id:[
+    {t:'mc',q:'A pizza is cut into 4 equal pieces.\nYou eat 1. What fraction?',g:()=>fracPie(1,4,'#fbbf24'),o:['One third','One quarter','One half','Three quarters'],c:1},
+    {t:'mc',q:'What fraction of this shape is shaded?',g:()=>fracRect(1,2,'#fbbf24'),o:['¼','¾','½','⅓'],c:2},
+    {t:'mc',q:'Which fraction is the LARGEST?',g:()=>fracBars(),o:['½','¼','⅓','⅕'],c:0},
+    {t:'mc',q:'What fraction of this shape is coloured?',g:()=>fracRect(3,4,'#fbbf24'),o:['½','¼','⅓','¾'],c:3},
+    {t:'mc',q:'What does the DENOMINATOR tell you?',g:null,o:['How many parts are shaded','How many equal parts in total','Whether it is more than 1','How big the shape is'],c:1},
+    {t:'mc',q:'What fraction of this shape is shaded?',g:()=>fracRect(2,4,'#fbbf24'),o:['¼','½','¾','⅓'],c:1},
+    {t:'mc',q:'A chocolate bar is broken into 3 equal pieces.\nYou eat 2. What fraction did you eat?',g:()=>fracPie(2,3,'#fbbf24'),o:['⅓','½','⅔','¾'],c:2},
+    {t:'mc',q:'What does the NUMERATOR tell you?',g:null,o:['The total equal parts','How many parts you have','Whether the fraction is more than 1','How big each part is'],c:1},
+    {t:'mc',q:'Which fraction is SMALLEST?',g:()=>fracBars(),o:['½','¼','⅓','⅕'],c:3},
+    {t:'mc',q:'What fraction of this shape is shaded?',g:()=>fracRect(1,3,'#fbbf24'),o:['⅓','½','¼','¾'],c:0},
+    {t:'mc',q:'A shape is split into 4 equal parts.\n3 are coloured. What fraction is NOT coloured?',g:()=>fracRect(1,4,'#fbbf24'),o:['¾','½','⅓','¼'],c:3},
+    {t:'mc',q:'Which two fractions are EQUAL?',g:null,o:['½ and ¼','¼ and 2/8','⅓ and ¼','½ and ⅓'],c:1},
+    {t:'mc',q:'What fraction of this bar is shaded?',g:()=>fracRect(3,5,'#fbbf24'),o:['⅖','⅗','¾','½'],c:1},
+    {t:'mc',q:'A ribbon is cut into 5 equal pieces.\nYou use 2. What fraction is left?',g:()=>fracPie(3,5,'#fbbf24'),o:['⅖','⅗','½','¾'],c:1},
+    {t:'mc',q:'Which fraction is the same as one whole?',g:null,o:['½','⅔','4/4','¾'],c:2},
+  ],
+  fractions_q:[
+    {t:'input',q:'What is ½ of 16?',g:()=>qtyDots(16,8,'#f472b6'),a:8},
+    {t:'input',q:'What is ¼ of 20?',g:()=>qtyDots(20,5,'#f472b6'),a:5},
+    {t:'input',q:'A bag has 12 sweets.\nYou eat ½. How many?',g:()=>qtyDots(12,6,'#f472b6'),a:6},
+    {t:'input',q:'What is ¼ of 24?',g:()=>qtyDots(24,6,'#f472b6'),a:6},
+    {t:'input',q:'30 children in a class.\n⅓ walk to school. How many?',g:()=>qtyDots(30,10,'#f472b6'),a:10},
+    {t:'input',q:'What is ½ of 18?',g:()=>qtyDots(18,9,'#f472b6'),a:9},
+    {t:'input',q:'What is ¼ of 16?',g:()=>qtyDots(16,4,'#f472b6'),a:4},
+    {t:'input',q:'There are 20 biscuits.\n¼ have chocolate chips. How many?',g:()=>qtyDots(20,5,'#f472b6'),a:5},
+    {t:'input',q:'What is ⅓ of 12?',g:()=>qtyDots(12,4,'#f472b6'),a:4},
+    {t:'input',q:'A farmer has 40 sheep.\n½ are in the field. How many?',g:()=>qtyDots(20,10,'#f472b6'),a:20},
+    {t:'input',q:'What is ¼ of 28?',g:()=>qtyDots(28,7,'#f472b6'),a:7},
+    {t:'input',q:'What is ½ of 30?',g:()=>qtyDots(30,15,'#f472b6'),a:15},
+    {t:'input',q:'⅓ of 24 children walk to school.\nHow many children walk?',g:()=>qtyDots(24,8,'#f472b6'),a:8},
+    {t:'input',q:'What is ¼ of 32?',g:()=>qtyDots(32,8,'#f472b6'),a:8},
+    {t:'input',q:'There are 36 crayons.\n⅓ are broken. How many are broken?',g:()=>qtyDots(36,12,'#f472b6'),a:12},
+  ],
+  calendar:[
+    {t:'mc',q:'How many days are in a week?',g:null,o:['5','6','7','8'],c:2},
+    {t:'mc',q:'How many months are in a year?',g:null,o:['10','11','12','13'],c:2},
+    {t:'mc',q:'Which month comes AFTER August?',g:null,o:['July','October','September','June'],c:2},
+    {t:'mc',q:'How many days are in most months?',g:null,o:['28','29','30 or 31','32'],c:2},
+    {t:'mc',q:'If today is Wednesday, what day is it in 3 days?',g:null,o:['Friday','Saturday','Thursday','Sunday'],c:1},
+    {t:'mc',q:'Which month comes BEFORE March?',g:null,o:['April','January','February','May'],c:2},
+    {t:'mc',q:'How many days are in February in a normal year?',g:null,o:['27','28','29','30'],c:1},
+    {t:'mc',q:'What is the 7th month of the year?',g:null,o:['June','July','August','September'],c:1},
+    {t:'mc',q:'If today is Monday, what day was it 2 days ago?',g:null,o:['Tuesday','Wednesday','Saturday','Sunday'],c:2},
+    {t:'mc',q:'How many weeks are in a year?',g:null,o:['48','50','52','54'],c:2},
+    {t:'mc',q:'Which month comes AFTER November?',g:null,o:['October','September','December','January'],c:2},
+    {t:'mc',q:'What is the 4th month of the year?',g:null,o:['March','April','May','June'],c:1},
+    {t:'mc',q:'If today is Friday, what day is it in 4 days?',g:null,o:['Monday','Tuesday','Wednesday','Thursday'],c:1},
+    {t:'mc',q:'How many days are in a fortnight?',g:null,o:['7','10','14','21'],c:2},
+    {t:'mc',q:'Which of these months has 31 days?',g:null,o:['April','June','September','October'],c:3},
+  ],
+};
+
+// ── CLOCK QUESTION GENERATOR ──
+// Generates a random valid clock question with 4 plausible options
+function genClockQ(){
+  const mins=[0,15,30,45];
+  const minNames=['o\'clock','quarter past','half past','quarter to'];
+  const minNamesAlt=['o\'clock','past','half past','to'];
+  // Pick random hour and minute
+  const h=Math.floor(Math.random()*12)+1;
+  const mIdx=Math.floor(Math.random()*4);
+  const m=mins[mIdx];
+  // Build correct answer string
+  function timeStr(h2,mI){
+    if(mI===0)return`${h2} o'clock`;
+    if(mI===1)return`quarter past ${h2}`;
+    if(mI===2)return`half past ${h2}`;
+    if(mI===3)return`quarter to ${h2===12?1:h2+1}`;
+  }
+  const correct=timeStr(h,mIdx);
+  // Build 3 plausible wrong answers — different hour or different minute label
+  const wrongs=new Set();
+  const allOpts=[];
+  // Same hour, different minute patterns
+  [0,1,2,3].forEach(mi=>{if(mi!==mIdx)allOpts.push(timeStr(h,mi));});
+  // Different hour, same minute pattern
+  [h-1,h+1,(h%12)+1].forEach(h2=>{const hv=((h2-1+12)%12)+1;allOpts.push(timeStr(hv,mIdx));});
+  // Shuffle and pick 3 unique wrong answers
+  allOpts.sort(()=>Math.random()-.5);
+  for(const w of allOpts){if(w!==correct&&!wrongs.has(w)){wrongs.add(w);if(wrongs.size===3)break;}}
+  const wrongArr=[...wrongs];
+  // Insert correct at random position
+  const cIdx=Math.floor(Math.random()*4);
+  const opts=[...wrongArr.slice(0,cIdx),correct,...wrongArr.slice(cIdx)];
+  return{t:'clock',q:'What time does this clock show?',ch:h,cm:m,o:opts,c:cIdx,qid:`clk_${h}_${m}_${Date.now()}`};
+}
+
+// ── TIMES TABLES QUESTION GENERATOR ──
+function genTTQ(fact){
+  const{a,b,ans}=fact;
+  // Vary question format
+  const formats=[
+    ()=>({q:`What is ${a} × ${b}?`,a:ans}),
+    ()=>({q:`What is ${b} × ${a}?`,a:ans}),
+    ()=>({q:`${a} multiplied by ${b} = ?`,a:ans}),
+    ()=>({q:`How many altogether?\n${a} groups of ${b}`,a:ans}),
+  ];
+  const fmt=formats[Math.floor(Math.random()*formats.length)]();
+  return{t:'input',q:fmt.q,g:null,a:fmt.a,qid:`tt_${a}_${b}`,sid:'mult_recall',_ttFact:{a,b}};
+}
+
+// ── SHUFFLE ──
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+// ── BUILD QUESTION SET ──
+function gBuildQs(count){
+  const perSec=count/7;
+  const qs=[];
+
+  // 1. Times tables — pick random facts from all TT_ALL_FACTS
+  const ttFacts=shuffle(TT_ALL_FACTS).slice(0,perSec);
+  ttFacts.forEach(f=>qs.push(genTTQ(f)));
+
+  // 2. Arrays & Division — random sample from pool
+  const mdQs=shuffle(QB_POOL.mult_div).slice(0,perSec).map(q=>({...q,sid:'mult_div',qid:`md_${Math.random().toString(36).slice(2)}`}));
+  qs.push(...mdQs);
+
+  // 3. Division problems
+  const dvQs=shuffle(QB_POOL.division).slice(0,perSec).map(q=>({...q,sid:'division',qid:`dv_${Math.random().toString(36).slice(2)}`}));
+  qs.push(...dvQs);
+
+  // 4. Fractions identify
+  const fiQs=shuffle(QB_POOL.fractions_id).slice(0,perSec).map(q=>({...q,sid:'fractions_id',qid:`fi_${Math.random().toString(36).slice(2)}`}));
+  qs.push(...fiQs);
+
+  // 5. Fractions of quantities
+  const fqQs=shuffle(QB_POOL.fractions_q).slice(0,perSec).map(q=>({...q,sid:'fractions_q',qid:`fq_${Math.random().toString(36).slice(2)}`}));
+  qs.push(...fqQs);
+
+  // 6. Time — generate random clock questions
+  const timeQs=[];for(let i=0;i<perSec;i++)timeQs.push({...genClockQ(),sid:'time'});
+  qs.push(...timeQs);
+
+  // 7. Calendar
+  const caQs=shuffle(QB_POOL.calendar).slice(0,perSec).map(q=>({...q,sid:'calendar',qid:`ca_${Math.random().toString(36).slice(2)}`}));
+  qs.push(...caQs);
+
+  return qs;
+}
+
+// ── TIMES TABLE FACT KEY — for dashboard tracking ──
+function getTTKey(q){return q._ttFact?`tt_${q._ttFact.a}_${q._ttFact.b}`:null;}
+
+// ── GAME STATE ──
+let gName='',gCQ=0,gScore=0,gAns=[],gAQs=[],gSS={},gSC={},gStreak=0;
+
+function gBuildQs(count){
+  const per=count/7;let qs=[];
+  SECS.forEach(sec=>{const bank=QB[sec.id],take=Math.min(per,bank.length);for(let i=0;i<take;i++)qs.push({...bank[i],sid:sec.id});});
+  return qs;
+}
+// Floating symbols
+(function(){
+  const syms=['÷','×','½','=','+','−','¼','√','%','²','⅓','π'],cs=['#00c3ff','#00ff88','#fbbf24','#f472b6','#c084fc','#2dd4bf','#fb923c'];
+  const w=document.getElementById('gfloats');
+  for(let i=0;i<15;i++){const el=document.createElement('span');el.className='gfsym';el.textContent=syms[i%syms.length];
+    el.style.cssText=`left:${Math.random()*95}%;font-size:${Math.floor(Math.random()*28+18)}px;color:${cs[i%cs.length]};animation-duration:${(Math.random()*14+10).toFixed(1)}s;animation-delay:-${(Math.random()*15).toFixed(1)}s;`;
+    w.appendChild(el);}
+})();
+
+// Name grid
+const CLASS_NAMES=['Abbie','Aizah','Aurora','Brielle','Cila','Emeli','Erin','Harper','Jay','Jayden','Jessica','Joey','Leah','Leo','Liana','Libby','Mark','Marley','Mehmet','Mia','Michael','Minniegh','Muhannad','Olivia','Radin','Rocco','Ryan','Zayan'];
+async function buildNameGrid(){
+  let names=CLASS_NAMES;
+  try{const res=await fetch('/api/pupils');if(res.ok){const pps=await res.json();const ns=pps.filter(p=>p.active!==false).map(p=>p.firstName).sort();if(ns.length)names=ns;}}
+  catch{}
+  const grid=document.getElementById('gnamegrid');
+  if(!grid)return;
+  grid.innerHTML=names.map(n=>`<button class="gnamebtn" data-name="${n}">${n}</button>`).join('');
+  grid.addEventListener('click',function(e){
+    const btn=e.target.closest('.gnamebtn');
+    if(!btn)return;
+    document.querySelectorAll('.gnamebtn').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    gName=btn.dataset.name;
+    document.getElementById('gbplay').disabled=false;
+  });
+}
+function gSelectName(name){
+  document.querySelectorAll('.gnamebtn').forEach(b=>b.classList.remove('selected'));
+  const btn=[...document.querySelectorAll('.gnamebtn')].find(b=>b.dataset.name===name);
+  if(btn)btn.classList.add('selected');
+  gName=name;
+  document.getElementById('gbplay').disabled=false;
+}
+
+// Screens
+function gScrShow(id){document.querySelectorAll('.gscr').forEach(s=>s.classList.remove('on'));document.getElementById('gscr-'+id).classList.add('on');window.scrollTo(0,0);}
+function gHome(){
+  gName='';gScore=0;gCQ=0;gAns=[];gAQs=[];gStreak=0;
+  document.getElementById('gbplay').disabled=true;
+  document.getElementById('gqclbl').textContent=getQC();
+  document.querySelectorAll('.gnamebtn').forEach(b=>b.classList.remove('selected'));
+  gScrShow('welcome');
+}
+
+function gStart(){
+  if(!gName)return;
+  const qc=getQC();gAQs=gBuildQs(qc);
+  SECS.forEach(s=>{gSS[s.id]=0;gSC[s.id]=0;});
+  gAQs.forEach(q=>gSC[q.sid]++);
+  gCQ=0;gScore=0;gAns=new Array(gAQs.length).fill(null);gStreak=0;
+  gSplash(gAQs[0].sid,()=>gRenderQ(0));
+}
+
+function gSplash(sid,cb){
+  const sec=SECS.find(s=>s.id===sid),rn=SECS.findIndex(s=>s.id===sid)+1;
+  const sp=document.getElementById('gsplash');
+  document.getElementById('gspemoji').textContent=sec.emoji;
+  document.getElementById('gsptitle').textContent=sec.label;
+  document.getElementById('gspsub').textContent='ROUND '+rn;
+  document.getElementById('gsplashbg').style.cssText=`position:absolute;inset:0;background:conic-gradient(from 0deg at 50% 50%,${sec.color}22,${sec.color}08,${sec.color}22,${sec.color}04,${sec.color}22);animation:gbeamanim 3s linear infinite;`;
+  sp.style.background=`radial-gradient(ellipse at center,${sec.color}18 0%,#07081a 70%)`;
+  document.getElementById('gspfill').style.background=sec.color;
+  const em=document.getElementById('gspemoji');em.style.animation='none';void em.offsetWidth;em.style.animation='gbncaim .6s cubic-bezier(.34,1.56,.64,1)';
+  sp.classList.add('on');setTimeout(()=>{sp.classList.remove('on');if(cb)cb();},2000);
+}
+
+function gRenderQ(idx){
+  gCQ=idx;const q=gAQs[idx],sec=SECS.find(s=>s.id===q.sid),tot=gAQs.length,pct=Math.round((idx/tot)*100);
+  document.getElementById('gpfill').style.width=pct+'%';
+  document.getElementById('gppct').textContent=pct+'%';
+  document.getElementById('gplbl').textContent=`Question ${idx+1} of ${tot}`;
+  document.getElementById('grchip').textContent='Q'+(idx+1);
+  document.getElementById('gptchip').textContent='+'+sec.pts+' pts';
+  document.getElementById('gscoreel').textContent=gScore;
+  document.getElementById('gbnext').style.display='none';
+  const card=document.getElementById('gqcard');
+  const chip=`<div class="gschip" style="color:${sec.color};border-color:${sec.color}30;background:${sec.color}12;">${sec.emoji} ${sec.label} · ${sec.code}</div>`;
+  const qt=`<div class="gqtxt">${q.q.replace(/\n/g,'<br>')}</div>`;
+  let gfx='';
+  if(q.t==='clock')gfx=`<div class="gclkwrap">${drawClock(q.ch,q.cm)}</div>`;
+  else if(q.g)gfx=`<div class="gqgfx">${q.g()}</div>`;
+  if(q.t==='input'){
+    card.innerHTML=`${chip}${qt}${gfx}<div class="ginwrap"><input class="gninp2" id="gai" type="number" inputmode="numeric" placeholder="?" autocomplete="off"><button class="gbchk" id="gbchk" onclick="gCheckInp()">Check ✓</button><div class="gfb" id="gfb"></div></div>`;
+    const ai=document.getElementById('gai');ai.focus();ai.addEventListener('keydown',e=>{if(e.key==='Enter')gCheckInp();});
+  } else {
+    const L=['A','B','C','D'];
+    const opts=(q.o||[]).map((o,i)=>`<button class="gopt" onclick="gCheckMC(this,${i})"><span class="goptL">${L[i]}</span><span>${o}</span></button>`).join('');
+    card.innerHTML=`${chip}${qt}${gfx}<div class="gopts">${opts}</div>`;
+  }
+  gScrShow('question');
+}
+
+function gCheckInp(){
+  const ai=document.getElementById('gai'),bchk=document.getElementById('gbchk'),fb=document.getElementById('gfb');
+  const val=parseInt(ai.value,10);const q=gAQs[gCQ];
+  if(isNaN(val)){fb.className='gfb gow';fb.textContent='Please type a number!';return;}
+  ai.disabled=true;bchk.disabled=true;
+  if(val===q.a){ai.classList.add('goc');fb.className='gfb goc';fb.textContent='⭐ Correct! +10 points!';gReg(true);}
+  else{ai.classList.add('gow');fb.className='gfb gow';fb.textContent='❌ Not quite. The answer was '+q.a+'.';gReg(false);}
+}
+function gCheckMC(btn,idx){
+  const q=gAQs[gCQ];document.querySelectorAll('.gopt').forEach(b=>b.disabled=true);
+  if(idx===q.c){btn.classList.add('goc');gReg(true);}
+  else{btn.classList.add('gow');document.querySelectorAll('.gopt')[q.c].classList.add('goc');gReg(false);}
+}
+function gReg(ok){
+  const q=gAQs[gCQ],sec=SECS.find(s=>s.id===q.sid);
+  gAns[gCQ]=ok;
+  if(ok){gScore+=sec.pts;gSS[q.sid]++;gStreak++;gAnimScore(gScore-sec.pts,gScore);gBurst('+10');gConfetti();gStreakCheck();}
+  else gStreak=0;
+  const bn=document.getElementById('gbnext'),last=gCQ===gAQs.length-1;
+  bn.textContent=last?'🎉 See My Results!':'Next ➜';bn.onclick=last?gShowResults:gNext;bn.style.display='block';
+}
+function gNext(){const ni=gCQ+1,cs=gAQs[gCQ].sid,ns=gAQs[ni]?.sid;if(ns&&ns!==cs)gSplash(ns,()=>gRenderQ(ni));else gRenderQ(ni);}
+
+function gAnimScore(from,to){
+  const el=document.getElementById('gscoreel'),pill=document.getElementById('gpill');
+  const dur=600,steps=20,inc=(to-from)/steps;let cur=from,i=0;
+  pill.classList.add('gshim');setTimeout(()=>pill.classList.remove('gshim'),800);
+  const t=setInterval(()=>{cur+=inc;i++;el.textContent=i===steps?to:Math.round(cur);if(i>=steps)clearInterval(t);},dur/steps);
+}
+function gStreakCheck(){
+  const th={3:{m:'🔥 3 IN A ROW — ON FIRE!',bg:'linear-gradient(135deg,#ff6b35,#ff4500)',sh:'rgba(255,107,53,.5)'},
+    5:{m:'🔥🔥 5 IN A ROW — BLAZING!',bg:'linear-gradient(135deg,#ff0844,#ffb199)',sh:'rgba(255,8,68,.5)'},
+    7:{m:'⚡ 7 IN A ROW — ELECTRIC!',bg:'linear-gradient(135deg,#a855f7,#6366f1)',sh:'rgba(168,85,247,.5)'},
+    10:{m:'🌈 10 IN A ROW — LEGENDARY!',bg:'linear-gradient(135deg,#FFD700,#FF8C00,#ff4466,#a855f7)',sh:'rgba(255,215,0,.6)'}};
+  const t=th[gStreak];if(!t)return;
+  const b=document.getElementById('gstreak');b.textContent=t.m;b.style.cssText=`background:${t.bg};box-shadow:0 4px 24px ${t.sh};display:block;`;
+  setTimeout(()=>{b.style.display='none';},2500);
+}
+function gBurst(txt){const el=document.createElement('div');el.className='gptburst';el.textContent=txt;el.style.left=(Math.random()*55+20)+'vw';el.style.top='42vh';document.body.appendChild(el);setTimeout(()=>el.remove(),1300);}
+function gConfetti(){const cs=['#FFD700','#00ff88','#00c3ff','#f472b6','#ff4466','#fbbf24'];for(let i=0;i<12;i++){const el=document.createElement('div');el.className='gcfetti';el.style.cssText=`background:${cs[i%cs.length]};left:${Math.random()*78+10}vw;top:${Math.random()*38+18}vh;border-radius:${Math.random()>.5?'50%':'2px'};animation-delay:${(Math.random()*.35).toFixed(2)}s;`;document.body.appendChild(el);setTimeout(()=>el.remove(),2000);}}
+
+function gShowResults(){
+  const tot=gAns.filter(Boolean).length,pct=tot/gAQs.length;
+  let tr,hl;if(pct===1){tr='🏆';hl='PERFECT SCORE!';}else if(pct>=.8){tr='🥇';hl='Brilliant!';}else if(pct>=.6){tr='🥈';hl='Great Work!';}else if(pct>=.4){tr='🥉';hl='Good Try!';}else{tr='💪';hl='Keep Practising!';}
+  document.getElementById('grtrophy').textContent=tr;
+  document.getElementById('grhl').textContent=hl;
+  document.getElementById('grsub').textContent=gName+' · '+gScore+' points earned';
+  document.getElementById('gresbig').textContent=gScore;
+  document.getElementById('gresmax').textContent='out of '+gAQs.length*10+' possible';
+  const sc=pct===1?5:pct>=.8?4:pct>=.6?3:pct>=.4?2:1;
+  document.getElementById('gresstars').textContent='⭐'.repeat(sc)+'✦'.repeat(5-sc);
+  let bmH='';
+  SECS.forEach((sec,i)=>{
+    const s=gSS[sec.id],max=gSC[sec.id];if(!max)return;
+    const r2=s/max,bp=Math.round(r2*100),bc=r2>=.8?'var(--ggreen)':r2>=.6?'var(--gyellow)':'var(--gred)';
+    let bCls,bSym;if(r2>=.8){bCls='gbp';bSym='✔';}else if(r2>=.6){bCls='gba';bSym='~';}else{bCls='gbf';bSym='✘';}
+    bmH+=`<div class="gbmrow" style="animation-delay:${i*.09}s;"><div class="gbml"><div class="gbmname">${sec.emoji} ${sec.label}</div><div class="gbmcode">${sec.code}</div></div><div class="gbmr"><div class="gbmbarbg"><div class="gbmbar" style="width:${bp}%;background:${bc};"></div></div><div class="gbmscore">${s}/${max}</div><div class="gbmbadge ${bCls}">${bSym}</div></div></div>`;
+  });
+  document.getElementById('gbmlist').innerHTML=bmH;
+  const pass=SECS.filter(s=>gSS[s.id]/Math.max(gSC[s.id],1)>=.8).length,tot2=SECS.filter(s=>gSC[s.id]>0).length;
+  const msgs=['💪 Keep going! Every practice makes you stronger.','👍 Getting there! Focus on the ✘ sections.','⭐ Nearly there! A bit more practice on the tricky sections.','🌟 You passed every section — incredible work!'];
+  document.getElementById('gresmsg').textContent=pass===tot2?msgs[3]:pass>=Math.ceil(tot2*.7)?msgs[2]:pass>=Math.ceil(tot2*.4)?msgs[1]:msgs[0];
+  gSaveResult();gScrShow('results');for(let i=0;i<40;i++)setTimeout(()=>gConfetti(),i*50);
+}
+async function gSaveResult(){
+  const qr={},ttResults={};
+  gAQs.forEach((q,i)=>{
+    if(q.qid)qr[q.qid]=gAns[i];
+    // Store TT fact results separately for dashboard tracking
+    const ttKey=getTTKey(q);
+    if(ttKey)ttResults[ttKey]=gAns[i];
+  });
+  const result={
+    name:gName,
+    date:new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),
+    dateISO:new Date().toISOString(),
+    scores:{...gSS},counts:{...gSC},
+    total:gScore,correct:gAns.filter(Boolean).length,qcount:gAQs.length,
+    questionResults:qr,
+    ttResults  // per-fact TT tracking
+  };
+  await saveR(result);
+}
+function gSetQ(n){localStorage.setItem(QK,n);document.querySelectorAll('.gqchip').forEach(c=>c.classList.toggle('on',parseInt(c.dataset.q)===n));document.getElementById('gqclbl').textContent=n;}
+function gUpdateChips(){const n=getQC();document.querySelectorAll('.gqchip').forEach(c=>c.classList.toggle('on',parseInt(c.dataset.q)===n));}
+function gShowPin(){gScrShow('pin');document.getElementById('gpininp').value='';document.getElementById('gpinerr').style.display='none';}
+document.getElementById('gpininp').addEventListener('keydown',e=>{if(e.key==='Enter')gCheckPin();});
+function gCheckPin(){
+  const v=document.getElementById('gpininp').value.trim();
+  if(v===PIN){gUpdateChips();gBuildQuickTbl().then(()=>gScrShow('teacher'));}
+  else{document.getElementById('gpinerr').style.display='block';document.getElementById('gpininp').value='';}
+}
+async function gClearAll(){
+  if(!confirm('Clear ALL pupil results?'))return;
+  try{await fetch('/api/maths-scores',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirm:true})});}
+  catch{}
+  _cachedResults=null;
+  await gBuildQuickTbl();
+}
+async function gBuildQuickTbl(){
+  const results=await loadR(),latest=dLatest(results);
+  if(!latest.length){document.getElementById('gquicktbl').innerHTML='<div style="text-align:center;color:var(--gdim);padding:20px;font-size:14px;">No results yet.</div>';return;}
+  const sorted=[...latest].sort((a,b)=>a.name.localeCompare(b.name));
+  const hdrs=SECS.map(s=>`<th title="${s.label}" style="text-align:center;">${s.emoji}</th>`).join('');
+  const rows=sorted.map(r=>{
+    const pct=Math.round((r.correct/r.qcount)*100),col=pct>=80?'var(--ggreen)':pct>=60?'var(--gyellow)':'var(--gred)';
+    const cells=SECS.map(s=>{const st=dBmSt(r.scores,r.counts,s.id);const sym=st==='pass'?'✔':st==='almost'?'~':st==='na'?'·':'✘';const sc=st==='pass'?'color:var(--ggreen)':st==='almost'?'color:var(--gyellow)':st==='na'?'color:var(--gdim)':'color:var(--gred)';return`<td style="text-align:center;${sc}">${sym}</td>`;}).join('');
+    // Date — show short date only
+    const shortDate=r.date?r.date.split(',')[0]:'';
+    const atts=results.filter(x=>x.name===r.name).length;
+    return`<tr><td style="font-weight:800;">${r.name}</td>${cells}<td style="color:${col};font-family:'Boogaloo',cursive;font-size:16px;">${pct}%</td><td style="color:var(--gdim);font-size:11px;">${shortDate}</td><td style="text-align:center;">${atts>1?`<span style="background:rgba(0,195,255,.15);color:var(--gblue);border-radius:10px;padding:1px 7px;font-size:10px;font-weight:800;">${atts}×</span>`:'·'}</td></tr>`;
+  }).join('');
+  document.getElementById('gquicktbl').innerHTML=`<table class="gqtbl"><thead><tr><th>Pupil</th>${hdrs}<th>Score</th><th>Date</th><th>Att</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+// ── DEMO DATA ──
+const DNAMES=['Abbie','Aizah','Aurora','Brielle','Cila','Emeli','Erin','Harper','Jay','Jayden','Jessica','Joey','Leah','Leo','Liana','Libby','Mark','Marley','Mehmet','Mia','Michael','Minniegh','Muhannad','Olivia','Radin','Rocco','Ryan','Zayan'];
+function genDemo(){return;/* DB-backed — demo disabled */
+  if(true)return;
+  const results=[],now=new Date();
+  DNAMES.forEach((name,ni)=>{
+    const ability=ni<6?'high':ni<14?'mid':'low',attempts=ni%4===0?2:1;
+    for(let att=0;att<attempts;att++){
+      const d=new Date(now);d.setDate(d.getDate()-((attempts-att)*7+Math.floor(Math.random()*3)));
+      const qr={},scores={},counts={};
+      SECS.forEach(s=>{scores[s.id]=0;counts[s.id]=0;});
+      const weak=ability==='low'?['fractions_q','fractions_id','mult_recall']:ability==='mid'?[SECS[ni%3+2].id]:[ni%2===0?'calendar':null];
+      const bonus=att*0.12;
+      QMETA.forEach(q=>{
+        counts[q.s]++;
+        let bp=ability==='high'?.88:ability==='mid'?.68:.45;
+        if(weak.includes(q.s))bp-=.28;
+        bp=Math.max(.1,Math.min(.97,bp+bonus+(Math.random()-.5)*.18));
+        if(['mr3','mr4','fq5','tm4','dv4'].includes(q.id))bp-=.15;
+        const ok=Math.random()<bp;qr[q.id]=ok;if(ok)scores[q.s]++;
+      });
+      results.push({name,date:d.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),scores,counts,total:Object.values(qr).filter(Boolean).length*10,correct:Object.values(qr).filter(Boolean).length,qcount:35,questionResults:qr,isDemo:true});
+    }
+  });
+  saveR(results);
+}
+
+// ── DASHBOARD DATA HELPERS ──
+function dLatest(results){
+  const m={};results.forEach(r=>{if(!m[r.name]||new Date(r.date)>new Date(m[r.name].date))m[r.name]=r;});return Object.values(m);
+}
+function dAllFor(results,name){return results.filter(r=>r.name===name).sort((a,b)=>new Date(a.date)-new Date(b.date));}
+function dPassRate(results,sid){
+  const latest=dLatest(results).filter(r=>(r.counts?.[sid]||0)>0);
+  if(!latest.length)return 0;
+  return Math.round(latest.filter(r=>(r.scores?.[sid]||0)/(r.counts?.[sid]||1)>=.8).length/latest.length*100);
+}
+function dBmSt(scores,counts,sid){
+  const s=scores?.[sid]||0,max=counts?.[sid]||0;if(!max)return'na';const r=s/max;return r>=.8?'pass':r>=.6?'almost':'fail';
+}
+function dOvPct(r){return Math.round((r.correct/r.qcount)*100);}
+function dPctCol(pct){return pct>=80?'var(--dg)':pct>=60?'var(--da)':'var(--dr)';}
+function dQRate(results,qid){
+  const w=results.filter(r=>r.questionResults&&qid in r.questionResults);
+  if(!w.length)return null;return Math.round(w.filter(r=>r.questionResults[qid]).length/w.length*100);
+}
+
+// ── DASHBOARD NAV ──
+async function dShow(id){
+  document.querySelectorAll('.dview').forEach(v=>v.classList.remove('on'));
+  document.querySelectorAll('.dnavitem').forEach(n=>n.classList.remove('on'));
+  document.getElementById('dview-'+id).classList.add('on');
+  document.getElementById('dnav-'+id).classList.add('on');
+  if(id==='overview')await dRenderOverview();
+  else if(id==='heatmap')await dRenderHeatmap();
+  else if(id==='benchmarks')await dRenderBmOverview();
+  else if(id==='intervene')await dRenderIntervene();
+  else if(id==='errors')await dRenderErrors();
+}
+async function openDash(){
+  const hasDemoLabel=document.getElementById('ddemobadge');
+  const rr=await loadR();
+  if(rr.every(r=>r.isDemo))hasDemoLabel.style.display='block';else hasDemoLabel.style.display='none';
+  document.getElementById('ds').classList.add('on');
+  document.getElementById('gs').style.display='none';
+  await dShow('overview');
+}
+function closeDash(){document.getElementById('ds').classList.remove('on');document.getElementById('gs').style.display='';}
+async function dClearDemo(){
+  if(!confirm('Clear all demo data?'))return;
+  try{await fetch('/api/maths-scores',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirm:true})});}
+  catch{}
+  location.reload();
+}
+
+// ── OVERVIEW ──
+async function dRenderOverview(){
+  const results=await loadR(),latest=dLatest(results);
+  const avgPct=latest.length?Math.round(latest.reduce((s,r)=>s+dOvPct(r),0)/latest.length):0;
+  const top=[...latest].sort((a,b)=>dOvPct(b)-dOvPct(a))[0];
+  const bmRates=SECS.map(s=>({s,rate:dPassRate(results,s.id)}));
+  const worstBm=bmRates.slice().sort((a,b)=>a.rate-b.rate)[0];
+  const red=bmRates.filter(b=>b.rate<60).length;
+  const amber=bmRates.filter(b=>b.rate>=60&&b.rate<80).length;
+  const green=bmRates.filter(b=>b.rate>=80).length;
+  // pupils needing support
+  const needSupport=latest.filter(r=>dOvPct(r)<60).length;
+  const almostThrough=latest.filter(r=>{
+    const assessed=SECS.filter(s=>(r.counts?.[s.id]||0)>0);
+    const alm=assessed.filter(s=>dBmSt(r.scores,r.counts,s.id)==='almost').length;
+    const pass=assessed.filter(s=>dBmSt(r.scores,r.counts,s.id)==='pass').length;
+    return alm>0&&pass>=Math.ceil(assessed.length*0.5);
+  }).length;
+  document.getElementById('dview-overview').innerHTML=`
+    <div class="dph"><h2>Class Overview</h2><p>Ashpark Primary · P4a · Term 3 Numeracy · First Level</p></div>
+    <div class="dstatgrid">
+      <div class="dstat cb"><div class="dstat-ico">👥</div><div class="dstat-lbl">Pupils Assessed</div><div class="dstat-val">${latest.length}</div><div class="dstat-sub">of ${DNAMES.length} in class</div></div>
+      <div class="dstat cg"><div class="dstat-ico">⭐</div><div class="dstat-lbl">Class Average</div><div class="dstat-val">${avgPct}%</div><div class="dstat-sub">${avgPct>=80?'On track':avgPct>=60?'Developing':'Needs support'}</div></div>
+      <div class="dstat ca"><div class="dstat-ico">⚠️</div><div class="dstat-lbl">Need Support</div><div class="dstat-val">${needSupport}</div><div class="dstat-sub">pupils below 60%</div></div>
+      <div class="dstat cr"><div class="dstat-ico">🎯</div><div class="dstat-lbl">Almost There</div><div class="dstat-val">${almostThrough}</div><div class="dstat-sub">close to passing</div></div>
+    </div>
+    <div class="dpanel" style="margin-bottom:14px;">
+      <div class="dphdr"><div class="dptitle">Benchmark Traffic Lights</div><div class="dpsub">Red = whole-class re-teach needed · Amber = small group · Green = secure</div></div>
+      <div class="dpbody">
+        <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:7px;">
+            <span style="font-size:18px;">🔴</span><div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--dr);">${red}</div><div style="font-size:9.5px;color:var(--dt3);font-weight:700;">RE-TEACH WHOLE CLASS</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);border-radius:7px;">
+            <span style="font-size:18px;">🟡</span><div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--da);">${amber}</div><div style="font-size:9.5px;color:var(--dt3);font-weight:700;">SMALL GROUP NEEDED</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);border-radius:7px;">
+            <span style="font-size:18px;">🟢</span><div><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--dg);">${green}</div><div style="font-size:9.5px;color:var(--dt3);font-weight:700;">SECURE — MOVE ON</div></div>
+          </div>
+          ${red>0?`<div style="flex:1;min-width:200px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);border-radius:7px;padding:8px 14px;display:flex;align-items:center;gap:8px;"><span style="font-size:14px;">⚡</span><span style="font-size:11px;color:var(--dt2);">Action needed: <strong style="color:var(--dr);">${bmRates.filter(b=>b.rate<60).map(b=>b.s.label).join(', ')}</strong></span></div>`:''}
+        </div>
+      </div>
+    </div>
+    <div class="d2col">
+      <div class="dpanel">
+        <div class="dphdr"><div><div class="dptitle">Benchmark Pass Rates</div><div class="dpsub">Worst → best · tap to drill in</div></div></div>
+        <div class="dpbody" id="dovBmChart"></div>
+      </div>
+      <div class="dpanel">
+        <div class="dphdr"><div><div class="dptitle">Score Distribution</div><div class="dpsub">Pupils by % score · tap initials for profile</div></div></div>
+        <div class="dpbody" id="dovScoreDist"></div>
+      </div>
+    </div>
+    <div class="dpanel">
+      <div class="dphdr"><div><div class="dptitle">Pupil Summary</div><div class="dpsub">Most recent attempt · tap row for full profile</div></div><button onclick="dShow('pupils')" style="padding:5px 12px;background:rgba(0,255,136,.07);border:1px solid rgba(0,255,136,.25);border-radius:6px;color:var(--dacc);font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">All Pupils →</button></div>
+      <div style="padding:12px 16px 8px;" id="dovFilterBar"></div>
+      <div style="overflow-x:auto;"><table class="dptbl" id="dovPupilTbl"></table></div>
+    </div>`;
+  // Benchmark chart
+  const bmData=bmRates.slice().sort((a,b)=>a.rate-b.rate);
+  document.getElementById('dovBmChart').innerHTML=bmData.map(bm=>{
+    const col=bm.rate>=80?'var(--dg)':bm.rate>=60?'var(--da)':'var(--dr)';
+    const flag=bm.rate<60?'🔴':bm.rate<80?'🟡':'🟢';
+    return`<div class="dbmrow" onclick="dShowBmDetail('${bm.id}')">
+      <div class="dbmlbl"><div class="dbmlbl-name">${flag} ${bm.s.label}</div><div class="dbmlbl-code">${bm.s.code}</div></div>
+      <div class="dbmtrack"><div class="dbmfill" style="width:${bm.rate}%;background:${col};"><span>${bm.rate}%</span></div></div>
+      <div class="dbmpct" style="color:${col};">${bm.rate}%</div>
+      <span style="color:var(--dt3);font-size:10px;">›</span>
+    </div>`;
+  }).join('');
+  // Score dist
+  const buckets={};for(let i=0;i<=90;i+=10)buckets[i]=[];
+  latest.forEach(r=>{const k=Math.min(90,Math.floor(dOvPct(r)/10)*10);buckets[k].push(r.name);});
+  document.getElementById('dovScoreDist').innerHTML=`<div class="ddotplot">${Object.entries(buckets).reverse().map(([pct,names])=>{
+    if(!names.length)return'';const cl=pct>=80?'ddp':pct>=60?'dda':'ddf';
+    return`<div class="ddotrow"><div class="ddotlbl">${pct}%</div><div class="ddotdots">${names.map(n=>`<div class="ddot ${cl}" title="${n}" onclick="dShowPupil('${n}')">${n[0]}</div>`).join('')}</div></div>`;
+  }).join('')}</div>`;
+  // Filter bar
+  document.getElementById('dovFilterBar').innerHTML=`<div class="dfbar">
+    <button class="dfbtn on" onclick="dFilterPupils('all',this)">All (${latest.length})</button>
+    <button class="dfbtn" onclick="dFilterPupils('fail',this)">🔴 Needs Support (${needSupport})</button>
+    <button class="dfbtn" onclick="dFilterPupils('almost',this)">🟡 Almost There (${almostThrough})</button>
+    <button class="dfbtn" onclick="dFilterPupils('multi',this)">🔄 Multiple Attempts</button>
+  </div>`;
+  dRenderOvPupilTbl(latest,results);
+}
+function dFilterPupils(f,btn){
+  document.querySelectorAll('#dovFilterBar .dfbtn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  const results=loadR();let latest=dLatest(results);
+  if(f==='fail')latest=latest.filter(r=>dOvPct(r)<60);
+  else if(f==='almost')latest=latest.filter(r=>{const assessed=SECS.filter(s=>(r.counts?.[s.id]||0)>0);const alm=assessed.filter(s=>dBmSt(r.scores,r.counts,s.id)==='almost').length;const pass=assessed.filter(s=>dBmSt(r.scores,r.counts,s.id)==='pass').length;return alm>0&&pass>=Math.ceil(assessed.length*0.5);});
+  else if(f==='multi')latest=latest.filter(r=>dAllFor(results,r.name).length>1);
+  dRenderOvPupilTbl(latest,results);
+}
+function dRenderOvPupilTbl(latest,results){
+  const sorted=[...latest].sort((a,b)=>a.name.localeCompare(b.name));
+  document.getElementById('dovPupilTbl').innerHTML=`<thead><tr><th>Pupil</th><th>Score</th>${SECS.map(s=>`<th title="${s.label}" style="text-align:center;">${s.emoji}</th>`).join('')}<th>Att.</th><th>Date</th></tr></thead><tbody>${sorted.map(r=>{
+    const pct=dOvPct(r),col=dPctCol(pct);
+    const ics=SECS.map(s=>{const st=dBmSt(r.scores,r.counts,s.id);const sym=st==='pass'?'✔':st==='almost'?'~':st==='na'?'·':'✘';return`<td><div class="dbmic di${st[0]}">${sym}</div></td>`;}).join('');
+    const atts=dAllFor(results,r.name).length;
+    return`<tr onclick="dShowPupil('${r.name}')"><td><span class="dpname">${r.name}</span></td><td><span class="dppct" style="color:${col};">${pct}%</span></td>${ics}<td>${atts>1?`<span class="dattbdg">${atts}x</span>`:'1'}</td><td style="color:var(--dt3);font-size:10px;">${r.date.split(',')[0]}</td></tr>`;
+  }).join('')}</tbody>`;
+}
+// ── HEATMAP ──
+let hmSort='name';
+async function dRenderHeatmap(){
+  const results=await loadR();let latest=dLatest(results);
+  if(hmSort==='score')latest.sort((a,b)=>dOvPct(b)-dOvPct(a));else latest.sort((a,b)=>a.name.localeCompare(b.name));
+  const secBands=SECS.map(s=>{const qs=QMETA.filter(q=>q.s===s.id);return`<th colspan="${qs.length}" style="color:${s.color};font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding-bottom:3px;">${s.emoji} ${s.label}</th>`;}).join('');
+  const qHdrs=QMETA.map((_,i)=>`<th>${i+1}</th>`).join('');
+  const rows=latest.map(r=>{
+    const cells=QMETA.map(q=>{
+      if(!r.questionResults||!(q.id in r.questionResults))return`<td class="dhn" title="Not attempted"></td>`;
+      return`<td class="${r.questionResults[q.id]?'dhc':'dhw'}" title="${r.name}: ${q.full} — ${r.questionResults[q.id]?'✓ correct':'✗ wrong'}"></td>`;
+    }).join('');
+    const pct=dOvPct(r);
+    return`<tr><td class="dpc" onclick="dShowPupil('${r.name}')">${r.name} <span style="color:${dPctCol(pct)};font-size:9px;font-family:'JetBrains Mono',monospace;">${pct}%</span></td>${cells}</tr>`;
+  }).join('');
+  document.getElementById('dview-heatmap').innerHTML=`
+    <div class="dph"><h2>Class Heatmap</h2><p>Every question · Every pupil · Green = correct · Red = wrong · Grey = not attempted</p></div>
+    <div class="dpanel">
+      <div class="dphdr"><div class="dptitle">Question-by-Question Results</div>
+        <div style="display:flex;gap:6px;">
+          <button class="dfbtn ${hmSort==='name'?'on':''}" onclick="hmSort='name';dRenderHeatmap()">A–Z</button>
+          <button class="dfbtn ${hmSort==='score'?'on':''}" onclick="hmSort='score';dRenderHeatmap()">By Score</button>
+        </div>
+      </div>
+      <div class="dpbody">
+        <div class="dhmwrap">
+          <table class="dhm"><thead>
+            <tr><th class="dpcol"></th>${secBands}</tr>
+            <tr><th class="dpcol">Pupil</th>${qHdrs}</tr>
+          </thead><tbody>${rows}</tbody></table>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:14px;font-size:11px;color:var(--dt3);">
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:12px;height:12px;background:rgba(34,197,94,.68);border-radius:2px;display:inline-block;"></span> Correct</span>
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:12px;height:12px;background:rgba(239,68,68,.58);border-radius:2px;display:inline-block;"></span> Wrong</span>
+          <span style="display:flex;align-items:center;gap:4px;"><span style="width:12px;height:12px;background:var(--ds3);border-radius:2px;display:inline-block;"></span> Not attempted</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── BENCHMARKS ──
+async function dRenderBmOverview(){
+  document.getElementById('dview-benchmarks').innerHTML=`
+    <div class="dph"><h2>Benchmark Analysis</h2><p>Select a benchmark for detailed class performance</p></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;" id="dbmgrid"></div>`;
+  const results=await loadR();
+  document.getElementById('dbmgrid').innerHTML=SECS.map(sec=>{
+    const rate=dPassRate(results,sec.id),col=rate>=80?'var(--dg)':rate>=60?'var(--da)':'var(--dr)';
+    const latest=dLatest(results).filter(r=>(r.counts?.[sec.id]||0)>0);
+    const pass=latest.filter(r=>dBmSt(r.scores,r.counts,sec.id)==='pass').length;
+    const alm=latest.filter(r=>dBmSt(r.scores,r.counts,sec.id)==='almost').length;
+    const fail=latest.filter(r=>dBmSt(r.scores,r.counts,sec.id)==='fail').length;
+    return`<div class="dpanel" style="cursor:pointer;" onclick="dShowBmDetail('${sec.id}')">
+      <div class="dphdr"><div><div class="dptitle">${sec.emoji} ${sec.label}</div><div class="dpsub" style="font-family:'JetBrains Mono',monospace;font-size:9px;">${sec.code}</div></div><div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:${col};">${rate}%</div></div>
+      <div class="dpbody" style="padding-top:10px;">
+        <div style="height:5px;background:var(--ds3);border-radius:3px;overflow:hidden;margin-bottom:12px;"><div style="width:${rate}%;height:100%;background:${col};border-radius:3px;"></div></div>
+        <div style="display:flex;gap:10px;font-size:11px;"><span style="color:var(--dg);">✔ ${pass}</span><span style="color:var(--da);">~ ${alm}</span><span style="color:var(--dr);">✘ ${fail}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function dShowBmDetail(sid){
+  dShow('benchmarks');
+  const sec=SECS.find(s=>s.id===sid),results=loadR(),latest=dLatest(results);
+  const rate=dPassRate(results,sid),qs=QMETA.filter(q=>q.s===sid);
+  const withData=latest.filter(r=>(r.counts?.[sid]||0)>0);
+  document.getElementById('dview-benchmarks').innerHTML=`
+    <div class="dph"><div class="dbc"><span onclick="dRenderBmOverview()">Benchmarks</span><span style="color:var(--dt3);">›</span><span style="color:var(--dt1);">${sec.label}</span></div><h2>${sec.emoji} ${sec.label}</h2><p style="font-family:'JetBrains Mono',monospace;font-size:10px;">${sec.code}</p></div>
+    <div class="dstatgrid" style="grid-template-columns:repeat(3,1fr);">
+      <div class="dstat cg"><div class="dstat-ico">✔</div><div class="dstat-lbl">Pass Rate</div><div class="dstat-val">${rate}%</div><div class="dstat-sub">${withData.filter(r=>dBmSt(r.scores,r.counts,sid)==='pass').length} of ${withData.length}</div></div>
+      <div class="dstat ca"><div class="dstat-ico">~</div><div class="dstat-lbl">Almost</div><div class="dstat-val">${withData.filter(r=>dBmSt(r.scores,r.counts,sid)==='almost').length}</div><div class="dstat-sub">60–79%</div></div>
+      <div class="dstat cr"><div class="dstat-ico">✘</div><div class="dstat-lbl">Not Yet</div><div class="dstat-val">${withData.filter(r=>dBmSt(r.scores,r.counts,sid)==='fail').length}</div><div class="dstat-sub">below 60%</div></div>
+    </div>
+    <div class="d2col">
+      <div class="dpanel">
+        <div class="dphdr"><div class="dptitle">Question Difficulty</div><div class="dpsub">% of class correct</div></div>
+        <div class="dpbody">${qs.map(q=>{const r2=dQRate(results,q.id);if(r2===null)return'';const col=r2>=80?'var(--dg)':r2>=60?'var(--da)':'var(--dr)';return`<div class="dqdrow"><div class="dqdlbl" title="${q.full}">${q.label}</div><div class="dqdtrack"><div class="dqdfill" style="width:${r2}%;background:${col};"></div></div><div class="dqdpct" style="color:${col};">${r2}%</div></div>`;}).join('')}</div>
+      </div>
+      <div class="dpanel">
+        <div class="dphdr"><div class="dptitle">Pupil Results</div><div class="dpsub">Best → worst</div></div>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:11px;">
+            <thead><tr style="border-bottom:1px solid var(--dbrd);">
+              <th style="padding:8px 10px;text-align:left;color:var(--dt3);font-size:9.5px;text-transform:uppercase;">Pupil</th>
+              ${qs.map((q,i)=>`<th style="padding:8px 4px;text-align:center;color:var(--dt3);font-size:9px;" title="${q.full}">Q${i+1}</th>`).join('')}
+              <th style="padding:8px 10px;text-align:center;color:var(--dt3);font-size:9.5px;text-transform:uppercase;">Score</th>
+            </tr></thead>
+            <tbody>${[...withData].sort((a,b)=>(b.scores?.[sid]||0)/(b.counts?.[sid]||1)-(a.scores?.[sid]||0)/(a.counts?.[sid]||1)).map(r=>{
+              const cells=qs.map(q=>{if(!r.questionResults||!(q.id in r.questionResults))return`<td style="text-align:center;color:var(--dt3);">·</td>`;return`<td style="text-align:center;font-size:13px;">${r.questionResults[q.id]?'<span style="color:var(--dg);">✔</span>':'<span style="color:var(--dr);">✘</span>'}</td>`;}).join('');
+              const s=r.scores?.[sid]||0,max=r.counts?.[sid]||1,rat=s/max;
+              const tCls=rat>=.8?'dtag-g':rat>=.6?'dtag-a':'dtag-r';
+              return`<tr style="border-bottom:1px solid rgba(255,255,255,.03);cursor:pointer;" onclick="dShowPupil('${r.name}')"><td style="padding:7px 10px;font-weight:800;color:var(--dt1);">${r.name}</td>${cells}<td style="text-align:center;"><span class="dtag ${tCls}">${s}/${max}</span></td></tr>`;
+            }).join('')}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    ${sid==='mult_recall'?dBuildClassTT(results):''}`;
+}
+
+function dBuildClassTT(results){
+  const latest=dLatest(results);
+  // Build error rate per table using ttResults
+  const tbars=TT_TABLES.map(t=>{
+    const relFacts=TT_ALL_FACTS.filter(f=>f.a===t||f.b===t);
+    let wrong=0,total=0;
+    relFacts.forEach(f=>{
+      const key=`tt_${f.a}_${f.b}`;
+      latest.forEach(r=>{if(r.ttResults&&key in r.ttResults){total++;if(!r.ttResults[key])wrong++;}});
+    });
+    const pct=total>0?Math.round(wrong/total*100):0;
+    const col=pct<20?'var(--dg)':pct<50?'var(--da)':'var(--dr)';
+    return`<div class="dqdrow"><div class="dqdlbl">${t}× table</div><div class="dqdtrack"><div class="dqdfill" style="width:${pct}%;background:${col};"></div></div><div class="dqdpct" style="color:${col};">${pct}% err</div></div>`;
+  }).join('');
+  // Hardest individual facts
+  const factErrors=TT_ALL_FACTS.map(f=>{
+    const key=`tt_${f.a}_${f.b}`;
+    const attempted=latest.filter(r=>r.ttResults&&key in r.ttResults);
+    if(!attempted.length)return null;
+    const wrong=attempted.filter(r=>!r.ttResults[key]).length;
+    const pct=Math.round(wrong/attempted.length*100);
+    return{f,key,pct,wrong,total:attempted.length};
+  }).filter(Boolean).sort((a,b)=>b.pct-a.pct);
+  const hardFacts=factErrors.filter(f=>f.pct>0).slice(0,10);
+  const ffacts=hardFacts.map(({f,pct,wrong,total})=>{
+    const col=pct<20?'var(--dg)':pct<50?'var(--da)':'var(--dr)';
+    return`<div class="dttrow"><div class="dttfact">${f.a} × ${f.b} = ${f.ans}</div><div class="dtttrack"><div class="dttfill" style="width:${pct}%;background:${col};"></div></div><span style="font-size:11px;color:${col};font-weight:700;min-width:55px;text-align:right;">${wrong}/${total} wrong</span></div>`;
+  }).join('');
+  return`<div class="d2col" style="margin-top:14px;">
+    <div class="dpanel"><div class="dphdr"><div class="dptitle">Table Error Rates</div><div class="dpsub">% error per table across class</div></div><div class="dpbody">${tbars||'<div style="color:var(--dt3);font-size:11px;">No TT data yet</div>'}</div></div>
+    <div class="dpanel"><div class="dphdr"><div class="dptitle">Hardest Facts</div><div class="dpsub">Top 10 most-missed facts</div></div><div class="dpbody">${ffacts||'<div style="color:var(--dt3);font-size:11px;">No TT data yet</div>'}</div></div>
+  </div>`;
+}
+// ── PUPILS LIST ──
+function dRenderPupilsList(){
+  const results=loadR(),latest=dLatest(results).sort((a,b)=>a.name.localeCompare(b.name));
+  document.getElementById('dview-pupils').innerHTML=`
+    <div class="dph"><h2>All Pupils</h2><p>Select a pupil to view their full diagnostic profile</p></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;">
+      ${latest.map(r=>{
+        const pct=dOvPct(r),col=dPctCol(pct),atts=dAllFor(results,r.name).length;
+        const fails=SECS.filter(s=>dBmSt(r.scores,r.counts,s.id)==='fail').map(s=>s.label).slice(0,2).join(', ');
+        return`<div class="dpanel" style="cursor:pointer;" onclick="dShowPupil('${r.name}')">
+          <div class="dpbody">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:800;color:var(--dt1);">${r.name}</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:16px;color:${col};font-weight:700;">${pct}%</div>
+            </div>
+            <div style="height:4px;background:var(--ds3);border-radius:2px;overflow:hidden;margin-bottom:9px;"><div style="width:${pct}%;height:100%;background:${col};border-radius:2px;"></div></div>
+            <div class="dbmics">${SECS.map(s=>{const st=dBmSt(r.scores,r.counts,s.id);const sym=st==='pass'?'✔':st==='almost'?'~':st==='na'?'·':'✘';return`<div class="dbmic di${st[0]}" title="${s.label}">${sym}</div>`;}).join('')}</div>
+            <div style="margin-top:7px;font-size:10px;color:${fails?'var(--dr)':'var(--dg)'};">${fails?'Focus: '+fails:'All benchmarks on track'}</div>
+            <div style="margin-top:4px;font-size:10px;color:var(--dt3);">${atts>1?`<span class="dattbdg">${atts} attempts</span>`:'1 attempt'}</div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+
+// ── PUPIL PROFILE ──
+function dShowPupil(name){
+  dShow('pupils');
+  const results=loadR(),atts=dAllFor(results,name),latest=atts[atts.length-1];
+  const pct=dOvPct(latest),col=dPctCol(pct);
+  const allLatest=dLatest(results);
+  const classPct=allLatest.length?Math.round(allLatest.reduce((s,r)=>s+dOvPct(r),0)/allLatest.length):0;
+  const avcols=['#00c3ff','#00ff88','#c084fc','#fbbf24','#f472b6','#2dd4bf','#fb923c'];
+  const avcol=avcols[name.charCodeAt(0)%avcols.length];
+  const stars=pct>=90?5:pct>=80?4:pct>=65?3:pct>=50?2:1;
+  const pctDelta=pct-classPct;
+  const deltaCol=pctDelta>=0?'var(--dg)':'var(--dr)';
+  const deltaStr=`<span style="color:${deltaCol};">${pctDelta>=0?'+':''}${pctDelta}% vs class avg</span>`;
+
+  // Progress delta between attempts
+  let progressHTML='';
+  if(atts.length>1){
+    const prev=atts[atts.length-2],curr=atts[atts.length-1];
+    const improved=[],regressed=[];
+    const rank={pass:3,almost:2,fail:1,na:0};
+    SECS.forEach(s=>{
+      const pSt=dBmSt(prev.scores,prev.counts,s.id),cSt=dBmSt(curr.scores,curr.counts,s.id);
+      if(pSt==='na'||cSt==='na'||pSt===cSt)return;
+      if(rank[cSt]>rank[pSt])improved.push(s.label);
+      else regressed.push(s.label);
+    });
+    if(improved.length||regressed.length){
+      progressHTML=`<div class="dpanel" style="margin-bottom:14px;">
+        <div class="dphdr"><div class="dptitle">Progress Since Last Attempt</div></div>
+        <div class="dpbody" style="display:flex;gap:14px;flex-wrap:wrap;">
+          ${improved.length?`<div style="flex:1;min-width:150px;"><div style="font-size:9.5px;color:var(--dg);font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;">📈 Improved</div>${improved.map(l=>`<div style="font-size:12px;color:var(--dt1);padding:3px 0;border-bottom:1px solid var(--dbrd);">${l}</div>`).join('')}</div>`:''}
+          ${regressed.length?`<div style="flex:1;min-width:150px;"><div style="font-size:9.5px;color:var(--dr);font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;">📉 Regressed</div>${regressed.map(l=>`<div style="font-size:12px;color:var(--dt1);padding:3px 0;border-bottom:1px solid var(--dbrd);">${l}</div>`).join('')}</div>`:''}
+        </div></div>`;
+    }
+  }
+
+  // Attempt chart
+  const attBars=atts.map((att,i)=>{const p=dOvPct(att),c=dPctCol(p),h=Math.max(4,Math.round(p/100*65));
+    return`<div class="dattbw"><div class="dattv" style="color:${c};">${p}%</div><div class="dattb" style="height:${h}px;background:${c};opacity:.8;"></div><div class="dattl">Att ${i+1}</div></div>`;}).join('');
+  const trend=atts.length>1?(dOvPct(atts[atts.length-1])>dOvPct(atts[0])?'📈 Improving':'📉 Declined'):'';
+
+  function gapToPass(r,sid){const s=r.scores?.[sid]||0,max=r.counts?.[sid]||0;if(!max)return null;return Math.max(0,Math.ceil(max*0.8)-s);}
+
+  // Benchmark rows with gap + class comparison
+  const bmRows=SECS.map(sec=>{
+    const s=latest.scores?.[sec.id]||0,max=latest.counts?.[sec.id]||0;if(!max)return'';
+    const ratio=s/max,st=dBmSt(latest.scores,latest.counts,sec.id);
+    const col2=st==='pass'?'var(--dg)':st==='almost'?'var(--da)':'var(--dr)';
+    const tCls=st==='pass'?'dtag-g':st==='almost'?'dtag-a':'dtag-r',tTxt=st==='pass'?'Pass':st==='almost'?'Almost':'Not Yet';
+    const gap=gapToPass(latest,sec.id);
+    const classRate=dPassRate(results,sec.id);
+    const wrongQs=QMETA.filter(q=>q.s===sec.id&&latest.questionResults&&latest.questionResults[q.id]===false);
+    const chips=wrongQs.map(q=>`<div class="dwchip">✘ ${q.label} <span class="dwa">(ans: ${q.answer})</span></div>`).join('');
+    const gapNote=st!=='pass'&&gap!==null&&gap>0?`<span style="font-size:10px;color:var(--da);margin-left:6px;">+${gap}q to pass</span>`:'';
+    const classCompare=`<span style="font-size:10px;color:var(--dt3);margin-left:6px;">Class ${classRate}%</span>`;
+    return`<div class="dbmdrow">
+      <div class="dbmdhdr">
+        <div><div class="dbmdtitle">${sec.emoji} ${sec.label}</div><div class="dbmdcode">${sec.code}</div></div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:13px;color:${col2};">${s}/${max}</span>
+          <span class="dtag ${tCls}">${tTxt}</span>${gapNote}${classCompare}
+        </div>
+      </div>
+      <div class="dbmdmini"><div class="dbmdminifill" style="width:${Math.round(ratio*100)}%;background:${col2};"></div></div>
+      ${chips?`<div class="dwrongchips">${chips}</div>`:`<div style="font-size:10px;color:var(--dg);">✔ All correct</div>`}
+    </div>`;
+  }).join('');
+
+  // Recommended focus order: almost-first, then fails by smallest gap
+  const focusOrder=SECS.map(sec=>{
+    const st=dBmSt(latest.scores,latest.counts,sec.id);
+    if(st==='pass'||st==='na')return null;
+    return{sec,st,gap:gapToPass(latest,sec.id)||99};
+  }).filter(Boolean).sort((a,b)=>a.st==='almost'&&b.st!=='almost'?-1:b.st==='almost'&&a.st!=='almost'?1:a.gap-b.gap);
+  const focusHTML=focusOrder.length?`<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--dbrd);"><div style="font-size:9.5px;color:var(--dacc);font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;">🎯 Recommended Focus Order</div>${focusOrder.map((f,i)=>`<div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--dbrd);"><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--dt3);width:14px;">${i+1}.</span><span style="font-size:12px;color:var(--dt1);flex:1;">${f.sec.emoji} ${f.sec.label}</span><span class="dtag ${f.st==='almost'?'dtag-a':'dtag-r'}">${f.st==='almost'?'Almost':'Not Yet'}</span>${f.gap<99?`<span style="font-size:10px;color:var(--dt3);">+${f.gap} to pass</span>`:''}</div>`).join('')}</div>`:'';
+
+  // TT panel
+  let ttH='';
+  const hasTT=Object.keys(TTF).some(qid=>latest.questionResults&&qid in latest.questionResults);
+  if(hasTT){
+    const rows=Object.entries(TTF).map(([qid,fact])=>{
+      if(!latest.questionResults||!(qid in latest.questionResults))return'';
+      const ok=latest.questionResults[qid],col2=ok?'var(--dg)':'var(--dr)';
+      return`<div class="dttrow"><div class="dttfact">${fact.a} × ${fact.b} = ${fact.a*fact.b}</div><div class="dtttrack"><div class="dttfill" style="width:${ok?100:0}%;background:${col2};"></div></div><span style="font-size:16px;">${ok?'✅':'❌'}</span></div>`;
+    }).filter(Boolean).join('');
+    ttH=`<div class="dpanel" style="margin-bottom:14px;"><div class="dphdr"><div class="dptitle">✖️ Times Tables Detail</div></div><div class="dpbody">${rows}</div></div>`;
+  }
+
+  // Next steps
+  const failBms=SECS.filter(s=>dBmSt(latest.scores,latest.counts,s.id)==='fail');
+  const almBms=SECS.filter(s=>dBmSt(latest.scores,latest.counts,s.id)==='almost');
+  let nsText='';
+  if(!failBms.length&&!almBms.length)nsText=`<strong>${name}</strong> has passed all benchmarks. Consider extending with Early Second Level tasks.`;
+  else{if(almBms.length)nsText+=`<strong>Start here:</strong> ${almBms.map(s=>s.label).join(', ')} — within reach, a focused session should secure these. `;if(failBms.length)nsText+=`<strong>Ongoing support needed:</strong> ${failBms.map(s=>s.label).join(', ')} — needs structured re-teaching, not just practice.`;}
+
+  document.getElementById('dview-pupils').innerHTML=`
+    <div class="dph"><div class="dbc"><span onclick="dRenderPupilsList()">All Pupils</span><span style="color:var(--dt3);">›</span><span style="color:var(--dt1);">${name}</span></div><h2>${name}</h2><p>${deltaStr} · Last assessed: ${latest.date}</p></div>
+    <div class="dprofhdr">
+      <div class="dprofav" style="background:${avcol}18;border:2px solid ${avcol}35;">${name[0]}</div>
+      <div class="dprofinfo">
+        <div class="dprofname">${name}</div>
+        <div class="dprofmeta">${atts.length} attempt${atts.length>1?'s':''} · ${latest.qcount} questions · ${latest.correct}/${latest.qcount} correct</div>
+        <div style="margin-top:7px;display:flex;gap:5px;flex-wrap:wrap;">
+          ${SECS.map(s=>{const st=dBmSt(latest.scores,latest.counts,s.id);const cls=st==='pass'?'dtag-g':st==='almost'?'dtag-a':st==='na'?'':'dtag-r';return cls?`<span class="dtag ${cls}">${s.emoji} ${s.label}</span>`:''}).join('')}
+        </div>
+      </div>
+      <div class="dprofscore">
+        <div class="dprofscorenum" style="color:${col};">${pct}%</div>
+        <div class="dprofscorelbls">${deltaStr}</div>
+        <div style="margin-top:5px;font-size:18px;">${'⭐'.repeat(stars)}${'✦'.repeat(5-stars)}</div>
+      </div>
+    </div>
+    ${progressHTML}
+    <div class="dpanel" style="margin-bottom:14px;">
+      <div class="dphdr"><div class="dptitle">Attempt History</div>${trend?`<span style="font-size:11px;color:var(--dt2);">${trend}</span>`:''}</div>
+      <div class="dpbody"><div class="dattch">${attBars}</div></div>
+    </div>
+    <div class="dpanel" style="margin-bottom:14px;">
+      <div class="dphdr"><div class="dptitle">Benchmark Breakdown</div><div class="dpsub">Score · gap to pass · class comparison · wrong questions</div></div>
+      <div class="dpbody">${bmRows}${focusHTML}</div>
+    </div>
+    ${ttH}
+    <div class="dpanel" style="margin-bottom:14px;">
+      <div class="dphdr"><div class="dptitle">🎯 Next Steps</div></div>
+      <div class="dpbody"><div class="dnsteps"><div class="dnstitle">Teacher Recommendation</div><div class="dnstext">${nsText}</div></div></div>
+    </div>
+    <button onclick="dRenderPupilsList()" style="margin-top:4px;padding:8px 16px;background:rgba(255,255,255,.04);border:1px solid var(--dbrd2);border-radius:7px;color:var(--dt2);font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">← Back to All Pupils</button>`;
+}
+
+// ── INTERVENTION PLANNER ──
+async function dRenderIntervene(){
+  const results=await loadR(),latest=dLatest(results);
+  if(!latest.length){document.getElementById('dview-intervene').innerHTML='<div class="dph"><h2>Intervention Planner</h2></div><div style="padding:40px;text-align:center;color:var(--dt3);">No results yet.</div>';return;}
+
+  // Step 1 — whole class re-teach flags (>40% failing a benchmark)
+  const reTeach=SECS.filter(s=>dPassRate(results,s.id)<60);
+  const smallGroup=SECS.filter(s=>{const r=dPassRate(results,s.id);return r>=60&&r<80;});
+
+  // Step 2 — cluster into 3 groups by shared benchmark failures
+  // Score each pupil: array of failed/almost benchmark ids
+  function pupilFailKey(r){return SECS.filter(s=>dBmSt(r.scores,r.counts,s.id)==='fail'||dBmSt(r.scores,r.counts,s.id)==='almost').map(s=>s.id).sort().join(',');}
+  // Group 1: lowest scorers who need most support (below 55%)
+  // Group 2: middle — failing specific benchmarks (55–75%)
+  // Group 3: almost-there — close to passing on 1-2 benchmarks (>75% overall but benchmark gaps)
+  const needsMost=latest.filter(r=>dOvPct(r)<55).sort((a,b)=>dOvPct(a)-dOvPct(b));
+  const needsTargeted=latest.filter(r=>dOvPct(r)>=55&&dOvPct(r)<75&&SECS.some(s=>dBmSt(r.scores,r.counts,s.id)==='fail')).sort((a,b)=>dOvPct(a)-dOvPct(b));
+  const almostThrough=latest.filter(r=>dOvPct(r)>=75&&SECS.some(s=>dBmSt(r.scores,r.counts,s.id)==='almost'||dBmSt(r.scores,r.counts,s.id)==='fail')).sort((a,b)=>dOvPct(b)-dOvPct(a));
+
+  // For each group — find shared weaknesses
+  function sharedWeaknesses(group){
+    if(!group.length)return[];
+    const failCounts={};SECS.forEach(s=>{failCounts[s.id]=0;});
+    group.forEach(r=>SECS.forEach(s=>{if(dBmSt(r.scores,r.counts,s.id)==='fail'||dBmSt(r.scores,r.counts,s.id)==='almost')failCounts[s.id]++;}));
+    return SECS.filter(s=>failCounts[s.id]>=Math.ceil(group.length*0.5)).sort((a,b)=>failCounts[b.id]-failCounts[a.id]);
+  }
+
+  // For each group — find specific shared wrong questions
+  function sharedWrongQs(group){
+    if(!group.length)return[];
+    return QMETA.filter(q=>{
+      const wrongCount=group.filter(r=>r.questionResults&&r.questionResults[q.id]===false).length;
+      return wrongCount>=Math.ceil(group.length*0.5);
+    }).slice(0,5);
+  }
+
+  function groupCard(title,emoji,pupils,color,session,freq){
+    if(!pupils.length)return'';
+    const weak=sharedWeaknesses(pupils);
+    const wrongQs=sharedWrongQs(pupils);
+    const avgPct=Math.round(pupils.reduce((s,r)=>s+dOvPct(r),0)/pupils.length);
+    return`<div style="background:var(--ds1);border:1px solid ${color}30;border-left:3px solid ${color};border-radius:9px;overflow:hidden;margin-bottom:14px;">
+      <div style="padding:14px 18px;border-bottom:1px solid var(--dbrd);display:flex;align-items:flex-start;justify-content:space-between;gap:10px;">
+        <div>
+          <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--dt1);">${emoji} ${title}</div>
+          <div style="font-size:10px;color:var(--dt3);margin-top:3px;">${pupils.length} pupils · Class avg for group: ${avgPct}% · ${freq}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="font-size:10px;color:var(--dt3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Suggested</div>
+          <div style="font-size:11px;color:${color};font-weight:800;margin-top:2px;">${session}</div>
+        </div>
+      </div>
+      <div style="padding:14px 18px;">
+        <div style="display:flex;gap:16px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:180px;">
+            <div style="font-size:9.5px;color:var(--dt3);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;">👥 Pupils</div>
+            <div style="display:flex;flex-wrap:wrap;gap:5px;">${pupils.map(r=>{const p=dOvPct(r);return`<span onclick="dShowPupil('${r.name}')" style="cursor:pointer;background:${color}12;border:1px solid ${color}30;border-radius:5px;padding:3px 9px;font-size:12px;font-weight:800;color:var(--dt1);" title="${p}%">${r.name}<span style="color:${dPctCol(p)};font-size:10px;margin-left:4px;">${p}%</span></span>`;}).join('')}</div>
+          </div>
+          <div style="flex:1;min-width:180px;">
+            <div style="font-size:9.5px;color:var(--dt3);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;">🎯 Focus Benchmarks</div>
+            ${weak.length?weak.map(s=>`<div style="display:flex;align-items:center;gap:7px;padding:4px 0;border-bottom:1px solid var(--dbrd);"><span style="font-size:13px;">${s.emoji}</span><span style="font-size:12px;color:var(--dt1);">${s.label}</span><span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--dt3);">${s.code}</span></div>`).join(''):`<div style="font-size:11px;color:var(--dt3);">No shared weakness — individual profiles vary</div>`}
+          </div>
+          ${wrongQs.length?`<div style="flex:1;min-width:150px;">
+            <div style="font-size:9.5px;color:var(--dt3);font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;">✘ Common Wrong Questions</div>
+            ${wrongQs.map(q=>`<div style="padding:3px 0;border-bottom:1px solid var(--dbrd);"><span style="font-size:11px;color:var(--dt2);">${q.label}</span><span style="font-size:10px;color:var(--dt3);margin-left:6px;">ans: ${q.answer}</span></div>`).join('')}
+          </div>`:''}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // Secure pupils (no intervention needed)
+  const secure=latest.filter(r=>dOvPct(r)>=80&&SECS.every(s=>dBmSt(r.scores,r.counts,s.id)!=='fail'));
+
+  document.getElementById('dview-intervene').innerHTML=`
+    <div class="dph">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <div><h2>Intervention Planner</h2><p>3-group model · auto-generated from assessment data · Jamie, ${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div>
+        <button onclick="window.print()" style="padding:8px 16px;background:rgba(255,255,255,.06);border:1px solid var(--dbrd2);border-radius:7px;color:var(--dt2);font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">🖨️ Print</button>
+      </div>
+    </div>
+
+    ${reTeach.length?`<div style="background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.25);border-radius:9px;padding:14px 18px;margin-bottom:18px;">
+      <div style="font-size:11px;font-weight:800;color:var(--dr);margin-bottom:8px;">🔴 WHOLE-CLASS RE-TEACHING REQUIRED BEFORE MOVING ON</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">${reTeach.map(s=>`<span style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:5px;padding:4px 10px;font-size:12px;font-weight:800;color:var(--dt1);">${s.emoji} ${s.label} — ${dPassRate(results,s.id)}% passing</span>`).join('')}</div>
+    </div>`:''}
+
+    ${smallGroup.length?`<div style="background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);border-radius:9px;padding:12px 18px;margin-bottom:18px;">
+      <div style="font-size:11px;font-weight:800;color:var(--da);margin-bottom:6px;">🟡 SMALL GROUP NEEDED</div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">${smallGroup.map(s=>`<span style="background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);border-radius:5px;padding:3px 10px;font-size:12px;font-weight:800;color:var(--dt1);">${s.emoji} ${s.label} — ${dPassRate(results,s.id)}% passing</span>`).join('')}</div>
+    </div>`:''}
+
+    <div style="font-size:11px;font-weight:800;color:var(--dt2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px;">Intervention Groups</div>
+    ${groupCard('Group 1 — Intensive Support','🔴',needsMost,'#ef4444','3× per week guided session','Structured re-teaching with concrete materials')}
+    ${groupCard('Group 2 — Targeted Support','🟡',needsTargeted,'#f59e0b','2× per week focused practice','Address specific benchmark gaps')}
+    ${groupCard('Group 3 — Consolidation','🟢',almostThrough,'#22c55e','1× per week short session','Almost there — consolidate to secure passing')}
+
+    ${secure.length?`<div style="background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.2);border-radius:9px;padding:12px 18px;margin-top:6px;">
+      <div style="font-size:10px;font-weight:800;color:var(--db);margin-bottom:6px;">✅ NO INTERVENTION NEEDED</div>
+      <div style="display:flex;flex-wrap:wrap;gap:5px;">${secure.map(r=>`<span style="font-size:12px;font-weight:800;color:var(--dt2);padding:2px 8px;background:rgba(59,130,246,.06);border-radius:4px;">${r.name}</span>`).join('')}</div>
+    </div>`:''}`;
+}
+
+// ── ERROR ANALYSIS ──
+async function dRenderErrors(){
+  const results=await loadR(),latest=dLatest(results);
+  if(!latest.length){document.getElementById('dview-errors').innerHTML='<div class="dph"><h2>Error Analysis</h2></div><div style="padding:40px;text-align:center;color:var(--dt3);">No results yet.</div>';return;}
+
+  // For MCQ questions — wrong answer distribution
+  // Map qid -> option chosen by wrong pupils (we don't store option index, but we can show % wrong overall and flag as misconception if >30% chose same wrong)
+  // We have: questionResults[qid] = true/false. For misconception detection we flag Qs where >40% of class got wrong
+
+  const hardQs=QMETA.map(q=>{
+    const attempted=latest.filter(r=>r.questionResults&&q.id in r.questionResults);
+    if(attempted.length<3)return null;
+    const wrong=attempted.filter(r=>!r.questionResults[q.id]);
+    const errorRate=Math.round(wrong.length/attempted.length*100);
+    const sec=SECS.find(s=>s.id===q.s);
+    return{q,sec,errorRate,wrongPupils:wrong.map(r=>r.name),attempted:attempted.length};
+  }).filter(Boolean).sort((a,b)=>b.errorRate-a.errorRate);
+
+  // Group by section for section-level analysis
+  const secErrors=SECS.map(sec=>{
+    const secQs=hardQs.filter(h=>h.sec.id===sec.id);
+    const avgErr=secQs.length?Math.round(secQs.reduce((s,h)=>s+h.errorRate,0)/secQs.length):0;
+    return{sec,qs:secQs,avgErr};
+  }).sort((a,b)=>b.avgErr-a.avgErr);
+
+  document.getElementById('dview-errors').innerHTML=`
+    <div class="dph"><h2>Error Analysis</h2><p>Question-level error rates · misconception detection · class patterns</p></div>
+
+    <div class="dpanel" style="margin-bottom:14px;">
+      <div class="dphdr"><div class="dptitle">Hardest Questions</div><div class="dpsub">Ordered by class error rate — focus re-teaching here</div></div>
+      <div class="dpbody">
+        ${hardQs.filter(h=>h.errorRate>0).slice(0,15).map(h=>{
+          const col=h.errorRate>=60?'var(--dr)':h.errorRate>=35?'var(--da)':'var(--dg)';
+          const flag=h.errorRate>=60?'🔴 Misconception':h.errorRate>=35?'🟡 Weak area':'🟢 Most managed';
+          return`<div style="display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--dbrd);">
+            <div style="width:130px;flex-shrink:0;font-size:11px;color:var(--dt2);">${h.sec.emoji} ${h.q.label}</div>
+            <div style="flex:1;height:12px;background:var(--ds3);border-radius:3px;overflow:hidden;">
+              <div style="width:${h.errorRate}%;height:100%;background:${col};border-radius:3px;"></div>
+            </div>
+            <div style="width:38px;text-align:right;font-family:'JetBrains Mono',monospace;font-size:10px;color:${col};">${h.errorRate}%</div>
+            <div style="font-size:10px;color:var(--dt3);width:130px;flex-shrink:0;">${flag}</div>
+            <div style="font-size:10px;color:var(--dt3);">${h.wrongPupils.length}/${h.attempted} wrong</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="dpanel" style="margin-bottom:14px;">
+      <div class="dphdr"><div class="dptitle">Error Rates by Benchmark</div><div class="dpsub">Which topic area generates the most errors?</div></div>
+      <div class="dpbody">
+        ${secErrors.map(se=>{
+          const col=se.avgErr>=60?'var(--dr)':se.avgErr>=35?'var(--da)':'var(--dg)';
+          return`<div style="margin-bottom:14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <div style="font-size:12px;font-weight:800;color:var(--dt1);">${se.sec.emoji} ${se.sec.label}</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:${col};">${se.avgErr}% avg error</div>
+            </div>
+            ${se.qs.map(h=>{const col2=h.errorRate>=60?'var(--dr)':h.errorRate>=35?'var(--da)':'var(--dg)';
+              return`<div style="display:flex;align-items:center;gap:8px;padding:4px 0 4px 12px;border-left:2px solid var(--ds3);">
+                <div style="width:100px;font-size:10px;color:var(--dt3);">${h.q.label}</div>
+                <div style="flex:1;height:8px;background:var(--ds3);border-radius:3px;overflow:hidden;"><div style="width:${h.errorRate}%;height:100%;background:${col2};border-radius:3px;"></div></div>
+                <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:${col2};width:32px;text-align:right;">${h.errorRate}%</div>
+                <div style="font-size:10px;color:var(--dt3);width:80px;">${h.wrongPupils.slice(0,3).join(', ')}${h.wrongPupils.length>3?` +${h.wrongPupils.length-3}`:''}</div>
+              </div>`;
+            }).join('')}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="dpanel">
+      <div class="dphdr"><div class="dptitle">Pupils Making Most Errors</div><div class="dpsub">Ranked by total wrong questions · tap to view profile</div></div>
+      <div style="overflow-x:auto;">
+        <table class="dptbl">
+          <thead><tr><th>Pupil</th><th>Wrong Qs</th><th>Error Rate</th><th>Most errors in</th></tr></thead>
+          <tbody>${[...latest].map(r=>{
+            const totalQ=Object.keys(r.questionResults||{}).length;
+            const wrong=Object.entries(r.questionResults||{}).filter(([,v])=>v===false).length;
+            if(!wrong)return null;
+            const errRate=Math.round(wrong/totalQ*100);
+            const worstSec=SECS.map(s=>{const sq=QMETA.filter(q=>q.s===s.id);const sw=sq.filter(q=>r.questionResults&&r.questionResults[q.id]===false).length;return{s,sw,sq:sq.length};}).sort((a,b)=>b.sw-a.sw)[0];
+            return{r,wrong,errRate,worstSec};
+          }).filter(Boolean).sort((a,b)=>b.wrong-a.wrong).slice(0,12).map(({r,wrong,errRate,worstSec})=>{
+            const col=dPctCol(dOvPct(r));
+            return`<tr onclick="dShowPupil('${r.name}')">
+              <td><span class="dpname">${r.name}</span></td>
+              <td><span style="font-family:'JetBrains Mono',monospace;color:var(--dr);">${wrong}</span></td>
+              <td><span style="font-family:'JetBrains Mono',monospace;color:${dPctCol(100-errRate)};">${errRate}%</span></td>
+              <td><span style="font-size:11px;color:var(--dt2);">${worstSec.s.emoji} ${worstSec.s.label} (${worstSec.sw}/${worstSec.sq})</span></td>
+            </tr>`;
+          }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+// ── INIT ──
+document.getElementById('gqclbl').textContent=getQC();
+gUpdateChips();
+buildNameGrid();
+genDemo();
+</script>
+</body>
+</html>

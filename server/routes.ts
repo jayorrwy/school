@@ -209,5 +209,49 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
+  // ── Maths Millionaire Scores ────────────────────────────────────────────
+  app.get("/api/maths-scores", async (_req, res) => {
+    try { res.json(await storage.getMathsScores()); }
+    catch { res.status(500).json({ message: "Failed to fetch scores" }); }
+  });
+  app.post("/api/maths-scores", async (req, res) => {
+    try {
+      const result = req.body as Record<string, unknown>;
+      if (!result || typeof result !== "object") return res.status(400).json({ message: "Invalid body" });
+      res.status(201).json(await storage.saveMathsScore(result));
+    } catch { res.status(500).json({ message: "Failed to save score" }); }
+  });
+  app.delete("/api/maths-scores", async (req, res) => {
+    try {
+      const { confirm } = req.body as { confirm?: boolean };
+      if (confirm !== true) return res.status(400).json({ message: "Must send confirm: true" });
+      await storage.clearMathsScores();
+      res.json({ ok: true });
+    } catch { res.status(500).json({ message: "Failed to clear scores" }); }
+  });
+
+  // ── App Store (key-value, used by Class Jobs etc) ───────────────────────
+  app.get("/api/store", async (req, res) => {
+    try {
+      const prefix = (req.query.prefix as string) ?? "";
+      res.json(await storage.getStoreByPrefix(prefix));
+    } catch { res.status(500).json({ message: "Failed to fetch store" }); }
+  });
+  app.get("/api/store/:key", async (req, res) => {
+    try {
+      const value = await storage.getStoreValue(req.params.key);
+      if (value === null) return res.status(404).json({ message: "Key not found" });
+      res.json({ value });
+    } catch { res.status(500).json({ message: "Failed to fetch store value" }); }
+  });
+  app.put("/api/store/:key", async (req, res) => {
+    try {
+      const { value } = req.body as { value: unknown };
+      if (value === undefined) return res.status(400).json({ message: "Missing value" });
+      await storage.setStoreValue(req.params.key, value);
+      res.json({ ok: true });
+    } catch { res.status(500).json({ message: "Failed to set store value" }); }
+  });
+
   return httpServer;
 }
