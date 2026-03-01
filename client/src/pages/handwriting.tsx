@@ -355,13 +355,13 @@ export default function HandwritingToolkit() {
   function printNelson() {
     const w = window.open("", "_blank")!;
     w.document.write(`<!DOCTYPE html><html><head>
-<link href="https://fonts.googleapis.com/css2?family=Playwrite+US+Modern:wght@0..400&family=Fredoka+One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playwrite+US+Modern:wght@100..400&family=Fredoka+One&display=swap" rel="stylesheet">
 <style>
 body{margin:0;padding:28mm 20mm;font-family:'Fredoka One',sans-serif;background:#fff;color:#111;}
 h1{font-size:22pt;margin:0 0 4px;}h2{font-size:14pt;margin:0 0 12px;color:#555;}
 .label{font-size:11pt;color:#777;margin-bottom:2px;}
-.cursive{font-family:'Playwrite US Modern',cursive;font-size:26pt;line-height:2.6;letter-spacing:0.04em;display:block;margin:8px 0;}
-.words{font-family:'Playwrite US Modern',cursive;font-size:22pt;margin:10px 0 4px;}
+.cursive{font-family:'Playwrite US Modern',cursive;font-weight:400;font-size:26pt;line-height:2.6;letter-spacing:0.04em;display:block;margin:8px 0;}
+.words{font-family:'Playwrite US Modern',cursive;font-weight:400;font-size:22pt;margin:10px 0 4px;}
 .lines{border-bottom:1px solid #aaa;height:48px;margin:8px 0;}
 @media print{body{padding:15mm 18mm;}}
 </style></head><body>
@@ -391,13 +391,13 @@ ${[0,1,2].map(() => '<div class="lines"></div>').join("")}
       `<div class="copy-row"></div>`
     ).join("");
     w.document.write(`<!DOCTYPE html><html><head>
-<link href="https://fonts.googleapis.com/css2?family=Playwrite+US+Modern:wght@0..400&family=Fredoka One&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playwrite+US+Modern:wght@100..400&family=Fredoka+One&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;}
 body{margin:0;padding:18mm 20mm;font-family:'Fredoka One',sans-serif;background:#fff;color:#111;}
 h1{font-size:18pt;margin:0 0 2px;}
 .meta{font-size:10pt;color:#555;margin-bottom:8px;}
-.cursive-text{font-family:'Playwrite US Modern',cursive;font-size:${Math.max(typeFontSize, 28)}pt;line-height:2.4;letter-spacing:${typeLetterSpacing}em;}
+.cursive-text{font-family:'Playwrite US Modern',cursive;font-weight:400;font-size:${Math.max(typeFontSize, 28)}pt;line-height:2.4;letter-spacing:${typeLetterSpacing}em;}
 .line-row{border-bottom:1.5px solid #bbb;padding:4px 0;margin:0;}
 .section-title{font-size:10pt;color:#777;margin:16px 0 4px;font-style:italic;}
 .copy-row{height:${Math.max(typeFontSize * 2.4, 60)}px;border-bottom:1.5px solid #bbb;margin:0;}
@@ -432,10 +432,10 @@ ${copyHtml}
         .unit-pill.active { background:#f59e0b; color:#0b1929; border-color:#f59e0b; }
         .unit-pill:not(.active) { background:rgba(255,255,255,0.1); color:#cbd5e1; }
         .unit-pill:not(.active):hover { background:rgba(255,255,255,0.18); }
-        .spot-btn { padding:10px 22px; border-radius:10px; font-size:16px; font-family:'Playwrite US Modern',cursive; cursor:pointer; border:3px solid transparent; transition:all 0.15s; }
+        .spot-btn { padding:10px 22px; border-radius:10px; font-size:16px; font-family:'Playwrite US Modern',cursive; font-weight:400; cursor:pointer; border:3px solid transparent; transition:all 0.15s; }
         .spot-correct { border-color:#22c55e!important; background:rgba(34,197,94,0.15)!important; }
         .spot-wrong { border-color:#ef4444!important; background:rgba(239,68,68,0.1)!important; opacity:0.6; }
-        .cursive-word { font-family:'Playwrite US Modern',cursive; }
+        .cursive-word { font-family:'Playwrite US Modern',cursive; font-weight:400; font-style:normal; }
       `}</style>
 
       {/* HEADER */}
@@ -825,6 +825,7 @@ ${copyHtml}
                       data-testid={`hw-preview-line-${i}`}
                       style={{
                         fontFamily: "'Playwrite US Modern', cursive",
+                        fontWeight: 400,
                         fontSize: typeFontSize,
                         letterSpacing: `${typeLetterSpacing}em`,
                         lineHeight: typeLineSpacing,
