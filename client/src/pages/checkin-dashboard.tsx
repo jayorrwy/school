@@ -6,8 +6,13 @@ import {
   ArrowLeft, Download, Printer, CheckCircle, XCircle, ChevronLeft, ChevronRight,
   Trash2, BarChart2, Calendar, Settings, RefreshCw,
   ChevronDown, ChevronUp, User, Upload, X, FileImage, HeartPulse,
-  Pencil, Check, Eye, Users, PieChart,
+  Pencil, Check, Eye, Users, PieChart, MessageSquare,
 } from "lucide-react";
+import {
+  BarChart, Bar, LineChart, Line, PieChart as RechartsPieChart, Pie, Cell,
+  RadarChart, Radar, PolarGrid, PolarAngleAxis,
+  XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid, ReferenceLine,
+} from "recharts";
 import { apiRequest } from "@/lib/queryClient";
 import {
   EMOTIONS, PERIODS, CONTEXT_OPTIONS, CONCERN_EMOTIONS, HIGH_CONCERN,
@@ -18,11 +23,18 @@ import type { Checkin } from "@shared/schema";
 
 type CheckinWithName = Checkin & { firstName: string };
 type SummaryRow = { periodKey: string; emotionKey: string; count: number };
-type Tab = "today" | "wellbeing" | "byperiod" | "trends" | "export" | "settings" | "setup";
-type TrendSubView = "timeline" | "pupil" | "context";
+type Tab = "today" | "wellbeing" | "byperiod" | "trends" | "profiles" | "export" | "settings" | "setup";
+type TrendSubView = "timeline" | "overview" | "context";
 
 const ALL_PERIOD_KEYS = [...PERIODS.map((p) => p.key), "OTHER"] as const;
 const POSITIVE_EMOTIONS = new Set(["joy", "nostalgia"]);
+
+function moodScore(emotionKey: string): number {
+  if (["joy", "nostalgia"].includes(emotionKey)) return 2;
+  if (["envy", "embarrassment", "ennui", "disgust"].includes(emotionKey)) return -1;
+  if (["sadness", "anger", "fear", "anxiety"].includes(emotionKey)) return -2;
+  return 0;
+}
 
 function todayStr() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(new Date());
@@ -47,6 +59,9 @@ function fmtDate(s: string) {
 }
 function fmtDateShort(s: string) {
   return new Date(s + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+}
+function fmtDateTick(s: string) {
+  return new Date(s + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "short", day: "numeric" });
 }
 function trunc(s: string | null | undefined, n: number) {
   if (!s) return "—";
@@ -81,7 +96,9 @@ export default function CheckInDashboard() {
   const [tab, setTab] = useState<Tab>("today");
 
   const [todayDate, setTodayDate] = useState(todayStr());
+  const [todayNotesOpen, setTodayNotesOpen] = useState(true);
   const [wellbeingDate, setWellbeingDate] = useState(todayStr());
+  const [wellbeingPatternOpen, setWellbeingPatternOpen] = useState(false);
   const [byPeriodDate, setByPeriodDate] = useState(todayStr());
   const [byPeriodSelected, setByPeriodSelected] = useState<string | null>(null);
   const [expandedPeriods, setExpandedPeriods] = useState<Set<string>>(new Set());
@@ -89,8 +106,10 @@ export default function CheckInDashboard() {
   const [trendSubView, setTrendSubView] = useState<TrendSubView>("timeline");
   const [trendFrom, setTrendFrom] = useState(daysAgo(6));
   const [trendTo, setTrendTo] = useState(todayStr());
-  const [expandedPupil, setExpandedPupil] = useState<string | null>(null);
   const [expandedDay, setExpandedDay] = useState<string | null>(null);
+
+  const [selectedPupilId, setSelectedPupilId] = useState<string | null>(null);
+  const [profileHistoryOpen, setProfileHistoryOpen] = useState(false);
 
   const [exportFrom, setExportFrom] = useState(daysAgo(6));
   const [exportTo, setExportTo] = useState(todayStr());
@@ -124,6 +143,11 @@ export default function CheckInDashboard() {
     queryFn: () => fetch(`/api/checkins?date=${wellbeingDate}`).then((r) => r.json()),
     enabled: unlocked && tab === "wellbeing",
   });
+  const { data: wellbeingWeek = [] } = useQuery<CheckinWithName[]>({
+    queryKey: ["/api/checkins/range", daysAgo(6), wellbeingDate],
+    queryFn: () => fetch(`/api/checkins/range?from=${daysAgo(6)}&to=${wellbeingDate}`).then((r) => r.json()),
+    enabled: unlocked && tab === "wellbeing",
+  });
   const { data: byPeriodData = [] } = useQuery<CheckinWithName[]>({
     queryKey: ["/api/checkins", byPeriodDate],
     queryFn: () => fetch(`/api/checkins?date=${byPeriodDate}`).then((r) => r.json()),
@@ -132,7 +156,7 @@ export default function CheckInDashboard() {
   const { data: trendData = [] } = useQuery<CheckinWithName[]>({
     queryKey: ["/api/checkins/range", trendFrom, trendTo],
     queryFn: () => fetch(`/api/checkins/range?from=${trendFrom}&to=${trendTo}`).then((r) => r.json()),
-    enabled: unlocked && tab === "trends",
+    enabled: unlocked && (tab === "trends" || tab === "profiles"),
   });
   const { data: exportData = [] } = useQuery<CheckinWithName[]>({
     queryKey: ["/api/checkins/range", exportFrom, exportTo],
@@ -159,6 +183,33 @@ export default function CheckInDashboard() {
   const unreviewedConcern = concerningCheckins.filter((r) => !r.reviewed);
   const reviewedConcern   = concerningCheckins.filter((r) =>  r.reviewed);
 
+  // 7-day concern pattern
+  const wellbeingWeekDays = getDaysInRange(daysAgo(6), wellbeingDate);
+  const wellbeingWeekChartData = wellbeingWeekDays.map((day) => {
+    const rows = wellbeingWeek.filter((r) => r.dateLocal === day);
+    const concerning = rows.filter((r) => CONCERN_EMOTIONS.has(r.emotionKey)).length;
+    const positive = rows.filter((r) => POSITIVE_EMOTIONS.has(r.emotionKey)).length;
+    const other = rows.length - concerning - positive;
+    return { day: fmtDateTick(day), concerning, positive, other };
+  });
+  const repeatedConcernPupils = (() => {
+    const byPupil: Record<string, { firstName: string; days: Set<string>; checkins: CheckinWithName[] }> = {};
+    for (const c of wellbeingWeek) {
+      if (!CONCERN_EMOTIONS.has(c.emotionKey)) continue;
+      const pid = c.pupilId ?? "unknown";
+      if (!byPupil[pid]) byPupil[pid] = { firstName: c.firstName, days: new Set(), checkins: [] };
+      byPupil[pid].days.add(c.dateLocal);
+      byPupil[pid].checkins.push(c);
+    }
+    return Object.entries(byPupil)
+      .filter(([, d]) => d.days.size >= 2)
+      .map(([, d]) => {
+        const last = [...d.checkins].sort((a, b) => new Date(b.timestampUtc!).getTime() - new Date(a.timestampUtc!).getTime())[0];
+        return { firstName: d.firstName, dayCount: d.days.size, lastCheckin: last };
+      })
+      .sort((a, b) => b.dayCount - a.dayCount);
+  })();
+
   // ── Derived: today ─────────────────────────────────────────────────────────
   const periodSummary: Record<string, SummaryRow[]> = {};
   for (const row of summaryData) {
@@ -170,6 +221,10 @@ export default function CheckInDashboard() {
     if (!periodDetail[row.periodKey]) periodDetail[row.periodKey] = [];
     periodDetail[row.periodKey].push(row);
   }
+  const todayNotes = todayDetail.filter((r) => r.note);
+  const todayPositive = todayDetail.filter((r) => POSITIVE_EMOTIONS.has(r.emotionKey)).length;
+  const todayHighConcern = todayDetail.filter((r) => HIGH_CONCERN.has(r.emotionKey)).length;
+  const todayPositivePct = todayDetail.length > 0 ? Math.round((todayPositive / todayDetail.length) * 100) : null;
 
   // ── Derived: by period ─────────────────────────────────────────────────────
   const activePeriodData = byPeriodDate === todayDate ? todayDetail : byPeriodData;
@@ -178,13 +233,46 @@ export default function CheckInDashboard() {
     : activePeriodData;
 
   // ── Derived: trends ────────────────────────────────────────────────────────
-  // Class timeline: group by date
   const daysInRange = getDaysInRange(trendFrom, trendTo);
   const dayMap: Record<string, CheckinWithName[]> = {};
   for (const c of trendData) {
     if (!dayMap[c.dateLocal]) dayMap[c.dateLocal] = [];
     dayMap[c.dateLocal].push(c);
   }
+
+  // Stacked bar chart data for timeline
+  const timelineChartData = daysInRange.map((day) => {
+    const rows = dayMap[day] ?? [];
+    const obj: Record<string, unknown> = { day: fmtDateTick(day) };
+    for (const e of EMOTIONS) {
+      obj[e.key] = rows.filter((r) => r.emotionKey === e.key).length;
+    }
+    const pos = rows.filter((r) => POSITIVE_EMOTIONS.has(r.emotionKey)).length;
+    obj.positivePct = rows.length > 0 ? Math.round((pos / rows.length) * 100) : null;
+    return obj;
+  });
+
+  // Radar chart data: class emotion profile
+  const radarData = EMOTIONS.map((e) => {
+    const count = trendData.filter((c) => c.emotionKey === e.key).length;
+    const pct = trendData.length > 0 ? Math.round((count / trendData.length) * 100) : 0;
+    return { emotion: e.emoji + " " + e.label, value: pct, count };
+  }).filter((d) => d.count > 0);
+
+  // Context bar chart data
+  const contextChartData = [
+    ...CONTEXT_OPTIONS.map((c) => ({
+      label: c.emoji + " " + c.label,
+      count: trendData.filter((r) => r.contextKey === c.key).length,
+      fill: c.bgTo,
+    })),
+    { label: "❓ No context", count: trendData.filter((r) => !r.contextKey).length, fill: "#e5e7eb" },
+  ].filter((d) => d.count > 0);
+
+  // Notes feed (all notes in trend range)
+  const allNotesInRange = [...trendData]
+    .filter((r) => r.note)
+    .sort((a, b) => new Date(b.timestampUtc!).getTime() - new Date(a.timestampUtc!).getTime());
 
   // By pupil
   const pupilMap: Record<string, { firstName: string; checkins: CheckinWithName[] }> = {};
@@ -210,6 +298,8 @@ export default function CheckInDashboard() {
     })
     .sort((a, b) => b.concernCount - a.concernCount || a.firstName.localeCompare(b.firstName));
 
+  const selectedPupil = selectedPupilId ? pupilList.find((p) => p.id === selectedPupilId) ?? null : null;
+
   // Context breakdown
   const contextBuckets: Record<string, CheckinWithName[]> = { home: [], school: [], friends: [], other: [], none: [] };
   for (const c of trendData) {
@@ -225,6 +315,7 @@ export default function CheckInDashboard() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["/api/checkins"] });
       qc.invalidateQueries({ queryKey: ["/api/checkins/summary"] });
+      qc.invalidateQueries({ queryKey: ["/api/checkins/range"] });
     },
   });
   const updateTeacherNoteMutation = useMutation({
@@ -370,6 +461,36 @@ export default function CheckInDashboard() {
     );
   }
 
+  function SpeechBubbleNote({ checkin }: { checkin: CheckinWithName }) {
+    const e = emotionInfo(checkin.emotionKey);
+    const ctx = checkin.contextKey ? contextInfo(checkin.contextKey) : null;
+    return (
+      <div className="rounded-2xl p-4 shadow-sm border" style={{ background: theme.card, borderColor: `${theme.soft}88` }}>
+        <div className="flex items-start gap-3">
+          <div className="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0" style={{ background: theme.btn }}>
+            {checkin.firstName.charAt(0)}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap mb-2">
+              <span className="font-bold text-sm" style={{ color: theme.text }}>{checkin.firstName}</span>
+              {e && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: e.bgTo, color: "#1e1b4b" }}>{e.emoji} {e.label}</span>}
+              {ctx && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: ctx.bgTo, color: "#1e1b4b" }}>{ctx.emoji} {ctx.label}</span>}
+              <span className="text-xs opacity-40 font-semibold ml-auto" style={{ color: theme.text }}>{fmtDateShort(checkin.dateLocal)} · {periodInfo(checkin.periodKey).label}</span>
+            </div>
+            <div className="rounded-xl px-4 py-3 relative" style={{ background: theme.soft }}>
+              <span className="absolute top-1 left-2 text-2xl opacity-20" style={{ color: theme.text, lineHeight: 1 }}>"</span>
+              <p className="text-sm pl-3 leading-relaxed" style={{ color: theme.text, fontStyle: "italic" }}>{checkin.note}</p>
+              <span className="absolute bottom-0 right-3 text-2xl opacity-20" style={{ color: theme.text, lineHeight: 1 }}>"</span>
+            </div>
+            <div className="mt-2">
+              <TeacherNoteSection checkin={checkin} />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   function WellbeingCard({ r, muted = false }: { r: CheckinWithName; muted?: boolean }) {
     const e = emotionInfo(r.emotionKey);
     const isHigh = HIGH_CONCERN.has(r.emotionKey);
@@ -434,6 +555,7 @@ export default function CheckInDashboard() {
     { key: "wellbeing", label: "Wellbeing", icon: <HeartPulse size={14} /> },
     { key: "byperiod",  label: "By Period", icon: <BarChart2 size={14} /> },
     { key: "trends",    label: "Trends",    icon: <PieChart size={14} /> },
+    { key: "profiles",  label: "Profiles",  icon: <User size={14} /> },
     { key: "export",    label: "Export",    icon: <Download size={14} /> },
     { key: "settings",  label: "Settings",  icon: <Settings size={14} /> },
     { key: "setup",     label: "Images",    icon: <FileImage size={14} /> },
@@ -509,8 +631,58 @@ export default function CheckInDashboard() {
                 <span className="text-sm font-semibold px-2" style={{ color: theme.text }}>{todayDate}</span>
                 <button onClick={() => setTodayDate(advanceDay(todayDate, 1))} className="p-1 rounded-full" style={{ background: theme.card }}><ChevronRight size={15} /></button>
               </div>
-              <span className="text-xs opacity-40 font-semibold" style={{ color: theme.text }}>{todayDetail.length} check-in{todayDetail.length !== 1 ? "s" : ""}</span>
             </div>
+
+            {/* Stat cards */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+              <div className="rounded-2xl p-4 shadow-sm" style={{ background: theme.card }}>
+                <div className="flex items-center gap-2 mb-1"><Users size={18} className="opacity-40" style={{ color: theme.text }} /></div>
+                <p className="text-3xl font-bold" style={{ color: theme.text }}>{todayDetail.length}</p>
+                <p className="text-xs opacity-50 mt-1" style={{ color: theme.text }}>check-ins today</p>
+              </div>
+              <div className="rounded-2xl p-4 shadow-sm" style={{ background: theme.card }}>
+                <p className="text-xs font-bold opacity-50 mb-1" style={{ color: theme.text }}>Class mood</p>
+                {todayDetail.length === 0 ? (
+                  <p className="text-2xl font-bold opacity-30" style={{ color: theme.text }}>—</p>
+                ) : todayPositivePct !== null && todayPositivePct >= 60 ? (
+                  <>
+                    <p className="text-2xl font-bold text-green-600">😊 {todayPositivePct}%</p>
+                    <p className="text-xs text-green-600 font-semibold mt-1">Positive</p>
+                  </>
+                ) : todayPositivePct !== null && todayPositivePct >= 40 ? (
+                  <>
+                    <p className="text-2xl font-bold text-amber-600">😐 {todayPositivePct}%</p>
+                    <p className="text-xs text-amber-600 font-semibold mt-1">Mixed</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-2xl font-bold text-red-600">😟 {todayPositivePct}%</p>
+                    <p className="text-xs text-red-600 font-semibold mt-1">Needs care</p>
+                  </>
+                )}
+              </div>
+              <div className="rounded-2xl p-4 shadow-sm" style={{ background: theme.card }}>
+                <p className="text-xs font-bold opacity-50 mb-1" style={{ color: theme.text }}>Attention</p>
+                {todayHighConcern > 0 ? (
+                  <>
+                    <p className="text-3xl font-bold text-red-600">{todayHighConcern}</p>
+                    <p className="text-xs text-red-500 font-semibold mt-1">high concern</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-2xl font-bold text-green-600">✓</p>
+                    <p className="text-xs text-green-600 font-semibold mt-1">All good</p>
+                  </>
+                )}
+              </div>
+              <div className="rounded-2xl p-4 shadow-sm" style={{ background: theme.card }}>
+                <div className="flex items-center gap-2 mb-1"><MessageSquare size={16} className="opacity-40" style={{ color: theme.text }} /></div>
+                <p className="text-3xl font-bold" style={{ color: theme.text, opacity: todayNotes.length === 0 ? 0.3 : 1 }}>{todayNotes.length}</p>
+                <p className="text-xs opacity-50 mt-1" style={{ color: theme.text }}>pupil messages</p>
+              </div>
+            </div>
+
+            {/* Period accordion */}
             {ALL_PERIOD_KEYS.map((pkey) => {
               const pInfo = periodInfo(pkey);
               const summaryRows = periodSummary[pkey] ?? [];
@@ -562,6 +734,27 @@ export default function CheckInDashboard() {
                 </div>
               );
             })}
+
+            {/* Pupil messages feed */}
+            {todayNotes.length > 0 && (
+              <div className="mt-2">
+                <button onClick={() => setTodayNotesOpen((o) => !o)}
+                  className="flex items-center gap-2 text-sm font-bold px-3 py-2 rounded-xl w-full text-left mb-2"
+                  style={{ background: theme.card, color: theme.text }}>
+                  <MessageSquare size={15} />
+                  📝 Pupil messages today
+                  <span className="px-2 py-0.5 rounded-full text-white text-xs font-bold" style={{ background: theme.btn }}>{todayNotes.length}</span>
+                  {todayNotesOpen ? <ChevronUp size={14} className="ml-auto opacity-50" /> : <ChevronDown size={14} className="ml-auto opacity-50" />}
+                </button>
+                <AnimatePresence>
+                  {todayNotesOpen && (
+                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden space-y-3">
+                      {todayNotes.map((r) => <SpeechBubbleNote key={r.id} checkin={r} />)}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
           </div>
         )}
 
@@ -626,6 +819,64 @@ export default function CheckInDashboard() {
                 </AnimatePresence>
               </div>
             )}
+
+            {/* 7-day pattern */}
+            <div className="mt-4">
+              <button onClick={() => setWellbeingPatternOpen((o) => !o)}
+                className="flex items-center gap-2 text-sm font-bold px-3 py-2 rounded-xl w-full text-left"
+                style={{ background: theme.card, color: theme.text }}>
+                <BarChart2 size={14} />
+                7-day concern pattern
+                {wellbeingPatternOpen ? <ChevronUp size={14} className="ml-auto opacity-50" /> : <ChevronDown size={14} className="ml-auto opacity-50" />}
+              </button>
+              <AnimatePresence>
+                {wellbeingPatternOpen && (
+                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
+                    <div className="mt-3 rounded-2xl p-4 shadow-sm space-y-4" style={{ background: theme.card }}>
+                      {wellbeingWeek.length === 0 ? (
+                        <p className="text-sm opacity-50 text-center py-4" style={{ color: theme.text }}>No data for the last 7 days.</p>
+                      ) : (
+                        <>
+                          <p className="text-xs font-bold opacity-40 uppercase tracking-wide" style={{ color: theme.text }}>Check-ins by day — last 7 days</p>
+                          <ResponsiveContainer width="100%" height={120}>
+                            <BarChart data={wellbeingWeekChartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
+                              <XAxis dataKey="day" tick={{ fontSize: 10, fill: theme.text }} />
+                              <YAxis tick={{ fontSize: 10, fill: theme.text }} />
+                              <Tooltip contentStyle={{ background: theme.card, border: "none", borderRadius: 12, fontSize: 12 }} />
+                              <Bar dataKey="positive" stackId="a" fill="#16a34a" name="Positive" radius={[0,0,0,0]} />
+                              <Bar dataKey="other" stackId="a" fill="#f59e0b" name="Other" />
+                              <Bar dataKey="concerning" stackId="a" fill="#ef4444" name="Concerning" radius={[4,4,0,0]} />
+                            </BarChart>
+                          </ResponsiveContainer>
+                          {repeatedConcernPupils.length > 0 ? (
+                            <div className="space-y-2">
+                              <p className="text-xs font-bold opacity-50 uppercase tracking-wide" style={{ color: theme.text }}>Pupils with repeated concerns (2+ days)</p>
+                              {repeatedConcernPupils.map(({ firstName, dayCount, lastCheckin }) => {
+                                const e = emotionInfo(lastCheckin.emotionKey);
+                                return (
+                                  <div key={firstName} className="flex items-center gap-3 flex-wrap p-3 rounded-xl" style={{ background: theme.soft }}>
+                                    <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0" style={{ background: "#dc2626" }}>{firstName.charAt(0)}</div>
+                                    <span className="font-bold text-sm" style={{ color: theme.text }}>{firstName}</span>
+                                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">{dayCount} days of concern</span>
+                                    {e && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: e.bgTo, color: "#1e1b4b" }}>{e.emoji} {e.label}</span>}
+                                    {lastCheckin.note && <span className="text-xs italic opacity-70 flex-1" style={{ color: theme.text }}>"{lastCheckin.note}"</span>}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ) : (
+                            <div className="text-center py-3">
+                              <span className="text-2xl">🌟</span>
+                              <p className="text-sm mt-1 opacity-60" style={{ color: theme.text }}>No repeated concern patterns in the last 7 days</p>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
         )}
 
@@ -686,7 +937,6 @@ export default function CheckInDashboard() {
         {/* ── TRENDS ─────────────────────────────────────────────── */}
         {tab === "trends" && (
           <div className="max-w-4xl mx-auto space-y-4">
-            {/* Header */}
             <div className="flex items-center flex-wrap gap-3 mb-1">
               <h2 className="text-xl font-bold" style={{ color: theme.text }}>Trends</h2>
               <div className="flex items-center gap-2 text-sm" style={{ color: theme.text }}>
@@ -696,12 +946,12 @@ export default function CheckInDashboard() {
                 <input type="date" value={trendTo} onChange={(e) => setTrendTo(e.target.value)} className="rounded-lg px-2 py-1 text-sm font-semibold border-0 shadow-sm" style={{ background: theme.card, color: theme.text }} />
               </div>
             </div>
-            {/* Sub-view pills */}
+
             <div className="flex gap-2 flex-wrap">
               {[
-                { key: "timeline" as TrendSubView, label: "Class Timeline",     icon: <Calendar size={13} /> },
-                { key: "pupil"    as TrendSubView, label: "By Pupil",           icon: <Users size={13} /> },
-                { key: "context"  as TrendSubView, label: "Context Breakdown",  icon: <PieChart size={13} /> },
+                { key: "timeline" as TrendSubView, label: "Class Timeline",   icon: <Calendar size={13} /> },
+                { key: "overview" as TrendSubView, label: "Class Overview",   icon: <PieChart size={13} /> },
+                { key: "context"  as TrendSubView, label: "Context & Notes",  icon: <MessageSquare size={13} /> },
               ].map((sv) => (
                 <button key={sv.key} onClick={() => setTrendSubView(sv.key)}
                   className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold transition-all"
@@ -713,256 +963,522 @@ export default function CheckInDashboard() {
 
             {/* ── A: Class Timeline ────────────────────────────── */}
             {trendSubView === "timeline" && (
-              <div className="space-y-2">
+              <div className="space-y-4">
                 <p className="text-xs font-bold opacity-40 uppercase tracking-wide" style={{ color: theme.text }}>
                   {daysInRange.length} days · {trendData.length} total check-ins
                 </p>
-                {daysInRange.length === 0 && <p className="opacity-40 text-sm" style={{ color: theme.text }}>Select a valid date range.</p>}
-                {daysInRange.map((day) => {
-                  const rows = dayMap[day] ?? [];
-                  const emotionCounts: Record<string, number> = {};
-                  let highCount = 0; let concernCount = 0; let positiveCount = 0;
-                  for (const c of rows) {
-                    emotionCounts[c.emotionKey] = (emotionCounts[c.emotionKey] ?? 0) + 1;
-                    if (HIGH_CONCERN.has(c.emotionKey)) highCount++;
-                    else if (CONCERN_EMOTIONS.has(c.emotionKey)) concernCount++;
-                    else positiveCount++;
-                  }
-                  const isOpen = expandedDay === day;
-                  const concernIndicator = highCount > 0 ? "🔴" : concernCount > 0 ? "🟡" : rows.length > 0 ? "🟢" : null;
-                  const pctPositive = rows.length > 0 ? Math.round((positiveCount / rows.length) * 100) : null;
 
-                  return (
-                    <div key={day} className="rounded-2xl overflow-hidden shadow-sm" style={{ background: theme.card }}>
-                      <button className="w-full flex items-center gap-3 px-4 py-3 text-left hover:opacity-90" onClick={() => setExpandedDay(isOpen ? null : day)}>
-                        <div className="w-24 shrink-0">
-                          <p className="font-bold text-sm" style={{ color: theme.text }}>{fmtDate(day)}</p>
-                          {pctPositive !== null && (
-                            <p className="text-xs opacity-50 mt-0.5" style={{ color: theme.text }}>{pctPositive}% positive</p>
-                          )}
-                        </div>
-                        {rows.length === 0
-                          ? <p className="text-xs opacity-30 flex-1 font-semibold" style={{ color: theme.text }}>No check-ins</p>
-                          : (
-                            <div className="flex flex-wrap gap-1.5 flex-1">
-                              {Object.entries(emotionCounts).sort((a, b) => b[1] - a[1]).map(([ekey, cnt]) => {
-                                const e = emotionInfo(ekey);
-                                return (
-                                  <span key={ekey} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: e ? e.bgTo : "#ddd", color: "#1e1b4b" }}>
-                                    {e?.emoji} {cnt}
-                                  </span>
-                                );
-                              })}
-                            </div>
-                          )
-                        }
-                        <div className="flex items-center gap-2 shrink-0">
-                          {concernIndicator && <span className="text-base">{concernIndicator}</span>}
-                          {rows.length > 0 && <span className="text-xs opacity-40 font-semibold" style={{ color: theme.text }}>{rows.length}</span>}
-                          <span className="opacity-40" style={{ color: theme.text }}>{isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}</span>
-                        </div>
-                      </button>
-                      <AnimatePresence>
-                        {isOpen && rows.length > 0 && (
-                          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
-                            <div className="border-t px-4 py-2 space-y-1.5" style={{ borderColor: theme.soft }}>
-                              {[...rows].sort((a, b) => new Date(a.timestampUtc!).getTime() - new Date(b.timestampUtc!).getTime()).map((c) => {
-                                const e = emotionInfo(c.emotionKey);
-                                const ctx = c.contextKey ? contextInfo(c.contextKey) : null;
-                                return (
-                                  <div key={c.id} className="flex items-center gap-2 flex-wrap text-sm py-1 border-b last:border-b-0" style={{ borderColor: `${theme.soft}66` }}>
-                                    <span className="text-xs opacity-40 w-10 shrink-0" style={{ color: theme.text }}>{c.timeLocal}</span>
-                                    <div className="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0" style={{ background: theme.btn }}>{c.firstName.charAt(0)}</div>
-                                    <span className="font-bold text-sm w-20 shrink-0" style={{ color: theme.text }}>{c.firstName}</span>
-                                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: e ? e.bgTo : "#ddd", color: "#1e1b4b" }}>{e?.emoji} {e?.label}</span>
-                                    <span className="text-xs opacity-40 shrink-0" style={{ color: theme.text }}>{periodInfo(c.periodKey).label}</span>
-                                    {ctx && <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold" style={{ background: ctx.bgTo, color: "#1e1b4b" }}>{ctx.emoji}</span>}
-                                    {c.note && <span className="text-xs italic opacity-60 truncate max-w-[160px]" style={{ color: theme.text }}>💬 {c.note}</span>}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                {trendData.length > 0 && (
+                  <>
+                    {/* Stacked bar chart */}
+                    <div className="rounded-2xl p-4 shadow-sm" style={{ background: theme.card }}>
+                      <p className="text-xs font-bold opacity-50 mb-3 uppercase tracking-wide" style={{ color: theme.text }}>Emotions per day</p>
+                      <ResponsiveContainer width="100%" height={220}>
+                        <BarChart data={timelineChartData} margin={{ top: 0, right: 8, left: -20, bottom: 0 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke={`${theme.soft}`} />
+                          <XAxis dataKey="day" tick={{ fontSize: 10, fill: theme.text }} />
+                          <YAxis tick={{ fontSize: 10, fill: theme.text }} allowDecimals={false} />
+                          <Tooltip contentStyle={{ background: theme.card, border: "none", borderRadius: 12, fontSize: 12 }} />
+                          {EMOTIONS.map((e) => (
+                            <Bar key={e.key} dataKey={e.key} stackId="a" fill={e.border} name={`${e.emoji} ${e.label}`} />
+                          ))}
+                        </BarChart>
+                      </ResponsiveContainer>
                     </div>
-                  );
-                })}
-              </div>
-            )}
 
-            {/* ── B: By Pupil ──────────────────────────────────── */}
-            {trendSubView === "pupil" && (
-              <div className="space-y-2">
-                <p className="text-xs font-bold opacity-40 uppercase tracking-wide" style={{ color: theme.text }}>
-                  {pupilList.length} pupil{pupilList.length !== 1 ? "s" : ""} · {trendData.length} check-ins
-                </p>
-                {pupilList.length === 0 && <p className="opacity-40 text-sm" style={{ color: theme.text }}>No data for this date range.</p>}
-                {pupilList.map(({ id, firstName, checkins: pc, emotionCounts, contextCounts, concernCount, lastCheckin }) => {
-                  const isOpen = expandedPupil === id;
-                  const topEmotion = topEntry(emotionCounts);
-                  const topContext = topEntry(contextCounts);
-                  const topE = topEmotion ? emotionInfo(topEmotion) : null;
-                  const topCtx = topContext ? contextInfo(topContext) : null;
-                  const sorted = [...pc].sort((a, b) => new Date(a.timestampUtc!).getTime() - new Date(b.timestampUtc!).getTime());
-                  const repeatedConcern = concernCount >= 3;
+                    {/* Mood % line chart */}
+                    <div className="rounded-2xl p-4 shadow-sm" style={{ background: theme.card }}>
+                      <p className="text-xs font-bold opacity-50 mb-3 uppercase tracking-wide" style={{ color: theme.text }}>Positive emotion % per day</p>
+                      <ResponsiveContainer width="100%" height={140}>
+                        <LineChart data={timelineChartData} margin={{ top: 0, right: 8, left: -20, bottom: 0 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke={`${theme.soft}`} />
+                          <XAxis dataKey="day" tick={{ fontSize: 10, fill: theme.text }} />
+                          <YAxis tick={{ fontSize: 10, fill: theme.text }} domain={[0, 100]} unit="%" />
+                          <Tooltip formatter={(v) => [`${v}%`, "Positive"]} contentStyle={{ background: theme.card, border: "none", borderRadius: 12, fontSize: 12 }} />
+                          <Line type="monotone" dataKey="positivePct" stroke="#16a34a" strokeWidth={2.5} dot={{ fill: "#16a34a", r: 4 }} name="Positive %" connectNulls />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </>
+                )}
 
-                  return (
-                    <div key={id} className="rounded-2xl overflow-hidden shadow-sm" style={{ background: theme.card }}>
-                      <button className="w-full flex items-center gap-3 px-4 py-3 text-left hover:opacity-90" onClick={() => setExpandedPupil(isOpen ? null : id)}>
-                        <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0" style={{ background: theme.btn }}>{firstName.charAt(0)}</div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-bold" style={{ color: theme.text }}>{firstName}</span>
-                            {concernCount > 0 && (
-                              <span className={`text-xs font-bold px-2 py-0.5 rounded-full text-white ${repeatedConcern ? "bg-red-500" : "bg-amber-400"}`}>
-                                {repeatedConcern && "⚠️ "}{concernCount} concern{concernCount !== 1 ? "s" : ""}
-                              </span>
+                {/* Day detail rows */}
+                <div className="space-y-2">
+                  {daysInRange.length === 0 && <p className="opacity-40 text-sm" style={{ color: theme.text }}>Select a valid date range.</p>}
+                  {daysInRange.map((day) => {
+                    const rows = dayMap[day] ?? [];
+                    const emotionCounts: Record<string, number> = {};
+                    let highCount = 0; let concernCount = 0; let positiveCount = 0;
+                    for (const c of rows) {
+                      emotionCounts[c.emotionKey] = (emotionCounts[c.emotionKey] ?? 0) + 1;
+                      if (HIGH_CONCERN.has(c.emotionKey)) highCount++;
+                      else if (CONCERN_EMOTIONS.has(c.emotionKey)) concernCount++;
+                      else positiveCount++;
+                    }
+                    const isOpen = expandedDay === day;
+                    const concernIndicator = highCount > 0 ? "🔴" : concernCount > 0 ? "🟡" : rows.length > 0 ? "🟢" : null;
+                    const pctPositive = rows.length > 0 ? Math.round((positiveCount / rows.length) * 100) : null;
+
+                    return (
+                      <div key={day} className="rounded-2xl overflow-hidden shadow-sm" style={{ background: theme.card }}>
+                        <button className="w-full flex items-center gap-3 px-4 py-3 text-left hover:opacity-90" onClick={() => setExpandedDay(isOpen ? null : day)}>
+                          <div className="w-24 shrink-0">
+                            <p className="font-bold text-sm" style={{ color: theme.text }}>{fmtDate(day)}</p>
+                            {pctPositive !== null && (
+                              <p className="text-xs opacity-50 mt-0.5" style={{ color: theme.text }}>{pctPositive}% positive</p>
                             )}
-                            {topE && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: topE.bgTo, color: "#1e1b4b" }}>{topE.emoji} most common</span>}
-                            {topCtx && <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: topCtx.bgTo, color: "#1e1b4b" }}>{topCtx.emoji} {topCtx.label}</span>}
                           </div>
-                          {lastCheckin && (
-                            <p className="text-xs opacity-40 mt-0.5" style={{ color: theme.text }}>
-                              Last: {fmtDateShort(lastCheckin.dateLocal)} — {emotionInfo(lastCheckin.emotionKey)?.emoji} {emotionInfo(lastCheckin.emotionKey)?.label}
-                            </p>
-                          )}
-                        </div>
-                        <span className="text-xs opacity-40 shrink-0 font-semibold" style={{ color: theme.text }}>{pc.length} check-in{pc.length !== 1 ? "s" : ""}</span>
-                        <div style={{ color: theme.text }} className="opacity-40 shrink-0">{isOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}</div>
-                      </button>
-
-                      <AnimatePresence>
-                        {isOpen && (
-                          <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
-                            <div className="border-t px-4 py-3" style={{ borderColor: theme.soft }}>
-                              {/* Emotion dot timeline */}
-                              <div className="flex items-center gap-1 flex-wrap mb-3">
-                                <span className="text-xs opacity-40 font-semibold shrink-0" style={{ color: theme.text }}>Timeline →</span>
-                                {sorted.map((c) => {
-                                  const e = emotionInfo(c.emotionKey);
+                          {rows.length === 0
+                            ? <p className="text-xs opacity-30 flex-1 font-semibold" style={{ color: theme.text }}>No check-ins</p>
+                            : (
+                              <div className="flex flex-wrap gap-1.5 flex-1">
+                                {Object.entries(emotionCounts).sort((a, b) => b[1] - a[1]).map(([ekey, cnt]) => {
+                                  const e = emotionInfo(ekey);
                                   return (
-                                    <div key={c.id} title={`${fmtDateShort(c.dateLocal)} ${c.timeLocal} — ${e?.label}`}
-                                      className="w-5 h-5 rounded-full flex items-center justify-center text-xs"
-                                      style={{ background: e ? e.border : "#ccc", title: e?.label }}>
-                                      <span className="text-xs leading-none" style={{ fontSize: "10px" }}>{e?.emoji}</span>
-                                    </div>
+                                    <span key={ekey} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: e ? e.bgTo : "#ddd", color: "#1e1b4b" }}>
+                                      {e?.emoji} {cnt}
+                                    </span>
                                   );
                                 })}
                               </div>
-                              {/* Check-in list */}
-                              <div className="space-y-1">
-                                {sorted.map((c) => {
+                            )
+                          }
+                          <div className="flex items-center gap-2 shrink-0">
+                            {concernIndicator && <span className="text-base">{concernIndicator}</span>}
+                            {rows.length > 0 && <span className="text-xs opacity-40 font-semibold" style={{ color: theme.text }}>{rows.length}</span>}
+                            <span className="opacity-40" style={{ color: theme.text }}>{isOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}</span>
+                          </div>
+                        </button>
+                        <AnimatePresence>
+                          {isOpen && rows.length > 0 && (
+                            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
+                              <div className="border-t px-4 py-2 space-y-1.5" style={{ borderColor: theme.soft }}>
+                                {[...rows].sort((a, b) => new Date(a.timestampUtc!).getTime() - new Date(b.timestampUtc!).getTime()).map((c) => {
                                   const e = emotionInfo(c.emotionKey);
                                   const ctx = c.contextKey ? contextInfo(c.contextKey) : null;
                                   return (
                                     <div key={c.id} className="flex items-center gap-2 flex-wrap text-sm py-1 border-b last:border-b-0" style={{ borderColor: `${theme.soft}66` }}>
+                                      <span className="text-xs opacity-40 w-10 shrink-0" style={{ color: theme.text }}>{c.timeLocal}</span>
+                                      <div className="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0" style={{ background: theme.btn }}>{c.firstName.charAt(0)}</div>
+                                      <span className="font-bold text-sm w-20 shrink-0" style={{ color: theme.text }}>{c.firstName}</span>
+                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: e ? e.bgTo : "#ddd", color: "#1e1b4b" }}>{e?.emoji} {e?.label}</span>
+                                      <span className="text-xs opacity-40 shrink-0" style={{ color: theme.text }}>{periodInfo(c.periodKey).label}</span>
+                                      {ctx && <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold" style={{ background: ctx.bgTo, color: "#1e1b4b" }}>{ctx.emoji}</span>}
+                                      {c.note && <span className="text-xs italic opacity-60 truncate max-w-[160px]" style={{ color: theme.text }}>💬 {c.note}</span>}
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* ── B: Class Overview ──────────────────────────────── */}
+            {trendSubView === "overview" && (
+              <div className="space-y-4">
+                <p className="text-xs font-bold opacity-40 uppercase tracking-wide" style={{ color: theme.text }}>
+                  {trendData.length} check-ins · {trendFrom} → {trendTo}
+                </p>
+                {trendData.length === 0 ? (
+                  <p className="opacity-40 text-sm" style={{ color: theme.text }}>No data for this date range.</p>
+                ) : (
+                  <>
+                    {/* Radar chart */}
+                    <div className="rounded-2xl p-4 shadow-sm" style={{ background: theme.card }}>
+                      <p className="text-xs font-bold opacity-50 mb-3 uppercase tracking-wide" style={{ color: theme.text }}>Class emotion profile</p>
+                      <ResponsiveContainer width="100%" height={300}>
+                        <RadarChart data={radarData} margin={{ top: 10, right: 30, left: 30, bottom: 10 }}>
+                          <PolarGrid stroke={theme.soft} />
+                          <PolarAngleAxis dataKey="emotion" tick={{ fontSize: 11, fill: theme.text }} />
+                          <Radar name="Class" dataKey="value" stroke={theme.btn} fill={theme.btn} fillOpacity={0.35} strokeWidth={2} />
+                          <Tooltip formatter={(v) => [`${v}%`, "Share"]} contentStyle={{ background: theme.card, border: "none", borderRadius: 12, fontSize: 12 }} />
+                        </RadarChart>
+                      </ResponsiveContainer>
+                    </div>
+
+                    {/* Context cards */}
+                    <div className="grid grid-cols-2 gap-3">
+                      {CONTEXT_OPTIONS.map((c) => {
+                        const rows = contextBuckets[c.key] ?? [];
+                        const emotionCounts: Record<string, number> = {};
+                        let concernCount = 0;
+                        for (const r of rows) {
+                          emotionCounts[r.emotionKey] = (emotionCounts[r.emotionKey] ?? 0) + 1;
+                          if (CONCERN_EMOTIONS.has(r.emotionKey)) concernCount++;
+                        }
+                        const sortedEmotions = Object.entries(emotionCounts).sort((a, b) => b[1] - a[1]);
+                        const total = trendData.length;
+                        const pct = total > 0 ? Math.round((rows.length / total) * 100) : 0;
+                        return (
+                          <div key={c.key} className="rounded-2xl p-4 shadow-sm" style={{ background: `linear-gradient(135deg, ${c.bgFrom}, ${c.bgTo})`, border: `2px solid ${c.border}` }}>
+                            <div className="flex items-center gap-2 mb-2">
+                              <span className="text-3xl">{c.emoji}</span>
+                              <div>
+                                <p className="font-bold text-sm text-gray-800">{c.label}</p>
+                                <p className="text-xs text-gray-600">{rows.length} check-in{rows.length !== 1 ? "s" : ""} ({pct}%)</p>
+                              </div>
+                              {concernCount > 0 && (
+                                <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-red-500 text-white">{concernCount} concern{concernCount !== 1 ? "s" : ""}</span>
+                              )}
+                            </div>
+                            {sortedEmotions.length > 0 ? (
+                              <div className="flex flex-wrap gap-1">
+                                {sortedEmotions.slice(0, 6).map(([ekey, cnt]) => {
+                                  const e = emotionInfo(ekey);
+                                  return <span key={ekey} className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold bg-white/60 text-gray-800">{e?.emoji} {cnt}</span>;
+                                })}
+                              </div>
+                            ) : (
+                              <p className="text-xs text-gray-500 italic">No check-ins for this context</p>
+                            )}
+                            {rows.length > 0 && (
+                              <div className="mt-2 pt-2 border-t border-black/10">
+                                <p className="text-xs font-bold text-gray-600 mb-1">Pupils:</p>
+                                <div className="flex flex-wrap gap-1">
+                                  {Array.from(new Set(rows.map((r) => r.firstName))).slice(0, 8).map((name) => (
+                                    <span key={name} className="text-xs px-1.5 py-0.5 rounded-full bg-white/50 text-gray-700 font-semibold">{name}</span>
+                                  ))}
+                                  {new Set(rows.map((r) => r.firstName)).size > 8 && (
+                                    <span className="text-xs px-1.5 py-0.5 rounded-full bg-white/50 text-gray-500">+{new Set(rows.map((r) => r.firstName)).size - 8} more</span>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {contextBuckets.none.length > 0 && (
+                      <div className="rounded-2xl p-4 shadow-sm" style={{ background: theme.card }}>
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="text-2xl">❓</span>
+                          <div>
+                            <p className="font-bold text-sm" style={{ color: theme.text }}>No context selected</p>
+                            <p className="text-xs opacity-50" style={{ color: theme.text }}>{contextBuckets.none.length} check-in{contextBuckets.none.length !== 1 ? "s" : ""} — pupil chose to skip</p>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap gap-1">
+                          {Object.entries(contextBuckets.none.reduce((acc, r) => { acc[r.emotionKey] = (acc[r.emotionKey] ?? 0) + 1; return acc; }, {} as Record<string, number>))
+                            .sort((a, b) => b[1] - a[1]).slice(0, 6).map(([ekey, cnt]) => {
+                              const e = emotionInfo(ekey);
+                              return <span key={ekey} className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold" style={{ background: e ? e.bgTo : "#ddd", color: "#1e1b4b" }}>{e?.emoji} {cnt}</span>;
+                            })}
+                        </div>
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+
+            {/* ── C: Context & Notes ────────────────────────────── */}
+            {trendSubView === "context" && (
+              <div className="space-y-4">
+                <p className="text-xs font-bold opacity-40 uppercase tracking-wide" style={{ color: theme.text }}>
+                  {trendData.length} check-ins · {trendFrom} → {trendTo}
+                </p>
+
+                {trendData.length === 0 ? (
+                  <p className="opacity-40 text-sm" style={{ color: theme.text }}>No data for this date range.</p>
+                ) : (
+                  <>
+                    {/* Horizontal bar chart for context frequency */}
+                    <div className="rounded-2xl p-4 shadow-sm" style={{ background: theme.card }}>
+                      <p className="text-xs font-bold opacity-50 mb-3 uppercase tracking-wide" style={{ color: theme.text }}>Context frequency</p>
+                      <ResponsiveContainer width="100%" height={160}>
+                        <BarChart data={contextChartData} layout="vertical" margin={{ top: 0, right: 8, left: 0, bottom: 0 }}>
+                          <XAxis type="number" tick={{ fontSize: 10, fill: theme.text }} allowDecimals={false} />
+                          <YAxis type="category" dataKey="label" tick={{ fontSize: 11, fill: theme.text }} width={120} />
+                          <Tooltip contentStyle={{ background: theme.card, border: "none", borderRadius: 12, fontSize: 12 }} />
+                          <Bar dataKey="count" name="Check-ins" radius={[0, 6, 6, 0]}>
+                            {contextChartData.map((entry, index) => (
+                              <Cell key={`cell-${index}`} fill={entry.fill} />
+                            ))}
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
+
+                    {/* Notes feed */}
+                    <div className="space-y-2">
+                      <p className="text-xs font-bold opacity-50 uppercase tracking-wide" style={{ color: theme.text }}>
+                        📝 What pupils have written ({allNotesInRange.length} note{allNotesInRange.length !== 1 ? "s" : ""})
+                      </p>
+                      {allNotesInRange.length === 0 ? (
+                        <div className="rounded-2xl p-6 text-center shadow-sm" style={{ background: theme.card }}>
+                          <p className="opacity-50 text-sm" style={{ color: theme.text }}>No notes written in this period.</p>
+                        </div>
+                      ) : (
+                        allNotesInRange.map((r) => <SpeechBubbleNote key={r.id} checkin={r} />)
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── PROFILES ────────────────────────────────────────────── */}
+        {tab === "profiles" && (
+          <div className="max-w-5xl mx-auto">
+            <div className="flex items-center flex-wrap gap-3 mb-4">
+              <h2 className="text-xl font-bold" style={{ color: theme.text }}>Pupil Profiles</h2>
+              <div className="flex items-center gap-2 text-sm" style={{ color: theme.text }}>
+                <label className="font-semibold">From</label>
+                <input type="date" value={trendFrom} onChange={(e) => setTrendFrom(e.target.value)} className="rounded-lg px-2 py-1 text-sm font-semibold border-0 shadow-sm" style={{ background: theme.card, color: theme.text }} />
+                <label className="font-semibold">To</label>
+                <input type="date" value={trendTo} onChange={(e) => setTrendTo(e.target.value)} className="rounded-lg px-2 py-1 text-sm font-semibold border-0 shadow-sm" style={{ background: theme.card, color: theme.text }} />
+              </div>
+            </div>
+
+            <div className="flex gap-4 h-[calc(100vh-180px)]">
+              {/* Left: pupil list */}
+              <div className="w-56 shrink-0 overflow-y-auto space-y-1.5 pr-1">
+                {pupilList.length === 0 ? (
+                  <p className="text-sm opacity-40 text-center mt-8" style={{ color: theme.text }}>No data in range</p>
+                ) : (
+                  pupilList.map(({ id, firstName, checkins: pc, emotionCounts, concernCount }) => {
+                    const topEmotion = topEntry(emotionCounts);
+                    const topE = topEmotion ? emotionInfo(topEmotion) : null;
+                    const isSelected = selectedPupilId === id;
+                    return (
+                      <button
+                        key={id}
+                        data-testid={`profile-pupil-${id}`}
+                        onClick={() => { setSelectedPupilId(id); setProfileHistoryOpen(false); }}
+                        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left transition-all"
+                        style={{
+                          background: isSelected ? theme.btn : theme.card,
+                          color: isSelected ? "#fff" : theme.text,
+                        }}>
+                        <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold shrink-0"
+                          style={{ background: isSelected ? "rgba(255,255,255,0.25)" : theme.btn, color: "#fff" }}>
+                          {firstName.charAt(0)}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-bold text-sm truncate">{firstName}</p>
+                          <p className="text-xs opacity-60">{pc.length} check-in{pc.length !== 1 ? "s" : ""}</p>
+                        </div>
+                        <div className="flex flex-col items-end gap-0.5">
+                          {concernCount > 0 && (
+                            <span className={`text-xs font-bold px-1.5 py-0.5 rounded-full text-white ${concernCount >= 3 ? "bg-red-500" : "bg-amber-400"}`}>{concernCount}</span>
+                          )}
+                          {topE && <span className="text-sm">{topE.emoji}</span>}
+                        </div>
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+
+              {/* Right: profile */}
+              <div className="flex-1 overflow-y-auto space-y-4 min-w-0">
+                {!selectedPupil ? (
+                  <div className="flex flex-col items-center justify-center h-48 opacity-40">
+                    <User size={40} style={{ color: theme.text }} />
+                    <p className="text-sm mt-3 font-semibold" style={{ color: theme.text }}>Select a pupil to view their profile</p>
+                  </div>
+                ) : (() => {
+                  const { id, firstName, checkins: pc, emotionCounts, concernCount, lastCheckin } = selectedPupil;
+                  const sortedCheckins = [...pc].sort((a, b) => new Date(a.timestampUtc!).getTime() - new Date(b.timestampUtc!).getTime());
+                  const pupilNotes = [...pc].filter((c) => c.note).sort((a, b) => new Date(b.timestampUtc!).getTime() - new Date(a.timestampUtc!).getTime());
+
+                  // Pie chart data
+                  const pieData = Object.entries(emotionCounts)
+                    .filter(([, cnt]) => cnt > 0)
+                    .map(([ekey, cnt]) => {
+                      const e = emotionInfo(ekey);
+                      return { name: `${e?.emoji} ${e?.label ?? ekey}`, value: cnt, fill: e?.border ?? "#ccc" };
+                    });
+
+                  // Mood timeline data
+                  const moodData = sortedCheckins.map((c, i) => ({
+                    idx: i,
+                    label: `${fmtDateShort(c.dateLocal)} ${periodInfo(c.periodKey).label}`,
+                    score: moodScore(c.emotionKey),
+                    fill: emotionInfo(c.emotionKey)?.border ?? "#ccc",
+                  }));
+
+                  // Period breakdown
+                  const periodCheckins: Record<string, CheckinWithName[]> = {};
+                  for (const c of pc) {
+                    if (!periodCheckins[c.periodKey]) periodCheckins[c.periodKey] = [];
+                    periodCheckins[c.periodKey].push(c);
+                  }
+
+                  return (
+                    <>
+                      {/* Header */}
+                      <div className="rounded-2xl p-5 shadow-sm" style={{ background: theme.card }}>
+                        <div className="flex items-center gap-4 flex-wrap">
+                          <div className="w-14 h-14 rounded-full flex items-center justify-center text-white text-2xl font-bold" style={{ background: theme.btn }}>{firstName.charAt(0)}</div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-3 flex-wrap mb-1">
+                              <h3 className="text-2xl font-bold" style={{ color: theme.text }}>{firstName}</h3>
+                              {concernCount > 0 && (
+                                <span className={`text-sm font-bold px-3 py-1 rounded-full text-white ${concernCount >= 3 ? "bg-red-500" : "bg-amber-400"}`}>
+                                  {concernCount >= 3 && "⚠️ "}{concernCount} concern{concernCount !== 1 ? "s" : ""}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-sm opacity-50" style={{ color: theme.text }}>{pc.length} check-in{pc.length !== 1 ? "s" : ""} in this period</p>
+                            {lastCheckin && (
+                              <p className="text-sm opacity-60 mt-0.5" style={{ color: theme.text }}>
+                                Last: {fmtDateShort(lastCheckin.dateLocal)} — {emotionInfo(lastCheckin.emotionKey)?.emoji} {emotionInfo(lastCheckin.emotionKey)?.label}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Emotion pie chart */}
+                      {pieData.length > 0 && (
+                        <div className="rounded-2xl p-4 shadow-sm" style={{ background: theme.card }}>
+                          <p className="text-sm font-bold mb-3" style={{ color: theme.text }}>What they've been feeling</p>
+                          <div className="flex flex-col sm:flex-row items-center gap-4">
+                            <ResponsiveContainer width={200} height={180}>
+                              <RechartsPieChart>
+                                <Pie data={pieData} cx="50%" cy="50%" outerRadius={80} dataKey="value" nameKey="name">
+                                  {pieData.map((entry, index) => (
+                                    <Cell key={`cell-${index}`} fill={entry.fill} />
+                                  ))}
+                                </Pie>
+                                <Tooltip contentStyle={{ background: theme.card, border: "none", borderRadius: 12, fontSize: 12 }} />
+                              </RechartsPieChart>
+                            </ResponsiveContainer>
+                            <div className="flex flex-wrap gap-2">
+                              {pieData.map((d) => (
+                                <div key={d.name} className="flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs font-bold" style={{ background: theme.soft, color: theme.text }}>
+                                  <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: d.fill }} />
+                                  {d.name} × {d.value}
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Mood timeline */}
+                      {moodData.length > 1 && (
+                        <div className="rounded-2xl p-4 shadow-sm" style={{ background: theme.card }}>
+                          <p className="text-sm font-bold mb-3" style={{ color: theme.text }}>Mood over time</p>
+                          <ResponsiveContainer width="100%" height={160}>
+                            <LineChart data={moodData} margin={{ top: 10, right: 8, left: -20, bottom: 0 }}>
+                              <CartesianGrid strokeDasharray="3 3" stroke={`${theme.soft}`} />
+                              <XAxis dataKey="label" tick={{ fontSize: 9, fill: theme.text }} interval="preserveStartEnd" />
+                              <YAxis tick={{ fontSize: 10, fill: theme.text }} domain={[-2.5, 2.5]} ticks={[-2, -1, 0, 1, 2]} />
+                              <ReferenceLine y={0} stroke={theme.text} strokeDasharray="4 4" strokeOpacity={0.3} />
+                              <Tooltip
+                                formatter={(v: number) => [v > 0 ? `+${v}` : String(v), "Mood score"]}
+                                contentStyle={{ background: theme.card, border: "none", borderRadius: 12, fontSize: 12 }}
+                                labelStyle={{ fontSize: 10 }}
+                              />
+                              <Line type="monotone" dataKey="score" stroke={theme.btn} strokeWidth={2.5} dot={{ r: 4, fill: theme.btn }} connectNulls />
+                            </LineChart>
+                          </ResponsiveContainer>
+                          <p className="text-xs opacity-30 mt-2" style={{ color: theme.text }}>Score: Joy=+2, Nostalgia=+1, Envy/Ennui/Embarrassment/Disgust=−1, Sadness/Anger/Fear/Anxiety=−2</p>
+                        </div>
+                      )}
+
+                      {/* Period breakdown */}
+                      <div className="rounded-2xl p-4 shadow-sm" style={{ background: theme.card }}>
+                        <p className="text-sm font-bold mb-3" style={{ color: theme.text }}>When do they check in?</p>
+                        <div className="space-y-2">
+                          {ALL_PERIOD_KEYS.map((pkey) => {
+                            const rows = periodCheckins[pkey] ?? [];
+                            if (rows.length === 0) return null;
+                            const topEmo = topEntry(rows.reduce((acc, r) => { acc[r.emotionKey] = (acc[r.emotionKey] ?? 0) + 1; return acc; }, {} as Record<string, number>));
+                            const topE = topEmo ? emotionInfo(topEmo) : null;
+                            const hasConcern = rows.some((r) => HIGH_CONCERN.has(r.emotionKey));
+                            return (
+                              <div key={pkey} className="flex items-center gap-3 px-3 py-2 rounded-xl" style={{ background: theme.soft }}>
+                                <span className="text-sm font-bold w-24 shrink-0" style={{ color: theme.text }}>{periodInfo(pkey).label}</span>
+                                <span className="text-xs font-bold px-2 py-0.5 rounded-full text-white shrink-0" style={{ background: theme.btn }}>{rows.length}</span>
+                                {topE && <span className="text-sm">{topE.emoji} <span className="text-xs opacity-70" style={{ color: theme.text }}>{topE.label}</span></span>}
+                                {hasConcern && <span className="ml-auto text-xs font-bold text-red-500">⚠️</span>}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      {/* Their words */}
+                      <div className="rounded-2xl p-4 shadow-sm" style={{ background: theme.card }}>
+                        <p className="text-sm font-bold mb-3" style={{ color: theme.text }}>📝 What they've written ({pupilNotes.length})</p>
+                        {pupilNotes.length === 0 ? (
+                          <p className="text-sm opacity-40 italic" style={{ color: theme.text }}>This pupil hasn't written any notes yet.</p>
+                        ) : (
+                          <div className="space-y-3">
+                            {pupilNotes.map((c) => {
+                              const e = emotionInfo(c.emotionKey);
+                              const ctx = c.contextKey ? contextInfo(c.contextKey) : null;
+                              return (
+                                <div key={c.id} className="space-y-1">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    {e && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: e.bgTo, color: "#1e1b4b" }}>{e.emoji} {e.label}</span>}
+                                    {ctx && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: ctx.bgTo, color: "#1e1b4b" }}>{ctx.emoji} {ctx.label}</span>}
+                                    <span className="text-xs opacity-40 font-semibold" style={{ color: theme.text }}>{fmtDateShort(c.dateLocal)} · {periodInfo(c.periodKey).label}</span>
+                                  </div>
+                                  <div className="rounded-xl px-4 py-3 relative" style={{ background: theme.soft }}>
+                                    <span className="absolute top-1 left-2 text-2xl opacity-20" style={{ color: theme.text, lineHeight: 1 }}>"</span>
+                                    <p className="text-sm pl-3 leading-relaxed italic" style={{ color: theme.text }}>{c.note}</p>
+                                    <span className="absolute bottom-0 right-3 text-2xl opacity-20" style={{ color: theme.text, lineHeight: 1 }}>"</span>
+                                  </div>
+                                  <TeacherNoteSection checkin={c} />
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Full history (collapsible) */}
+                      <div>
+                        <button onClick={() => setProfileHistoryOpen((o) => !o)}
+                          className="flex items-center gap-2 text-sm font-bold px-3 py-2 rounded-xl w-full text-left"
+                          style={{ background: theme.card, color: theme.text }}>
+                          <Eye size={14} />
+                          Show all {pc.length} check-ins
+                          {profileHistoryOpen ? <ChevronUp size={14} className="ml-auto opacity-50" /> : <ChevronDown size={14} className="ml-auto opacity-50" />}
+                        </button>
+                        <AnimatePresence>
+                          {profileHistoryOpen && (
+                            <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden">
+                              <div className="mt-2 space-y-1">
+                                {sortedCheckins.reverse().map((c) => {
+                                  const e = emotionInfo(c.emotionKey);
+                                  const ctx = c.contextKey ? contextInfo(c.contextKey) : null;
+                                  return (
+                                    <div key={c.id} className="flex items-center gap-2 flex-wrap text-sm py-2 px-3 rounded-xl border" style={{ background: theme.card, borderColor: `${theme.soft}88` }}>
                                       <span className="text-xs opacity-40 w-20 shrink-0 font-semibold" style={{ color: theme.text }}>{fmtDateShort(c.dateLocal)}</span>
                                       <span className="text-xs opacity-40 w-10 shrink-0" style={{ color: theme.text }}>{c.timeLocal}</span>
                                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: e ? e.bgTo : "#ddd", color: "#1e1b4b" }}>{e?.emoji} {e?.label ?? c.emotionKey}</span>
                                       <span className="text-xs opacity-40 shrink-0" style={{ color: theme.text }}>{periodInfo(c.periodKey).label}</span>
                                       {ctx && <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold" style={{ background: ctx.bgTo, color: "#1e1b4b" }}>{ctx.emoji} {ctx.label}</span>}
                                       {c.note && <span className="text-xs italic opacity-60 truncate max-w-[160px]" style={{ color: theme.text }}>💬 {c.note}</span>}
-                                      {c.teacherNote && <span className="text-xs italic opacity-50 truncate max-w-[160px]" style={{ color: theme.text }}>📝 {c.teacherNote}</span>}
+                                      {c.teacherNote && <span className="text-xs italic opacity-50 truncate max-w-[120px]" style={{ color: theme.text }}>📝 {c.teacherNote}</span>}
                                       <button onClick={() => deleteMutation.mutate(c.id)} className="ml-auto p-1 rounded-full opacity-20 hover:opacity-80 hover:text-red-500 transition-all" style={{ color: theme.text }}><Trash2 size={11} /></button>
                                     </div>
                                   );
                                 })}
                               </div>
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            {/* ── C: Context Breakdown ──────────────────────────── */}
-            {trendSubView === "context" && (
-              <div className="space-y-4">
-                <p className="text-xs font-bold opacity-40 uppercase tracking-wide" style={{ color: theme.text }}>
-                  {trendData.length} check-ins · {trendFrom} → {trendTo}
-                </p>
-                {trendData.length === 0 && <p className="opacity-40 text-sm" style={{ color: theme.text }}>No data for this date range.</p>}
-
-                {/* Context cards */}
-                <div className="grid grid-cols-2 gap-3">
-                  {CONTEXT_OPTIONS.map((c) => {
-                    const rows = contextBuckets[c.key] ?? [];
-                    const emotionCounts: Record<string, number> = {};
-                    let concernCount = 0;
-                    for (const r of rows) {
-                      emotionCounts[r.emotionKey] = (emotionCounts[r.emotionKey] ?? 0) + 1;
-                      if (CONCERN_EMOTIONS.has(r.emotionKey)) concernCount++;
-                    }
-                    const sortedEmotions = Object.entries(emotionCounts).sort((a, b) => b[1] - a[1]);
-                    const total = trendData.length;
-                    const pct = total > 0 ? Math.round((rows.length / total) * 100) : 0;
-
-                    return (
-                      <div key={c.key} className="rounded-2xl p-4 shadow-sm" style={{ background: `linear-gradient(135deg, ${c.bgFrom}, ${c.bgTo})`, border: `2px solid ${c.border}` }}>
-                        <div className="flex items-center gap-2 mb-2">
-                          <span className="text-3xl">{c.emoji}</span>
-                          <div>
-                            <p className="font-bold text-sm text-gray-800">{c.label}</p>
-                            <p className="text-xs text-gray-600">{rows.length} check-in{rows.length !== 1 ? "s" : ""} ({pct}%)</p>
-                          </div>
-                          {concernCount > 0 && (
-                            <span className="ml-auto text-xs font-bold px-2 py-0.5 rounded-full bg-red-500 text-white">{concernCount} concern{concernCount !== 1 ? "s" : ""}</span>
+                            </motion.div>
                           )}
-                        </div>
-                        {sortedEmotions.length > 0 ? (
-                          <div className="flex flex-wrap gap-1">
-                            {sortedEmotions.slice(0, 6).map(([ekey, cnt]) => {
-                              const e = emotionInfo(ekey);
-                              return <span key={ekey} className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold bg-white/60 text-gray-800">{e?.emoji} {cnt}</span>;
-                            })}
-                          </div>
-                        ) : (
-                          <p className="text-xs text-gray-500 italic">No check-ins for this context</p>
-                        )}
-                        {/* Pupils using this context */}
-                        {rows.length > 0 && (
-                          <div className="mt-2 pt-2 border-t border-black/10">
-                            <p className="text-xs font-bold text-gray-600 mb-1">Pupils:</p>
-                            <div className="flex flex-wrap gap-1">
-                              {Array.from(new Set(rows.map((r) => r.firstName))).slice(0, 8).map((name) => (
-                                <span key={name} className="text-xs px-1.5 py-0.5 rounded-full bg-white/50 text-gray-700 font-semibold">{name}</span>
-                              ))}
-                              {new Set(rows.map((r) => r.firstName)).size > 8 && (
-                                <span className="text-xs px-1.5 py-0.5 rounded-full bg-white/50 text-gray-500">+{new Set(rows.map((r) => r.firstName)).size - 8} more</span>
-                              )}
-                            </div>
-                          </div>
-                        )}
+                        </AnimatePresence>
                       </div>
-                    );
-                  })}
-                </div>
-
-                {/* No context */}
-                {contextBuckets.none.length > 0 && (
-                  <div className="rounded-2xl p-4 shadow-sm" style={{ background: theme.card }}>
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-2xl">❓</span>
-                      <div>
-                        <p className="font-bold text-sm" style={{ color: theme.text }}>No context selected</p>
-                        <p className="text-xs opacity-50" style={{ color: theme.text }}>{contextBuckets.none.length} check-in{contextBuckets.none.length !== 1 ? "s" : ""} — pupil chose to skip</p>
-                      </div>
-                    </div>
-                    <div className="flex flex-wrap gap-1">
-                      {Object.entries(contextBuckets.none.reduce((acc, r) => { acc[r.emotionKey] = (acc[r.emotionKey] ?? 0) + 1; return acc; }, {} as Record<string, number>))
-                        .sort((a, b) => b[1] - a[1]).slice(0, 6).map(([ekey, cnt]) => {
-                          const e = emotionInfo(ekey);
-                          return <span key={ekey} className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold" style={{ background: e ? e.bgTo : "#ddd", color: "#1e1b4b" }}>{e?.emoji} {cnt}</span>;
-                        })}
-                    </div>
-                  </div>
-                )}
+                    </>
+                  );
+                })()}
               </div>
-            )}
+            </div>
           </div>
         )}
 
