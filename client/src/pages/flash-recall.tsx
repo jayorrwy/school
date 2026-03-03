@@ -1,11 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { ArrowLeft, Star, ChevronRight, RotateCcw, Trophy, Clock, Hand } from "lucide-react";
+import { ArrowLeft, Star, ChevronRight, RotateCcw, Trophy, Clock, Hand, Eye, EyeOff, RefreshCw } from "lucide-react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { BackgroundBlobs } from "@/components/BackgroundBlobs";
 
 // ─── DATA ────────────────────────────────────────────────────────────────────
-// P3 block: high-frequency everyday words + correct sentences
 const P3_WORDS: { word: string; sentence: string }[] = [
   { word: "the",      sentence: "I put the book on my desk." },
   { word: "and",      sentence: "I packed my pencil and my ruler." },
@@ -109,7 +108,6 @@ const P3_WORDS: { word: string; sentence: string }[] = [
   { word: "an",       sentence: "I ate an apple at break." },
 ];
 
-// P4 block: harder common words + correct sentences
 const P4_WORDS: { word: string; sentence: string }[] = [
   { word: "accidentally", sentence: "I accidentally spilled my water." },
   { word: "actually",     sentence: "I actually finished my work early." },
@@ -213,18 +211,45 @@ const P4_WORDS: { word: string; sentence: string }[] = [
   { word: "women",        sentence: "Women can be scientists and engineers." },
 ];
 
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
+function fisherYates<T>(arr: T[]): T[] {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const USED_KEY = (level: string) => `p4a.flashrecall.used.${level}`;
+
+function getUsedWords(level: string): string[] {
+  try {
+    const raw = localStorage.getItem(USED_KEY(level));
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+
+function saveUsedWords(level: string, words: string[]): void {
+  localStorage.setItem(USED_KEY(level), JSON.stringify(words));
+}
+
+function clearUsedWords(level: string): void {
+  localStorage.removeItem(USED_KEY(level));
+}
+
 // ─── PASTEL PALETTE ──────────────────────────────────────────────────────────
 const CARD_PALETTE = [
-  { card: "bg-rose-100",    accent: "bg-rose-500",    text: "text-rose-700",    highlight: "text-rose-500" },
-  { card: "bg-sky-100",     accent: "bg-sky-500",     text: "text-sky-700",     highlight: "text-sky-500" },
-  { card: "bg-amber-100",   accent: "bg-amber-500",   text: "text-amber-700",   highlight: "text-amber-500" },
-  { card: "bg-violet-100",  accent: "bg-violet-500",  text: "text-violet-700",  highlight: "text-violet-500" },
-  { card: "bg-emerald-100", accent: "bg-emerald-500", text: "text-emerald-700", highlight: "text-emerald-500" },
-  { card: "bg-orange-100",  accent: "bg-orange-500",  text: "text-orange-700",  highlight: "text-orange-500" },
-  { card: "bg-fuchsia-100", accent: "bg-fuchsia-500", text: "text-fuchsia-700", highlight: "text-fuchsia-500" },
-  { card: "bg-teal-100",    accent: "bg-teal-500",    text: "text-teal-700",    highlight: "text-teal-500" },
-  { card: "bg-lime-100",    accent: "bg-lime-500",    text: "text-lime-700",    highlight: "text-lime-500" },
-  { card: "bg-indigo-100",  accent: "bg-indigo-500",  text: "text-indigo-700",  highlight: "text-indigo-500" },
+  { card: "bg-rose-100",    accent: "bg-rose-500",    text: "text-rose-700",    highlight: "text-rose-500",    border: "border-rose-300" },
+  { card: "bg-sky-100",     accent: "bg-sky-500",     text: "text-sky-700",     highlight: "text-sky-500",     border: "border-sky-300" },
+  { card: "bg-amber-100",   accent: "bg-amber-500",   text: "text-amber-700",   highlight: "text-amber-500",   border: "border-amber-300" },
+  { card: "bg-violet-100",  accent: "bg-violet-500",  text: "text-violet-700",  highlight: "text-violet-500",  border: "border-violet-300" },
+  { card: "bg-emerald-100", accent: "bg-emerald-500", text: "text-emerald-700", highlight: "text-emerald-500", border: "border-emerald-300" },
+  { card: "bg-orange-100",  accent: "bg-orange-500",  text: "text-orange-700",  highlight: "text-orange-500",  border: "border-orange-300" },
+  { card: "bg-fuchsia-100", accent: "bg-fuchsia-500", text: "text-fuchsia-700", highlight: "text-fuchsia-500", border: "border-fuchsia-300" },
+  { card: "bg-teal-100",    accent: "bg-teal-500",    text: "text-teal-700",    highlight: "text-teal-500",    border: "border-teal-300" },
+  { card: "bg-lime-100",    accent: "bg-lime-500",    text: "text-lime-700",    highlight: "text-lime-500",    border: "border-lime-300" },
+  { card: "bg-indigo-100",  accent: "bg-indigo-500",  text: "text-indigo-700",  highlight: "text-indigo-500",  border: "border-indigo-300" },
 ];
 
 // ─── COUNTDOWN CIRCLE ────────────────────────────────────────────────────────
@@ -285,7 +310,7 @@ function CountdownCircle({ duration, onComplete, color }: {
   );
 }
 
-// ─── SENTENCE DISPLAY (with word highlighted) ─────────────────────────────────
+// ─── HIGHLIGHTED SENTENCE ────────────────────────────────────────────────────
 function HighlightedSentence({ sentence, word, highlightClass }: {
   sentence: string;
   word: string;
@@ -305,8 +330,11 @@ function HighlightedSentence({ sentence, word, highlightClass }: {
 }
 
 // ─── MAIN ─────────────────────────────────────────────────────────────────────
+type Mode = 'setup' | 'playing' | 'summary';
+type Phase = 'word' | 'pause';
+
 export default function FlashRecall() {
-  const [mode, setMode] = useState<'setup' | 'playing'>('setup');
+  const [mode, setMode] = useState<Mode>('setup');
   const [level, setLevel] = useState<'P3' | 'P4'>('P4');
   const [count, setCount] = useState(10);
   const [timerMode, setTimerMode] = useState<'hold' | 2 | 3 | 5 | 10>('hold');
@@ -314,30 +342,61 @@ export default function FlashRecall() {
   const [sessionWords, setSessionWords] = useState<{ word: string; sentence: string }[]>([]);
   const [showSentence, setShowSentence] = useState(false);
   const [timerKey, setTimerKey] = useState(0);
+  const [phase, setPhase] = useState<Phase>('word');
+  const [revealDuringPause, setRevealDuringPause] = useState(false);
+  const [usedCount, setUsedCount] = useState(0);
 
   const wordList = level === 'P3' ? P3_WORDS : P4_WORDS;
   const palette = CARD_PALETTE[currentIdx % CARD_PALETTE.length];
 
-  const startSession = () => {
-    const shuffled = [...wordList].sort(() => Math.random() - 0.5).slice(0, Math.min(count, wordList.length));
-    setSessionWords(shuffled);
+  useEffect(() => {
+    setUsedCount(getUsedWords(level).length);
+  }, [level, mode]);
+
+  const startSession = (wordsToUse?: { word: string; sentence: string }[]) => {
+    let selected: { word: string; sentence: string }[];
+    if (wordsToUse) {
+      selected = fisherYates(wordsToUse);
+    } else {
+      const used = getUsedWords(level);
+      const unused = wordList.filter(w => !used.includes(w.word));
+      const pool = unused.length >= count ? unused : wordList;
+      if (unused.length < count) clearUsedWords(level);
+      const shuffled = fisherYates(pool);
+      selected = shuffled.slice(0, Math.min(count, shuffled.length));
+      const newUsed = [...(unused.length >= count ? used : []), ...selected.map(w => w.word)];
+      saveUsedWords(level, newUsed);
+      setUsedCount(newUsed.length);
+    }
+    setSessionWords(selected);
     setCurrentIdx(0);
     setShowSentence(false);
+    setPhase('word');
+    setRevealDuringPause(false);
     setTimerKey(k => k + 1);
     setMode('playing');
   };
+
+  const enterPause = useCallback(() => {
+    setPhase('pause');
+    setRevealDuringPause(false);
+    setShowSentence(false);
+  }, []);
 
   const advance = useCallback(() => {
     if (currentIdx < sessionWords.length - 1) {
       setCurrentIdx(prev => prev + 1);
       setShowSentence(false);
+      setPhase('word');
+      setRevealDuringPause(false);
       setTimerKey(k => k + 1);
     } else {
-      setMode('setup');
+      setMode('summary');
     }
   }, [currentIdx, sessionWords.length]);
 
   const currentEntry = sessionWords[currentIdx];
+  const isLastWord = currentIdx === sessionWords.length - 1;
 
   return (
     <main className="h-screen w-screen relative flex flex-col overflow-hidden bg-slate-50">
@@ -378,14 +437,21 @@ export default function FlashRecall() {
 
               {/* Level */}
               <div className="flex gap-4 justify-center mb-8">
-                {(['P3', 'P4'] as const).map(l => (
-                  <button key={l} onClick={() => setLevel(l)}
-                    className={`flex-1 max-w-[200px] p-7 rounded-3xl border-4 transition-all ${level === l ? 'border-indigo-500 bg-indigo-50 shadow-xl scale-105' : 'border-slate-100 bg-white hover:border-indigo-200'}`}>
-                    <span className="text-4xl font-black text-slate-800 block mb-1">{l}</span>
-                    <span className="text-slate-500 font-bold uppercase tracking-widest text-sm">Common Words</span>
-                    <span className="text-slate-400 font-semibold block mt-1 text-sm">{l === 'P3' ? '100 everyday words' : '100 harder words'}</span>
-                  </button>
-                ))}
+                {(['P3', 'P4'] as const).map(l => {
+                  const usedForLevel = l === level ? usedCount : getUsedWords(l).length;
+                  const total = l === 'P3' ? P3_WORDS.length : P4_WORDS.length;
+                  return (
+                    <button key={l} onClick={() => setLevel(l)}
+                      className={`flex-1 max-w-[200px] p-7 rounded-3xl border-4 transition-all ${level === l ? 'border-indigo-500 bg-indigo-50 shadow-xl scale-105' : 'border-slate-100 bg-white hover:border-indigo-200'}`}>
+                      <span className="text-4xl font-black text-slate-800 block mb-1">{l}</span>
+                      <span className="text-slate-500 font-bold uppercase tracking-widest text-sm">Common Words</span>
+                      <span className="text-slate-400 font-semibold block mt-1 text-sm">{total} words</span>
+                      {usedForLevel > 0 && (
+                        <span className="text-xs font-bold text-indigo-400 block mt-1">{usedForLevel}/{total} used</span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Count */}
@@ -408,16 +474,24 @@ export default function FlashRecall() {
                 </button>
                 {([2, 3, 5, 10] as const).map(s => (
                   <button key={s} onClick={() => setTimerMode(s)}
-                    className={`px-5 py-3 rounded-2xl font-bold transition-all border-2 ${timerMode === s ? 'bg-indigo-600 text-white border-indigo-700' : 'bg-white text-slate-500 border-slate-200 hover:border-indigo-300'}`}>
+                    className={`px-5 py-3 rounded-2xl font-bold transition-all border-2 ${timerMode === s ? 'bg-slate-800 text-white border-slate-900' : 'bg-white text-slate-500 border-slate-200 hover:border-slate-400'}`}>
                     {s}s
                   </button>
                 ))}
               </div>
 
-              <button onClick={startSession}
+              <button onClick={() => startSession()}
                 className="w-full py-6 bg-indigo-600 text-white rounded-[2rem] font-bold text-3xl shadow-[0_8px_0_rgb(67,56,202)] hover:-translate-y-1 hover:shadow-[0_10px_0_rgb(67,56,202)] active:translate-y-2 active:shadow-none transition-all font-display">
                 GO!
               </button>
+
+              {/* Reset pool link */}
+              {usedCount > 0 && (
+                <button onClick={() => { clearUsedWords(level); setUsedCount(0); }}
+                  className="mt-4 text-xs text-slate-400 hover:text-slate-600 flex items-center gap-1 mx-auto transition-colors">
+                  <RefreshCw className="w-3 h-3" /> Reset {level} word pool
+                </button>
+              )}
             </motion.div>
           )}
 
@@ -434,7 +508,9 @@ export default function FlashRecall() {
                 {/* Main area */}
                 <div className="flex-1 flex flex-col items-center justify-center px-16 py-6 text-center min-h-0">
                   <AnimatePresence mode="wait">
-                    {!showSentence ? (
+
+                    {/* PHASE: word */}
+                    {phase === 'word' && !showSentence && (
                       <motion.div key="word" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
                         className="flex flex-col items-center gap-4">
                         <span className={`text-[clamp(5rem,18vw,14rem)] leading-none font-display font-bold ${palette.text} drop-shadow-sm select-none`}>
@@ -444,12 +520,36 @@ export default function FlashRecall() {
                           <CountdownCircle
                             key={timerKey}
                             duration={timerMode}
-                            onComplete={advance}
+                            onComplete={enterPause}
                             color={palette.text}
                           />
                         )}
                       </motion.div>
-                    ) : (
+                    )}
+
+                    {/* PHASE: pause (after countdown) */}
+                    {phase === 'pause' && !showSentence && (
+                      <motion.div key="pause" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
+                        className="flex flex-col items-center gap-6">
+                        <span className="text-8xl select-none">✋</span>
+                        <p className={`text-4xl font-black ${palette.text}`} style={{ fontFamily: "'Nunito', sans-serif" }}>
+                          Ask a pupil to spell it!
+                        </p>
+                        {revealDuringPause && (
+                          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+                            className={`text-[clamp(3rem,10vw,8rem)] leading-none font-display font-bold ${palette.text} opacity-70 select-none`}>
+                            {currentEntry.word}
+                          </motion.div>
+                        )}
+                        <button onClick={() => setRevealDuringPause(r => !r)}
+                          className={`flex items-center gap-2 px-6 py-3 rounded-2xl font-bold text-lg bg-white/60 hover:bg-white/80 transition-all ${palette.text}`}>
+                          {revealDuringPause ? <><EyeOff className="w-5 h-5" /> Hide word</> : <><Eye className="w-5 h-5" /> Reveal word</>}
+                        </button>
+                      </motion.div>
+                    )}
+
+                    {/* SENTENCE view (works in both phases) */}
+                    {showSentence && (
                       <motion.div key="sentence" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
                         className="max-w-4xl">
                         <p className={`text-5xl leading-relaxed font-semibold ${palette.text}`}
@@ -462,11 +562,12 @@ export default function FlashRecall() {
                         </p>
                       </motion.div>
                     )}
+
                   </AnimatePresence>
                 </div>
 
                 {/* Controls */}
-                <div className={`${palette.accent} bg-opacity-20 px-10 py-6 flex items-center justify-between shrink-0`}>
+                <div className="bg-black/10 px-10 py-6 flex items-center justify-between shrink-0">
                   <button onClick={() => setShowSentence(s => !s)}
                     className="px-8 py-4 bg-white/70 hover:bg-white rounded-2xl font-bold text-xl transition-all shadow-sm text-slate-700">
                     {showSentence ? "Hide sentence" : "Show sentence"}
@@ -476,11 +577,54 @@ export default function FlashRecall() {
                   </div>
                   <button onClick={advance}
                     className="px-10 py-4 bg-slate-900 text-white rounded-2xl font-bold text-xl shadow-[0_6px_0_rgba(0,0,0,0.3)] hover:-translate-y-1 hover:shadow-[0_8px_0_rgba(0,0,0,0.3)] active:translate-y-1 active:shadow-none transition-all flex items-center gap-3 font-display">
-                    {currentIdx < sessionWords.length - 1 ? "Next Word" : "Finish"} <ChevronRight className="w-7 h-7" />
+                    {isLastWord ? "Finish" : "Next Word"} <ChevronRight className="w-7 h-7" />
                   </button>
                 </div>
               </motion.div>
             </AnimatePresence>
+          )}
+
+          {/* ── SUMMARY ── */}
+          {mode === 'summary' && (
+            <motion.div key="summary" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
+              className="glass-panel rounded-[3rem] w-full max-w-5xl shadow-2xl relative overflow-hidden flex flex-col max-h-full">
+              <div className="absolute top-0 left-0 w-full h-5 bg-indigo-500" />
+
+              {/* Summary header */}
+              <div className="px-12 pt-12 pb-6 text-center shrink-0">
+                <Trophy className="w-16 h-16 text-amber-500 mx-auto mb-4" />
+                <h2 className="text-5xl font-bold font-display text-slate-800 mb-2">Session Complete!</h2>
+                <p className="text-xl text-slate-500 font-semibold">{sessionWords.length} word{sessionWords.length !== 1 ? 's' : ''} practised</p>
+              </div>
+
+              {/* Word grid */}
+              <div className="flex-1 overflow-y-auto px-10 pb-6">
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                  {sessionWords.map((entry, i) => {
+                    const p = CARD_PALETTE[i % CARD_PALETTE.length];
+                    return (
+                      <div key={entry.word}
+                        className={`${p.card} rounded-2xl p-4 border-2 ${p.border} flex flex-col gap-1.5`}>
+                        <span className={`text-2xl font-black font-display ${p.text}`}>{entry.word}</span>
+                        <span className="text-xs text-slate-500 leading-snug italic">{entry.sentence}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Summary actions */}
+              <div className="px-10 py-6 flex gap-4 shrink-0 border-t border-slate-100">
+                <button onClick={() => startSession(sessionWords)}
+                  className="flex-1 py-4 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl font-bold text-lg transition-all flex items-center justify-center gap-2">
+                  <RotateCcw className="w-5 h-5" /> Play Again
+                </button>
+                <button onClick={() => setMode('setup')}
+                  className="flex-1 py-4 bg-indigo-600 text-white rounded-2xl font-bold text-lg shadow-[0_6px_0_rgb(67,56,202)] hover:-translate-y-1 hover:shadow-[0_8px_0_rgb(67,56,202)] active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-2 font-display">
+                  <Star className="w-5 h-5" /> New Session
+                </button>
+              </div>
+            </motion.div>
           )}
 
         </AnimatePresence>
