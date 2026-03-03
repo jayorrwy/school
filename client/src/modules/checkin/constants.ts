@@ -150,7 +150,9 @@ export function getDoneMap(): Record<string, string> {
   try {
     const raw = localStorage.getItem("p4a.checkin.done");
     if (!raw) return {};
-    return JSON.parse(raw);
+    const stored = JSON.parse(raw);
+    if (stored._date !== getLocalDateStr()) return {};
+    return stored.map ?? {};
   } catch {
     return {};
   }
@@ -159,7 +161,7 @@ export function getDoneMap(): Record<string, string> {
 export function markDone(pupilId: string, periodKey: string): void {
   const map = getDoneMap();
   map[`${pupilId}_${periodKey}`] = new Date().toISOString();
-  localStorage.setItem("p4a.checkin.done", JSON.stringify(map));
+  localStorage.setItem("p4a.checkin.done", JSON.stringify({ _date: getLocalDateStr(), map }));
 }
 
 export function isDone(pupilId: string, periodKey: string): boolean {
