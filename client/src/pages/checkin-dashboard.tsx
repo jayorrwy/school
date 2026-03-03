@@ -80,6 +80,202 @@ function topEntry<T extends string>(map: Record<T, number>): T | null {
   return best;
 }
 
+// ── Shared prop types for note-editing sub-components ────────────────────────
+type ThemeObj = (typeof CHECKIN_THEMES)[keyof typeof CHECKIN_THEMES];
+
+interface NoteHandlerProps {
+  theme: ThemeObj;
+  editingNoteId: string | null;
+  teacherNoteInput: string;
+  setEditingNoteId: (id: string | null) => void;
+  setTeacherNoteInput: (v: string) => void;
+  updateTeacherNoteMutation: { mutate: (args: { id: string; teacherNote: string }) => void; isPending: boolean };
+}
+
+// ── Module-level sub-components (must NOT be defined inside the parent) ───────
+
+function TeacherNoteSection({
+  checkin, theme, editingNoteId, teacherNoteInput,
+  setEditingNoteId, setTeacherNoteInput, updateTeacherNoteMutation,
+}: { checkin: CheckinWithName } & NoteHandlerProps) {
+  const isEditing = editingNoteId === checkin.id;
+  return (
+    <div className="mt-2 pt-2 border-t" style={{ borderColor: theme.soft }}>
+      <div className="flex items-start gap-2">
+        <span className="text-xs font-bold opacity-50 shrink-0 mt-0.5" style={{ color: theme.text }}>📝 Teacher:</span>
+        {isEditing ? (
+          <div className="flex-1 space-y-1.5">
+            <textarea
+              autoFocus
+              value={teacherNoteInput}
+              onChange={(e) => setTeacherNoteInput(e.target.value)}
+              rows={2}
+              className="w-full rounded-xl px-3 py-2 text-sm resize-none outline-none"
+              style={{ background: theme.soft, color: theme.text, fontFamily: "inherit" }}
+              placeholder="Add your observation here..."
+            />
+            <div className="flex gap-2">
+              <button
+                onClick={() => updateTeacherNoteMutation.mutate({ id: checkin.id, teacherNote: teacherNoteInput })}
+                disabled={updateTeacherNoteMutation.isPending}
+                className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white"
+                style={{ background: "#16a34a" }}>
+                <Check size={12} /> Save
+              </button>
+              <button
+                onClick={() => { setEditingNoteId(null); setTeacherNoteInput(""); }}
+                className="px-3 py-1.5 rounded-lg text-xs font-bold opacity-60"
+                style={{ color: theme.text }}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : checkin.teacherNote ? (
+          <div className="flex-1 flex items-start gap-2">
+            <span className="text-xs italic flex-1" style={{ color: theme.text }}>{checkin.teacherNote}</span>
+            <button
+              onClick={() => { setEditingNoteId(checkin.id); setTeacherNoteInput(checkin.teacherNote ?? ""); }}
+              className="p-1 rounded-lg opacity-40 hover:opacity-80 shrink-0"
+              style={{ color: theme.text }}>
+              <Pencil size={12} />
+            </button>
+          </div>
+        ) : (
+          <button
+            onClick={() => { setEditingNoteId(checkin.id); setTeacherNoteInput(checkin.teacherNote ?? ""); }}
+            className="text-xs font-semibold opacity-40 hover:opacity-80 flex items-center gap-1"
+            style={{ color: theme.text }}>
+            <Pencil size={11} /> Add note
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ContextNoteBadges({
+  checkin, theme, compact = false,
+}: { checkin: CheckinWithName; theme: ThemeObj; compact?: boolean }) {
+  const ctx = checkin.contextKey ? contextInfo(checkin.contextKey) : null;
+  if (!ctx && !checkin.note && !checkin.teacherNote) return null;
+  return (
+    <div className={`flex flex-col gap-0.5 ${compact ? "mt-0.5" : "mt-1"}`}>
+      {ctx && (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold w-fit"
+          style={{ background: ctx.bgTo, color: "#1e1b4b" }}>{ctx.emoji} {ctx.label}</span>
+      )}
+      {checkin.note && <span className="text-xs italic opacity-70" style={{ color: theme.text }}>💬 "{checkin.note}"</span>}
+      {!compact && checkin.teacherNote && <span className="text-xs italic opacity-60 mt-0.5" style={{ color: theme.text }}>📝 {checkin.teacherNote}</span>}
+    </div>
+  );
+}
+
+function SpeechBubbleNote({
+  checkin, theme, editingNoteId, teacherNoteInput,
+  setEditingNoteId, setTeacherNoteInput, updateTeacherNoteMutation,
+}: { checkin: CheckinWithName } & NoteHandlerProps) {
+  const e = emotionInfo(checkin.emotionKey);
+  const ctx = checkin.contextKey ? contextInfo(checkin.contextKey) : null;
+  const noteHandlers: NoteHandlerProps = { theme, editingNoteId, teacherNoteInput, setEditingNoteId, setTeacherNoteInput, updateTeacherNoteMutation };
+  return (
+    <div className="rounded-2xl p-4 shadow-sm border" style={{ background: theme.card, borderColor: `${theme.soft}88` }}>
+      <div className="flex items-start gap-3">
+        <div className="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0" style={{ background: theme.btn }}>
+          {checkin.firstName.charAt(0)}
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap mb-2">
+            <span className="font-bold text-sm" style={{ color: theme.text }}>{checkin.firstName}</span>
+            {e && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: e.bgTo, color: "#1e1b4b" }}>{e.emoji} {e.label}</span>}
+            {ctx && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: ctx.bgTo, color: "#1e1b4b" }}>{ctx.emoji} {ctx.label}</span>}
+            <span className="text-xs opacity-40 font-semibold ml-auto" style={{ color: theme.text }}>{fmtDateShort(checkin.dateLocal)} · {periodInfo(checkin.periodKey).label}</span>
+          </div>
+          <div className="rounded-xl px-4 py-3 relative" style={{ background: theme.soft }}>
+            <span className="absolute top-1 left-2 text-2xl opacity-20" style={{ color: theme.text, lineHeight: 1 }}>"</span>
+            <p className="text-sm pl-3 leading-relaxed" style={{ color: theme.text, fontStyle: "italic" }}>{checkin.note}</p>
+            <span className="absolute bottom-0 right-3 text-2xl opacity-20" style={{ color: theme.text, lineHeight: 1 }}>"</span>
+          </div>
+          <div className="mt-2">
+            <TeacherNoteSection checkin={checkin} {...noteHandlers} />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function WellbeingCard({
+  r, muted = false, theme, editingNoteId, teacherNoteInput,
+  setEditingNoteId, setTeacherNoteInput, updateTeacherNoteMutation,
+  reviewMutation, deleteMutation,
+}: {
+  r: CheckinWithName;
+  muted?: boolean;
+  reviewMutation: { mutate: (args: { id: string; reviewed: boolean }) => void; isPending: boolean };
+  deleteMutation: { mutate: (id: string) => void };
+} & NoteHandlerProps) {
+  const e = emotionInfo(r.emotionKey);
+  const isHigh = HIGH_CONCERN.has(r.emotionKey);
+  const ctx = r.contextKey ? contextInfo(r.contextKey) : null;
+  const noteHandlers: NoteHandlerProps = { theme, editingNoteId, teacherNoteInput, setEditingNoteId, setTeacherNoteInput, updateTeacherNoteMutation };
+  return (
+    <div className="rounded-2xl shadow-sm overflow-hidden transition-opacity" style={{ background: theme.card, opacity: muted ? 0.6 : 1 }}>
+      <div className="px-4 pt-3 pb-1">
+        <div className="flex items-center gap-3 flex-wrap">
+          {!muted && <div className={`w-3 h-3 rounded-full shrink-0 ${isHigh ? "bg-red-500" : "bg-amber-400"}`} />}
+          {muted && <Eye size={14} className="opacity-40 shrink-0" style={{ color: theme.text }} />}
+          <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0" style={{ background: theme.btn }}>{r.firstName.charAt(0)}</div>
+          <span className="font-bold text-base" style={{ color: theme.text }}>{r.firstName}</span>
+          <span className="flex items-center gap-1 px-2.5 py-1 rounded-full text-sm font-bold" style={{ background: e ? e.bgTo : "#ddd", color: "#1e1b4b" }}>{e?.emoji} {e?.label ?? r.emotionKey}</span>
+          <span className="text-xs opacity-50 font-semibold" style={{ color: theme.text }}>{r.timeLocal}</span>
+          <span className="text-xs opacity-50 font-semibold" style={{ color: theme.text }}>{periodInfo(r.periodKey).label}</span>
+          <div className="ml-auto flex items-center gap-1">
+            {!muted ? (
+              <button
+                data-testid={`mark-seen-${r.id}`}
+                onClick={() => reviewMutation.mutate({ id: r.id, reviewed: true })}
+                disabled={reviewMutation.isPending}
+                className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold transition-all active:scale-95"
+                style={{ background: "#dcfce7", color: "#16a34a" }}>
+                <Check size={12} /> Mark as seen
+              </button>
+            ) : (
+              <button
+                onClick={() => reviewMutation.mutate({ id: r.id, reviewed: false })}
+                className="text-xs opacity-40 hover:opacity-70 px-2 py-1 rounded-full font-semibold"
+                style={{ color: theme.text }}>
+                Undo
+              </button>
+            )}
+            <button
+              onClick={() => deleteMutation.mutate(r.id)}
+              className="p-1 rounded-full opacity-20 hover:opacity-80 hover:text-red-500 transition-all"
+              style={{ color: theme.text }}>
+              <Trash2 size={13} />
+            </button>
+          </div>
+        </div>
+        {(ctx || r.note) && (
+          <div className="pl-11 mt-1.5 flex flex-col gap-1">
+            {ctx && <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold w-fit" style={{ background: ctx.bgTo, color: "#1e1b4b" }}>{ctx.emoji} {ctx.label}</span>}
+            {r.note && <span className="text-sm italic opacity-80" style={{ color: theme.text }}>💬 "{r.note}"</span>}
+          </div>
+        )}
+        {r.helpKey && (
+          <div className="pl-11 mt-1">
+            <span className="text-xs px-2 py-0.5 rounded-full font-semibold opacity-70" style={{ background: theme.soft, color: theme.text }}>🤝 {r.helpKey.replace(/_/g, " ")}</span>
+          </div>
+        )}
+        {!muted && (
+          <div className="pl-11 mt-2 mb-2">
+            <TeacherNoteSection checkin={r} {...noteHandlers} />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function CheckInDashboard() {
   const [, setLocation] = useLocation();
   const qc = useQueryClient();
@@ -402,153 +598,10 @@ export default function CheckInDashboard() {
     setExpandedPeriods((prev) => { const n = new Set(prev); if (n.has(pkey)) n.delete(pkey); else n.add(pkey); return n; });
   }
 
-  function startEditNote(checkin: CheckinWithName) {
-    setEditingNoteId(checkin.id); setTeacherNoteInput(checkin.teacherNote ?? "");
-  }
-
-  // ── Sub-components ────────────────────────────────────────────────────────
-  function TeacherNoteSection({ checkin }: { checkin: CheckinWithName }) {
-    const isEditing = editingNoteId === checkin.id;
-    return (
-      <div className="mt-2 pt-2 border-t" style={{ borderColor: theme.soft }}>
-        <div className="flex items-start gap-2">
-          <span className="text-xs font-bold opacity-50 shrink-0 mt-0.5" style={{ color: theme.text }}>📝 Teacher:</span>
-          {isEditing ? (
-            <div className="flex-1 space-y-1.5">
-              <textarea autoFocus value={teacherNoteInput} onChange={(e) => setTeacherNoteInput(e.target.value)}
-                rows={2} className="w-full rounded-xl px-3 py-2 text-sm resize-none outline-none"
-                style={{ background: theme.soft, color: theme.text, fontFamily: "inherit" }}
-                placeholder="Add your observation here..." />
-              <div className="flex gap-2">
-                <button onClick={() => updateTeacherNoteMutation.mutate({ id: checkin.id, teacherNote: teacherNoteInput })}
-                  disabled={updateTeacherNoteMutation.isPending}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold text-white"
-                  style={{ background: "#16a34a" }}>
-                  <Check size={12} /> Save
-                </button>
-                <button onClick={() => { setEditingNoteId(null); setTeacherNoteInput(""); }}
-                  className="px-3 py-1.5 rounded-lg text-xs font-bold opacity-60" style={{ color: theme.text }}>Cancel</button>
-              </div>
-            </div>
-          ) : checkin.teacherNote ? (
-            <div className="flex-1 flex items-start gap-2">
-              <span className="text-xs italic flex-1" style={{ color: theme.text }}>{checkin.teacherNote}</span>
-              <button onClick={() => startEditNote(checkin)} className="p-1 rounded-lg opacity-40 hover:opacity-80 shrink-0" style={{ color: theme.text }}><Pencil size={12} /></button>
-            </div>
-          ) : (
-            <button onClick={() => startEditNote(checkin)}
-              className="text-xs font-semibold opacity-40 hover:opacity-80 flex items-center gap-1" style={{ color: theme.text }}>
-              <Pencil size={11} /> Add note
-            </button>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  function ContextNoteBadges({ checkin, compact = false }: { checkin: CheckinWithName; compact?: boolean }) {
-    const ctx = checkin.contextKey ? contextInfo(checkin.contextKey) : null;
-    if (!ctx && !checkin.note && !checkin.teacherNote) return null;
-    return (
-      <div className={`flex flex-col gap-0.5 ${compact ? "mt-0.5" : "mt-1"}`}>
-        {ctx && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold w-fit"
-            style={{ background: ctx.bgTo, color: "#1e1b4b" }}>{ctx.emoji} {ctx.label}</span>
-        )}
-        {checkin.note && <span className="text-xs italic opacity-70" style={{ color: theme.text }}>💬 "{checkin.note}"</span>}
-        {!compact && checkin.teacherNote && <span className="text-xs italic opacity-60 mt-0.5" style={{ color: theme.text }}>📝 {checkin.teacherNote}</span>}
-      </div>
-    );
-  }
-
-  function SpeechBubbleNote({ checkin }: { checkin: CheckinWithName }) {
-    const e = emotionInfo(checkin.emotionKey);
-    const ctx = checkin.contextKey ? contextInfo(checkin.contextKey) : null;
-    return (
-      <div className="rounded-2xl p-4 shadow-sm border" style={{ background: theme.card, borderColor: `${theme.soft}88` }}>
-        <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0" style={{ background: theme.btn }}>
-            {checkin.firstName.charAt(0)}
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 flex-wrap mb-2">
-              <span className="font-bold text-sm" style={{ color: theme.text }}>{checkin.firstName}</span>
-              {e && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: e.bgTo, color: "#1e1b4b" }}>{e.emoji} {e.label}</span>}
-              {ctx && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: ctx.bgTo, color: "#1e1b4b" }}>{ctx.emoji} {ctx.label}</span>}
-              <span className="text-xs opacity-40 font-semibold ml-auto" style={{ color: theme.text }}>{fmtDateShort(checkin.dateLocal)} · {periodInfo(checkin.periodKey).label}</span>
-            </div>
-            <div className="rounded-xl px-4 py-3 relative" style={{ background: theme.soft }}>
-              <span className="absolute top-1 left-2 text-2xl opacity-20" style={{ color: theme.text, lineHeight: 1 }}>"</span>
-              <p className="text-sm pl-3 leading-relaxed" style={{ color: theme.text, fontStyle: "italic" }}>{checkin.note}</p>
-              <span className="absolute bottom-0 right-3 text-2xl opacity-20" style={{ color: theme.text, lineHeight: 1 }}>"</span>
-            </div>
-            <div className="mt-2">
-              <TeacherNoteSection checkin={checkin} />
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  function WellbeingCard({ r, muted = false }: { r: CheckinWithName; muted?: boolean }) {
-    const e = emotionInfo(r.emotionKey);
-    const isHigh = HIGH_CONCERN.has(r.emotionKey);
-    const ctx = r.contextKey ? contextInfo(r.contextKey) : null;
-    return (
-      <div className="rounded-2xl shadow-sm overflow-hidden transition-opacity" style={{ background: theme.card, opacity: muted ? 0.6 : 1 }}>
-        <div className="px-4 pt-3 pb-1">
-          <div className="flex items-center gap-3 flex-wrap">
-            {!muted && (
-              <div className={`w-3 h-3 rounded-full shrink-0 ${isHigh ? "bg-red-500" : "bg-amber-400"}`} />
-            )}
-            {muted && <Eye size={14} className="opacity-40 shrink-0" style={{ color: theme.text }} />}
-            <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0" style={{ background: theme.btn }}>{r.firstName.charAt(0)}</div>
-            <span className="font-bold text-base" style={{ color: theme.text }}>{r.firstName}</span>
-            <span className="flex items-center gap-1 px-2.5 py-1 rounded-full text-sm font-bold" style={{ background: e ? e.bgTo : "#ddd", color: "#1e1b4b" }}>{e?.emoji} {e?.label ?? r.emotionKey}</span>
-            <span className="text-xs opacity-50 font-semibold" style={{ color: theme.text }}>{r.timeLocal}</span>
-            <span className="text-xs opacity-50 font-semibold" style={{ color: theme.text }}>{periodInfo(r.periodKey).label}</span>
-            <div className="ml-auto flex items-center gap-1">
-              {!muted ? (
-                <button
-                  data-testid={`mark-seen-${r.id}`}
-                  onClick={() => reviewMutation.mutate({ id: r.id, reviewed: true })}
-                  disabled={reviewMutation.isPending}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold transition-all active:scale-95"
-                  style={{ background: "#dcfce7", color: "#16a34a" }}>
-                  <Check size={12} /> Mark as seen
-                </button>
-              ) : (
-                <button
-                  onClick={() => reviewMutation.mutate({ id: r.id, reviewed: false })}
-                  className="text-xs opacity-40 hover:opacity-70 px-2 py-1 rounded-full font-semibold"
-                  style={{ color: theme.text }}>Undo</button>
-              )}
-              <button onClick={() => deleteMutation.mutate(r.id)}
-                className="p-1 rounded-full opacity-20 hover:opacity-80 hover:text-red-500 transition-all"
-                style={{ color: theme.text }}><Trash2 size={13} /></button>
-            </div>
-          </div>
-          {(ctx || r.note) && (
-            <div className="pl-11 mt-1.5 flex flex-col gap-1">
-              {ctx && <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold w-fit" style={{ background: ctx.bgTo, color: "#1e1b4b" }}>{ctx.emoji} {ctx.label}</span>}
-              {r.note && <span className="text-sm italic opacity-80" style={{ color: theme.text }}>💬 "{r.note}"</span>}
-            </div>
-          )}
-          {r.helpKey && (
-            <div className="pl-11 mt-1">
-              <span className="text-xs px-2 py-0.5 rounded-full font-semibold opacity-70" style={{ background: theme.soft, color: theme.text }}>🤝 {r.helpKey.replace(/_/g, " ")}</span>
-            </div>
-          )}
-          {!muted && (
-            <div className="pl-11 mt-2 mb-2">
-              <TeacherNoteSection checkin={r} />
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
+  const noteHandlers: NoteHandlerProps = {
+    theme, editingNoteId, teacherNoteInput,
+    setEditingNoteId, setTeacherNoteInput, updateTeacherNoteMutation,
+  };
 
   const TABS: { key: Tab; label: string; icon: React.ReactNode }[] = [
     { key: "today",     label: "Today",     icon: <Calendar size={14} /> },
@@ -722,8 +775,8 @@ export default function CheckInDashboard() {
                                   {r.helpKey && <span className="text-xs px-2 py-0.5 rounded-full opacity-70 font-semibold" style={{ background: theme.soft, color: theme.text }}>💬 {r.helpKey.replace(/_/g, " ")}</span>}
                                   <button onClick={() => deleteMutation.mutate(r.id)} className="ml-auto p-1 rounded-full opacity-30 hover:opacity-100 hover:text-red-500 transition-all" style={{ color: theme.text }}><Trash2 size={12} /></button>
                                 </div>
-                                <div className="pl-12"><ContextNoteBadges checkin={r} compact /></div>
-                                <div className="pl-12"><TeacherNoteSection checkin={r} /></div>
+                                <div className="pl-12"><ContextNoteBadges checkin={r} theme={theme} compact /></div>
+                                <div className="pl-12"><TeacherNoteSection checkin={r} {...noteHandlers} /></div>
                               </div>
                             );
                           })}
@@ -749,7 +802,7 @@ export default function CheckInDashboard() {
                 <AnimatePresence>
                   {todayNotesOpen && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden space-y-3">
-                      {todayNotes.map((r) => <SpeechBubbleNote key={r.id} checkin={r} />)}
+                      {todayNotes.map((r) => <SpeechBubbleNote key={r.id} checkin={r} {...noteHandlers} />)}
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -798,7 +851,7 @@ export default function CheckInDashboard() {
                 <p className="text-sm text-green-700 mt-1">You've reviewed all flagged check-ins for this date.</p>
               </div>
             ) : (
-              unreviewedConcern.map((r) => <WellbeingCard key={r.id} r={r} />)
+              unreviewedConcern.map((r) => <WellbeingCard key={r.id} r={r} {...noteHandlers} reviewMutation={reviewMutation} deleteMutation={deleteMutation} />)
             )}
 
             {reviewedConcern.length > 0 && (
@@ -813,7 +866,7 @@ export default function CheckInDashboard() {
                 <AnimatePresence>
                   {reviewedSectionOpen && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden space-y-2 mt-2">
-                      {reviewedConcern.map((r) => <WellbeingCard key={r.id} r={r} muted />)}
+                      {reviewedConcern.map((r) => <WellbeingCard key={r.id} r={r} muted {...noteHandlers} reviewMutation={reviewMutation} deleteMutation={deleteMutation} />)}
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -1216,7 +1269,7 @@ export default function CheckInDashboard() {
                           <p className="opacity-50 text-sm" style={{ color: theme.text }}>No notes written in this period.</p>
                         </div>
                       ) : (
-                        allNotesInRange.map((r) => <SpeechBubbleNote key={r.id} checkin={r} />)
+                        allNotesInRange.map((r) => <SpeechBubbleNote key={r.id} checkin={r} {...noteHandlers} />)
                       )}
                     </div>
                   </>
@@ -1432,7 +1485,7 @@ export default function CheckInDashboard() {
                                     <p className="text-sm pl-3 leading-relaxed italic" style={{ color: theme.text }}>{c.note}</p>
                                     <span className="absolute bottom-0 right-3 text-2xl opacity-20" style={{ color: theme.text, lineHeight: 1 }}>"</span>
                                   </div>
-                                  <TeacherNoteSection checkin={c} />
+                                  <TeacherNoteSection checkin={c} {...noteHandlers} />
                                 </div>
                               );
                             })}
