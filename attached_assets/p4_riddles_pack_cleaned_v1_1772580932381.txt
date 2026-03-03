@@ -1,0 +1,389 @@
+P4 CHILD-FRIENDLY RIDDLES PACK (Easy / Medium / Hard) — CLEANED v1
+Format: JSONL (one JSON object per line)
+Fields: id | difficulty | riddle | hint | answer
+
+=== EASY (150) ===
+{"id": "E001", "difficulty": "Easy", "riddle": "I get wetter while I’m drying you. What am I?", "hint": "You use me after washing.", "answer": "A towel"}
+{"id": "E002", "difficulty": "Easy", "riddle": "I have hands but I never clap. What am I?", "hint": "I help you tell the time.", "answer": "A clock"}
+{"id": "E003", "difficulty": "Easy", "riddle": "I can go all around the world and still stay in a corner. What am I?", "hint": "Stuck on an envelope.", "answer": "A stamp"}
+{"id": "E004", "difficulty": "Easy", "riddle": "Break me first, then you can use me. What am I?", "hint": "Breakfast food.", "answer": "An egg"}
+{"id": "E005", "difficulty": "Easy", "riddle": "I’m full of holes but I can still hold water. What am I?", "hint": "In the sink or bath.", "answer": "A sponge"}
+{"id": "E006", "difficulty": "Easy", "riddle": "I go up and down, but I never walk anywhere. What am I?", "hint": "Inside buildings.", "answer": "Stairs"}
+{"id": "E007", "difficulty": "Easy", "riddle": "I have a neck but no head. What am I?", "hint": "You can pour from me.", "answer": "A bottle"}
+{"id": "E008", "difficulty": "Easy", "riddle": "I have many teeth but I don’t bite. What am I?", "hint": "For your hair.", "answer": "A comb"}
+{"id": "E009", "difficulty": "Easy", "riddle": "I belong to you, but other people use me more. What am I?", "hint": "What people call you.", "answer": "Your name"}
+{"id": "E010", "difficulty": "Easy", "riddle": "I can fill a room, but I take up no space. What am I?", "hint": "Switch it on.", "answer": "Light"}
+{"id": "E011", "difficulty": "Easy", "riddle": "I follow you on sunny days, but vanish at night. What am I?", "hint": "Look at the ground.", "answer": "A shadow"}
+{"id": "E012", "difficulty": "Easy", "riddle": "What gets bigger the more you take away?", "hint": "Think digging.", "answer": "A hole"}
+{"id": "E013", "difficulty": "Easy", "riddle": "What has a head and a tail but no body?", "hint": "It can be silver or copper.", "answer": "A coin"}
+{"id": "E014", "difficulty": "Easy", "riddle": "I have keys but I don’t open doors. What am I?", "hint": "You type on me.", "answer": "A keyboard"}
+{"id": "E015", "difficulty": "Easy", "riddle": "I have a face but I can’t smile. What am I?", "hint": "You check me for time.", "answer": "A clock"}
+{"id": "E016", "difficulty": "Easy", "riddle": "I have a spine but no bones. What am I?", "hint": "You can borrow me from the library.", "answer": "A book"}
+{"id": "E017", "difficulty": "Easy", "riddle": "I have one eye but I can’t see. What am I?", "hint": "Thread goes through me.", "answer": "A needle"}
+{"id": "E018", "difficulty": "Easy", "riddle": "I’m the place with the most stories. What am I?", "hint": "Lots of shelves.", "answer": "A library"}
+{"id": "E019", "difficulty": "Easy", "riddle": "I have cities but no houses, rivers but no water. What am I?", "hint": "You fold me.", "answer": "A map"}
+{"id": "E020", "difficulty": "Easy", "riddle": "I’m always coming but I never arrive. What am I?", "hint": "A day after today.", "answer": "Tomorrow"}
+{"id": "E021", "difficulty": "Easy", "riddle": "Which month has 28 days?", "hint": "Trick question.", "answer": "All of them"}
+{"id": "E022", "difficulty": "Easy", "riddle": "I can be cracked, made, told, and played. What am I?", "hint": "It can be funny.", "answer": "A joke"}
+{"id": "E023", "difficulty": "Easy", "riddle": "I’m so fragile that saying my name can break me. What am I?", "hint": "Quiet…", "answer": "Silence"}
+{"id": "E024", "difficulty": "Easy", "riddle": "What has legs but can’t walk?", "hint": "You sit at it.", "answer": "A table"}
+{"id": "E025", "difficulty": "Easy", "riddle": "I’m a room with no doors or windows. What am I?", "hint": "A fungus.", "answer": "A mushroom"}
+{"id": "E026", "difficulty": "Easy", "riddle": "I have a tongue but I never taste. What am I?", "hint": "On your trainer.", "answer": "A shoe"}
+{"id": "E027", "difficulty": "Easy", "riddle": "I have ears but I can’t hear. What am I?", "hint": "Grows on a cob.", "answer": "Corn"}
+{"id": "E028", "difficulty": "Easy", "riddle": "What goes up but never comes down?", "hint": "Every birthday.", "answer": "Your age"}
+{"id": "E029", "difficulty": "Easy", "riddle": "What word is spelled wrong in every dictionary?", "hint": "It’s the word itself.", "answer": "Wrong"}
+{"id": "E030", "difficulty": "Easy", "riddle": "I’m taken from a mine and shut in wood. People use me to write. What am I?", "hint": "Inside a pencil.", "answer": "Pencil lead"}
+{"id": "E031", "difficulty": "Easy", "riddle": "I’m easy to lift but hard to throw. What am I?", "hint": "Very light.", "answer": "A feather"}
+{"id": "E032", "difficulty": "Easy", "riddle": "I’m not alive, but I can grow. I need air. What am I?", "hint": "Warm and bright.", "answer": "Fire"}
+{"id": "E033", "difficulty": "Easy", "riddle": "If you drop me I might crack; if you smile at me I smile back. What am I?", "hint": "In a bathroom.", "answer": "A mirror"}
+{"id": "E034", "difficulty": "Easy", "riddle": "I start with T, end with T, and have T inside. What am I?", "hint": "For tea.", "answer": "A teapot"}
+{"id": "E035", "difficulty": "Easy", "riddle": "What is at the end of a rainbow?", "hint": "Look at the word.", "answer": "The letter W"}
+{"id": "E036", "difficulty": "Easy", "riddle": "What has a thumb and four fingers but isn’t a hand?", "hint": "You wear it.", "answer": "A glove"}
+{"id": "E037", "difficulty": "Easy", "riddle": "What can you catch but not throw?", "hint": "Sniffles.", "answer": "A cold"}
+{"id": "E038", "difficulty": "Easy", "riddle": "What has a bed but never sleeps?", "hint": "Water moves here.", "answer": "A river"}
+{"id": "E039", "difficulty": "Easy", "riddle": "What has a mouth but never eats?", "hint": "Also water.", "answer": "A river"}
+{"id": "E040", "difficulty": "Easy", "riddle": "I have wheels and I fly… but not in the sky! What am I?", "hint": "Think insects.", "answer": "A rubbish truck"}
+{"id": "E041", "difficulty": "Easy", "riddle": "What letter comes before C in the alphabet?", "hint": "Say the alphabet in order.", "answer": "B"}
+{"id": "E042", "difficulty": "Easy", "riddle": "What letter comes before D in the alphabet?", "hint": "Say the alphabet in order.", "answer": "C"}
+{"id": "E043", "difficulty": "Easy", "riddle": "What letter comes before E in the alphabet?", "hint": "Say the alphabet in order.", "answer": "D"}
+{"id": "E044", "difficulty": "Easy", "riddle": "What letter comes before F in the alphabet?", "hint": "Say the alphabet in order.", "answer": "E"}
+{"id": "E045", "difficulty": "Easy", "riddle": "What letter comes before G in the alphabet?", "hint": "Say the alphabet in order.", "answer": "F"}
+{"id": "E046", "difficulty": "Easy", "riddle": "What letter comes before H in the alphabet?", "hint": "Say the alphabet in order.", "answer": "G"}
+{"id": "E047", "difficulty": "Easy", "riddle": "What letter comes before I in the alphabet?", "hint": "Say the alphabet in order.", "answer": "H"}
+{"id": "E048", "difficulty": "Easy", "riddle": "What letter comes before J in the alphabet?", "hint": "Say the alphabet in order.", "answer": "I"}
+{"id": "E049", "difficulty": "Easy", "riddle": "What letter comes before K in the alphabet?", "hint": "Say the alphabet in order.", "answer": "J"}
+{"id": "E050", "difficulty": "Easy", "riddle": "What letter comes before L in the alphabet?", "hint": "Say the alphabet in order.", "answer": "K"}
+{"id": "E051", "difficulty": "Easy", "riddle": "What letter comes before M in the alphabet?", "hint": "Say the alphabet in order.", "answer": "L"}
+{"id": "E052", "difficulty": "Easy", "riddle": "What letter comes before N in the alphabet?", "hint": "Say the alphabet in order.", "answer": "M"}
+{"id": "E053", "difficulty": "Easy", "riddle": "What letter comes before O in the alphabet?", "hint": "Say the alphabet in order.", "answer": "N"}
+{"id": "E054", "difficulty": "Easy", "riddle": "What letter comes before P in the alphabet?", "hint": "Say the alphabet in order.", "answer": "O"}
+{"id": "E055", "difficulty": "Easy", "riddle": "What letter comes before Q in the alphabet?", "hint": "Say the alphabet in order.", "answer": "P"}
+{"id": "E056", "difficulty": "Easy", "riddle": "What letter comes before R in the alphabet?", "hint": "Say the alphabet in order.", "answer": "Q"}
+{"id": "E057", "difficulty": "Easy", "riddle": "What letter comes before S in the alphabet?", "hint": "Say the alphabet in order.", "answer": "R"}
+{"id": "E058", "difficulty": "Easy", "riddle": "What letter comes before T in the alphabet?", "hint": "Say the alphabet in order.", "answer": "S"}
+{"id": "E059", "difficulty": "Easy", "riddle": "What letter comes before U in the alphabet?", "hint": "Say the alphabet in order.", "answer": "T"}
+{"id": "E060", "difficulty": "Easy", "riddle": "What letter comes before V in the alphabet?", "hint": "Say the alphabet in order.", "answer": "U"}
+{"id": "E061", "difficulty": "Easy", "riddle": "What letter comes before W in the alphabet?", "hint": "Say the alphabet in order.", "answer": "V"}
+{"id": "E062", "difficulty": "Easy", "riddle": "What letter comes before X in the alphabet?", "hint": "Say the alphabet in order.", "answer": "W"}
+{"id": "E063", "difficulty": "Easy", "riddle": "What letter comes after A in the alphabet?", "hint": "Say the alphabet in order.", "answer": "B"}
+{"id": "E064", "difficulty": "Easy", "riddle": "What letter comes after B in the alphabet?", "hint": "Say the alphabet in order.", "answer": "C"}
+{"id": "E065", "difficulty": "Easy", "riddle": "What letter comes after C in the alphabet?", "hint": "Say the alphabet in order.", "answer": "D"}
+{"id": "E066", "difficulty": "Easy", "riddle": "What letter comes after D in the alphabet?", "hint": "Say the alphabet in order.", "answer": "E"}
+{"id": "E067", "difficulty": "Easy", "riddle": "What letter comes after E in the alphabet?", "hint": "Say the alphabet in order.", "answer": "F"}
+{"id": "E068", "difficulty": "Easy", "riddle": "What letter comes after F in the alphabet?", "hint": "Say the alphabet in order.", "answer": "G"}
+{"id": "E069", "difficulty": "Easy", "riddle": "What letter comes after G in the alphabet?", "hint": "Say the alphabet in order.", "answer": "H"}
+{"id": "E070", "difficulty": "Easy", "riddle": "What letter comes after H in the alphabet?", "hint": "Say the alphabet in order.", "answer": "I"}
+{"id": "E071", "difficulty": "Easy", "riddle": "What letter comes after J in the alphabet?", "hint": "Say the alphabet in order.", "answer": "K"}
+{"id": "E072", "difficulty": "Easy", "riddle": "What letter comes after K in the alphabet?", "hint": "Say the alphabet in order.", "answer": "L"}
+{"id": "E073", "difficulty": "Easy", "riddle": "What letter comes after L in the alphabet?", "hint": "Say the alphabet in order.", "answer": "M"}
+{"id": "E074", "difficulty": "Easy", "riddle": "What letter comes after M in the alphabet?", "hint": "Say the alphabet in order.", "answer": "N"}
+{"id": "E075", "difficulty": "Easy", "riddle": "What letter comes after N in the alphabet?", "hint": "Say the alphabet in order.", "answer": "O"}
+{"id": "E076", "difficulty": "Easy", "riddle": "What letter comes after O in the alphabet?", "hint": "Say the alphabet in order.", "answer": "P"}
+{"id": "E077", "difficulty": "Easy", "riddle": "What letter comes after P in the alphabet?", "hint": "Say the alphabet in order.", "answer": "Q"}
+{"id": "E078", "difficulty": "Easy", "riddle": "What letter comes after Q in the alphabet?", "hint": "Say the alphabet in order.", "answer": "R"}
+{"id": "E079", "difficulty": "Easy", "riddle": "What letter comes after R in the alphabet?", "hint": "Say the alphabet in order.", "answer": "S"}
+{"id": "E080", "difficulty": "Easy", "riddle": "What letter comes after S in the alphabet?", "hint": "Say the alphabet in order.", "answer": "T"}
+{"id": "E081", "difficulty": "Easy", "riddle": "What letter comes after T in the alphabet?", "hint": "Say the alphabet in order.", "answer": "U"}
+{"id": "E082", "difficulty": "Easy", "riddle": "What letter comes after U in the alphabet?", "hint": "Say the alphabet in order.", "answer": "V"}
+{"id": "E083", "difficulty": "Easy", "riddle": "What letter comes after V in the alphabet?", "hint": "Say the alphabet in order.", "answer": "W"}
+{"id": "E084", "difficulty": "Easy", "riddle": "What letter comes after W in the alphabet?", "hint": "Say the alphabet in order.", "answer": "X"}
+{"id": "E085", "difficulty": "Easy", "riddle": "What letter comes after X in the alphabet?", "hint": "Say the alphabet in order.", "answer": "Y"}
+{"id": "E086", "difficulty": "Easy", "riddle": "What is orange and sounds like a bird?", "hint": "Say it out loud.", "answer": "A carrot"}
+{"id": "E087", "difficulty": "Easy", "riddle": "What do you call a bear with no teeth?", "hint": "Silly word.", "answer": "A gummy bear"}
+{"id": "E088", "difficulty": "Easy", "riddle": "What has four wheels and you can’t go anywhere without it (in the supermarket)?", "hint": "Where you put food.", "answer": "A trolley"}
+{"id": "E089", "difficulty": "Easy", "riddle": "What kind of key can’t open a door but can open a song?", "hint": "Music clue.", "answer": "A key (music key)"}
+{"id": "E090", "difficulty": "Easy", "riddle": "What do you call a sleeping bull?", "hint": "Rhymes with ‘dozer’.", "answer": "A bulldozer"}
+{"id": "E091", "difficulty": "Easy", "riddle": "What kind of tree fits in your hand?", "hint": "Not a real tree.", "answer": "A family tree (drawing)"}
+{"id": "E092", "difficulty": "Easy", "riddle": "What has a cap but no head?", "hint": "Top of a drink.", "answer": "A bottle"}
+{"id": "E093", "difficulty": "Easy", "riddle": "What kind of band never plays music?", "hint": "It stretches.", "answer": "A rubber band"}
+{"id": "E094", "difficulty": "Easy", "riddle": "What has a tail, flies in the sky, and is held by a string?", "hint": "Playground.", "answer": "A kite"}
+{"id": "E095", "difficulty": "Easy", "riddle": "What has a heart but no blood?", "hint": "Think playing cards.", "answer": "A deck of cards"}
+{"id": "E096", "difficulty": "Easy", "riddle": "What has words but never talks back?", "hint": "You read it.", "answer": "A book"}
+{"id": "E097", "difficulty": "Easy", "riddle": "What gets opened and closed but isn’t a door?", "hint": "Reading clue.", "answer": "A book"}
+{"id": "E098", "difficulty": "Easy", "riddle": "What can you keep after you give it to someone?", "hint": "A promise.", "answer": "Your word"}
+{"id": "E099", "difficulty": "Easy", "riddle": "A house is one storey tall. What colour are the stairs?", "hint": "One storey means one level.", "answer": "There are no stairs"}
+{"id": "E100", "difficulty": "Easy", "riddle": "You put me on to see better, but I’m not eyes. What am I?", "hint": "On your face.", "answer": "Glasses"}
+{"id": "E101", "difficulty": "Easy", "riddle": "I’m in the middle of ‘school’. What letter am I?", "hint": "Count the letters.", "answer": "O"}
+{"id": "E102", "difficulty": "Easy", "riddle": "What starts with ‘un’ and ends with ‘a’ and keeps you dry?", "hint": "Rainy day.", "answer": "Umbrella"}
+{"id": "E103", "difficulty": "Easy", "riddle": "What has a ring but no finger and can be answered?", "hint": "It makes calls.", "answer": "A phone"}
+{"id": "E104", "difficulty": "Easy", "riddle": "What has a screen but isn’t a window?", "hint": "Tech.", "answer": "A tablet"}
+{"id": "E105", "difficulty": "Easy", "riddle": "What can jump higher than a house?", "hint": "A house can’t jump.", "answer": "Anything that can jump"}
+{"id": "E106", "difficulty": "Easy", "riddle": "What has a bottom at the top?", "hint": "Look at your leg.", "answer": "A foot"}
+{"id": "E107", "difficulty": "Easy", "riddle": "What has an eye but cannot see and points the way?", "hint": "North, south, east, west.", "answer": "A compass"}
+{"id": "E108", "difficulty": "Easy", "riddle": "What has a bridge but no river and sits on your face?", "hint": "Between your eyes.", "answer": "A nose"}
+{"id": "E109", "difficulty": "Easy", "riddle": "What can you put in your pocket to keep it empty?", "hint": "Not a thing — a space.", "answer": "A hole"}
+{"id": "E110", "difficulty": "Easy", "riddle": "What is as big as an elephant but weighs nothing?", "hint": "It’s not real.", "answer": "An elephant’s shadow"}
+{"id": "E111", "difficulty": "Easy", "riddle": "I hold your ideas but I’m not a brain. What am I?", "hint": "Pages inside.", "answer": "A notebook"}
+{"id": "E112", "difficulty": "Easy", "riddle": "I rub mistakes away without getting told off. What am I?", "hint": "On the end of a pencil sometimes.", "answer": "An eraser"}
+{"id": "E113", "difficulty": "Easy", "riddle": "I’m sharpened, but I’m not a knife. I leave grey marks. What am I?", "hint": "You write with me.", "answer": "A pencil"}
+{"id": "E114", "difficulty": "Easy", "riddle": "I’m not honey, but I help paper hug paper. What am I?", "hint": "Craft time.", "answer": "A glue stick"}
+{"id": "E115", "difficulty": "Easy", "riddle": "I’m full when you’re done, but empty when you start. What am I?", "hint": "Classroom tidy-up.", "answer": "A bin"}
+{"id": "E116", "difficulty": "Easy", "riddle": "I carry your work but I’m not a person. What am I?", "hint": "On your back.", "answer": "A backpack"}
+{"id": "E117", "difficulty": "Easy", "riddle": "I’m a box that makes you happy at midday. What am I?", "hint": "Sandwich time.", "answer": "A lunchbox"}
+{"id": "E118", "difficulty": "Easy", "riddle": "I’m straight, I measure, and I help draw lines. What am I?", "hint": "In a pencil case.", "answer": "A ruler"}
+{"id": "E119", "difficulty": "Easy", "riddle": "I’m a number. If you add 10, you get 22. What number am I?", "hint": "Work backwards by subtracting.", "answer": "12"}
+{"id": "E120", "difficulty": "Easy", "riddle": "I’m a number. If you add 2, you get 16. What number am I?", "hint": "Work backwards by subtracting.", "answer": "14"}
+{"id": "E121", "difficulty": "Easy", "riddle": "I’m a number. If you add 3, you get 19. What number am I?", "hint": "Work backwards by subtracting.", "answer": "16"}
+{"id": "E122", "difficulty": "Easy", "riddle": "I’m a number. If you add 4, you get 22. What number am I?", "hint": "Work backwards by subtracting.", "answer": "18"}
+{"id": "E123", "difficulty": "Easy", "riddle": "I’m a number. If you add 5, you get 25. What number am I?", "hint": "Work backwards by subtracting.", "answer": "20"}
+{"id": "E124", "difficulty": "Easy", "riddle": "I’m a number. If you add 6, you get 28. What number am I?", "hint": "Work backwards by subtracting.", "answer": "22"}
+{"id": "E125", "difficulty": "Easy", "riddle": "I’m a number. If you add 7, you get 31. What number am I?", "hint": "Work backwards by subtracting.", "answer": "24"}
+{"id": "E126", "difficulty": "Easy", "riddle": "I’m a number. If you add 8, you get 34. What number am I?", "hint": "Work backwards by subtracting.", "answer": "26"}
+{"id": "E127", "difficulty": "Easy", "riddle": "I’m a number. If you add 9, you get 37. What number am I?", "hint": "Work backwards by subtracting.", "answer": "28"}
+{"id": "E128", "difficulty": "Easy", "riddle": "I’m a number. If you add 10, you get 40. What number am I?", "hint": "Work backwards by subtracting.", "answer": "30"}
+{"id": "E129", "difficulty": "Easy", "riddle": "I’m a number. If you add 2, you get 34. What number am I?", "hint": "Work backwards by subtracting.", "answer": "32"}
+{"id": "E130", "difficulty": "Easy", "riddle": "I’m a number. If you add 3, you get 37. What number am I?", "hint": "Work backwards by subtracting.", "answer": "34"}
+{"id": "E131", "difficulty": "Easy", "riddle": "I’m a number. If you add 4, you get 40. What number am I?", "hint": "Work backwards by subtracting.", "answer": "36"}
+{"id": "E132", "difficulty": "Easy", "riddle": "I’m a number. If you add 5, you get 43. What number am I?", "hint": "Work backwards by subtracting.", "answer": "38"}
+{"id": "E133", "difficulty": "Easy", "riddle": "I’m a number. If you add 6, you get 46. What number am I?", "hint": "Work backwards by subtracting.", "answer": "40"}
+{"id": "E134", "difficulty": "Easy", "riddle": "I’m a number. If you add 7, you get 49. What number am I?", "hint": "Work backwards by subtracting.", "answer": "42"}
+{"id": "E135", "difficulty": "Easy", "riddle": "I’m a number. If you add 8, you get 52. What number am I?", "hint": "Work backwards by subtracting.", "answer": "44"}
+{"id": "E136", "difficulty": "Easy", "riddle": "I’m a number. If you add 9, you get 55. What number am I?", "hint": "Work backwards by subtracting.", "answer": "46"}
+{"id": "E137", "difficulty": "Easy", "riddle": "I’m a number. If you add 10, you get 58. What number am I?", "hint": "Work backwards by subtracting.", "answer": "48"}
+{"id": "E138", "difficulty": "Easy", "riddle": "I’m a number. If you add 2, you get 52. What number am I?", "hint": "Work backwards by subtracting.", "answer": "50"}
+{"id": "E139", "difficulty": "Easy", "riddle": "I’m a number. If you add 3, you get 55. What number am I?", "hint": "Work backwards by subtracting.", "answer": "52"}
+{"id": "E140", "difficulty": "Easy", "riddle": "I’m a number. If you add 4, you get 58. What number am I?", "hint": "Work backwards by subtracting.", "answer": "54"}
+{"id": "E141", "difficulty": "Easy", "riddle": "I’m a number. If you add 5, you get 61. What number am I?", "hint": "Work backwards by subtracting.", "answer": "56"}
+{"id": "E142", "difficulty": "Easy", "riddle": "I’m a number. If you add 6, you get 64. What number am I?", "hint": "Work backwards by subtracting.", "answer": "58"}
+{"id": "E143", "difficulty": "Easy", "riddle": "I’m a number. If you add 7, you get 67. What number am I?", "hint": "Work backwards by subtracting.", "answer": "60"}
+{"id": "E144", "difficulty": "Easy", "riddle": "I’m a number. If you add 8, you get 70. What number am I?", "hint": "Work backwards by subtracting.", "answer": "62"}
+{"id": "E145", "difficulty": "Easy", "riddle": "I’m a number. If you add 9, you get 73. What number am I?", "hint": "Work backwards by subtracting.", "answer": "64"}
+{"id": "E146", "difficulty": "Easy", "riddle": "I’m a number. If you add 10, you get 76. What number am I?", "hint": "Work backwards by subtracting.", "answer": "66"}
+{"id": "E147", "difficulty": "Easy", "riddle": "I’m a number. If you add 2, you get 70. What number am I?", "hint": "Work backwards by subtracting.", "answer": "68"}
+{"id": "E148", "difficulty": "Easy", "riddle": "I’m a number. If you add 3, you get 73. What number am I?", "hint": "Work backwards by subtracting.", "answer": "70"}
+{"id": "E149", "difficulty": "Easy", "riddle": "I’m a number. If you add 4, you get 76. What number am I?", "hint": "Work backwards by subtracting.", "answer": "72"}
+{"id": "E150", "difficulty": "Easy", "riddle": "I’m a number. If you add 5, you get 79. What number am I?", "hint": "Work backwards by subtracting.", "answer": "74"}
+
+=== MEDIUM (130) ===
+{"id": "M001", "difficulty": "Medium", "riddle": "I speak without a mouth and hear without ears. I have no body, but I come alive with wind. What am I?", "hint": "You can shout and I’ll return it.", "answer": "An echo"}
+{"id": "M002", "difficulty": "Medium", "riddle": "I’m light as a feather, but you can’t hold me for long. What am I?", "hint": "You do it all day.", "answer": "Your breath"}
+{"id": "M003", "difficulty": "Medium", "riddle": "I have branches, but no fruit, trunk, or leaves. What am I?", "hint": "Think banks.", "answer": "A bank"}
+{"id": "M004", "difficulty": "Medium", "riddle": "What has one head, one foot, and four legs?", "hint": "Furniture.", "answer": "A bed"}
+{"id": "M005", "difficulty": "Medium", "riddle": "I have an end, but no beginning. What am I?", "hint": "You can tie me.", "answer": "A rope"}
+{"id": "M006", "difficulty": "Medium", "riddle": "I can be long, I can be short, I can be grown, I can be bought. What am I?", "hint": "On your fingers.", "answer": "Nails"}
+{"id": "M007", "difficulty": "Medium", "riddle": "I can be played, I can be tuned, I can be struck, I can be plucked. What am I?", "hint": "Music.", "answer": "A guitar (instrument)"}
+{"id": "M008", "difficulty": "Medium", "riddle": "If you have me, you want to share me. If you share me, you don’t have me. What am I?", "hint": "Shhh.", "answer": "A secret"}
+{"id": "M009", "difficulty": "Medium", "riddle": "What two things can you never eat for breakfast?", "hint": "Time of day.", "answer": "Lunch and dinner"}
+{"id": "M010", "difficulty": "Medium", "riddle": "I’m at the beginning of the end and the end of time and space. What am I?", "hint": "A letter.", "answer": "The letter E"}
+{"id": "M011", "difficulty": "Medium", "riddle": "I’m an even number. If you add 4, you get 12. What number am I?", "hint": "Work backwards from 12.", "answer": "8"}
+{"id": "M012", "difficulty": "Medium", "riddle": "I’m a number. Double me and you get 18. What am I?", "hint": "Half of 18.", "answer": "9"}
+{"id": "M013", "difficulty": "Medium", "riddle": "I’m a number. I’m 3 more than 10. What am I?", "hint": "Add 3 to 10.", "answer": "13"}
+{"id": "M014", "difficulty": "Medium", "riddle": "I’m a number. I’m 5 less than 20. What am I?", "hint": "Take away 5.", "answer": "15"}
+{"id": "M015", "difficulty": "Medium", "riddle": "I’m a number. I’m half of 30. What am I?", "hint": "Divide by 2.", "answer": "15"}
+{"id": "M016", "difficulty": "Medium", "riddle": "I’m a number. I’m a quarter of 24. What am I?", "hint": "Divide 24 by 4.", "answer": "6"}
+{"id": "M017", "difficulty": "Medium", "riddle": "I’m a number. I’m 2 tens and 7 ones. What am I?", "hint": "Place value.", "answer": "27"}
+{"id": "M018", "difficulty": "Medium", "riddle": "I’m a number. I’m 40 + 6. What am I?", "hint": "Add tens and ones.", "answer": "46"}
+{"id": "M019", "difficulty": "Medium", "riddle": "What comes next: 2, 4, 6, 8, __ ?", "hint": "Counting in 2s.", "answer": "10"}
+{"id": "M020", "difficulty": "Medium", "riddle": "What comes next: 5, 10, 15, 20, __ ?", "hint": "Add 5 each time.", "answer": "25"}
+{"id": "M021", "difficulty": "Medium", "riddle": "What comes next: Monday, Tuesday, Wednesday, __ ?", "hint": "Days of the week.", "answer": "Thursday"}
+{"id": "M022", "difficulty": "Medium", "riddle": "What comes next: Jan, Feb, Mar, __ ?", "hint": "Months.", "answer": "April"}
+{"id": "M023", "difficulty": "Medium", "riddle": "What comes next: 1, 1, 2, 3, 5, __ ?", "hint": "Add the two before.", "answer": "8"}
+{"id": "M024", "difficulty": "Medium", "riddle": "What comes next: 100, 90, 80, 70, __ ?", "hint": "Count back by 10.", "answer": "60"}
+{"id": "M025", "difficulty": "Medium", "riddle": "I’m a word of 5 letters. Take away my first letter and I still sound the same. What am I?", "hint": "Think ‘kn-’ words.", "answer": "Knight"}
+{"id": "M026", "difficulty": "Medium", "riddle": "What word becomes shorter when you add two letters to it?", "hint": "Add ‘er’.", "answer": "Short"}
+{"id": "M027", "difficulty": "Medium", "riddle": "I’m a word. If you remove my first and last letters, I’m still the same word. What am I?", "hint": "A palindrome type.", "answer": "Level"}
+{"id": "M028", "difficulty": "Medium", "riddle": "What has 4 letters, sometimes has 9 letters, and never has 5 letters. What is this?", "hint": "It’s a sentence about word lengths.", "answer": "A true statement"}
+{"id": "M029", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 5, you get 7. What number am I?", "hint": "Multiply to find the start.", "answer": "35"}
+{"id": "M030", "difficulty": "Medium", "riddle": "I’m the first letter in the word 'lion' and also the name of a letter. What letter am I?", "hint": "Say the letter name.", "answer": "L"}
+{"id": "M031", "difficulty": "Medium", "riddle": "I’m the first letter in the word 'nion' and also the name of a letter. What letter am I?", "hint": "Say the letter name.", "answer": "N"}
+{"id": "M032", "difficulty": "Medium", "riddle": "I’m a rainbow’s friend: I appear after rain when the sun comes out. What am I?", "hint": "Sky.", "answer": "Sunshine"}
+{"id": "M033", "difficulty": "Medium", "riddle": "I’m the first letter in the word 'jion' and also the name of a letter. What letter am I?", "hint": "Say the letter name.", "answer": "J"}
+{"id": "M034", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 3, you get 9. What number am I?", "hint": "Multiply to find the start.", "answer": "27"}
+{"id": "M035", "difficulty": "Medium", "riddle": "I’m taken to school but I’m not a pupil. I hold your work. What am I?", "hint": "Daily writing.", "answer": "A backpack"}
+{"id": "M036", "difficulty": "Medium", "riddle": "I’m a tool that makes words appear, but I’m not a pen. What am I?", "hint": "Typing.", "answer": "A computer"}
+{"id": "M037", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 3, you get 8. What number am I?", "hint": "Multiply to find the start.", "answer": "24"}
+{"id": "M038", "difficulty": "Medium", "riddle": "I can be cracked, spoken, made, and shared. What am I?", "hint": "Think jokes.", "answer": "A joke"}
+{"id": "M039", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 4, you get 11. What number am I?", "hint": "Multiply to find the start.", "answer": "44"}
+{"id": "M040", "difficulty": "Medium", "riddle": "I run but I never walk. I have a mouth but I never talk. What am I?", "hint": "Water clue.", "answer": "A river"}
+{"id": "M041", "difficulty": "Medium", "riddle": "I have a face and two hands but no arms or legs. What am I?", "hint": "Typing clue.", "answer": "A clock"}
+{"id": "M042", "difficulty": "Medium", "riddle": "I’m the first letter in the word 'kion' and also the name of a letter. What letter am I?", "hint": "Say the letter name.", "answer": "K"}
+{"id": "M043", "difficulty": "Medium", "riddle": "I’m the first letter in the word 'oion' and also the name of a letter. What letter am I?", "hint": "Say the letter name.", "answer": "O"}
+{"id": "M044", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 3, you get 11. What number am I?", "hint": "Multiply to find the start.", "answer": "33"}
+{"id": "M045", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 4, you get 15. What number am I?", "hint": "Multiply to find the start.", "answer": "60"}
+{"id": "M046", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 5, you get 16. What number am I?", "hint": "Multiply to find the start.", "answer": "80"}
+{"id": "M047", "difficulty": "Medium", "riddle": "I’m the first letter in the word 'xion' and also the name of a letter. What letter am I?", "hint": "Say the letter name.", "answer": "X"}
+{"id": "M048", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 3, you get 16. What number am I?", "hint": "Multiply to find the start.", "answer": "48"}
+{"id": "M049", "difficulty": "Medium", "riddle": "I’m always in the middle of the sky, but never at the start. What am I?", "hint": "Water clue.", "answer": "The letter Y"}
+{"id": "M050", "difficulty": "Medium", "riddle": "I’m a tiny worker that can carry things bigger than itself. What am I?", "hint": "Insects.", "answer": "An ant"}
+{"id": "M051", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 3, you get 10. What number am I?", "hint": "Multiply to find the start.", "answer": "30"}
+{"id": "M052", "difficulty": "Medium", "riddle": "I’m the first letter in the word 'pion' and also the name of a letter. What letter am I?", "hint": "Say the letter name.", "answer": "P"}
+{"id": "M053", "difficulty": "Medium", "riddle": "I can fall but I never get hurt. I can pour but I’m not a jug. What am I?", "hint": "Insects.", "answer": "Rain"}
+{"id": "M054", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 4, you get 18. What number am I?", "hint": "Multiply to find the start.", "answer": "72"}
+{"id": "M055", "difficulty": "Medium", "riddle": "I’m a book you write in every day at school. What am I?", "hint": "Typing.", "answer": "A jotter"}
+{"id": "M056", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 2, you get 9. What number am I?", "hint": "Multiply to find the start.", "answer": "18"}
+{"id": "M057", "difficulty": "Medium", "riddle": "I’m the first letter in the word 'iion' and also the name of a letter. What letter am I?", "hint": "Say the letter name.", "answer": "I"}
+{"id": "M058", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 2, you get 8. What number am I?", "hint": "Multiply to find the start.", "answer": "16"}
+{"id": "M059", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 4, you get 14. What number am I?", "hint": "Multiply to find the start.", "answer": "56"}
+{"id": "M060", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 4, you get 20. What number am I?", "hint": "Multiply to find the start.", "answer": "80"}
+{"id": "M061", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 5, you get 20. What number am I?", "hint": "Multiply to find the start.", "answer": "100"}
+{"id": "M062", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 5, you get 12. What number am I?", "hint": "Multiply to find the start.", "answer": "60"}
+{"id": "M063", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 2, you get 14. What number am I?", "hint": "Multiply to find the start.", "answer": "28"}
+{"id": "M064", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 4, you get 10. What number am I?", "hint": "Multiply to find the start.", "answer": "40"}
+{"id": "M065", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 2, you get 6. What number am I?", "hint": "Multiply to find the start.", "answer": "12"}
+{"id": "M066", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 5, you get 6. What number am I?", "hint": "Multiply to find the start.", "answer": "30"}
+{"id": "M067", "difficulty": "Medium", "riddle": "I’m full of keys but I’m not a piano. What am I?", "hint": "Think jokes.", "answer": "A keyboard"}
+{"id": "M068", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 4, you get 9. What number am I?", "hint": "Multiply to find the start.", "answer": "36"}
+{"id": "M069", "difficulty": "Medium", "riddle": "I’m the first letter in the word 'yion' and also the name of a letter. What letter am I?", "hint": "Say the letter name.", "answer": "Y"}
+{"id": "M070", "difficulty": "Medium", "riddle": "I’m the first letter in the word 'zion' and also the name of a letter. What letter am I?", "hint": "Say the letter name.", "answer": "Z"}
+{"id": "M071", "difficulty": "Medium", "riddle": "I’m the first letter in the word 'gion' and also the name of a letter. What letter am I?", "hint": "Say the letter name.", "answer": "G"}
+{"id": "M072", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 5, you get 8. What number am I?", "hint": "Multiply to find the start.", "answer": "40"}
+{"id": "M073", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 4, you get 7. What number am I?", "hint": "Multiply to find the start.", "answer": "28"}
+{"id": "M074", "difficulty": "Medium", "riddle": "I’m a number. If you divide me by 5, you get 10. What number am I?", "hint": "Multiply to find the start.", "answer": "50"}
+{"id": "M075", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 10, and you get 16. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "12"}
+{"id": "M076", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 2, and you get 9. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "14"}
+{"id": "M077", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 3, and you get 11. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "16"}
+{"id": "M078", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 4, and you get 13. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "18"}
+{"id": "M079", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 5, and you get 15. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "20"}
+{"id": "M080", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 6, and you get 17. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "22"}
+{"id": "M081", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 7, and you get 19. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "24"}
+{"id": "M082", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 8, and you get 21. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "26"}
+{"id": "M083", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 9, and you get 23. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "28"}
+{"id": "M084", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 10, and you get 25. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "30"}
+{"id": "M085", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 2, and you get 18. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "32"}
+{"id": "M086", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 3, and you get 20. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "34"}
+{"id": "M087", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 4, and you get 22. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "36"}
+{"id": "M088", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 5, and you get 24. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "38"}
+{"id": "M089", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 6, and you get 26. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "40"}
+{"id": "M090", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 7, and you get 28. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "42"}
+{"id": "M091", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 8, and you get 30. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "44"}
+{"id": "M092", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 9, and you get 32. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "46"}
+{"id": "M093", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 10, and you get 34. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "48"}
+{"id": "M094", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 2, and you get 27. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "50"}
+{"id": "M095", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 3, and you get 29. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "52"}
+{"id": "M096", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 4, and you get 31. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "54"}
+{"id": "M097", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 5, and you get 33. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "56"}
+{"id": "M098", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 6, and you get 35. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "58"}
+{"id": "M099", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 7, and you get 37. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "60"}
+{"id": "M100", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 8, and you get 39. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "62"}
+{"id": "M101", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 9, and you get 41. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "64"}
+{"id": "M102", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 10, and you get 43. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "66"}
+{"id": "M103", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 2, and you get 36. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "68"}
+{"id": "M104", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 3, and you get 38. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "70"}
+{"id": "M105", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 4, and you get 40. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "72"}
+{"id": "M106", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 5, and you get 42. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "74"}
+{"id": "M107", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 6, and you get 44. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "76"}
+{"id": "M108", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 2, then add 7, and you get 46. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "78"}
+{"id": "M109", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 2, and you get 8. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "18"}
+{"id": "M110", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 3, and you get 10. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "21"}
+{"id": "M111", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 4, and you get 12. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "24"}
+{"id": "M112", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 5, and you get 14. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "27"}
+{"id": "M113", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 6, and you get 16. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "30"}
+{"id": "M114", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 7, and you get 18. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "33"}
+{"id": "M115", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 8, and you get 20. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "36"}
+{"id": "M116", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 9, and you get 22. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "39"}
+{"id": "M117", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 10, and you get 24. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "42"}
+{"id": "M118", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 2, and you get 17. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "45"}
+{"id": "M119", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 3, and you get 19. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "48"}
+{"id": "M120", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 4, and you get 21. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "51"}
+{"id": "M121", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 5, and you get 23. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "54"}
+{"id": "M122", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 7, and you get 27. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "60"}
+{"id": "M123", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 8, and you get 29. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "63"}
+{"id": "M124", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 9, and you get 31. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "66"}
+{"id": "M125", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 10, and you get 33. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "69"}
+{"id": "M126", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 2, and you get 26. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "72"}
+{"id": "M127", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 3, and you get 28. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "75"}
+{"id": "M128", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 4, and you get 30. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "78"}
+{"id": "M129", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 5, and you get 32. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "81"}
+{"id": "M130", "difficulty": "Medium", "riddle": "I’m a number. Divide me by 3, then add 6, and you get 34. What number am I?", "hint": "Undo the steps: subtract, then multiply.", "answer": "84"}
+
+=== HARD (100) ===
+{"id": "H001", "difficulty": "Hard", "riddle": "Three friends share one pizza. One friend eats 1/2, another eats 1/3. What fraction is left?", "hint": "Find a common denominator.", "answer": "1/6"}
+{"id": "H002", "difficulty": "Hard", "riddle": "I’m an odd number. Take away one letter and I become even. What number am I?", "hint": "Spelling clue.", "answer": "Seven"}
+{"id": "H003", "difficulty": "Hard", "riddle": "A farmer has 3 chickens, 2 goats, and 1 dog. How many legs are in total?", "hint": "2 legs for chickens; 4 for goats and dog.", "answer": "18"}
+{"id": "H004", "difficulty": "Hard", "riddle": "You have 5 apples. You take away 3. How many apples do you have?", "hint": "How many did YOU take?", "answer": "3"}
+{"id": "H005", "difficulty": "Hard", "riddle": "A basket is empty. How many apples can you put in before it’s not empty anymore?", "hint": "Think carefully.", "answer": "1"}
+{"id": "H006", "difficulty": "Hard", "riddle": "Two fathers and two sons buy 3 ice creams. Each person gets one. How is that possible?", "hint": "Family relationships.", "answer": "They are a granddad, dad, and son"}
+{"id": "H007", "difficulty": "Hard", "riddle": "I’m a word. Remove my first letter and I’m a drink. Remove my first two letters and I’m a letter. What am I?", "hint": "Think of 'tea'.", "answer": "Seat"}
+{"id": "H008", "difficulty": "Hard", "riddle": "What disappears the moment you say its name?", "hint": "Quiet…", "answer": "Silence"}
+{"id": "H009", "difficulty": "Hard", "riddle": "A clock shows 3:15. What angle is between the hour and minute hands?", "hint": "Minute hand at 3; hour hand a bit past 3.", "answer": "7.5 degrees"}
+{"id": "H010", "difficulty": "Hard", "riddle": "I have 4 daughters. Each daughter has a brother. How many children do I have?", "hint": "They share the same brother.", "answer": "5"}
+{"id": "H011", "difficulty": "Hard", "riddle": "A train is 100 metres long and travels through a 300 metre tunnel. How far must it travel to be completely out?", "hint": "Whole train must clear the tunnel.", "answer": "400 metres"}
+{"id": "H012", "difficulty": "Hard", "riddle": "You see a boat full of people, yet there isn’t a single person on board. How?", "hint": "Word meaning.", "answer": "All the people are married (there’s no single person)"}
+{"id": "H013", "difficulty": "Hard", "riddle": "What number gives the same result when you add it to itself and multiply it by itself?", "hint": "Try small numbers.", "answer": "2"}
+{"id": "H014", "difficulty": "Hard", "riddle": "If you pass the person in 2nd place in a race, what place are you in now?", "hint": "Typing clue.", "answer": "2nd place"}
+{"id": "H015", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, then add 6, and you get 25. What number am I?", "hint": "Undo the steps in reverse.", "answer": "57"}
+{"id": "H016", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 6, then add 4, and you get 28. What number am I?", "hint": "Undo the steps in reverse.", "answer": "144"}
+{"id": "H017", "difficulty": "Hard", "riddle": "What begins with ‘e’, ends with ‘e’, and contains one letter?", "hint": "Think post.", "answer": "Envelope"}
+{"id": "H018", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 4, then add 4, and you get 34. What number am I?", "hint": "Undo the steps in reverse.", "answer": "120"}
+{"id": "H019", "difficulty": "Hard", "riddle": "I’m a word. If you take away my first letter, I sound the same. What am I?", "hint": "Add ‘er’.", "answer": "Knight"}
+{"id": "H020", "difficulty": "Hard", "riddle": "What can be seen in the middle of March and April, but not in January or February?", "hint": "Think positions.", "answer": "The letter R"}
+{"id": "H021", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, then add 5, and you get 26. What number am I?", "hint": "Undo the steps in reverse.", "answer": "42"}
+{"id": "H022", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 4, then add 6, and you get 35. What number am I?", "hint": "Undo the steps in reverse.", "answer": "116"}
+{"id": "H023", "difficulty": "Hard", "riddle": "I have no doors, but I have a key. I have no rooms, but I have space. What am I?", "hint": "Letters clue.", "answer": "A keyboard"}
+{"id": "H024", "difficulty": "Hard", "riddle": "You walk into a room with a match, a candle, and a fireplace. What do you light first?", "hint": "Start of the action.", "answer": "The match"}
+{"id": "H025", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, then add 7, and you get 34. What number am I?", "hint": "Undo the steps in reverse.", "answer": "54"}
+{"id": "H026", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 4, then add 3, and you get 27. What number am I?", "hint": "Undo the steps in reverse.", "answer": "96"}
+{"id": "H027", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 4, then add 4, and you get 19. What number am I?", "hint": "Undo the steps in reverse.", "answer": "60"}
+{"id": "H028", "difficulty": "Hard", "riddle": "What 5-letter word becomes shorter when you add two letters to it?", "hint": "Think post.", "answer": "Short"}
+{"id": "H029", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 5, then add 8, and you get 23. What number am I?", "hint": "Undo the steps in reverse.", "answer": "75"}
+{"id": "H030", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, then add 8, and you get 17. What number am I?", "hint": "Undo the steps in reverse.", "answer": "18"}
+{"id": "H031", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 4, then add 8, and you get 37. What number am I?", "hint": "Undo the steps in reverse.", "answer": "116"}
+{"id": "H032", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, then add 3, and you get 27. What number am I?", "hint": "Undo the steps in reverse.", "answer": "72"}
+{"id": "H033", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, then add 5, and you get 14. What number am I?", "hint": "Undo the steps in reverse.", "answer": "18"}
+{"id": "H034", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 6, then add 7, and you get 18. What number am I?", "hint": "Undo the steps in reverse.", "answer": "66"}
+{"id": "H035", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 4, then add 3, and you get 20. What number am I?", "hint": "Undo the steps in reverse.", "answer": "68"}
+{"id": "H036", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 6, then add 5, and you get 31. What number am I?", "hint": "Undo the steps in reverse.", "answer": "156"}
+{"id": "H037", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 4, then add 4, and you get 18. What number am I?", "hint": "Undo the steps in reverse.", "answer": "56"}
+{"id": "H038", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 6, then add 4, and you get 19. What number am I?", "hint": "Undo the steps in reverse.", "answer": "90"}
+{"id": "H039", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, then add 6, and you get 16. What number am I?", "hint": "Undo the steps in reverse.", "answer": "20"}
+{"id": "H040", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 5, then add 9, and you get 26. What number am I?", "hint": "Undo the steps in reverse.", "answer": "85"}
+{"id": "H041", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 6, then add 3, and you get 33. What number am I?", "hint": "Undo the steps in reverse.", "answer": "180"}
+{"id": "H042", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 4, then add 8, and you get 38. What number am I?", "hint": "Undo the steps in reverse.", "answer": "120"}
+{"id": "H043", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 5, then add 5, and you get 16. What number am I?", "hint": "Undo the steps in reverse.", "answer": "55"}
+{"id": "H044", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 6, then add 6, and you get 34. What number am I?", "hint": "Undo the steps in reverse.", "answer": "168"}
+{"id": "H045", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 4, then add 8, and you get 35. What number am I?", "hint": "Undo the steps in reverse.", "answer": "108"}
+{"id": "H046", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, then add 8, and you get 15. What number am I?", "hint": "Undo the steps in reverse.", "answer": "21"}
+{"id": "H047", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 4, then add 8, and you get 32. What number am I?", "hint": "Undo the steps in reverse.", "answer": "96"}
+{"id": "H048", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 4, then add 8, and you get 20. What number am I?", "hint": "Undo the steps in reverse.", "answer": "48"}
+{"id": "H049", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, then add 9, and you get 16. What number am I?", "hint": "Undo the steps in reverse.", "answer": "14"}
+{"id": "H050", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 10, then subtract 8. You get 8. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "12"}
+{"id": "H051", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 2, then subtract 2. You get 7. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "14"}
+{"id": "H052", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 3, then subtract 3. You get 8. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "16"}
+{"id": "H053", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 4, then subtract 4. You get 9. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "18"}
+{"id": "H054", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 5, then subtract 5. You get 10. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "20"}
+{"id": "H055", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 6, then subtract 6. You get 11. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "22"}
+{"id": "H056", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 7, then subtract 7. You get 12. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "24"}
+{"id": "H057", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 8, then subtract 8. You get 13. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "26"}
+{"id": "H058", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 9, then subtract 2. You get 21. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "28"}
+{"id": "H059", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 10, then subtract 3. You get 22. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "30"}
+{"id": "H060", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 2, then subtract 4. You get 14. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "32"}
+{"id": "H061", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 3, then subtract 5. You get 15. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "34"}
+{"id": "H062", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 4, then subtract 6. You get 16. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "36"}
+{"id": "H063", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 5, then subtract 7. You get 17. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "38"}
+{"id": "H064", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 6, then subtract 8. You get 18. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "40"}
+{"id": "H065", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 7, then subtract 2. You get 26. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "42"}
+{"id": "H066", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 8, then subtract 3. You get 27. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "44"}
+{"id": "H067", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 9, then subtract 4. You get 28. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "46"}
+{"id": "H068", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 10, then subtract 5. You get 29. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "48"}
+{"id": "H069", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 2, then subtract 6. You get 21. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "50"}
+{"id": "H070", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 3, then subtract 7. You get 22. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "52"}
+{"id": "H071", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 4, then subtract 8. You get 23. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "54"}
+{"id": "H072", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 5, then subtract 2. You get 31. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "56"}
+{"id": "H073", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 6, then subtract 3. You get 32. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "58"}
+{"id": "H074", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 7, then subtract 4. You get 33. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "60"}
+{"id": "H075", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 8, then subtract 5. You get 34. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "62"}
+{"id": "H076", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 9, then subtract 6. You get 35. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "64"}
+{"id": "H077", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 10, then subtract 7. You get 36. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "66"}
+{"id": "H078", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 2, then subtract 8. You get 28. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "68"}
+{"id": "H079", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 3, then subtract 2. You get 36. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "70"}
+{"id": "H080", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 4, then subtract 3. You get 37. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "72"}
+{"id": "H081", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 5, then subtract 4. You get 38. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "74"}
+{"id": "H082", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 6, then subtract 5. You get 39. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "76"}
+{"id": "H083", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 2, add 7, then subtract 6. You get 40. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "78"}
+{"id": "H084", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, add 2, then subtract 8. You get 0. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "18"}
+{"id": "H085", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, add 3, then subtract 2. You get 8. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "21"}
+{"id": "H086", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, add 4, then subtract 3. You get 9. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "24"}
+{"id": "H087", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, add 5, then subtract 4. You get 10. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "27"}
+{"id": "H088", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, add 6, then subtract 5. You get 11. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "30"}
+{"id": "H089", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, add 7, then subtract 6. You get 12. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "33"}
+{"id": "H090", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, add 8, then subtract 7. You get 13. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "36"}
+{"id": "H091", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, add 9, then subtract 8. You get 14. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "39"}
+{"id": "H092", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, add 10, then subtract 2. You get 22. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "42"}
+{"id": "H093", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, add 2, then subtract 3. You get 14. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "45"}
+{"id": "H094", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, add 3, then subtract 4. You get 15. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "48"}
+{"id": "H095", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, add 4, then subtract 5. You get 16. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "51"}
+{"id": "H096", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, add 5, then subtract 6. You get 17. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "54"}
+{"id": "H097", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, add 6, then subtract 7. You get 18. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "57"}
+{"id": "H098", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, add 7, then subtract 8. You get 19. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "60"}
+{"id": "H099", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, add 8, then subtract 2. You get 27. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "63"}
+{"id": "H100", "difficulty": "Hard", "riddle": "I’m a number. Divide me by 3, add 9, then subtract 3. You get 28. What number am I?", "hint": "Undo steps backwards: add, then subtract, then multiply.", "answer": "66"}

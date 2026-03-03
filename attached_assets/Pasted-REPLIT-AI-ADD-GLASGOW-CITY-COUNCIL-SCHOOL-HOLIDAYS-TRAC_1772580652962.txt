@@ -1,0 +1,82 @@
+REPLIT AI — ADD GLASGOW CITY COUNCIL SCHOOL HOLIDAYS TRACKING (AUTO + FALLBACK)
+
+CONTEXT
+Inside my existing app, I have a Morning Meeting / Calendar area. I want it to automatically track Glasgow City Council (GCC) school holidays and term dates and highlight them clearly.
+
+GOAL
+Add a “Glasgow City Council School Holidays” data layer that:
+- Auto-fetches GCC school term/holiday dates (preferred)
+- Caches the results
+- Highlights holidays + in-service days + term start/end inside the calendar
+- Shows “Next holiday / Next in-service day” banners on the Morning Meeting screen
+- Has a teacher-friendly fallback (editable local JSON + import/export)
+
+DATA SOURCES (USE THESE)
+GCC term dates page and/or GCC holiday PDFs are the official sources.
+Implement fetching in a way that works even if CORS blocks direct browser fetch.
+
+IMPLEMENTATION REQUIREMENTS
+1) Create a Holidays Service with 3-tier strategy:
+   A) Primary: fetch from GCC source via SERVER-SIDE PROXY endpoint in our app
+      - Create an API route /api/gcc-term-dates that fetches the GCC page/PDF server-side and returns parsed JSON
+      - Browser calls ONLY our API route
+   B) Secondary: if parsing/fetch fails, use last cached data in localStorage
+   C) Final fallback: use local file /data/glasgowSchoolHolidays.json (teacher can edit)
+
+2) Data model returned by the holidays service:
+   {
+     "authority": "Glasgow City Council",
+     "lastUpdated": "ISO timestamp",
+     "sessionYears": ["2025-26","2026-27", ...],
+     "events": [
+       {
+         "dateStart": "YYYY-MM-DD",
+         "dateEnd": "YYYY-MM-DD",
+         "label": "October Week",
+         "type": "holiday|inservice|termstart|termend",
+         "badge": "🍂",
+         "notes": ""
+       }
+     ]
+   }
+
+3) Calendar integration
+- In month view, visually highlight:
+  - Holidays = pastel filled background
+  - In-service days = striped pattern
+  - Term start/end = bold border + icon
+- On day click, show a popup with label + notes.
+
+4) Morning Meeting integration
+- Add a small “Next key date” card:
+  - “Next holiday: …”
+  - “Next in-service: …”
+- If today is a holiday/in-service day, show a bright ribbon.
+
+5) Teacher controls
+- In Teacher Customiser:
+  - Toggle “Use GCC auto holidays” ON/OFF (default ON)
+  - Button “Refresh GCC dates”
+  - Button “Export holidays JSON”
+  - Import holidays JSON (paste)
+  - Quick editor for /data/glasgowSchoolHolidays.json style entries
+
+6) Caching rules
+- Cache parsed holidays JSON in localStorage with timestamp
+- Auto-refresh once per week (or on teacher refresh)
+- If refresh fails, quietly keep cached data
+
+7) Robust parsing approach (IMPORTANT)
+- Because council pages may change format:
+  - Write parser defensively
+  - If parsing fails, return a clear error and fall back to cached/local file
+- Prefer parsing the council HTML term-date page if structured.
+- If using a PDF, download server-side and extract dates into JSON.
+
+DELIVERABLES
+- /utils/glasgowHolidays.ts (client helpers)
+- /server/api/gcc-term-dates (or equivalent route) acting as proxy + parser
+- /data/glasgowSchoolHolidays.json (starter fallback data file)
+- UI updates: Calendar highlight + Next key date card + Teacher tools
+
+END PROMPT

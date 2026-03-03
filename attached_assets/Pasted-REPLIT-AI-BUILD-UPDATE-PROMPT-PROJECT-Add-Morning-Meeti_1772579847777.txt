@@ -1,0 +1,154 @@
+REPLIT AI — BUILD/UPDATE PROMPT
+PROJECT: Add “Morning Meeting” module to my existing app (DO NOT rebuild from scratch)
+
+TOP PRIORITY
+The WALK-IN SCREEN must be dominated by the DATE + LIVE TIME:
+- Date + time must be HUGE (biggest element on the page).
+- Child-friendly lovely font, pastel styling, gentle “alive” animation.
+- Time animation: subtle bounce/float on minute change, soft shimmer on the colon, optional tick motion.
+- Date animation: ribbon/banner slide-in each morning + gentle sparkle.
+- Readable from across the classroom (whiteboard/projector).
+- Date/time stays very prominent even when other elements are on screen.
+
+AUTO-SWITCH RULE (NEW)
+- The module must automatically switch from WALK-IN MODE to MORNING MEETING MODE at 09:15 local UK time (Europe/London).
+- Switching logic:
+  1) Default on load: WALK-IN MODE if current time is before 09:15, otherwise MORNING MEETING MODE.
+  2) If app is open and the time reaches 09:15, smoothly transition modes automatically.
+  3) Teacher can override with manual buttons: “Start Morning Meeting” and “Back to Walk-In”.
+  4) Add a Teacher Setting toggle:
+     - Auto-switch ON/OFF (default ON)
+     - Switch time editable (default 09:15)
+  5) The mode should reset each new day:
+     - Before 09:15 = Walk-In
+     - After 09:15 = Meeting
+- Use reliable timing that respects BST/GMT automatically (Europe/London timezone).
+- Save last chosen mode override per day (so if teacher manually switches, it stays until next day unless they switch again).
+
+GOAL
+Create a beautiful, whiteboard-friendly “Morning Meeting” section that:
+1) Works as the “Walk-In Screen” when children enter (HUGE date/time + Do Now alert + countdown)
+2) Switches into “Morning Meeting Mode” (discussion generator + riddle generator + today’s plan)
+3) Automatically reflects the season + today’s weather + special events/holidays
+4) Is super easy for ME to customise (theme, fonts, animations, layout) without editing code
+
+ABSOLUTE REQUIREMENTS
+- Big child-friendly typography, pastel UI, rounded cards, subtle shadows, cute graphics.
+- Calm, slow animations (never chaotic). Include “Calm Mode” toggle (reduces animations).
+- NO scrolling in normal use on a typical classroom display. Everything must fit.
+- Works reliably even if APIs fail (cached last good weather; events/holidays fallback).
+- Everything configurable via a Teacher Customiser panel (long-press or teacher icon + PIN).
+- Store settings in localStorage; optionally export/import settings JSON from UI.
+
+MODULE ENTRY POINT
+Add a top-level nav button: “Morning Meeting”
+Route: /morning-meeting (or equivalent in current routing)
+
+CORE SCREEN MODES
+A) WALK-IN MODE (DEFAULT BEFORE 09:15) — THE “BIG CLOCK BOARD”
+LAYOUT (NO SCROLL):
+- Top 60–70%: HUGE DATE + HUGE LIVE TIME (centered).
+- Optional friendly line below: “Good morning, P4!” (editable) + rotating greeting (toggle).
+- Do Now panel + countdown sit BELOW the big time, not competing with it.
+
+WALK-IN COMPONENTS:
+1) HUGE DATE + LIVE TIME (dominant)
+- Live time updates every second.
+- Date uses UK format (e.g., Tuesday 3 March 2026).
+- Animation:
+  - On minute change: gentle pop/bounce of the new minute (Framer Motion).
+  - Colon pulse/shimmer (slow).
+  - Very slow float for the whole time card.
+  - Calm Mode reduces to minimal fade only.
+
+2) BIG “DO NOW” ALERT CARD (bright/unmissable but smaller than the time)
+- Editable title: “DO NOW”, “WELCOME”, “IMPORTANT TODAY”
+- Type selector affects colour/animation:
+  - Important (red), Reminder (yellow), Celebration (green), Routine (blue)
+- Checklist items (1–6) with big tick boxes
+- Optional task timer (minutes) + countdown ring
+- Gentle pulse border every ~10s (toggleable)
+
+3) Countdown to meeting start
+- “Morning Meeting starts in: mm:ss” (counts down to 09:15)
+- If Auto-switch is OFF, show a generic countdown timer instead (teacher-set).
+
+4) Small corner badges (do not compete with time)
+- Small Weather badge (optional)
+- Small Event ribbon (optional)
+
+B) MORNING MEETING MODE (DEFAULT AFTER 09:15) — TEACHER-LED DASHBOARD
+- Huge time/date shrinks but stays prominent in the top bar.
+- Walk-In alert collapses into a slim banner.
+Main grid:
+1) Discussion Generator
+2) Riddle of the Day
+3) Weather + Season
+4) Today’s Plan (Now/Next/Later)
+Bottom strip:
+- Word of the Day OR Number of the Day (toggle)
+- Kindness shout-out (teacher input)
+
+LAYOUT (NO SCROLL)
+Fixed grid:
+- Top bar (big time/date + event ribbon + weather badge)
+- Main 2x2 grid of large cards
+- Bottom strip of 2–3 smaller cards
+Responsive for 16:9.
+
+THEMES / VISUALS
+Season themes (Auto by date):
+- Spring petals, Summer rays, Autumn leaves, Winter sparkles/snow.
+Weather overlay adjusts accents.
+Mascot “Sunny the Sunflower” with outfits (toggleable).
+
+ANIMATIONS
+Framer Motion (or CSS):
+- BIG TIME: minute-change bounce + colon shimmer + slow float
+- Card transitions and particles (slow)
+Settings: Off/Calm/Full + density slider + reduced motion support.
+
+DATA SOURCES
+1) Weather: Open-Meteo (no key) + cache
+2) Bank holidays: GOV.UK JSON (Scotland) + cache weekly
+3) Special events: editable /data/specialEvents.json + teacher edit UI + export
+
+RIDDLES
+/data/riddles.jsonl (id,difficulty,riddle,hint,answer)
+Difficulty selector + hints + reveal
+No repeats for N days (default 14) + pinned daily option.
+
+DISCUSSION GENERATOR
+/data/discussionPrompts.json with follow-ups + stems + duration timer + freeze.
+
+TODAY’S PLAN
+Now/Next/Later editable, saved per date, quick templates.
+
+DO NOW TEMPLATES
+/data/doNowTemplates.json, editable via UI, stored per date.
+
+TEACHER CUSTOMISER
+Long-press date/time OR teacher icon + PIN:
+- Theme/palette/brightness
+- Font picker
+- Card style sliders
+- Animations controls
+- Auto-switch ON/OFF + switch time (default 09:15)
+- Weather location
+- Events window + riddle no-repeat window
+- Import/export settings JSON + export events JSON
+
+ERROR HANDLING
+Cached fallbacks; never crash.
+
+FILES
+Add /morning-meeting route + data files + utils + theme system.
+
+POLISH
+Walk-In giant clock must feel like a premium animated classroom clock board.
+No scrolling. Big tap targets. Teacher edits in side drawer.
+
+DELIVERABLE
+Implement the full module integrated into existing navigation, error-free.
+
+END PROMPT
