@@ -29,6 +29,7 @@ const literacyApps: AppCard[] = [
   { key: "writing", title: "Writing Whiteboard", emoji: "✏️", description: "Have-a-Go prompts, Report & Explanation writing, Sentence Builder, Word Banks", gradient: "from-[#1E1B4B] to-[#3730A3]", shadow: "shadow-[0_4px_20px_rgba(30,27,75,0.4)]", path: "/writing" },
   { key: "flash", title: "Flash & Recall", emoji: "⭐", description: "Timed flashcards for P3 & P4 common words with sentences and scoring", gradient: "from-[#667eea] to-[#764ba2]", shadow: "shadow-[0_4px_20px_rgba(118,75,162,0.4)]", path: "/flash-recall" },
   { key: "spelling", title: "Spelling Wall", emoji: "📚", description: "Look & Learn, Dictation, Test, Build the Word, Spot the Mistake and more", gradient: "from-[#7C3AED] to-[#0F0A2E]", shadow: "shadow-[0_4px_20px_rgba(124,58,237,0.4)]", path: "/spelling-wall" },
+  { key: "spelling-wheel", title: "Spelling Wheel", emoji: "🎡", description: "Wheel of Fortune · P4 word sets · Team mode · Clue ladder · BANKRUPT & FREE SPIN", gradient: "from-[#07001a] to-[#200048]", shadow: "shadow-[0_4px_20px_rgba(255,215,0,0.3)]", path: "/spelling-wheel", badge: "NEW" },
   { key: "grammar", title: "Write on Track", emoji: "✍️", description: "18 interactive WoT lessons — tap to fix errors in I Do, We Do, You Do", gradient: "from-[#78350F] to-[#D97706]", shadow: "shadow-[0_4px_20px_rgba(217,119,6,0.4)]", path: "/grammar" },
   { key: "reading", title: "Comprehension Depth", emoji: "📖", description: "Fact/Inference Sort, Evidence Hunt, Sequence Surgery, Word Choice Zoom & more", gradient: "from-[#0c2a2a] to-[#0d9488]", shadow: "shadow-[0_4px_20px_rgba(13,148,136,0.4)]", path: "/reading" },
 ];
@@ -177,7 +178,7 @@ export default function Index() {
           {/* ── PUPIL KIOSK (now 4 cards, 2×2) ─────────────────── */}
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
             <div className="text-[9px] font-black text-white/35 uppercase tracking-widest mb-2 pl-0.5">📱 Pupil Kiosk</div>
-            <div className="grid grid-cols-4 gap-3">
+            <div className="grid grid-cols-5 gap-2">{/* 5 kiosk cards */}
 
               {/* Morning Meeting */}
               <button
@@ -235,6 +236,22 @@ export default function Index() {
                   <div className="font-body text-[10px] text-white/65 font-semibold mt-0.5">Times tables · Fractions · Pupil kiosk</div>
                 </div>
                 <span className="text-[8px] font-display px-1.5 py-0.5 rounded-full bg-yellow-400/20 text-yellow-300 leading-none">NEW</span>
+              </button>
+
+              {/* Spelling Wheel */}
+              <button
+                data-testid="card-spelling-wheel"
+                onClick={() => setLocation("/spelling-wheel")}
+                className="group rounded-[20px] px-4 py-5 text-left flex flex-col items-center gap-2 transition-all duration-200 hover:scale-[1.02] hover:shadow-xl overflow-hidden relative"
+                style={{ background:"linear-gradient(135deg,#07001a 0%,#1a003a 50%,#07001a 100%)", border:"2px solid rgba(255,215,0,0.4)", boxShadow:"0 6px 28px rgba(255,215,0,0.22)" }}
+              >
+                <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full" style={{ background:"rgba(255,215,0,0.06)" }} />
+                <div className="text-4xl group-hover:scale-110 transition-transform duration-200" style={{ filter:"drop-shadow(0 0 8px rgba(255,215,0,0.6))" }}>🎡</div>
+                <div className="text-center relative z-10">
+                  <div className="font-display text-[15px] text-white drop-shadow-sm leading-tight">Spelling Wheel</div>
+                  <div className="font-body text-[10px] font-semibold mt-0.5" style={{ color:"rgba(255,215,0,0.7)" }}>Wheel of Fortune · P4</div>
+                </div>
+                <span className="text-[8px] font-display px-1.5 py-0.5 rounded-full leading-none" style={{ background:"rgba(255,215,0,0.18)", color:"#FFD700" }}>NEW</span>
               </button>
             </div>
           </motion.div>

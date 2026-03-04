@@ -6,8 +6,8 @@ import { motion, AnimatePresence } from "framer-motion";
 interface GCCEvent { sessionYear: string; dateStart: string; dateEnd: string; label: string; type: "holiday"|"inservice"|"termstart"|"termend"; badge: string; notes: string; }
 interface Riddle { id: string; difficulty: "Easy"|"Medium"|"Hard"; riddle: string; hint: string; answer: string; }
 interface DiscussionPrompt { difficulty: string; prompt: string; followUp: string; stems: string[]; }
-interface WeatherData { temp: number; code: number; ts: number; }
-interface DoNowItem { text: string; checked: boolean; }
+interface WeatherData { temp: number; code: number; ts: number; breakTemp?: number; breakCode?: number; lunchTemp?: number; lunchCode?: number; }
+interface DoNowItem { text: string; icon: string; }
 interface Settings {
   greeting: string; autoSwitch: boolean; switchTime: string; useGccHolidays: boolean;
   animMode: "off"|"calm"|"full"; riddleDifficulty: "Easy"|"Medium"|"Hard"|"Any";
@@ -64,11 +64,11 @@ const NUMBER_OF_DAY = [
 ];
 
 // ─── SEASON THEMES (LIGHT, bright, pastel) ────────────────────────
-const SEASON_THEMES: Record<Season, { bg: string; textColor: string; accent: string; cardBg: string; cardBorder: string; topBar: string }> = {
-  spring: { bg:"linear-gradient(145deg,#fdf4ff 0%,#f0fdf4 50%,#fef9c3 100%)", textColor:"#1e1b4b", accent:"#7c3aed", cardBg:"rgba(255,255,255,0.86)", cardBorder:"#c4b5fd", topBar:"rgba(253,244,255,0.82)" },
-  summer: { bg:"linear-gradient(145deg,#fffbeb 0%,#ecfdf5 50%,#eff6ff 100%)", textColor:"#1c1917", accent:"#d97706", cardBg:"rgba(255,255,255,0.86)", cardBorder:"#fde68a", topBar:"rgba(255,251,235,0.82)" },
-  autumn: { bg:"linear-gradient(145deg,#fff7ed 0%,#fef3c7 50%,#fce7f3 100%)", textColor:"#431407", accent:"#c2410c", cardBg:"rgba(255,255,255,0.86)", cardBorder:"#fdba74", topBar:"rgba(255,247,237,0.82)" },
-  winter: { bg:"linear-gradient(145deg,#f0f9ff 0%,#f5f3ff 50%,#fff1f2 100%)", textColor:"#0f172a", accent:"#0284c7", cardBg:"rgba(255,255,255,0.86)", cardBorder:"#bae6fd", topBar:"rgba(240,249,255,0.82)" },
+const SEASON_THEMES: Record<Season, { bg: string; textColor: string; accent: string; cardBg: string; cardBorder: string; topBar: string; particleColours: string[] }> = {
+  spring: { bg:"linear-gradient(135deg,#fdf4ff 0%,#f0fdf4 35%,#fef9c3 65%,#fce7f3 100%)", textColor:"#3b1c5a", accent:"#a855f7", cardBg:"rgba(253,244,255,0.90)", cardBorder:"#d8b4fe", topBar:"rgba(253,244,255,0.92)", particleColours:["#f9a8d4","#c084fc","#86efac","#fde68a","#fbcfe8","#ffffff","#ddd6fe"] },
+  summer: { bg:"linear-gradient(135deg,#fefce8 0%,#ecfdf5 30%,#eff6ff 65%,#fffbeb 100%)", textColor:"#1c1107", accent:"#f59e0b", cardBg:"rgba(255,253,235,0.90)", cardBorder:"#fde68a", topBar:"rgba(255,253,235,0.92)", particleColours:["#fcd34d","#fbbf24","#fde68a","#fff9c4","#fdba74","#f97316"] },
+  autumn: { bg:"linear-gradient(135deg,#fff7ed 0%,#fef3c7 30%,#fce7f3 65%,#fff1f2 100%)", textColor:"#431407", accent:"#ea580c", cardBg:"rgba(255,247,237,0.90)", cardBorder:"#fdba74", topBar:"rgba(255,247,237,0.92)", particleColours:["#fb923c","#f97316","#fbbf24","#ef4444","#dc2626","#fde68a","#c2410c"] },
+  winter: { bg:"linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 30%,#f5f3ff 65%,#fdf2f8 100%)", textColor:"#0c1a35", accent:"#0284c7", cardBg:"rgba(240,249,255,0.92)", cardBorder:"#7dd3fc", topBar:"rgba(240,249,255,0.94)", particleColours:["#e0f2fe","#bae6fd","#f0f9ff","#ffffff","#ddd6fe","#c7d2fe"] },
 };
 
 // ─── WEATHER HELPERS ──────────────────────────────────────────────
@@ -85,12 +85,16 @@ function getWeatherDesc(code: number): { headline: string; emoji: string } {
 }
 
 function getTempDesc(temp: number): string {
-  if (temp <= 0)  return `It is freezing cold at ${temp}°C! Wrap up extra warm!`;
-  if (temp <= 7)  return `It feels very cold at ${temp}°C. Wear your coat, hat and gloves!`;
-  if (temp <= 12) return `It is cold at ${temp}°C. Make sure to wear a warm coat!`;
-  if (temp <= 17) return `It is cool at ${temp}°C. You might want a light jacket.`;
-  if (temp <= 22) return `It is mild and pleasant at ${temp}°C today!`;
-  return `It is warm at ${temp}°C! Enjoy the lovely weather!`;
+  if (temp <= -5) return `Bitterly cold at ${temp}°C — frost everywhere! Keep well wrapped up.`;
+  if (temp <= 0)  return `Freezing at ${temp}°C! Ice on the ground — be careful outside!`;
+  if (temp <= 4)  return `Very cold at ${temp}°C. Hat, scarf and gloves are essential today!`;
+  if (temp <= 7)  return `Cold at ${temp}°C — a thick coat and gloves are a must!`;
+  if (temp <= 10) return `Chilly at ${temp}°C. A warm coat is definitely needed today.`;
+  if (temp <= 13) return `Cool at ${temp}°C. A coat will keep you comfortable outside.`;
+  if (temp <= 16) return `Mild at ${temp}°C. A light jacket should be enough today.`;
+  if (temp <= 19) return `Pleasantly warm at ${temp}°C — a great day to be outside!`;
+  if (temp <= 23) return `Warm and sunny at ${temp}°C. Enjoy the lovely weather!`;
+  return `Hot at ${temp}°C for Glasgow — a rare treat! Suncream weather!`;
 }
 
 function getWeatherOverlay(code: number): string {
@@ -134,20 +138,20 @@ function saveSettings(s: Settings) { try { localStorage.setItem("mm_settings", J
 function todayKey() { return getUKParts(new Date()).isoDate; }
 function isDateInRange(isoDate: string, start: string, end: string) { return isoDate >= start && isoDate <= end; }
 function daysUntil(isoDate: string): number {
-  const today = getUKParts(new Date()).isoDate;
-  return Math.round((new Date(isoDate).getTime() - new Date(today).getTime()) / 86400000);
+  return Math.floor(Math.max(0, (new Date(isoDate).getTime() - Date.now()) / 86400000));
 }
 
 // ─── SEASON PARTICLES ─────────────────────────────────────────────
 function SeasonParticles({ season, animMode }: { season: Season; animMode: string }) {
+  const counts = { spring: 18, summer: 12, autumn: 16, winter: 22 };
   const particles = useMemo(() => {
-    const count = season === "winter" ? 18 : season === "spring" ? 14 : 11;
+    const count = counts[season];
     return Array.from({ length: count }, (_, i) => ({
       id: i,
       left: `${(i * 7.31 + 3.5) % 100}%`,
       topStart: `${-15 - (i * 4.7) % 20}%`,
-      size: 8 + (i * 2.9) % 16,
-      duration: 7 + (i * 1.37) % 11,
+      size: 8 + (i * 2.9) % 18,
+      duration: 9 + (i * 1.37) % 10,
       delay: (i * 0.73) % 9,
     }));
   }, [season]);
@@ -155,10 +159,10 @@ function SeasonParticles({ season, animMode }: { season: Season; animMode: strin
   if (animMode === "off") return null;
 
   const colours = {
-    spring: ["#f9a8d4","#fbcfe8","#fce7f3","#ffffff","#ddd6fe"],
-    summer: ["#fcd34d","#fde68a","#fef3c7","#fed7aa"],
-    autumn: ["#fb923c","#f97316","#fbbf24","#ef4444","#f59e0b","#dc2626"],
-    winter: ["#ffffff","#bae6fd","#e0f2fe","#f0f9ff"],
+    spring: ["#f9a8d4","#c084fc","#86efac","#fde68a","#fbcfe8","#ffffff","#ddd6fe"],
+    summer: ["#fcd34d","#fbbf24","#fde68a","#fff9c4","#fdba74","#f97316"],
+    autumn: ["#fb923c","#f97316","#fbbf24","#ef4444","#dc2626","#fde68a","#c2410c"],
+    winter: ["#e0f2fe","#bae6fd","#f0f9ff","#ffffff","#ddd6fe","#c7d2fe"],
   };
 
   return (
@@ -168,18 +172,27 @@ function SeasonParticles({ season, animMode }: { season: Season; animMode: strin
         const baseStyle: React.CSSProperties = {
           position:"absolute", left:p.left, top:p.topStart,
           pointerEvents:"none", willChange:"transform",
-          animation:`${season==="spring"?"petalDrift":season==="summer"?"starRise":season==="autumn"?"leafSpin":"snowDrift"} ${p.duration}s ${p.delay}s ease-in-out infinite`,
         };
-        if (season === "summer") {
-          return <span key={p.id} style={{ ...baseStyle, fontSize: p.size + 10, color: col, opacity: 0.65, display:"block" }}>✦</span>;
-        }
         if (season === "spring") {
-          return <div key={p.id} style={{ ...baseStyle, width: p.size, height: p.size, borderRadius:"50% 40% 50% 60%", background: col, opacity: 0.72 }} />;
+          return <div key={p.id} style={{ ...baseStyle, width: p.size + 4, height: p.size, borderRadius:"60% 40% 55% 45%", background: col, opacity: 0.78,
+            animation:`petalSway ${p.duration}s ${p.delay}s ease-in-out infinite` }} />;
+        }
+        if (season === "summer") {
+          const star = p.id % 3 === 0 ? "★" : p.id % 3 === 1 ? "✦" : "✧";
+          return <span key={p.id} style={{ ...baseStyle, fontSize: p.size + 8, color: col, opacity: 0.82, display:"block",
+            textShadow:`0 0 8px ${col}`,
+            animation:`goldSparkle ${p.duration}s ${p.delay}s ease-in-out infinite` }}>{star}</span>;
         }
         if (season === "autumn") {
-          return <div key={p.id} style={{ ...baseStyle, width: p.size + 6, height: p.size, borderRadius:"60% 40% 30% 70%/60% 30% 70% 40%", background: col, opacity: 0.76 }} />;
+          return <div key={p.id} style={{ ...baseStyle, width: p.size + 6, height: p.size, borderRadius: p.id%2===0 ? "0% 60% 40% 80%" : "80% 20% 60% 40%", background: col, opacity: 0.82,
+            animation:`leafTumble ${p.duration}s ${p.delay}s ease-in-out infinite` }} />;
         }
-        return <div key={p.id} style={{ ...baseStyle, width: p.size * 0.6 + 4, height: p.size * 0.6 + 4, borderRadius:"50%", background: col, opacity: 0.72 }} />;
+        if (p.id % 3 === 0) {
+          return <span key={p.id} style={{ ...baseStyle, fontSize: p.size * 0.8 + 6, color: col, opacity: 0.85, display:"block",
+            animation:`snowfall ${p.duration + 4}s ${p.delay}s linear infinite` }}>❄</span>;
+        }
+        return <div key={p.id} style={{ ...baseStyle, width: p.size * 0.6 + 4, height: p.size * 0.6 + 4, borderRadius:"50%", background: col, opacity: 0.70,
+          animation:`snowfall ${p.duration + 3}s ${p.delay}s linear infinite` }} />;
       })}
     </div>
   );
@@ -221,10 +234,21 @@ export default function MorningMeeting() {
   const [timerRunning, setTimerRunning]   = useState(false);
 
   // Do Now
+  const DEFAULT_DONOW: DoNowItem[] = [
+    { text:"Get your jotter and a sharp pencil", icon:"✏️" },
+    { text:"Read your independent reading book", icon:"📖" },
+    { text:"Write today's date on a fresh page", icon:"📅" },
+  ];
   const [doNowItems, setDoNowItems] = useState<DoNowItem[]>(() => {
-    try { const d = localStorage.getItem(`mm_donow_${todayKey()}`); return d ? JSON.parse(d) : [{text:"Get your jotter and a sharp pencil",checked:false},{text:"Read your independent reading book",checked:false},{text:"Write today's date on a fresh page",checked:false}]; } catch { return [{text:"Get your jotter and a sharp pencil",checked:false},{text:"Read your independent reading book",checked:false},{text:"Write today's date on a fresh page",checked:false}]; }
+    try {
+      const d = localStorage.getItem(`mm_donow_${todayKey()}`);
+      if (!d) return DEFAULT_DONOW;
+      const parsed = JSON.parse(d);
+      return parsed.map((it: any) => ({ text: it.text || "", icon: it.icon || (it.checked !== undefined ? "📋" : "📋") }));
+    } catch { return DEFAULT_DONOW; }
   });
   const [doNowTitle, setDoNowTitle] = useState(() => { try { return localStorage.getItem("mm_donow_title") || "📋 DO NOW"; } catch { return "📋 DO NOW"; } });
+  const [countdownFmt, setCountdownFmt] = useState<"words"|"clock">("words");
 
   // Kindness / word
   const [kindness, setKindness] = useState(() => { try { return localStorage.getItem(`mm_kindness_${todayKey()}`) || ""; } catch { return ""; } });
@@ -275,7 +299,16 @@ export default function MorningMeeting() {
   const totalSecNow    = hours * 3600 + minutes * 60 + seconds;
   const totalSecSwitch = sh * 3600 + sm * 60;
   const secsUntil      = totalSecSwitch - totalSecNow;
-  const countdownStr   = secsUntil > 0 ? `${pad2(Math.floor(secsUntil/60))}:${pad2(secsUntil%60)}` : null;
+
+  function formatCountdown(secs: number, fmt: "words"|"clock"): string {
+    if (fmt === "clock" || secs < 300) return `${pad2(Math.floor(secs/60))}:${pad2(secs%60)}`;
+    const h = Math.floor(secs / 3600);
+    const m = Math.floor((secs % 3600) / 60);
+    if (h > 0) return `${h} hr${h>1?"s":""} ${m} min${m!==1?"s":""}`;
+    return `${m} min${m!==1?"s":""}`;
+  }
+
+  const countdownDisplay = secsUntil > 0 ? formatCountdown(secsUntil, countdownFmt) : null;
 
   // ── PINNED WORD / NUMBER (shuffle overrides date-seed) ───────────
   const [pinnedWord, setPinnedWord] = useState<string>(() => {
@@ -368,9 +401,22 @@ export default function MorningMeeting() {
   useEffect(() => {
     const cached = weather;
     if (cached && Date.now() - cached.ts < 30*60*1000) return;
-    fetch("https://api.open-meteo.com/v1/forecast?latitude=55.8617&longitude=-4.2583&current_weather=true&timezone=Europe%2FLondon")
+    fetch("https://api.open-meteo.com/v1/forecast?latitude=55.8617&longitude=-4.2583&current_weather=true&hourly=temperature_2m,weathercode&forecast_days=1&timezone=Europe%2FLondon")
       .then(r=>r.json()).then(d => {
-        const w: WeatherData = { temp:Math.round(d.current_weather.temperature), code:d.current_weather.weathercode, ts:Date.now() };
+        const times: string[] = d.hourly?.time || [];
+        const temps: number[] = d.hourly?.temperature_2m || [];
+        const codes: number[] = d.hourly?.weathercode || [];
+        const idxBreak = times.findIndex(t => t.endsWith("T10:00"));
+        const idxLunch = times.findIndex(t => t.endsWith("T12:00"));
+        const w: WeatherData = {
+          temp: Math.round(d.current_weather.temperature),
+          code: d.current_weather.weathercode,
+          ts: Date.now(),
+          breakTemp: idxBreak >= 0 ? Math.round(temps[idxBreak]) : undefined,
+          breakCode: idxBreak >= 0 ? codes[idxBreak] : undefined,
+          lunchTemp: idxLunch >= 0 ? Math.round(temps[idxLunch]) : undefined,
+          lunchCode: idxLunch >= 0 ? codes[idxLunch] : undefined,
+        };
         setWeather(w);
         try { localStorage.setItem("mm_weather_cache", JSON.stringify(w)); } catch {}
       }).catch(()=>{});
@@ -409,10 +455,11 @@ export default function MorningMeeting() {
     .mm-btn:hover { transform:scale(1.05); filter:brightness(1.08); }
     .mm-btn:active { transform:scale(0.97); }
     @keyframes colonBreath { 0%,100%{ opacity:1; } 50%{ opacity:0.25; } }
-    @keyframes petalDrift { 0%{ transform:translateY(0) rotate(0deg) translateX(0); opacity:0; } 8%{ opacity:0.72; } 88%{ opacity:0.5; } 100%{ transform:translateY(110vh) rotate(40deg) translateX(28px); opacity:0; } }
-    @keyframes starRise { 0%{ transform:translateY(112vh) scale(0.7); opacity:0; } 8%{ opacity:0.65; } 88%{ opacity:0.5; } 100%{ transform:translateY(-8vh) scale(1.3); opacity:0; } }
+    @keyframes petalSway { 0%{ transform:translateY(0) rotate(0deg) translateX(0); opacity:0; } 8%{ opacity:0.78; } 40%{ transform:translateY(44vh) rotate(22deg) translateX(18px); } 70%{ transform:translateY(76vh) rotate(38deg) translateX(-10px); } 90%{ opacity:0.45; } 100%{ transform:translateY(112vh) rotate(55deg) translateX(14px); opacity:0; } }
+    @keyframes goldSparkle { 0%{ transform:translateY(116vh) scale(0.5) rotate(0deg); opacity:0; } 8%{ opacity:0.85; } 45%{ transform:translateY(52vh) scale(1.25) rotate(160deg); } 88%{ opacity:0.55; } 100%{ transform:translateY(-10vh) scale(0.7) rotate(340deg); opacity:0; } }
+    @keyframes leafTumble { 0%{ transform:translateY(-10px) rotate(0deg) translateX(0); opacity:0; } 8%{ opacity:0.82; } 35%{ transform:translateY(40vh) rotate(200deg) translateX(26px); } 70%{ transform:translateY(75vh) rotate(420deg) translateX(-14px); } 90%{ opacity:0.5; } 100%{ transform:translateY(112vh) rotate(560deg) translateX(8px); opacity:0; } }
+    @keyframes snowfall { 0%{ transform:translateY(-16px) translateX(0) rotate(0deg); opacity:0; } 10%{ opacity:0.85; } 40%{ transform:translateY(38vh) translateX(16px) rotate(90deg); } 70%{ transform:translateY(72vh) translateX(-8px) rotate(180deg); } 90%{ opacity:0.6; } 100%{ transform:translateY(114vh) translateX(12px) rotate(260deg); opacity:0; } }
     @keyframes leafSpin { 0%{ transform:translateY(0) rotate(0deg); opacity:0; } 8%{ opacity:0.76; } 50%{ transform:translateY(55vh) rotate(270deg) translateX(22px); } 90%{ opacity:0.4; } 100%{ transform:translateY(112vh) rotate(540deg) translateX(-12px); opacity:0; } }
-    @keyframes snowDrift { 0%{ transform:translateY(-12px) translateX(0); opacity:0; } 8%{ opacity:0.72; } 50%{ transform:translateY(55vh) translateX(14px); } 88%{ opacity:0.6; } 100%{ transform:translateY(112vh) translateX(-14px); opacity:0; } }
     @keyframes wordBounce { 0%,100%{ transform:scale(1); } 50%{ transform:scale(1.03); } }
     @keyframes fadeSlideIn { 0%{ opacity:0; transform:translateY(-16px); } 100%{ opacity:1; transform:translateY(0); } }
     input, textarea { outline:none; }
@@ -439,15 +486,31 @@ export default function MorningMeeting() {
         </div>
       );
     }
+    const hasForecasts = weather && (weather.breakTemp !== undefined || weather.lunchTemp !== undefined);
+    const fcastPills = [
+      weather?.breakTemp !== undefined ? { label:"☕ Break 10:30", emoji: getWeatherDesc(weather.breakCode!).emoji, temp: weather.breakTemp } : null,
+      weather?.lunchTemp !== undefined ? { label:"🍽 Lunch 12:00", emoji: getWeatherDesc(weather.lunchCode!).emoji, temp: weather.lunchTemp } : null,
+    ].filter(Boolean) as { label:string; emoji:string; temp:number }[];
     return (
-      <div style={{ ...card(), padding: compact?"14px 16px":"20px 22px", display:"flex", flexDirection:"column", gap: compact?8:12 }}>
+      <div style={{ ...card(), padding: compact?"12px 14px":"20px 22px", display:"flex", flexDirection:"column", gap: compact?6:12 }}>
         <div style={{ display:"flex", alignItems:"center", gap:12 }}>
-          <span style={{ fontSize: compact?52:64 }}>{weatherInfo.emoji}</span>
+          <span style={{ fontSize: compact?46:64 }}>{weatherInfo.emoji}</span>
           <div>
-            <div style={{ fontFamily:ff, fontSize: compact?20:24, color:theme.textColor, lineHeight:1.3 }}>{weatherInfo.headline}</div>
-            {tempDesc && <div style={{ fontFamily:ff, fontSize: compact?16:20, color:theme.accent, marginTop:4 }}>{tempDesc}</div>}
+            <div style={{ fontFamily:ff, fontSize: compact?18:24, color:theme.textColor, lineHeight:1.3 }}>{weatherInfo.headline}</div>
+            {tempDesc && <div style={{ fontFamily:ff, fontSize: compact?14:20, color:theme.accent, marginTop:4 }}>{tempDesc}</div>}
           </div>
         </div>
+        {hasForecasts && (
+          <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
+            {fcastPills.map(p => (
+              <div key={p.label} style={{ display:"flex", alignItems:"center", gap:5, padding:"3px 10px", borderRadius:20, background:`${theme.accent}12`, border:`1.5px solid ${theme.cardBorder}`, fontFamily:ff, fontSize: compact?12:14, color:theme.textColor }}>
+                <span>{p.emoji}</span>
+                <span style={{ color:`${theme.textColor}88` }}>{p.label}</span>
+                <span style={{ color:theme.accent, fontWeight:600 }}>{p.temp}°C</span>
+              </div>
+            ))}
+          </div>
+        )}
         {!compact && (
           <div style={{ fontFamily:ff, fontSize:14, color:`${theme.textColor}66`, borderTop:`1px solid ${theme.cardBorder}`, paddingTop:8 }}>
             📍 Glasgow, Scotland
@@ -581,19 +644,17 @@ export default function MorningMeeting() {
           <div style={{ flex:1, minHeight:0, display:"flex", gap:10, padding:"6px 12px 10px", overflow:"hidden" }}>
             {/* DO NOW */}
             <div style={{ flex:"0 0 56%", minHeight:0, ...card({ display:"flex", flexDirection:"column", gap:8, padding:"12px 16px", borderLeft:`5px solid ${theme.accent}` }) }}>
-              <div style={{ fontFamily:ff, fontSize: proj?26:22, color:theme.textColor, flexShrink:0 }}>{doNowTitle}</div>
-              <div style={{ flex:1, minHeight:0, display:"flex", flexDirection:"column", gap:6, overflow:"hidden", justifyContent:"center" }}>
+              <div style={{ fontFamily:ff, fontSize: proj?28:23, color:theme.textColor, flexShrink:0 }}>{doNowTitle}</div>
+              <div style={{ flex:1, minHeight:0, display:"flex", flexDirection:"column", gap:7, overflow:"hidden", justifyContent:"center" }}>
                 {doNowItems.map((item, i) => (
-                  <button key={i} className="donow-item mm-btn" data-testid={`donow-item-${i}`}
-                    onClick={() => setDoNowItems(prev => prev.map((it,idx) => idx===i ? {...it,checked:!it.checked} : it))}
-                    style={{ display:"flex", alignItems:"center", gap:14, padding:"10px 14px", borderRadius:14,
-                      minHeight:56, background:item.checked?`${theme.accent}15`:`rgba(255,255,255,0.5)`,
-                      border:`1.5px solid ${item.checked?theme.accent:theme.cardBorder}`,
-                      textAlign:"left", width:"100%", cursor:"pointer" }}>
-                    <span style={{ fontSize:28, flexShrink:0 }}>{item.checked?"✅":"⬜"}</span>
-                    <span style={{ fontFamily:ff, fontSize: proj?22:20, color:item.checked?theme.accent:theme.textColor,
-                      textDecoration:item.checked?"line-through":"none", lineHeight:1.3 }}>{item.text}</span>
-                  </button>
+                  <div key={i} className="donow-item" data-testid={`donow-item-${i}`}
+                    style={{ display:"flex", alignItems:"center", gap:14, padding:"11px 16px", borderRadius:16,
+                      minHeight:60, background:`${theme.accent}0e`,
+                      border:`2px solid ${theme.cardBorder}`,
+                      borderLeft:`5px solid ${theme.accent}` }}>
+                    <span style={{ fontSize:36, flexShrink:0, lineHeight:1 }}>{item.icon || "📋"}</span>
+                    <span style={{ fontFamily:ff, fontSize: proj?28:24, color:theme.textColor, lineHeight:1.25 }}>{item.text}</span>
+                  </div>
                 ))}
               </div>
             </div>
@@ -603,12 +664,15 @@ export default function MorningMeeting() {
               <div style={{ flex:"0 0 auto" }}><WeatherPanel compact={!proj} /></div>
               {nextHoliday && <div style={{ flex:"0 0 auto" }}><NextHolidayPanel compact={!proj} /></div>}
               {/* Countdown */}
-              <div style={{ flex:1, ...card({ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:4, padding:"10px 14px" }) }}>
-                {countdownStr ? (
+              <div style={{ flex:1, ...card({ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:4, padding:"10px 14px", position:"relative" }) }}>
+                {countdownDisplay ? (
                   <>
-                    <div style={{ fontFamily:ff, fontSize:13, color:`${theme.textColor}66`, textTransform:"uppercase", letterSpacing:2 }}>Morning Meeting starts in</div>
-                    <div style={{ fontFamily:ff, fontSize: proj?56:52, color:theme.accent }}>{countdownStr}</div>
-                    <button className="mm-btn" onClick={() => setMode("meeting")} style={{ padding:"5px 14px", borderRadius:20, border:`1.5px solid ${theme.accent}`, background:`${theme.accent}15`, color:theme.accent, fontFamily:ff, fontSize:13 }}>▶ Start now</button>
+                    <div style={{ fontFamily:ff, fontSize:12, color:`${theme.textColor}66`, textTransform:"uppercase", letterSpacing:2 }}>Morning Meeting starts in</div>
+                    <div style={{ fontFamily:ff, fontSize: proj?52:44, color:theme.accent, lineHeight:1.1, textAlign:"center" }}>{countdownDisplay}</div>
+                    <div style={{ display:"flex", gap:6, alignItems:"center" }}>
+                      <button className="mm-btn" onClick={() => setMode("meeting")} style={{ padding:"5px 14px", borderRadius:20, border:`1.5px solid ${theme.accent}`, background:`${theme.accent}15`, color:theme.accent, fontFamily:ff, fontSize:13 }}>▶ Start now</button>
+                      <button className="mm-btn" title="Toggle countdown format" onClick={() => setCountdownFmt(f => f==="words"?"clock":"words")} style={{ padding:"5px 10px", borderRadius:20, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:`${theme.textColor}77`, fontFamily:ff, fontSize:12 }}>{countdownFmt==="words"?"⏱":"💬"}</button>
+                    </div>
                   </>
                 ) : (
                   <div style={{ textAlign:"center" }}>
@@ -907,15 +971,24 @@ export default function MorningMeeting() {
                     {customiserTab==="donow" && (<>
                       <CLabel>Do Now title</CLabel>
                       <input value={doNowTitle} onChange={e=>{ setDoNowTitle(e.target.value); try{localStorage.setItem("mm_donow_title",e.target.value);}catch{} }} style={{ width:"100%", padding:"8px 12px", borderRadius:10, border:"1.5px solid #e2e8f0", background:"#f8fafc", color:"#0f172a", fontFamily:ff, fontSize:14 }} />
-                      <CLabel>Checklist items</CLabel>
+                      <CLabel>Items &amp; Icons</CLabel>
                       {doNowItems.map((item,i)=>(
-                        <div key={i} style={{ display:"flex", gap:6, alignItems:"center" }}>
-                          <input value={item.text} onChange={e=>setDoNowItems(prev=>prev.map((it,idx)=>idx===i?{...it,text:e.target.value}:it))} style={{ flex:1, padding:"6px 10px", borderRadius:8, border:"1px solid #e2e8f0", background:"#f8fafc", color:"#0f172a", fontFamily:ff, fontSize:13 }} />
-                          <button className="mm-btn" onClick={()=>setDoNowItems(prev=>prev.filter((_,idx)=>idx!==i))} style={{ padding:"4px 10px", borderRadius:8, border:"1px solid #fca5a5", background:"#fff1f2", color:"#dc2626", fontFamily:ff, fontSize:12 }}>✕</button>
+                        <div key={i} style={{ display:"flex", flexDirection:"column", gap:5, padding:"8px 10px", borderRadius:12, border:"1.5px solid #e2e8f0", background:"#f8fafc" }}>
+                          <div style={{ display:"flex", gap:6, alignItems:"center" }}>
+                            <span style={{ fontSize:24 }}>{item.icon || "📋"}</span>
+                            <input value={item.text} onChange={e=>setDoNowItems(prev=>prev.map((it,idx)=>idx===i?{...it,text:e.target.value}:it))} style={{ flex:1, padding:"5px 8px", borderRadius:8, border:"1px solid #e2e8f0", background:"white", color:"#0f172a", fontFamily:ff, fontSize:13 }} />
+                            <button className="mm-btn" onClick={()=>setDoNowItems(prev=>prev.filter((_,idx)=>idx!==i))} style={{ padding:"4px 10px", borderRadius:8, border:"1px solid #fca5a5", background:"#fff1f2", color:"#dc2626", fontFamily:ff, fontSize:12 }}>✕</button>
+                          </div>
+                          <div style={{ display:"flex", flexWrap:"wrap", gap:3 }}>
+                            {["✏️","📖","📅","🔢","🎨","🎵","🏃","📝","🔍","💡","🗣️","🖊️","🧠","🌍","⏰","🎯"].map(emoji=>(
+                              <button key={emoji} className="mm-btn" onClick={()=>setDoNowItems(prev=>prev.map((it,idx)=>idx===i?{...it,icon:emoji}:it))}
+                                style={{ fontSize:18, padding:"3px 5px", borderRadius:8, border:`2px solid ${item.icon===emoji?theme.accent:"#e2e8f0"}`, background:item.icon===emoji?`${theme.accent}18`:"white", cursor:"pointer" }}>{emoji}</button>
+                            ))}
+                          </div>
                         </div>
                       ))}
                       {doNowItems.length < 6 && (
-                        <button className="mm-btn" onClick={()=>setDoNowItems(prev=>[...prev,{text:"",checked:false}])} style={{ padding:"7px", borderRadius:10, border:`1.5px dashed ${theme.accent}`, background:"transparent", color:theme.accent, fontFamily:ff, fontSize:13, width:"100%" }}>+ Add item</button>
+                        <button className="mm-btn" onClick={()=>setDoNowItems(prev=>[...prev,{text:"",icon:"📋"}])} style={{ padding:"7px", borderRadius:10, border:`1.5px dashed ${theme.accent}`, background:"transparent", color:theme.accent, fontFamily:ff, fontSize:13, width:"100%" }}>+ Add item</button>
                       )}
                     </>)}
 
