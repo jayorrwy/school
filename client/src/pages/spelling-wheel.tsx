@@ -156,6 +156,12 @@ const ALL: Word[] = [...ALL_MAP.values()];
 
 const WORD_SETS: Record<string, Word[]> = { ss: SS, mm: MM, gg: GG, all: ALL };
 
+const GROUP_SETS: Record<string, string[]> = {
+  ss: ['Set 14','Set 15','Set 16','Set 17','Set 18','Set 19'],
+  mm: ['Set 14','Set 15','Set 16','Set 17','Set 18','Set 19'],
+  gg: ['Set 13','Set 14','Set 15','Set 16','Set 17','Set 18','Set 19'],
+};
+
 const CLASS_NAMES = ['Michael','Mark','Erin','Leo','Leah','Aurora','Radin','Aizah','Olivia','Jayden','Abbie','Mia','Harper','Cila','Minniegh','Emeli','Ryan','Rocco','Jay','Jessica','Muhannad','Mehmet','Marley','Brielle','Zayan','Joey','Libby','Liana'];
 
 // ─── WHEEL CONFIG ─────────────────────────────────────────────────────────────
@@ -229,6 +235,10 @@ function drawWheel(canvas: HTMLCanvasElement, angle: number) {
 
 function easeOut(t: number): number { return 1 - Math.pow(1-t, 4); }
 
+function redactSen(sen: string, word: string): string {
+  return sen.replace(new RegExp('\\b' + word.replace(/[-\/\\^$*+?.()|[\]{}]/g,'\\$&') + '\\b', 'gi'), '____');
+}
+
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
 export default function SpellingWheel() {
   const ff = "'Fredoka One',cursive";
@@ -247,6 +257,12 @@ export default function SpellingWheel() {
   const [spinning, setSpinning] = useState(false);
   const [wheelAngle, setWheelAngle] = useState(0);
   const [landedSeg, setLandedSeg] = useState<number|null>(null);
+  const [pendingGroup, setPendingGroup] = useState<string|null>(null);
+  const [selectedSets, setSelectedSets] = useState<string[]>([]);
+  const [streak, setStreak] = useState(0);
+  const [timeMode, setTimeMode] = useState(false);
+  const [timeLimit, setTimeLimit] = useState(30);
+  const [timeLeft, setTimeLeft] = useState<number|null>(null);
 
   // Clues
   const [hintedIdxs, setHintedIdxs] = useState<Set<number>>(new Set([0]));
@@ -284,6 +300,8 @@ export default function SpellingWheel() {
   const animRef = useRef<number>(0);
   const angleRef = useRef(0);
   const cfIdRef = useRef(0);
+  const nameQueueRef = useRef<string[]>([]);
+  const timerRef = useRef<NodeJS.Timeout|null>(null);
 
   // ── CANVAS INIT ─────────────────────────────────────────────────────────────
   useEffect(() => {
@@ -320,12 +338,44 @@ export default function SpellingWheel() {
   // Focus input when word appears
   useEffect(() => { if (curWord && inputRef.current) setTimeout(() => inputRef.current?.focus(), 80); }, [curWord]);
 
+  // ── TIMER ───────────────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
+    if (!timeMode || phase !== 'active' || !curWord || specialOverlay || showCelebrate) {
+      setTimeLeft(null); return;
+    }
+    setTimeLeft(timeLimit);
+    timerRef.current = setInterval(() => {
+      setTimeLeft(prev => {
+        if (prev === null) return null;
+        if (prev <= 1) {
+          clearInterval(timerRef.current!); timerRef.current = null;
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => { if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; } };
+  }, [timeMode, phase, curWord, specialOverlay, showCelebrate]);
+
+  // Auto-fail when timer hits 0
+  useEffect(() => {
+    if (timeLeft === 0 && phase === 'active' && curWord) {
+      setFlash('bad'); playBuzz(); addHist(curWord.w, 'skip');
+      setStreak(0);
+      setTimeout(() => { setFlash(null); setPhase('idle'); setCurWord(null); setTimeLeft(null); }, 2000);
+    }
+  }, [timeLeft]);
+
   // ── GAME SETUP ──────────────────────────────────────────────────────────────
-  function startGame(g: string) {
-    const ws = shuffle([...WORD_SETS[g]]);
+  function startGame(g: string, sets?: string[]) {
+    const base = WORD_SETS[g];
+    const filtered = sets && sets.length ? base.filter(w => sets.includes(w.s)) : base;
+    const ws = shuffle([...filtered]);
     setGroup(g); setWords(ws); setWi(0); setHist([]);
     setTeamScores([0,0]); setCurWord(null); setPhase('idle');
     setLandedSeg(null); setFlash(null); setTyped('');
+    setStreak(0); setPendingGroup(null); setSelectedSets([]);
     setTimeout(() => {
       const canvas = canvasRef.current; if (!canvas) return;
       const parent = canvas.parentElement!;
@@ -359,7 +409,7 @@ export default function SpellingWheel() {
       // Land
       setSpinning(false);
       const n2 = ((a%(Math.PI*2))+(Math.PI*2))%(Math.PI*2);
-      const landed = Math.floor(((Math.PI*2-n2+Math.PI/2+SA/2)%(Math.PI*2))/SA)%SEGS;
+      const landed = Math.floor(((Math.PI*2-n2+Math.PI*2)%(Math.PI*2))/SA)%SEGS;
       setLandedSeg(landed);
       const lbl = SEG_LABELS[landed];
       if (lbl === 'BANKRUPT') {
@@ -408,6 +458,13 @@ export default function SpellingWheel() {
     const correct = typed.toLowerCase().trim() === curWord.w.toLowerCase();
     if (correct) {
       setFlash('ok');
+      setStreak(s => {
+        const next = s + 1;
+        if (next >= 5) {
+          setTimeout(() => { [1200,1500].forEach((f,i) => setTimeout(()=>playTone(f,0.35,'sine',0.12), i*80)); }, 350);
+        }
+        return next;
+      });
       playSuccess();
       addHist(curWord.w, 'ok');
       // Celebration
@@ -421,6 +478,7 @@ export default function SpellingWheel() {
       setTimeout(() => setShowCelebrate(true), 400);
     } else {
       setFlash('bad');
+      setStreak(0);
       playBuzz();
       addHist(curWord.w, 'bad');
       setTimeout(() => { setFlash(null); setPhase('idle'); setCurWord(null); }, 2000);
@@ -430,6 +488,7 @@ export default function SpellingWheel() {
   function skipWord() {
     if (!curWord) return;
     addHist(curWord.w, 'skip');
+    setStreak(0);
     setFlash(null); setCurWord(null); setPhase('idle'); setTyped('');
   }
 
@@ -481,7 +540,21 @@ export default function SpellingWheel() {
   // ── NAME PICKER ─────────────────────────────────────────────────────────────
   const reelRef = useRef<NodeJS.Timeout|null>(null);
 
+  function fisherYates(arr: string[]): string[] {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function resetNameRound() {
+    nameQueueRef.current = fisherYates(CLASS_NAMES);
+  }
+
   function spinNames() {
+    if (nameQueueRef.current.length === 0) resetNameRound();
     setNameReeling(true); setPickedName('');
     const total = 30 + Math.floor(Math.random()*20);
     let count = 0;
@@ -491,8 +564,11 @@ export default function SpellingWheel() {
       const delay = count<total*0.6 ? 80 : count<total*0.85 ? 140 : 220;
       if (count < total) { reelRef.current = setTimeout(tick, delay); }
       else {
-        const final = Math.floor(Math.random()*CLASS_NAMES.length);
-        setReelIdx(final); setPickedName(CLASS_NAMES[final]);
+        if (nameQueueRef.current.length === 0) resetNameRound();
+        const chosen = nameQueueRef.current.pop()!;
+        const finalIdx = CLASS_NAMES.indexOf(chosen);
+        setReelIdx(finalIdx >= 0 ? finalIdx : 0);
+        setPickedName(chosen);
         setNameReeling(false); playChord();
       }
     };
@@ -563,6 +639,7 @@ export default function SpellingWheel() {
     @keyframes confFall { 0%{transform:translateY(-20px) rotate(0deg);opacity:1} 100%{transform:translateY(110vh) rotate(720deg);opacity:0} }
     @keyframes btnPulse { 0%,100%{box-shadow:0 6px 0 rgba(0,0,0,.4),0 0 20px rgba(255,140,0,.3)} 50%{box-shadow:0 6px 0 rgba(0,0,0,.4),0 0 44px rgba(255,215,0,.6)} }
     @keyframes reelSpin { 0%{transform:translateY(0)} 100%{transform:translateY(-110px)} }
+    @keyframes streakPulse { 0%,100%{box-shadow:0 0 8px rgba(255,215,0,.4)} 50%{box-shadow:0 0 22px rgba(255,215,0,.9)} }
     .sw-btn { cursor:pointer; transition:transform .12s, box-shadow .12s; }
     .sw-btn:hover:not(:disabled) { transform:translateY(-2px); }
     .sw-btn:active:not(:disabled) { transform:translateY(2px); }
@@ -624,6 +701,11 @@ export default function SpellingWheel() {
           <div style={{ fontFamily:ff, fontSize:'clamp(.55rem,1vw,.78rem)', padding:'3px 10px', borderRadius:30, border:'2px solid rgba(255,215,0,.4)', background:'rgba(255,255,255,.07)', color:curGroupInfo.c }}>
             {curGroupInfo.n}
           </div>
+          {streak >= 2 && (
+            <div data-testid="streak-pill" style={{ fontFamily:ff, fontSize:'clamp(.6rem,1.1vw,.82rem)', padding:'3px 11px', borderRadius:30, border:`2px solid #FFD700`, background:'rgba(255,215,0,.18)', color:'#FFD700', animation: streak >= 3 ? 'streakPulse 1.2s ease-in-out infinite' : 'none' }}>
+              🔥 {streak}
+            </div>
+          )}
         </div>
 
         <div style={{ display:'flex', gap:6, flexShrink:0, alignItems:'center' }}>
@@ -673,7 +755,7 @@ export default function SpellingWheel() {
                   </div>
                   <div style={{ background:senUnlocked?'rgba(255,215,0,.08)':'rgba(255,255,255,.03)', border:`1.5px solid ${senUnlocked?'rgba(255,215,0,.38)':'rgba(255,255,255,.06)'}`, borderRadius:14, padding:'10px 16px', fontSize:'clamp(.95rem,1.9vw,1.3rem)', fontWeight:700, lineHeight:1.4, color:senUnlocked?'rgba(255,255,255,.94)':'rgba(255,255,255,.22)', fontStyle:senUnlocked?'italic':'normal', transition:'.3s' }}>
                     <span style={{ fontSize:'.65rem', fontWeight:900, letterSpacing:1.5, textTransform:'uppercase', display:'block', marginBottom:4, color:senUnlocked?'#FFD700':'rgba(255,255,255,.22)' }}>📖 Example Sentence {penalty&&!senUnlocked?' — costs 1pt':senUnlocked?'':' — free'}</span>
-                    {senUnlocked ? curWord.sen : '— unlock with button below —'}
+                    {senUnlocked ? redactSen(curWord.sen, curWord.w) : '— unlock with button below —'}
                   </div>
                 </div>
 
@@ -684,6 +766,21 @@ export default function SpellingWheel() {
 
                 {/* Letter tiles */}
                 {renderTiles()}
+
+                {/* Timer bar */}
+                {timeMode && timeLeft !== null && phase === 'active' && !flash && (
+                  <div style={{ width:'100%', position:'relative', height:28, borderRadius:12, overflow:'hidden', background:'rgba(255,255,255,.08)', border:'1.5px solid rgba(255,255,255,.12)', flexShrink:0 }}>
+                    <div style={{
+                      position:'absolute', top:0, left:0, bottom:0,
+                      width:`${(timeLeft/timeLimit)*100}%`,
+                      background: timeLeft / timeLimit > 0.5 ? '#27ae60' : timeLeft / timeLimit > 0.25 ? '#e67e22' : '#e74c3c',
+                      borderRadius:12, transition:'width 1s linear, background .5s'
+                    }} />
+                    <div style={{ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', fontFamily:ff, fontSize:'.85rem', color:'#fff', fontWeight:900, textShadow:'0 1px 3px rgba(0,0,0,.7)' }}>
+                      {timeLeft}s
+                    </div>
+                  </div>
+                )}
 
                 {/* Result flash */}
                 <AnimatePresence>
@@ -721,7 +818,7 @@ export default function SpellingWheel() {
                             {teamNames[ti]} ✓
                           </button>
                         ))}
-                        <button className="sw-btn" data-testid="btn-wrong" onClick={()=>{setFlash('bad');playBuzz();addHist(curWord.w,'bad');setTimeout(()=>{setFlash(null);setPhase('idle');setCurWord(null);},2000);}} style={{ fontFamily:ff, fontSize:'clamp(.95rem,1.9vw,1.3rem)', padding:'12px 18px', border:'none', borderRadius:14, color:'#fff', background:'linear-gradient(135deg,#7f8c8d,#95a5a6)', boxShadow:'0 5px 0 rgba(0,0,0,.4)', flex:1, minWidth:110, maxWidth:200 }}>❌ Wrong</button>
+                        <button className="sw-btn" data-testid="btn-wrong" onClick={()=>{setFlash('bad');setStreak(0);playBuzz();addHist(curWord.w,'bad');setTimeout(()=>{setFlash(null);setPhase('idle');setCurWord(null);},2000);}} style={{ fontFamily:ff, fontSize:'clamp(.95rem,1.9vw,1.3rem)', padding:'12px 18px', border:'none', borderRadius:14, color:'#fff', background:'linear-gradient(135deg,#7f8c8d,#95a5a6)', boxShadow:'0 5px 0 rgba(0,0,0,.4)', flex:1, minWidth:110, maxWidth:200 }}>❌ Wrong</button>
                       </>
                     ) : (
                       <button className="sw-btn" data-testid="btn-check" onClick={()=>submitAnswer()} style={{ fontFamily:ff, fontSize:'clamp(.95rem,1.9vw,1.3rem)', padding:'12px 24px', border:'none', borderRadius:14, color:'#1a0000', background:'linear-gradient(135deg,#FFD700,#FF8C00)', boxShadow:'0 5px 0 rgba(0,0,0,.4)', flex:1, maxWidth:280 }}>✅ Check Answer</button>
@@ -768,10 +865,43 @@ export default function SpellingWheel() {
             <div style={{ fontSize:'.65rem', fontWeight:900, letterSpacing:3, textTransform:'uppercase', color:'rgba(255,255,255,.3)' }}>P4a · Ashpark Primary · Choose your group</div>
 
             <div style={{ display:'flex', gap:10, flexWrap:'wrap', justifyContent:'center' }}>
-              {[['ss','⭐ Super Spellers','#e74c3c'],['mm','🧠 Masterminds','#3498db'],['gg','💎 Genius Gems','#27ae60'],['all','🌟 All Words','#b8860b']].map(([g,label,bg])=>(
-                <button key={g} className="sw-btn" data-testid={`btn-group-${g}`} onClick={()=>startGame(g)} style={{ fontFamily:ff, fontSize:'clamp(.8rem,1.7vw,1.2rem)', padding:'14px 26px', border:'none', borderRadius:15, color:'#fff', background:bg, boxShadow:'0 6px 0 rgba(0,0,0,.5)', letterSpacing:1 }}>{label}</button>
+              {[['ss','⭐ Super Spellers','#e74c3c'],['mm','🧠 Masterminds','#3498db'],['gg','💎 Genius Gems','#27ae60']].map(([g,label,bg])=>(
+                <button key={g} className="sw-btn" data-testid={`btn-group-${g}`} onClick={()=>{ setPendingGroup(g); setSelectedSets([...GROUP_SETS[g]]); }} style={{ fontFamily:ff, fontSize:'clamp(.8rem,1.7vw,1.2rem)', padding:'14px 26px', border:`3px solid ${pendingGroup===g?'#FFD700':'transparent'}`, borderRadius:15, color:'#fff', background:bg, boxShadow:'0 6px 0 rgba(0,0,0,.5)', letterSpacing:1 }}>{label}</button>
               ))}
+              <button className="sw-btn" data-testid="btn-group-all" onClick={()=>startGame('all')} style={{ fontFamily:ff, fontSize:'clamp(.8rem,1.7vw,1.2rem)', padding:'14px 26px', border:'3px solid transparent', borderRadius:15, color:'#fff', background:'#b8860b', boxShadow:'0 6px 0 rgba(0,0,0,.5)', letterSpacing:1 }}>🌟 All Words</button>
             </div>
+
+            {pendingGroup && pendingGroup !== 'all' && (() => {
+              const availSets = GROUP_SETS[pendingGroup] || [];
+              const filteredWords = WORD_SETS[pendingGroup].filter(w => selectedSets.includes(w.s));
+              return (
+                <div style={{ background:'rgba(255,255,255,.06)', border:'1.5px solid rgba(255,215,0,.25)', borderRadius:16, padding:'16px 20px', display:'flex', flexDirection:'column', gap:12, alignItems:'center', minWidth:320, maxWidth:480 }}>
+                  <div style={{ fontFamily:ff, fontSize:'1rem', color:'#FFD700' }}>📅 Which sets to play?</div>
+                  <div style={{ display:'flex', gap:8, flexWrap:'wrap', justifyContent:'center' }}>
+                    {availSets.map(set => {
+                      const active = selectedSets.includes(set);
+                      return (
+                        <button key={set} className="sw-btn" data-testid={`btn-set-${set.replace(' ','-')}`}
+                          onClick={() => {
+                            if (active && selectedSets.length === 1) return;
+                            setSelectedSets(prev => active ? prev.filter(s=>s!==set) : [...prev, set]);
+                          }}
+                          style={{ fontFamily:ff, fontSize:'.85rem', padding:'7px 14px', border:`2px solid ${active?'#FFD700':'rgba(255,255,255,.2)'}`, borderRadius:20, color: active?'#FFD700':'rgba(255,255,255,.5)', background: active?'rgba(255,215,0,.15)':'transparent', cursor:'pointer' }}>
+                          {set}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <div style={{ fontFamily:ff, fontSize:'.8rem', color:'rgba(255,255,255,.4)' }}>
+                    {filteredWords.length} words selected
+                  </div>
+                  <div style={{ display:'flex', gap:10 }}>
+                    <button className="sw-btn" onClick={()=>{setPendingGroup(null);setSelectedSets([]);}} style={{ fontFamily:ff, fontSize:'.88rem', padding:'9px 18px', border:'1.5px solid rgba(255,255,255,.2)', borderRadius:12, color:'rgba(255,255,255,.7)', background:'rgba(255,255,255,.07)' }}>← Back</button>
+                    <button className="sw-btn" data-testid="btn-start-game" onClick={()=>startGame(pendingGroup, selectedSets)} style={{ fontFamily:ff, fontSize:'.88rem', padding:'9px 22px', border:'none', borderRadius:12, color:'#1a0000', background:'linear-gradient(135deg,#FFD700,#FF8C00)', boxShadow:'0 4px 0 rgba(0,0,0,.4)', fontWeight:900 }}>▶ Play ({filteredWords.length} words)</button>
+                  </div>
+                </div>
+              );
+            })()}
 
             <div style={{ display:'flex', flexDirection:'column', gap:10, alignItems:'center' }}>
               <div style={{ display:'flex', alignItems:'center', gap:12, background:'rgba(255,255,255,.06)', border:'1.5px solid rgba(255,215,0,.2)', borderRadius:12, padding:'8px 16px' }}>
@@ -841,8 +971,14 @@ export default function SpellingWheel() {
               <div style={{ position:'absolute', top:'50%', left:0, right:0, height:55, transform:'translateY(-50%)', borderTop:'2px solid rgba(255,215,0,.45)', borderBottom:'2px solid rgba(255,215,0,.45)', pointerEvents:'none' }} />
             </div>
             {pickedName && <div style={{ fontFamily:ff, fontSize:'clamp(1.6rem,4vw,2.6rem)', color:'#FFD700', textShadow:'0 0 22px rgba(255,215,0,.8)', textAlign:'center' }}>🎉 {pickedName}!</div>}
+            {pickedName && (
+              <div data-testid="names-deck-status" style={{ fontFamily:ff, fontSize:'.75rem', color:'rgba(255,255,255,.45)', textAlign:'center' }}>
+                ✅ {CLASS_NAMES.length - nameQueueRef.current.length} picked · {nameQueueRef.current.length} remaining this round
+              </div>
+            )}
             <div style={{ display:'flex', gap:10 }}>
-              <button className="sw-btn" data-testid="btn-spin-names" onClick={spinNames} style={{ fontFamily:ff, fontSize:'.9rem', padding:'8px 20px', border:'none', borderRadius:11, color:'#fff', background:'linear-gradient(135deg,#e91e63,#9c27b0)', boxShadow:'0 4px 0 rgba(0,0,0,.4)' }}>🎲 Spin!</button>
+              <button className="sw-btn" data-testid="btn-spin-names" onClick={spinNames} disabled={nameReeling} style={{ fontFamily:ff, fontSize:'.9rem', padding:'8px 20px', border:'none', borderRadius:11, color:'#fff', background:'linear-gradient(135deg,#e91e63,#9c27b0)', boxShadow:'0 4px 0 rgba(0,0,0,.4)' }}>🎲 Spin!</button>
+              <button className="sw-btn" data-testid="btn-reset-names" onClick={()=>{ resetNameRound(); setPickedName(''); }} style={{ fontFamily:ff, fontSize:'.9rem', padding:'8px 20px', border:'1.5px solid rgba(255,255,255,.2)', borderRadius:11, color:'rgba(255,255,255,.7)', background:'rgba(255,255,255,.08)' }}>🔁 Reset</button>
               <button className="sw-btn" data-testid="btn-close-names" onClick={()=>setShowNames(false)} style={{ fontFamily:ff, fontSize:'.9rem', padding:'8px 20px', border:'none', borderRadius:11, color:'#fff', background:'linear-gradient(135deg,#546e7a,#37474f)', boxShadow:'0 4px 0 rgba(0,0,0,.4)' }}>✕ Close</button>
             </div>
           </motion.div>
@@ -856,6 +992,22 @@ export default function SpellingWheel() {
             <motion.div initial={{opacity:0}} animate={{opacity:.4}} exit={{opacity:0}} onClick={()=>setShowDrawer(false)} style={{ position:'fixed', inset:0, zIndex:79, background:'#000', cursor:'pointer' }} />
             <motion.div initial={{x:'100%'}} animate={{x:0}} exit={{x:'100%'}} transition={{type:'spring',stiffness:300,damping:35}} style={{ position:'fixed', top:0, right:0, bottom:0, width:300, zIndex:80, background:'linear-gradient(180deg,#150030,#1e0044)', borderLeft:'2px solid rgba(255,215,0,.3)', boxShadow:'-8px 0 32px rgba(0,0,0,.6)', display:'flex', flexDirection:'column', padding:12, gap:8 }}>
               <div style={{ fontFamily:ff, fontSize:'1rem', color:'#FFD700', paddingBottom:8, borderBottom:'1px solid rgba(255,215,0,.2)' }}>⚙️ Settings &amp; History</div>
+
+              <div style={{ fontSize:'.56rem', fontWeight:900, letterSpacing:2, textTransform:'uppercase', color:'rgba(255,215,0,.45)', marginTop:4 }}>Time Pressure</div>
+              <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between' }}>
+                <span style={{ fontSize:'.78rem', fontWeight:900, color:'rgba(255,255,255,.78)' }}>⏱ Enable timer</span>
+                <button data-testid="toggle-timemode" className="sw-btn" onClick={()=>setTimeMode(t=>!t)} style={{ position:'relative', width:40, height:22, padding:0, background:'none', border:'none' }}>
+                  <div style={{ position:'absolute', inset:0, background:timeMode?'linear-gradient(135deg,#e91e63,#9c27b0)':'rgba(255,255,255,.15)', borderRadius:20, transition:'.25s' }} />
+                  <div style={{ position:'absolute', top:3, left:timeMode?20:3, width:16, height:16, background:'#fff', borderRadius:'50%', transition:'.25s' }} />
+                </button>
+              </div>
+              {timeMode && (
+                <div style={{ display:'flex', gap:5 }}>
+                  {[15,30,45].map(t => (
+                    <button key={t} data-testid={`btn-timelimit-${t}`} className="sw-btn" onClick={()=>setTimeLimit(t)} style={{ flex:1, fontFamily:ff, fontSize:'.72rem', padding:'5px 4px', border:`1.5px solid ${timeLimit===t?'#FFD700':'rgba(255,255,255,.2)'}`, borderRadius:8, color: timeLimit===t?'#FFD700':'rgba(255,255,255,.6)', background: timeLimit===t?'rgba(255,215,0,.12)':'rgba(255,255,255,.05)' }}>{t}s</button>
+                  ))}
+                </div>
+              )}
 
               <div style={{ fontSize:'.56rem', fontWeight:900, letterSpacing:2, textTransform:'uppercase', color:'rgba(255,215,0,.45)', marginTop:4 }}>Clue Penalties</div>
               <div style={{ display:'flex', alignItems:'center', justifyContent:'space-between' }}>

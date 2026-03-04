@@ -491,19 +491,44 @@ export default function MorningMeeting() {
       weather?.breakTemp !== undefined ? { label:"☕ Break 10:30", emoji: getWeatherDesc(weather.breakCode!).emoji, temp: weather.breakTemp } : null,
       weather?.lunchTemp !== undefined ? { label:"🍽 Lunch 12:00", emoji: getWeatherDesc(weather.lunchCode!).emoji, temp: weather.lunchTemp } : null,
     ].filter(Boolean) as { label:string; emoji:string; temp:number }[];
+    if (compact) {
+      return (
+        <div style={{ ...card(), padding:"12px 14px", display:"flex", flexDirection:"column", gap:6 }}>
+          <div style={{ display:"flex", alignItems:"center", gap:12 }}>
+            <span style={{ fontSize:46 }}>{weatherInfo.emoji}</span>
+            <div>
+              <div style={{ fontFamily:ff, fontSize:18, color:theme.textColor, lineHeight:1.3 }}>{weatherInfo.headline}</div>
+              {tempDesc && <div style={{ fontFamily:ff, fontSize:14, color:theme.accent, marginTop:4 }}>{tempDesc}</div>}
+            </div>
+          </div>
+          {hasForecasts && (
+            <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
+              {fcastPills.map(p => (
+                <div key={p.label} style={{ display:"flex", alignItems:"center", gap:5, padding:"3px 10px", borderRadius:20, background:`${theme.accent}12`, border:`1.5px solid ${theme.cardBorder}`, fontFamily:ff, fontSize:12, color:theme.textColor }}>
+                  <span>{p.emoji}</span>
+                  <span style={{ color:`${theme.textColor}88` }}>{p.label}</span>
+                  <span style={{ color:theme.accent, fontWeight:600 }}>{p.temp}°C</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
     return (
-      <div style={{ ...card(), padding: compact?"12px 14px":"20px 22px", display:"flex", flexDirection:"column", gap: compact?6:12 }}>
-        <div style={{ display:"flex", alignItems:"center", gap:12 }}>
-          <span style={{ fontSize: compact?46:64 }}>{weatherInfo.emoji}</span>
-          <div>
-            <div style={{ fontFamily:ff, fontSize: compact?18:24, color:theme.textColor, lineHeight:1.3 }}>{weatherInfo.headline}</div>
-            {tempDesc && <div style={{ fontFamily:ff, fontSize: compact?14:20, color:theme.accent, marginTop:4 }}>{tempDesc}</div>}
+      <div style={{ ...card(), padding:"14px 18px", display:"flex", flexDirection:"column", gap:8 }}>
+        <div style={{ display:"flex", alignItems:"center", gap:14 }}>
+          <span style={{ fontSize:"clamp(40px,6vh,72px)", lineHeight:1, flexShrink:0 }}>{weatherInfo.emoji}</span>
+          <div style={{ flex:1, minWidth:0 }}>
+            <div style={{ fontFamily:ff, fontSize:"clamp(36px,7vh,90px)", lineHeight:1, color:theme.accent, fontWeight:900 }}>{weather!.temp}°C</div>
+            <div style={{ fontFamily:ff, fontSize:"clamp(15px,2.4vh,28px)", color:theme.textColor, lineHeight:1.2, marginTop:2 }}>{weatherInfo.headline}</div>
+            {tempDesc && <div style={{ fontFamily:ff, fontSize:"clamp(11px,1.6vh,18px)", color:theme.accent, marginTop:3, opacity:0.85 }}>{tempDesc}</div>}
           </div>
         </div>
         {hasForecasts && (
           <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
             {fcastPills.map(p => (
-              <div key={p.label} style={{ display:"flex", alignItems:"center", gap:5, padding:"3px 10px", borderRadius:20, background:`${theme.accent}12`, border:`1.5px solid ${theme.cardBorder}`, fontFamily:ff, fontSize: compact?12:14, color:theme.textColor }}>
+              <div key={p.label} style={{ display:"flex", alignItems:"center", gap:5, padding:"3px 10px", borderRadius:20, background:`${theme.accent}12`, border:`1.5px solid ${theme.cardBorder}`, fontFamily:ff, fontSize:"clamp(11px,1.5vh,15px)", color:theme.textColor }}>
                 <span>{p.emoji}</span>
                 <span style={{ color:`${theme.textColor}88` }}>{p.label}</span>
                 <span style={{ color:theme.accent, fontWeight:600 }}>{p.temp}°C</span>
@@ -511,11 +536,9 @@ export default function MorningMeeting() {
             ))}
           </div>
         )}
-        {!compact && (
-          <div style={{ fontFamily:ff, fontSize:14, color:`${theme.textColor}66`, borderTop:`1px solid ${theme.cardBorder}`, paddingTop:8 }}>
-            📍 Glasgow, Scotland
-          </div>
-        )}
+        <div style={{ fontFamily:ff, fontSize:13, color:`${theme.textColor}55`, borderTop:`1px solid ${theme.cardBorder}`, paddingTop:6 }}>
+          📍 Glasgow, Scotland
+        </div>
       </div>
     );
   }
@@ -661,7 +684,7 @@ export default function MorningMeeting() {
 
             {/* RIGHT: Weather + Next Holiday + Countdown */}
             <div style={{ flex:1, minHeight:0, display:"flex", flexDirection:"column", gap:8, overflow:"hidden" }}>
-              <div style={{ flex:"0 0 auto" }}><WeatherPanel compact={!proj} /></div>
+              <div style={{ flex:"0 0 auto" }}><WeatherPanel compact={false} /></div>
               {nextHoliday && <div style={{ flex:"0 0 auto" }}><NextHolidayPanel compact={!proj} /></div>}
               {/* Countdown */}
               <div style={{ flex:1, ...card({ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:4, padding:"10px 14px", position:"relative" }) }}>
