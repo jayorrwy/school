@@ -1,0 +1,366 @@
+{
+  "authority": "Glasgow City Council (school term dates as published by Glasgow schools)",
+  "timezone": "Europe/London",
+  "lastUpdated": "2026-03-03",
+  "sourceNotes": "Dates transcribed from Glasgow school holiday pages that reproduce Glasgow City Council term dates.",
+  "sources": [
+    {
+      "title": "St Brendan's Primary School — School Holidays (shows GCC holiday dates for 2025-26 and 2026-27)",
+      "url": "https://blogs.glowscotland.org.uk/gc/stbrendans/school-holidays/"
+    }
+  ],
+  "sessionYears": ["2025-26", "2026-27"],
+  "events": [
+    {
+      "sessionYear": "2025-26",
+      "dateStart": "2025-08-12",
+      "dateEnd": "2025-08-12",
+      "label": "In-Service Day (teachers return)",
+      "type": "inservice",
+      "badge": "🧑‍🏫",
+      "notes": "Teachers only."
+    },
+    {
+      "sessionYear": "2025-26",
+      "dateStart": "2025-08-13",
+      "dateEnd": "2025-08-13",
+      "label": "In-Service Day",
+      "type": "inservice",
+      "badge": "🧑‍🏫",
+      "notes": "Teachers only."
+    },
+    {
+      "sessionYear": "2025-26",
+      "dateStart": "2025-08-14",
+      "dateEnd": "2025-08-14",
+      "label": "Pupils Return",
+      "type": "termstart",
+      "badge": "🎒",
+      "notes": "Start of pupil session."
+    },
+    {
+      "sessionYear": "2025-26",
+      "dateStart": "2025-09-26",
+      "dateEnd": "2025-09-29",
+      "label": "September Weekend Holiday",
+      "type": "holiday",
+      "badge": "🍂",
+      "notes": "Friday and Monday (weekend in between)."
+    },
+    {
+      "sessionYear": "2025-26",
+      "dateStart": "2025-10-10",
+      "dateEnd": "2025-10-10",
+      "label": "In-Service Day",
+      "type": "inservice",
+      "badge": "🧑‍🏫",
+      "notes": "Teachers only."
+    },
+    {
+      "sessionYear": "2025-26",
+      "dateStart": "2025-10-13",
+      "dateEnd": "2025-10-17",
+      "label": "October Week Holiday",
+      "type": "holiday",
+      "badge": "🍂",
+      "notes": "School closed to pupils."
+    },
+    {
+      "sessionYear": "2025-26",
+      "dateStart": "2025-12-19",
+      "dateEnd": "2025-12-19",
+      "label": "Christmas Break Starts (early close)",
+      "type": "termend",
+      "badge": "🎄",
+      "notes": "Schools close at 2.30pm."
+    },
+    {
+      "sessionYear": "2025-26",
+      "dateStart": "2025-12-22",
+      "dateEnd": "2026-01-02",
+      "label": "Christmas & New Year Holidays",
+      "type": "holiday",
+      "badge": "🎄",
+      "notes": "School holidays."
+    },
+    {
+      "sessionYear": "2025-26",
+      "dateStart": "2026-01-05",
+      "dateEnd": "2026-01-05",
+      "label": "Schools Return",
+      "type": "termstart",
+      "badge": "📚",
+      "notes": "Pupils return."
+    },
+    {
+      "sessionYear": "2025-26",
+      "dateStart": "2026-02-16",
+      "dateEnd": "2026-02-17",
+      "label": "February Mid-Term Break",
+      "type": "holiday",
+      "badge": "❄️",
+      "notes": "Monday and Tuesday."
+    },
+    {
+      "sessionYear": "2025-26",
+      "dateStart": "2026-02-18",
+      "dateEnd": "2026-02-18",
+      "label": "In-Service Day",
+      "type": "inservice",
+      "badge": "🧑‍🏫",
+      "notes": "Teachers only."
+    },
+    {
+      "sessionYear": "2025-26",
+      "dateStart": "2026-04-02",
+      "dateEnd": "2026-04-02",
+      "label": "Spring Break Starts (early close)",
+      "type": "termend",
+      "badge": "🌷",
+      "notes": "Schools close at 2.30pm."
+    },
+    {
+      "sessionYear": "2025-26",
+      "dateStart": "2026-04-03",
+      "dateEnd": "2026-04-03",
+      "label": "Good Friday",
+      "type": "holiday",
+      "badge": "✝️",
+      "notes": "Public holiday."
+    },
+    {
+      "sessionYear": "2025-26",
+      "dateStart": "2026-04-06",
+      "dateEnd": "2026-04-17",
+      "label": "Spring Break (Easter)",
+      "type": "holiday",
+      "badge": "🌷",
+      "notes": "Spring break dates."
+    },
+    {
+      "sessionYear": "2025-26",
+      "dateStart": "2026-04-20",
+      "dateEnd": "2026-04-20",
+      "label": "Schools Return",
+      "type": "termstart",
+      "badge": "📚",
+      "notes": "Pupils return."
+    },
+    {
+      "sessionYear": "2025-26",
+      "dateStart": "2026-05-04",
+      "dateEnd": "2026-05-04",
+      "label": "May Holiday",
+      "type": "holiday",
+      "badge": "🌼",
+      "notes": "Public holiday."
+    },
+    {
+      "sessionYear": "2025-26",
+      "dateStart": "2026-05-07",
+      "dateEnd": "2026-05-07",
+      "label": "In-Service Day (elections)",
+      "type": "inservice",
+      "badge": "🗳️",
+      "notes": "May be subject to change (elections). Teachers only."
+    },
+    {
+      "sessionYear": "2025-26",
+      "dateStart": "2026-05-22",
+      "dateEnd": "2026-05-25",
+      "label": "May Weekend Holiday",
+      "type": "holiday",
+      "badge": "🌼",
+      "notes": "Friday and Monday (weekend in between)."
+    },
+    {
+      "sessionYear": "2025-26",
+      "dateStart": "2026-06-25",
+      "dateEnd": "2026-06-25",
+      "label": "End of Session (early close)",
+      "type": "termend",
+      "badge": "🏖️",
+      "notes": "Schools close at 1.00pm."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2026-08-10",
+      "dateEnd": "2026-08-10",
+      "label": "In-Service Day (teachers return)",
+      "type": "inservice",
+      "badge": "🧑‍🏫",
+      "notes": "Teachers only."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2026-08-11",
+      "dateEnd": "2026-08-11",
+      "label": "In-Service Day",
+      "type": "inservice",
+      "badge": "🧑‍🏫",
+      "notes": "Teachers only."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2026-08-12",
+      "dateEnd": "2026-08-12",
+      "label": "Pupils Return",
+      "type": "termstart",
+      "badge": "🎒",
+      "notes": "Start of pupil session."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2026-09-25",
+      "dateEnd": "2026-09-28",
+      "label": "September Weekend Holiday",
+      "type": "holiday",
+      "badge": "🍂",
+      "notes": "Friday and Monday (weekend in between)."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2026-10-09",
+      "dateEnd": "2026-10-09",
+      "label": "In-Service Day",
+      "type": "inservice",
+      "badge": "🧑‍🏫",
+      "notes": "Teachers only."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2026-10-12",
+      "dateEnd": "2026-10-16",
+      "label": "October Week Holiday",
+      "type": "holiday",
+      "badge": "🍂",
+      "notes": "School closed to pupils."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2026-12-18",
+      "dateEnd": "2026-12-18",
+      "label": "Christmas Break Starts (early close)",
+      "type": "termend",
+      "badge": "🎄",
+      "notes": "Schools close at 2.30pm."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2026-12-21",
+      "dateEnd": "2027-01-04",
+      "label": "Christmas & New Year Holidays",
+      "type": "holiday",
+      "badge": "🎄",
+      "notes": "School holidays."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2027-01-05",
+      "dateEnd": "2027-01-05",
+      "label": "Schools Return",
+      "type": "termstart",
+      "badge": "📚",
+      "notes": "Pupils return."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2027-02-15",
+      "dateEnd": "2027-02-16",
+      "label": "February Mid-Term Break",
+      "type": "holiday",
+      "badge": "❄️",
+      "notes": "Monday and Tuesday."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2027-02-17",
+      "dateEnd": "2027-02-17",
+      "label": "In-Service Day",
+      "type": "inservice",
+      "badge": "🧑‍🏫",
+      "notes": "Teachers only."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2027-03-26",
+      "dateEnd": "2027-03-26",
+      "label": "Good Friday",
+      "type": "holiday",
+      "badge": "✝️",
+      "notes": "Public holiday."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2027-03-29",
+      "dateEnd": "2027-03-29",
+      "label": "Easter Monday",
+      "type": "holiday",
+      "badge": "🐣",
+      "notes": "Public holiday."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2027-04-02",
+      "dateEnd": "2027-04-02",
+      "label": "Spring Break Starts (early close)",
+      "type": "termend",
+      "badge": "🌷",
+      "notes": "Schools close at 2.30pm."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2027-04-05",
+      "dateEnd": "2027-04-16",
+      "label": "Spring Break",
+      "type": "holiday",
+      "badge": "🌷",
+      "notes": "Spring break dates."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2027-04-19",
+      "dateEnd": "2027-04-19",
+      "label": "Schools Return",
+      "type": "termstart",
+      "badge": "📚",
+      "notes": "Pupils return."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2027-05-03",
+      "dateEnd": "2027-05-03",
+      "label": "May Holiday",
+      "type": "holiday",
+      "badge": "🌼",
+      "notes": "Public holiday."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2027-05-06",
+      "dateEnd": "2027-05-06",
+      "label": "In-Service Day (elections)",
+      "type": "inservice",
+      "badge": "🗳️",
+      "notes": "May be subject to change (elections). Teachers only."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2027-05-28",
+      "dateEnd": "2027-05-31",
+      "label": "May Weekend Holiday",
+      "type": "holiday",
+      "badge": "🌼",
+      "notes": "Friday and Monday (weekend in between)."
+    },
+    {
+      "sessionYear": "2026-27",
+      "dateStart": "2027-06-25",
+      "dateEnd": "2027-06-25",
+      "label": "End of Session (early close)",
+      "type": "termend",
+      "badge": "🏖️",
+      "notes": "Schools close at 1.00pm."
+    }
+  ]
+}
