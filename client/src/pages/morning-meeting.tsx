@@ -418,7 +418,7 @@ export default function MorningMeeting() {
 
   // ── RENDER ────────────────────────────────────────────────────────
   return (
-    <div style={{ height:"100vh", width:"100vw", overflow:"hidden", display:"flex", flexDirection:"column", background:theme.bg, position:"relative" }}>
+    <div style={{ position:"fixed", inset:0, overflow:"hidden", display:"flex", flexDirection:"column", background:theme.bg }}>
       <style>{CSS}</style>
 
       {/* Season particles */}
@@ -487,42 +487,42 @@ export default function MorningMeeting() {
 
       {/* ═══ WALK-IN NORMAL MODE ════════════════════════════════════ */}
       {screenMode === "walkin" && !isWeekend && (
-        <div style={{ flex:1, position:"relative", zIndex:5, display:"flex", flexDirection:"column", overflow:"hidden" }}>
+        <div style={{ flex:1, minHeight:0, position:"relative", zIndex:5, display:"flex", flexDirection:"column", overflow:"hidden" }}>
           {/* GIANT CLOCK BLOCK */}
-          <div style={{ flex:"0 0 58%", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap: proj?4:8, padding:"8px 20px",
+          <div style={{ flex:"0 0 auto", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:4, padding:"6px 20px 2px",
             cursor:"pointer" }}
             onMouseDown={() => { longPressTimer.current = setTimeout(() => { setShowCustomiser(true); setPinVerified(false); }, 700); }}
             onMouseUp={() => { if (longPressTimer.current) clearTimeout(longPressTimer.current); }}
           >
             <motion.div initial={{ opacity:0, y:-20 }} animate={{ opacity:1, y:0 }} transition={{ duration:0.6 }}
-              style={{ fontFamily:ff, fontSize: proj?44:52, color:theme.textColor, textAlign:"center", animation:"fadeSlideIn 0.6s ease-out forwards" }}>
+              style={{ fontFamily:ff, fontSize: proj?44:36, color:theme.textColor, textAlign:"center" }}>
               {dateStr}
             </motion.div>
 
             <motion.div key={minuteKey} initial={calm?{}:{scale:1.05,opacity:0.8}} animate={{scale:1,opacity:1}} transition={{duration:0.45,ease:"easeOut"}}
-              style={{ fontFamily:ff, color:theme.textColor, lineHeight:1, letterSpacing:6, display:"flex", alignItems:"flex-end", gap:0 }}>
-              <span style={{ fontSize: proj?200:180 }}>{pad2(hours)}</span>
-              <span style={{ animation:"colonBreath 2s ease-in-out infinite", display:"inline-block", color:theme.accent, fontSize: proj?180:160, marginBottom:8 }}>:</span>
-              <span style={{ fontSize: proj?200:180 }}>{pad2(minutes)}</span>
+              style={{ fontFamily:ff, color:theme.textColor, lineHeight:0.9, letterSpacing:4, display:"flex", alignItems:"flex-end", gap:0 }}>
+              <span style={{ fontSize: proj?180:150 }}>{pad2(hours)}</span>
+              <span style={{ animation:"colonBreath 2s ease-in-out infinite", display:"inline-block", color:theme.accent, fontSize: proj?160:130, marginBottom:6 }}>:</span>
+              <span style={{ fontSize: proj?180:150 }}>{pad2(minutes)}</span>
               {!proj && (
                 <>
-                  <span style={{ color:`${theme.textColor}40`, fontSize:70, marginBottom:12, marginLeft:8 }}>:</span>
-                  <span style={{ color:`${theme.textColor}40`, fontSize:70, marginBottom:12 }}>{pad2(seconds)}</span>
+                  <span style={{ color:`${theme.textColor}40`, fontSize:56, marginBottom:8, marginLeft:6 }}>:</span>
+                  <span style={{ color:`${theme.textColor}40`, fontSize:56, marginBottom:8 }}>{pad2(seconds)}</span>
                 </>
               )}
             </motion.div>
 
-            <div style={{ fontFamily:ff, fontSize: proj?22:26, color:theme.accent, textAlign:"center" }}>
+            <div style={{ fontFamily:ff, fontSize: proj?22:22, color:theme.accent, textAlign:"center" }}>
               {settings.greeting}
             </div>
           </div>
 
           {/* BOTTOM ROW: Do Now + Weather/Holiday */}
-          <div style={{ flex:1, display:"flex", gap:12, padding:"8px 14px 12px", overflow:"hidden" }}>
+          <div style={{ flex:1, minHeight:0, display:"flex", gap:10, padding:"6px 12px 10px", overflow:"hidden" }}>
             {/* DO NOW */}
-            <div style={{ flex:"0 0 56%", ...card({ display:"flex", flexDirection:"column", gap:10, padding:"14px 18px", borderLeft:`5px solid ${theme.accent}` }) }}>
-              <div style={{ fontFamily:ff, fontSize: proj?26:24, color:theme.textColor, flexShrink:0 }}>{doNowTitle}</div>
-              <div style={{ flex:1, display:"flex", flexDirection:"column", gap:8, overflow:"hidden", justifyContent:"center" }}>
+            <div style={{ flex:"0 0 56%", minHeight:0, ...card({ display:"flex", flexDirection:"column", gap:8, padding:"12px 16px", borderLeft:`5px solid ${theme.accent}` }) }}>
+              <div style={{ fontFamily:ff, fontSize: proj?26:22, color:theme.textColor, flexShrink:0 }}>{doNowTitle}</div>
+              <div style={{ flex:1, minHeight:0, display:"flex", flexDirection:"column", gap:6, overflow:"hidden", justifyContent:"center" }}>
                 {doNowItems.map((item, i) => (
                   <button key={i} className="donow-item mm-btn" data-testid={`donow-item-${i}`}
                     onClick={() => setDoNowItems(prev => prev.map((it,idx) => idx===i ? {...it,checked:!it.checked} : it))}
@@ -539,7 +539,7 @@ export default function MorningMeeting() {
             </div>
 
             {/* RIGHT: Weather + Next Holiday + Countdown */}
-            <div style={{ flex:1, display:"flex", flexDirection:"column", gap:10 }}>
+            <div style={{ flex:1, minHeight:0, display:"flex", flexDirection:"column", gap:8, overflow:"hidden" }}>
               <div style={{ flex:"0 0 auto" }}><WeatherPanel compact={!proj} /></div>
               {nextHoliday && <div style={{ flex:"0 0 auto" }}><NextHolidayPanel compact={!proj} /></div>}
               {/* Countdown */}
@@ -564,9 +564,9 @@ export default function MorningMeeting() {
 
       {/* ═══ MEETING MODE ═══════════════════════════════════════════ */}
       {screenMode === "meeting" && (
-        <div style={{ flex:1, position:"relative", zIndex:5, display:"flex", flexDirection:"column", overflow:"hidden", padding:"8px 12px 6px", gap:8 }}>
+        <div style={{ flex:1, minHeight:0, position:"relative", zIndex:5, display:"flex", flexDirection:"column", overflow:"hidden", padding:"8px 12px 6px", gap:8 }}>
           {/* MAIN GRID: left=Discussion, right=3-row column */}
-          <div style={{ flex:1, display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, overflow:"hidden" }}>
+          <div style={{ flex:1, minHeight:0, display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, overflow:"hidden" }}>
 
             {/* DISCUSSION GENERATOR — full left column */}
             <motion.div initial={{ opacity:0, y:14 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.04 }}
@@ -628,7 +628,7 @@ export default function MorningMeeting() {
             </motion.div>
 
             {/* RIGHT COLUMN: 3 cards stacked */}
-            <div style={{ display:"flex", flexDirection:"column", gap:10, overflow:"hidden" }}>
+            <div style={{ display:"flex", flexDirection:"column", gap:8, overflow:"hidden", minHeight:0 }}>
 
               {/* WEATHER */}
               <motion.div initial={{ opacity:0, y:14 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.08 }} style={{ flexShrink:0 }}>
@@ -687,28 +687,28 @@ export default function MorningMeeting() {
 
           {/* WORD / NUMBER OF DAY — HUGE bottom bar */}
           <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.2 }}
-            style={{ flexShrink:0, ...card({ padding:"14px 24px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:20 }) }}>
-            <div style={{ display:"flex", gap:6 }}>
-              <button className="mm-btn" onClick={()=>updateSettings({wordOrNumber:"word"})} style={{ padding:"4px 12px", borderRadius:20, border:`2px solid ${settings.wordOrNumber==="word"?theme.accent:theme.cardBorder}`, background:settings.wordOrNumber==="word"?`${theme.accent}20`:theme.cardBg, color:settings.wordOrNumber==="word"?theme.accent:theme.textColor, fontFamily:ff, fontSize:13 }}>🔤 Word</button>
-              <button className="mm-btn" onClick={()=>updateSettings({wordOrNumber:"number"})} style={{ padding:"4px 12px", borderRadius:20, border:`2px solid ${settings.wordOrNumber==="number"?theme.accent:theme.cardBorder}`, background:settings.wordOrNumber==="number"?`${theme.accent}20`:theme.cardBg, color:settings.wordOrNumber==="number"?theme.accent:theme.textColor, fontFamily:ff, fontSize:13 }}>🔢 Number</button>
+            style={{ flexShrink:0, height:110, overflow:"hidden", ...card({ padding:"8px 20px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:16 }) }}>
+            <div style={{ display:"flex", flexDirection:"column", gap:4, flexShrink:0 }}>
+              <button className="mm-btn" onClick={()=>updateSettings({wordOrNumber:"word"})} style={{ padding:"3px 10px", borderRadius:20, border:`2px solid ${settings.wordOrNumber==="word"?theme.accent:theme.cardBorder}`, background:settings.wordOrNumber==="word"?`${theme.accent}20`:theme.cardBg, color:settings.wordOrNumber==="word"?theme.accent:theme.textColor, fontFamily:ff, fontSize:12 }}>🔤 Word</button>
+              <button className="mm-btn" onClick={()=>updateSettings({wordOrNumber:"number"})} style={{ padding:"3px 10px", borderRadius:20, border:`2px solid ${settings.wordOrNumber==="number"?theme.accent:theme.cardBorder}`, background:settings.wordOrNumber==="number"?`${theme.accent}20`:theme.cardBg, color:settings.wordOrNumber==="number"?theme.accent:theme.textColor, fontFamily:ff, fontSize:12 }}>🔢 Number</button>
             </div>
 
             {settings.wordOrNumber === "word" ? (
-              <div style={{ flex:1, textAlign:"center", animation:calm?"none":"wordBounce 4s ease-in-out infinite" }}>
-                <span style={{ fontFamily:ff, fontSize: proj?90:80, color:theme.accent, letterSpacing:6, lineHeight:1 }}>{wordOfDay}</span>
-                <div style={{ fontFamily:ff, fontSize:15, color:`${theme.textColor}66`, marginTop:-2 }}>Word of the Day</div>
+              <div style={{ flex:1, textAlign:"center", lineHeight:1, animation:calm?"none":"wordBounce 4s ease-in-out infinite" }}>
+                <div style={{ fontFamily:ff, fontSize: proj?84:72, color:theme.accent, letterSpacing:5, lineHeight:1 }}>{wordOfDay}</div>
+                <div style={{ fontFamily:ff, fontSize:13, color:`${theme.textColor}55` }}>Word of the Day</div>
               </div>
             ) : (
-              <div style={{ flex:1, textAlign:"center" }}>
-                <span style={{ fontFamily:ff, fontSize: proj?90:80, color:theme.accent, lineHeight:1 }}>{numOfDay}</span>
-                <div style={{ fontFamily:ff, fontSize:15, color:`${theme.textColor}66`, marginTop:-2 }}>Number of the Day — what can you say about it?</div>
+              <div style={{ flex:1, textAlign:"center", lineHeight:1 }}>
+                <div style={{ fontFamily:ff, fontSize: proj?84:72, color:theme.accent, lineHeight:1 }}>{numOfDay}</div>
+                <div style={{ fontFamily:ff, fontSize:13, color:`${theme.textColor}55` }}>Number of the Day</div>
               </div>
             )}
 
             {/* Kindness input */}
-            <div style={{ display:"flex", alignItems:"center", gap:8, minWidth:220, flexShrink:0 }}>
-              <span style={{ fontSize:24 }}>💛</span>
-              <input value={kindness} onChange={e=>setKindness(e.target.value)} placeholder="Kind words today…" style={{ flex:1, border:"none", borderBottom:`2px solid ${theme.cardBorder}`, padding:"4px 6px", fontSize:15, background:"transparent", color:theme.textColor, fontFamily:ff }} />
+            <div style={{ display:"flex", alignItems:"center", gap:8, minWidth:180, flexShrink:0 }}>
+              <span style={{ fontSize:22 }}>💛</span>
+              <input value={kindness} onChange={e=>setKindness(e.target.value)} placeholder="Kind words today…" style={{ flex:1, border:"none", borderBottom:`2px solid ${theme.cardBorder}`, padding:"4px 6px", fontSize:14, background:"transparent", color:theme.textColor, fontFamily:ff }} />
             </div>
           </motion.div>
         </div>
