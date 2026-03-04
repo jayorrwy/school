@@ -26,7 +26,42 @@ const CATEGORIES = ["community","hwb","literacy","numeracy","seasonal","classroo
 const CAT_LABELS: Record<string,string> = { community:"🏫 Community", hwb:"💛 HWB", literacy:"📖 Literacy", numeracy:"🔢 Numeracy", seasonal:"🍂 Seasonal", classroom:"🎒 Classroom" };
 const DIFFICULTIES = ["Support","Core","Extension"];
 
-const WORD_OF_DAY = ["patient","station","fraction","adventure","manufacture","retrieve","achieve","believe","relieve","neighbour","creature","mixture","temperature","literature","position","expansion","dimension","tension","mission","vision","national","action","section","mention","beautiful","important","different","together","through","because","another","thought","brought","special","possible","question","sentence","complete","describe","example","explain","compare","perhaps"];
+// P4 CfE word bank — spelling patterns + topic vocabulary (150 words)
+const WORD_OF_DAY = [
+  // Common P4 spelling words
+  "although","because","beautiful","believe","breathe","caught","ceiling","certain",
+  "century","circle","complete","daughter","decide","describe","difference","disappear",
+  "early","enough","every","exercise","experience","explain","forty","friend",
+  "grammar","group","guard","guide","height","history","hour","identify",
+  "imagine","impossible","increase","island","jealous","knowledge","library","minute",
+  "mystery","necessary","neighbour","notice","occasion","ocean","opposite","particular",
+  "perhaps","picture","popular","possible","position","prepare","probably","purpose",
+  "quarter","question","receive","regular","remember","rhythm","science","separate",
+  "shoulder","special","square","strength","surprise","therefore","though","thought",
+  "through","together","tomorrow","trouble","usually","various","weight","whether",
+  // Topic vocabulary
+  "ancient","atmosphere","balanced","capture","circuit","climate","community",
+  "continent","creature","current","damage","decay","democracy","deposit",
+  "disaster","distance","division","election","electricity","environment","eruption",
+  "evidence","explore","festival","fraction","geometry","habitat","harvest",
+  "heritage","horizon","hygiene","industry","infection","invasion","landscape",
+  "mammal","material","migration","mineral","monument","multiplication","natural",
+  "nutrition","organism","perimeter","pollution","population","predator","preserve",
+  "pyramid","rainfall","reaction","reflection","religion","reproduce","revolution",
+  "sculpture","shelter","skeleton","society","solution","structure","subtract",
+  "symmetry","temperature","tradition","transport","tropical","universe","valuable",
+  "vibration","volume","wilderness","investigate","observation","comparison","conclusion",
+];
+
+// P4 number bank — curated for mathematical discussion (multiples, squares, real-world)
+const NUMBER_OF_DAY = [
+  4,9,16,24,25,36,48,49,52,56,60,64,72,81,84,90,96,100,108,120,
+  144,150,168,180,196,200,225,240,256,270,288,300,324,360,365,366,
+  400,432,450,480,500,512,525,540,576,600,625,648,675,700,720,750,
+  800,864,900,1000,1024,1080,1200,1296,1440,1500,1600,1728,1800,
+  2000,2025,2400,2500,3000,3600,4000,5000,6000,7200,8000,9000,10000,
+  7,12,13,28,29,31,52,60,365,24,60,1000,100,1000000,
+];
 
 // ─── SEASON THEMES (LIGHT, bright, pastel) ────────────────────────
 const SEASON_THEMES: Record<Season, { bg: string; textColor: string; accent: string; cardBg: string; cardBorder: string; topBar: string }> = {
@@ -242,14 +277,39 @@ export default function MorningMeeting() {
   const secsUntil      = totalSecSwitch - totalSecNow;
   const countdownStr   = secsUntil > 0 ? `${pad2(Math.floor(secsUntil/60))}:${pad2(secsUntil%60)}` : null;
 
+  // ── PINNED WORD / NUMBER (shuffle overrides date-seed) ───────────
+  const [pinnedWord, setPinnedWord] = useState<string>(() => {
+    try { return localStorage.getItem(`mm_word_${todayKey()}`) || ""; } catch { return ""; }
+  });
+  const [pinnedNum, setPinnedNum] = useState<number>(() => {
+    try { const n = localStorage.getItem(`mm_num_${todayKey()}`); return n ? parseInt(n) : 0; } catch { return 0; }
+  });
+
   const wordOfDay = useMemo(() => {
+    if (pinnedWord) return pinnedWord;
     const seed = todayISO.split("").reduce((a,c) => a+c.charCodeAt(0),0);
     return WORD_OF_DAY[seed % WORD_OF_DAY.length];
-  }, [todayISO]);
+  }, [todayISO, pinnedWord]);
+
   const numOfDay = useMemo(() => {
+    if (pinnedNum) return pinnedNum;
     const seed = todayISO.split("").reduce((a,c) => a+c.charCodeAt(0),0);
-    return (seed % 98) + 2;
-  }, [todayISO]);
+    return NUMBER_OF_DAY[seed % NUMBER_OF_DAY.length];
+  }, [todayISO, pinnedNum]);
+
+  function shuffleWord() {
+    const others = WORD_OF_DAY.filter(w => w !== wordOfDay);
+    const next = others[Math.floor(Math.random() * others.length)];
+    setPinnedWord(next);
+    try { localStorage.setItem(`mm_word_${todayKey()}`, next); } catch {}
+  }
+
+  function shuffleNum() {
+    const others = NUMBER_OF_DAY.filter(n => n !== numOfDay);
+    const next = others[Math.floor(Math.random() * others.length)];
+    setPinnedNum(next);
+    try { localStorage.setItem(`mm_num_${todayKey()}`, String(next)); } catch {}
+  }
 
   // ── EFFECTS ──────────────────────────────────────────────────────
   useEffect(() => {
@@ -694,14 +754,22 @@ export default function MorningMeeting() {
             </div>
 
             {settings.wordOrNumber === "word" ? (
-              <div style={{ flex:1, textAlign:"center", lineHeight:1, animation:calm?"none":"wordBounce 4s ease-in-out infinite" }}>
-                <div style={{ fontFamily:ff, fontSize: proj?84:72, color:theme.accent, letterSpacing:5, lineHeight:1 }}>{wordOfDay}</div>
-                <div style={{ fontFamily:ff, fontSize:13, color:`${theme.textColor}55` }}>Word of the Day</div>
+              <div style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:12, lineHeight:1 }}>
+                <div style={{ textAlign:"center", animation:calm?"none":"wordBounce 4s ease-in-out infinite" }}>
+                  <div style={{ fontFamily:ff, fontSize: proj?84:70, color:theme.accent, letterSpacing:5, lineHeight:1 }}>{wordOfDay}</div>
+                  <div style={{ fontFamily:ff, fontSize:13, color:`${theme.textColor}55` }}>Word of the Day — changes every day</div>
+                </div>
+                <button className="mm-btn" onClick={shuffleWord} title="Pick a different word"
+                  style={{ flexShrink:0, width:44, height:44, borderRadius:"50%", border:`2px solid ${theme.accent}`, background:`${theme.accent}18`, color:theme.accent, fontSize:20, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer" }}>🔀</button>
               </div>
             ) : (
-              <div style={{ flex:1, textAlign:"center", lineHeight:1 }}>
-                <div style={{ fontFamily:ff, fontSize: proj?84:72, color:theme.accent, lineHeight:1 }}>{numOfDay}</div>
-                <div style={{ fontFamily:ff, fontSize:13, color:`${theme.textColor}55` }}>Number of the Day</div>
+              <div style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:12, lineHeight:1 }}>
+                <div style={{ textAlign:"center" }}>
+                  <div style={{ fontFamily:ff, fontSize: proj?84:70, color:theme.accent, lineHeight:1 }}>{numOfDay.toLocaleString()}</div>
+                  <div style={{ fontFamily:ff, fontSize:13, color:`${theme.textColor}55` }}>Number of the Day — what do you know about it?</div>
+                </div>
+                <button className="mm-btn" onClick={shuffleNum} title="Pick a different number"
+                  style={{ flexShrink:0, width:44, height:44, borderRadius:"50%", border:`2px solid ${theme.accent}`, background:`${theme.accent}18`, color:theme.accent, fontSize:20, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer" }}>🔀</button>
               </div>
             )}
 
