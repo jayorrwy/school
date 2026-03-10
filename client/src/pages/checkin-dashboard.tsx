@@ -1996,204 +1996,249 @@ export default function CheckInDashboard() {
           const posCount = filtered.filter((r) => !CONCERN_EMOTIONS.has(r.emotionKey)).length;
           const posPct = filtered.length > 0 ? Math.round((posCount / filtered.length) * 100) : null;
           const total = allPupils.length;
-          const moodColour = posPct === null ? "#6b7280" : posPct >= 60 ? "#16a34a" : posPct >= 40 ? "#f59e0b" : "#dc2626";
+          const moodBadgeColour = posPct === null ? "#6b7280" : posPct >= 60 ? "#16a34a" : posPct >= 40 ? "#f59e0b" : "#dc2626";
           const periodLabel = classViewPeriod ? periodInfo(classViewPeriod).label : null;
           const heading = periodLabel
             ? `How did P4 feel during ${periodLabel}?`
             : "How is P4 feeling today?";
 
+          // Rainbow arc geometry — SVG viewBox 1000×620, arcs centred at (500, 720)
+          const CX = 500, CY = 720;
+          const BASE_R = 160;
+          const STEP_R = 95;
+          const arcPath = (r: number) =>
+            `M ${CX - r} ${CY} A ${r} ${r} 0 0 1 ${CX + r} ${CY}`;
+
           return (
             <motion.div
               key="class-view"
               data-testid="class-view-overlay"
-              className="fixed inset-0 z-50 flex flex-col items-center justify-center p-10 outline-none"
+              className="fixed inset-0 z-50 flex flex-col items-center justify-center outline-none overflow-hidden"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              style={{
-                background: `radial-gradient(ellipse at 60% 35%, ${moodColour}22 0%, ${theme.bg} 68%)`,
-              }}
+              transition={{ duration: 0.35 }}
+              style={{ background: theme.bg }}
               onKeyDown={(e) => { if (e.key === "Escape") setShowClassView(false); }}
               tabIndex={-1}
             >
-              {/* Close button */}
+              {/* ── Rainbow SVG background ─────────────────────── */}
+              <AnimatePresence mode="wait">
+                <motion.svg
+                  key={classViewPeriod ?? "all"}
+                  className="absolute inset-0 w-full h-full"
+                  viewBox="0 0 1000 620"
+                  preserveAspectRatio="xMidYMax meet"
+                  style={{ zIndex: 0 }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  {filtered.length === 0 ? (
+                    /* Empty state: faint grey placeholder arcs */
+                    [180, 275, 370, 465, 560].map((r, i) => (
+                      <path
+                        key={r}
+                        d={arcPath(r)}
+                        fill="none"
+                        stroke="#aaaaaa"
+                        strokeWidth="3"
+                        strokeDasharray="12 10"
+                        strokeLinecap="round"
+                        opacity={0.18 - i * 0.02}
+                      />
+                    ))
+                  ) : (
+                    /* Real emotion arcs — most popular = innermost (rendered last = on top) */
+                    [...sorted].reverse().map(([ekey, cnt], revIdx) => {
+                      const fwdIdx = sorted.length - 1 - revIdx;
+                      const r = BASE_R + fwdIdx * STEP_R;
+                      const strokeW = Math.max(32, Math.min(120, (cnt / filtered.length) * 220));
+                      const e = emotionInfo(ekey);
+                      return (
+                        <motion.path
+                          key={ekey}
+                          d={arcPath(r)}
+                          fill="none"
+                          stroke={e?.border ?? "#ccc"}
+                          strokeWidth={strokeW}
+                          strokeLinecap="round"
+                          initial={{ pathLength: 0, opacity: 0 }}
+                          animate={{ pathLength: 1, opacity: 0.62 }}
+                          transition={{
+                            delay: 0.35 + revIdx * 0.14,
+                            duration: 0.9,
+                            ease: "easeInOut",
+                          }}
+                        />
+                      );
+                    })
+                  )}
+                </motion.svg>
+              </AnimatePresence>
+
+              {/* ── Close button ───────────────────────────────── */}
               <motion.button
                 data-testid="class-view-close"
                 onClick={() => setShowClassView(false)}
-                className="absolute top-6 right-8 text-4xl font-bold opacity-30"
-                style={{ color: theme.text }}
+                className="absolute top-6 right-8 text-4xl font-bold z-20"
+                style={{ color: theme.text, opacity: 0.35 }}
                 whileHover={{ scale: 1.2, rotate: 90, opacity: 1 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
               >✕</motion.button>
 
-              {/* Period selector pills */}
+              {/* ── Period selector pills ──────────────────────── */}
               <motion.div
-                className="flex items-center gap-2 flex-wrap justify-center mb-6"
+                className="relative z-10 flex items-center gap-2 flex-wrap justify-center mb-5"
                 initial={{ opacity: 0, y: -16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1, duration: 0.4 }}
               >
                 <button
                   onClick={() => setClassViewPeriod(null)}
-                  className="px-3 py-1 rounded-full text-sm font-bold transition-all"
-                  style={{
-                    background: !classViewPeriod ? theme.btn : theme.card,
-                    color: !classViewPeriod ? "#fff" : theme.text,
-                  }}
+                  className="px-3 py-1 rounded-full text-sm font-bold transition-all shadow-sm"
+                  style={{ background: !classViewPeriod ? theme.btn : theme.card, color: !classViewPeriod ? "#fff" : theme.text }}
                 >All day</button>
                 {ALL_PERIOD_KEYS.map((pkey) => (
                   <button
                     key={pkey}
                     onClick={() => setClassViewPeriod(pkey)}
-                    className="px-3 py-1 rounded-full text-sm font-bold transition-all"
-                    style={{
-                      background: classViewPeriod === pkey ? theme.btn : theme.card,
-                      color: classViewPeriod === pkey ? "#fff" : theme.text,
-                    }}
+                    className="px-3 py-1 rounded-full text-sm font-bold transition-all shadow-sm"
+                    style={{ background: classViewPeriod === pkey ? theme.btn : theme.card, color: classViewPeriod === pkey ? "#fff" : theme.text }}
                   >{periodInfo(pkey).label}</button>
                 ))}
               </motion.div>
 
-              {/* Inner content — keyed to period so animations replay on period switch */}
-              <motion.div
-                key={classViewPeriod ?? "all"}
-                className="flex flex-col items-center w-full"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.25 }}
-              >
-                {/* Heading */}
-                <motion.h1
-                  className="text-5xl font-black text-center mb-3"
-                  style={{ color: theme.text, fontFamily: "'Nunito', sans-serif" }}
-                  initial={{ opacity: 0, y: -28 }}
+              {/* ── Main content (keyed to period → replays animations) ── */}
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={classViewPeriod ?? "all"}
+                  className="relative z-10 flex flex-col items-center w-full px-10"
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.15, duration: 0.5, ease: "easeOut" }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.28 }}
                 >
-                  {heading}
-                </motion.h1>
+                  {/* Heading */}
+                  <motion.h1
+                    className="text-5xl font-black text-center mb-3"
+                    style={{ color: theme.text, fontFamily: "'Nunito', sans-serif", textShadow: "0 2px 12px rgba(0,0,0,0.10)" }}
+                    initial={{ opacity: 0, y: -24 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.18, duration: 0.5, ease: "easeOut" }}
+                  >{heading}</motion.h1>
 
-                {/* Participation subtitle */}
-                <motion.p
-                  className="text-xl font-bold mb-8"
-                  style={{ color: theme.text, opacity: 0.55 }}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 0.55 }}
-                  transition={{ delay: 0.35, duration: 0.4 }}
-                >
-                  {filtered.length === 0
-                    ? "No check-ins yet"
-                    : total > 0
-                      ? `${filtered.length} of ${total} pupils checked in`
-                      : `${filtered.length} check-in${filtered.length !== 1 ? "s" : ""}`}
-                </motion.p>
-
-                {filtered.length === 0 ? (
-                  <motion.div
-                    className="text-center"
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 0.4, scale: 1 }}
-                    transition={{ delay: 0.4, duration: 0.4 }}
+                  {/* Participation subtitle */}
+                  <motion.p
+                    className="text-xl font-bold mb-6"
+                    style={{ color: theme.text, opacity: 0.55, textShadow: "0 1px 6px rgba(0,0,0,0.08)" }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 0.55 }}
+                    transition={{ delay: 0.36, duration: 0.4 }}
                   >
-                    <p className="text-7xl mb-4">🌅</p>
-                    <p className="text-2xl font-bold" style={{ color: theme.text }}>No check-ins yet for this period</p>
-                  </motion.div>
-                ) : (
-                  <>
-                    {/* Emotion blocks — spring pop-up with stagger */}
-                    <div className="flex items-end gap-4 mb-8 w-full max-w-4xl justify-center flex-wrap">
-                      {sorted.map(([ekey, cnt], idx) => {
-                        const e = emotionInfo(ekey);
-                        const heightPct = Math.max(20, (cnt / filtered.length) * 100);
-                        return (
-                          <motion.div
-                            key={ekey}
-                            className="flex flex-col items-center gap-2"
-                            initial={{ opacity: 0, y: 60, scale: 0.65 }}
-                            animate={{ opacity: 1, y: 0, scale: 1 }}
-                            transition={{ delay: 0.5 + idx * 0.12, type: "spring", stiffness: 220, damping: 18 }}
-                            whileHover={{ scale: 1.09, y: -7 }}
-                          >
-                            <motion.span
-                              className="text-4xl font-black"
-                              style={{ color: theme.text }}
-                              initial={{ opacity: 0, scale: 0 }}
-                              animate={{ opacity: 1, scale: 1 }}
-                              transition={{ delay: 0.58 + idx * 0.12, type: "spring", stiffness: 280 }}
-                            >{cnt}</motion.span>
-                            <motion.div
-                              className="rounded-3xl flex items-center justify-center text-5xl shadow-md"
-                              style={{
-                                background: e?.bgTo ?? "#ddd",
-                                width: `${Math.max(90, heightPct * 1.5)}px`,
-                                height: `${Math.max(100, heightPct * 2.1)}px`,
-                              }}
-                            >
-                              {e?.emoji ?? "❓"}
-                            </motion.div>
-                            <motion.span
-                              className="text-sm font-bold text-center"
-                              style={{ color: theme.text }}
-                              initial={{ opacity: 0 }}
-                              animate={{ opacity: 1 }}
-                              transition={{ delay: 0.68 + idx * 0.12, duration: 0.3 }}
-                            >{e?.label ?? ekey}</motion.span>
-                          </motion.div>
-                        );
-                      })}
-                    </div>
+                    {filtered.length === 0
+                      ? "No check-ins yet"
+                      : total > 0
+                        ? `${filtered.length} of ${total} pupils checked in`
+                        : `${filtered.length} check-in${filtered.length !== 1 ? "s" : ""}`}
+                  </motion.p>
 
-                    {/* Proportional bar — segments grow left to right */}
+                  {filtered.length === 0 ? (
                     <motion.div
-                      className="flex w-full max-w-3xl h-9 rounded-full overflow-hidden gap-0.5 mb-8"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      transition={{ delay: 0.88, duration: 0.3 }}
+                      className="text-center"
+                      initial={{ opacity: 0, scale: 0.85 }}
+                      animate={{ opacity: 0.45, scale: 1 }}
+                      transition={{ delay: 0.45, duration: 0.4 }}
                     >
-                      {sorted.map(([ekey, cnt], idx) => {
-                        const e = emotionInfo(ekey);
-                        const widthPct = (cnt / filtered.length) * 100;
-                        return (
-                          <motion.div
-                            key={ekey}
-                            style={{ background: e?.border ?? "#ccc", minWidth: 8 }}
-                            initial={{ width: 0, opacity: 0 }}
-                            animate={{ width: `${widthPct}%`, opacity: 1 }}
-                            transition={{ delay: 0.92 + idx * 0.07, duration: 0.55, ease: "easeOut" }}
-                          />
-                        );
-                      })}
+                      <p className="text-7xl mb-3">🌅</p>
+                      <p className="text-2xl font-bold" style={{ color: theme.text }}>No check-ins yet for this period</p>
                     </motion.div>
+                  ) : (
+                    <>
+                      {/* Emotion blocks — spring pop-up with stagger */}
+                      <div className="flex items-end gap-4 mb-6 w-full max-w-4xl justify-center flex-wrap">
+                        {sorted.map(([ekey, cnt], idx) => {
+                          const e = emotionInfo(ekey);
+                          const heightPct = Math.max(20, (cnt / filtered.length) * 100);
+                          return (
+                            <motion.div
+                              key={ekey}
+                              className="flex flex-col items-center gap-2"
+                              initial={{ opacity: 0, y: 55, scale: 0.6 }}
+                              animate={{ opacity: 1, y: 0, scale: 1 }}
+                              transition={{ delay: 0.5 + idx * 0.11, type: "spring", stiffness: 230, damping: 19 }}
+                              whileHover={{ scale: 1.1, y: -8 }}
+                            >
+                              <motion.span
+                                className="text-4xl font-black"
+                                style={{ color: theme.text, textShadow: "0 2px 8px rgba(0,0,0,0.1)" }}
+                                initial={{ opacity: 0, scale: 0 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                transition={{ delay: 0.58 + idx * 0.11, type: "spring", stiffness: 300 }}
+                              >{cnt}</motion.span>
+                              <motion.div
+                                className="rounded-3xl flex items-center justify-center text-5xl shadow-lg"
+                                style={{
+                                  background: e?.bgTo ?? "#ddd",
+                                  width: `${Math.max(88, heightPct * 1.4)}px`,
+                                  height: `${Math.max(96, heightPct * 2)}px`,
+                                }}
+                              >{e?.emoji ?? "❓"}</motion.div>
+                              <motion.span
+                                className="text-sm font-bold text-center"
+                                style={{ color: theme.text }}
+                                initial={{ opacity: 0 }}
+                                animate={{ opacity: 1 }}
+                                transition={{ delay: 0.68 + idx * 0.11, duration: 0.3 }}
+                              >{e?.label ?? ekey}</motion.span>
+                            </motion.div>
+                          );
+                        })}
+                      </div>
 
-                    {/* Positive % badge — bounces in last, then breathes */}
-                    {posPct !== null && (
-                      <motion.div
-                        className="rounded-full font-black text-white shadow-2xl"
-                        style={{
-                          background: moodColour,
-                          fontSize: "1.9rem",
-                          padding: "1rem 2.5rem",
-                        }}
-                        initial={{ opacity: 0, scale: 0.45 }}
-                        animate={{
-                          opacity: 1,
-                          scale: [0.45, 1.08, 1, 1, 1.03, 1],
-                        }}
-                        transition={{
-                          delay: 1.4,
-                          duration: 0.9,
-                          times: [0, 0.5, 0.65, 0.8, 0.9, 1],
-                          ease: "easeOut",
-                          repeat: 0,
-                        }}
+                      {/* Positive % badge */}
+                      {posPct !== null && (
+                        <motion.div
+                          className="rounded-full font-black text-white shadow-2xl"
+                          style={{ background: moodBadgeColour, fontSize: "1.75rem", padding: "0.85rem 2.2rem" }}
+                          initial={{ opacity: 0, scale: 0.4 }}
+                          animate={{ opacity: 1, scale: [0.4, 1.1, 1] }}
+                          transition={{ delay: 1.35, duration: 0.75, times: [0, 0.6, 1], ease: "easeOut" }}
+                        >
+                          {posPct >= 60 ? "😊" : posPct >= 40 ? "😐" : "😟"} {posPct}% positive
+                        </motion.div>
+                      )}
+                    </>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+
+              {/* ── Legend at bottom ───────────────────────────── */}
+              {sorted.length > 0 && (
+                <motion.div
+                  className="absolute bottom-5 left-0 right-0 z-10 flex justify-center gap-2 flex-wrap px-8"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 1.3, duration: 0.5 }}
+                >
+                  {sorted.map(([ekey, cnt], idx) => {
+                    const e = emotionInfo(ekey);
+                    return (
+                      <motion.span
+                        key={ekey}
+                        className="inline-flex items-center gap-1.5 text-sm font-bold px-3 py-1.5 rounded-full shadow-sm"
+                        style={{ background: e?.bgTo ?? "#ddd", color: "#1e1b4b" }}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 1.35 + idx * 0.06 }}
                       >
-                        {posPct >= 60 ? "😊" : posPct >= 40 ? "😐" : "😟"} {posPct}% positive
-                      </motion.div>
-                    )}
-                  </>
-                )}
-              </motion.div>
+                        {e?.emoji} {e?.label} · {cnt}
+                      </motion.span>
+                    );
+                  })}
+                </motion.div>
+              )}
             </motion.div>
           );
         })()}
