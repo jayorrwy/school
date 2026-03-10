@@ -205,12 +205,13 @@ function SpeechBubbleNote({
 }
 
 function WellbeingCard({
-  r, muted = false, theme, editingNoteId, teacherNoteInput,
+  r, muted = false, isRepeated = false, theme, editingNoteId, teacherNoteInput,
   setEditingNoteId, setTeacherNoteInput, updateTeacherNoteMutation,
   reviewMutation, deleteMutation,
 }: {
   r: CheckinWithName;
   muted?: boolean;
+  isRepeated?: boolean;
   reviewMutation: { mutate: (args: { id: string; reviewed: boolean }) => void; isPending: boolean };
   deleteMutation: { mutate: (id: string) => void };
 } & NoteHandlerProps) {
@@ -226,6 +227,7 @@ function WellbeingCard({
           {muted && <Eye size={14} className="opacity-40 shrink-0" style={{ color: theme.text }} />}
           <div className="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0" style={{ background: theme.btn }}>{r.firstName.charAt(0)}</div>
           <span className="font-bold text-base" style={{ color: theme.text }}>{r.firstName}</span>
+          {isRepeated && <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">🔁 Repeated concern</span>}
           <span className="flex items-center gap-1 px-2.5 py-1 rounded-full text-sm font-bold" style={{ background: e ? e.bgTo : "#ddd", color: "#1e1b4b" }}>{e?.emoji} {e?.label ?? r.emotionKey}</span>
           <span className="text-xs opacity-50 font-semibold" style={{ color: theme.text }}>{r.timeLocal}</span>
           <span className="text-xs opacity-50 font-semibold" style={{ color: theme.text }}>{periodInfo(r.periodKey).label}</span>
@@ -294,10 +296,12 @@ export default function CheckInDashboard() {
   const [todayDate, setTodayDate] = useState(todayStr());
   const [todayNotesOpen, setTodayNotesOpen] = useState(true);
   const [wellbeingDate, setWellbeingDate] = useState(todayStr());
-  const [wellbeingPatternOpen, setWellbeingPatternOpen] = useState(false);
+  const [wellbeingPatternOpen, setWellbeingPatternOpen] = useState(true);
   const [byPeriodDate, setByPeriodDate] = useState(todayStr());
   const [byPeriodSelected, setByPeriodSelected] = useState<string | null>(null);
   const [expandedPeriods, setExpandedPeriods] = useState<Set<string>>(new Set());
+  const [allPeriodsExpanded, setAllPeriodsExpanded] = useState(false);
+  const [showClassView, setShowClassView] = useState(false);
 
   const [trendSubView, setTrendSubView] = useState<TrendSubView>("timeline");
   const [trendFrom, setTrendFrom] = useState(daysAgo(6));
@@ -325,6 +329,11 @@ export default function CheckInDashboard() {
   const [pinChangeMsg, setPinChangeMsg] = useState("");
 
   // ── Queries ───────────────────────────────────────────────────────────────
+  const { data: allPupils = [] } = useQuery<{ id: string; firstName: string }[]>({
+    queryKey: ["/api/pupils"],
+    enabled: unlocked,
+  });
+
   const { data: summaryData = [] } = useQuery<SummaryRow[]>({
     queryKey: ["/api/checkins/summary", todayDate],
     queryFn: () => fetch(`/api/checkins/summary?date=${todayDate}`).then((r) => r.json()),
@@ -599,6 +608,16 @@ export default function CheckInDashboard() {
     setExpandedPeriods((prev) => { const n = new Set(prev); if (n.has(pkey)) n.delete(pkey); else n.add(pkey); return n; });
   }
 
+  function toggleAllPeriods() {
+    if (allPeriodsExpanded) {
+      setExpandedPeriods(new Set());
+      setAllPeriodsExpanded(false);
+    } else {
+      setExpandedPeriods(new Set(ALL_PERIOD_KEYS));
+      setAllPeriodsExpanded(true);
+    }
+  }
+
   const noteHandlers: NoteHandlerProps = {
     theme, editingNoteId, teacherNoteInput,
     setEditingNoteId, setTeacherNoteInput, updateTeacherNoteMutation,
@@ -684,6 +703,33 @@ export default function CheckInDashboard() {
                 <button onClick={() => setTodayDate(advanceDay(todayDate, -1))} className="p-1 rounded-full" style={{ background: theme.card }}><ChevronLeft size={15} /></button>
                 <span className="text-sm font-semibold px-2" style={{ color: theme.text }}>{todayDate}</span>
                 <button onClick={() => setTodayDate(advanceDay(todayDate, 1))} className="p-1 rounded-full" style={{ background: theme.card }}><ChevronRight size={15} /></button>
+                {todayDate !== todayStr() && (
+                  <button
+                    data-testid="btn-today-reset"
+                    onClick={() => setTodayDate(todayStr())}
+                    className="px-2 py-1 rounded-full text-xs font-bold ml-1"
+                    style={{ background: theme.btn, color: "#fff" }}
+                  >↩ Today</button>
+                )}
+              </div>
+              <div className="flex items-center gap-2 ml-auto flex-wrap">
+                <button
+                  data-testid="btn-expand-all"
+                  onClick={toggleAllPeriods}
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold"
+                  style={{ background: theme.card, color: theme.text }}
+                >
+                  {allPeriodsExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                  {allPeriodsExpanded ? "Collapse all" : "Expand all"}
+                </button>
+                <button
+                  data-testid="btn-class-view"
+                  onClick={() => setShowClassView(true)}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-white"
+                  style={{ background: theme.btn }}
+                >
+                  📺 Class View
+                </button>
               </div>
             </div>
 
@@ -691,8 +737,10 @@ export default function CheckInDashboard() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
               <div className="rounded-2xl p-4 shadow-sm" style={{ background: theme.card }}>
                 <div className="flex items-center gap-2 mb-1"><Users size={18} className="opacity-40" style={{ color: theme.text }} /></div>
-                <p className="text-3xl font-bold" style={{ color: theme.text }}>{todayDetail.length}</p>
-                <p className="text-xs opacity-50 mt-1" style={{ color: theme.text }}>check-ins today</p>
+                <p className="text-3xl font-bold" style={{ color: theme.text }}>
+                  {todayDetail.length}{allPupils.length > 0 ? <span className="text-lg opacity-40"> / {allPupils.length}</span> : null}
+                </p>
+                <p className="text-xs opacity-50 mt-1" style={{ color: theme.text }}>{allPupils.length > 0 ? `of ${allPupils.length} pupils` : "check-ins today"}</p>
               </div>
               <div className="rounded-2xl p-4 shadow-sm" style={{ background: theme.card }}>
                 <p className="text-xs font-bold opacity-50 mb-1" style={{ color: theme.text }}>Class mood</p>
@@ -735,6 +783,44 @@ export default function CheckInDashboard() {
                 <p className="text-xs opacity-50 mt-1" style={{ color: theme.text }}>pupil messages</p>
               </div>
             </div>
+
+            {/* Emotion distribution bar */}
+            {todayDetail.length > 0 && (() => {
+              const emotionCounts: Record<string, number> = {};
+              for (const r of todayDetail) {
+                emotionCounts[r.emotionKey] = (emotionCounts[r.emotionKey] ?? 0) + 1;
+              }
+              const sorted = Object.entries(emotionCounts).sort((a, b) => b[1] - a[1]);
+              return (
+                <div data-testid="emotion-dist-bar" className="rounded-2xl p-4 shadow-sm" style={{ background: theme.card }}>
+                  <p className="text-xs font-bold opacity-50 mb-3 uppercase tracking-wide" style={{ color: theme.text }}>Emotion breakdown — today</p>
+                  <div className="flex w-full h-6 rounded-full overflow-hidden gap-0.5 mb-3">
+                    {sorted.map(([ekey, cnt]) => {
+                      const e = emotionInfo(ekey);
+                      const pct = (cnt / todayDetail.length) * 100;
+                      return (
+                        <div
+                          key={ekey}
+                          title={`${e?.label ?? ekey}: ${cnt}`}
+                          style={{ width: `${pct}%`, background: e?.border ?? "#ccc", minWidth: 4 }}
+                        />
+                      );
+                    })}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {sorted.map(([ekey, cnt]) => {
+                      const e = emotionInfo(ekey);
+                      return (
+                        <span key={ekey} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold"
+                          style={{ background: e ? e.bgTo : "#ddd", color: "#1e1b4b" }}>
+                          {e?.emoji} {e?.label ?? ekey} · {cnt}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Period accordion */}
             {ALL_PERIOD_KEYS.map((pkey) => {
@@ -852,7 +938,13 @@ export default function CheckInDashboard() {
                 <p className="text-sm text-green-700 mt-1">You've reviewed all flagged check-ins for this date.</p>
               </div>
             ) : (
-              unreviewedConcern.map((r) => <WellbeingCard key={r.id} r={r} {...noteHandlers} reviewMutation={reviewMutation} deleteMutation={deleteMutation} />)
+              unreviewedConcern.map((r) => (
+                <WellbeingCard
+                  key={r.id} r={r} {...noteHandlers}
+                  isRepeated={repeatedConcernPupils.some((p) => p.firstName === r.firstName)}
+                  reviewMutation={reviewMutation} deleteMutation={deleteMutation}
+                />
+              ))
             )}
 
             {reviewedConcern.length > 0 && (
@@ -867,10 +959,35 @@ export default function CheckInDashboard() {
                 <AnimatePresence>
                   {reviewedSectionOpen && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden space-y-2 mt-2">
-                      {reviewedConcern.map((r) => <WellbeingCard key={r.id} r={r} muted {...noteHandlers} reviewMutation={reviewMutation} deleteMutation={deleteMutation} />)}
+                      {reviewedConcern.map((r) => (
+                        <WellbeingCard
+                          key={r.id} r={r} muted {...noteHandlers}
+                          isRepeated={repeatedConcernPupils.some((p) => p.firstName === r.firstName)}
+                          reviewMutation={reviewMutation} deleteMutation={deleteMutation}
+                        />
+                      ))}
                     </motion.div>
                   )}
                 </AnimatePresence>
+              </div>
+            )}
+
+            {/* Repeated concern pupils — always visible when present */}
+            {repeatedConcernPupils.length > 0 && (
+              <div data-testid="repeated-concern-panel" className="rounded-2xl p-4 shadow-sm space-y-2" style={{ background: theme.card, borderLeft: "4px solid #f97316" }}>
+                <p className="text-xs font-bold uppercase tracking-wide mb-1" style={{ color: "#ea580c" }}>🔁 Repeated concern — last 7 days</p>
+                {repeatedConcernPupils.map(({ firstName, dayCount, lastCheckin }) => {
+                  const e = emotionInfo(lastCheckin.emotionKey);
+                  return (
+                    <div key={firstName} className="flex items-center gap-3 flex-wrap p-3 rounded-xl" style={{ background: theme.soft }}>
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0" style={{ background: "#dc2626" }}>{firstName.charAt(0)}</div>
+                      <span className="font-bold text-sm" style={{ color: theme.text }}>{firstName}</span>
+                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">{dayCount} days of concern</span>
+                      {e && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: e.bgTo, color: "#1e1b4b" }}>{e.emoji} {e.label}</span>}
+                      {lastCheckin.note && <span className="text-xs italic opacity-70 flex-1" style={{ color: theme.text }}>"{lastCheckin.note}"</span>}
+                    </div>
+                  );
+                })}
               </div>
             )}
 
@@ -902,28 +1019,13 @@ export default function CheckInDashboard() {
                               <Bar dataKey="concerning" stackId="a" fill="#ef4444" name="Concerning" radius={[4,4,0,0]} />
                             </BarChart>
                           </ResponsiveContainer>
-                          {repeatedConcernPupils.length > 0 ? (
-                            <div className="space-y-2">
-                              <p className="text-xs font-bold opacity-50 uppercase tracking-wide" style={{ color: theme.text }}>Pupils with repeated concerns (2+ days)</p>
-                              {repeatedConcernPupils.map(({ firstName, dayCount, lastCheckin }) => {
-                                const e = emotionInfo(lastCheckin.emotionKey);
-                                return (
-                                  <div key={firstName} className="flex items-center gap-3 flex-wrap p-3 rounded-xl" style={{ background: theme.soft }}>
-                                    <div className="w-8 h-8 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0" style={{ background: "#dc2626" }}>{firstName.charAt(0)}</div>
-                                    <span className="font-bold text-sm" style={{ color: theme.text }}>{firstName}</span>
-                                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">{dayCount} days of concern</span>
-                                    {e && <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: e.bgTo, color: "#1e1b4b" }}>{e.emoji} {e.label}</span>}
-                                    {lastCheckin.note && <span className="text-xs italic opacity-70 flex-1" style={{ color: theme.text }}>"{lastCheckin.note}"</span>}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          ) : (
-                            <div className="text-center py-3">
-                              <span className="text-2xl">🌟</span>
-                              <p className="text-sm mt-1 opacity-60" style={{ color: theme.text }}>No repeated concern patterns in the last 7 days</p>
-                            </div>
-                          )}
+                          <div className="text-center py-2">
+                            <p className="text-xs opacity-50" style={{ color: theme.text }}>
+                              {repeatedConcernPupils.length > 0
+                                ? `${repeatedConcernPupils.length} pupil${repeatedConcernPupils.length !== 1 ? "s" : ""} with repeated concerns — shown above`
+                                : "No repeated concern patterns in the last 7 days 🌟"}
+                            </p>
+                          </div>
                         </>
                       )}
                     </div>
@@ -1878,6 +1980,101 @@ export default function CheckInDashboard() {
         )}
 
       </div>
+
+      {/* ── CLASS VIEW OVERLAY ─────────────────────────────────── */}
+      {showClassView && (() => {
+        const emotionCounts: Record<string, number> = {};
+        for (const r of todayDetail) {
+          emotionCounts[r.emotionKey] = (emotionCounts[r.emotionKey] ?? 0) + 1;
+        }
+        const sorted = Object.entries(emotionCounts).sort((a, b) => b[1] - a[1]);
+        const posCount = todayDetail.filter((r) => !CONCERN_EMOTIONS.has(r.emotionKey)).length;
+        const posPct = todayDetail.length > 0 ? Math.round((posCount / todayDetail.length) * 100) : null;
+        const total = allPupils.length;
+
+        const handleKeyDown = (e: React.KeyboardEvent) => {
+          if (e.key === "Escape") setShowClassView(false);
+        };
+
+        return (
+          <div
+            data-testid="class-view-overlay"
+            className="fixed inset-0 z-50 flex flex-col items-center justify-center p-10"
+            style={{ background: theme.bg }}
+            onKeyDown={handleKeyDown}
+            tabIndex={-1}
+          >
+            <button
+              data-testid="class-view-close"
+              onClick={() => setShowClassView(false)}
+              className="absolute top-6 right-8 text-3xl font-bold opacity-40 hover:opacity-100 transition-opacity"
+              style={{ color: theme.text }}
+            >✕</button>
+
+            <h1 className="text-5xl font-black text-center mb-4" style={{ color: theme.text, fontFamily: "'Nunito', sans-serif" }}>
+              How is P4 feeling today?
+            </h1>
+
+            <p className="text-xl font-bold opacity-60 mb-8" style={{ color: theme.text }}>
+              {total > 0 ? `${todayDetail.length} of ${total} pupils checked in` : `${todayDetail.length} check-in${todayDetail.length !== 1 ? "s" : ""} today`}
+            </p>
+
+            {todayDetail.length === 0 ? (
+              <div className="text-center opacity-40">
+                <p className="text-6xl mb-4">🌅</p>
+                <p className="text-2xl font-bold" style={{ color: theme.text }}>No check-ins yet today</p>
+              </div>
+            ) : (
+              <>
+                {/* Big emoji blocks */}
+                <div className="flex items-end gap-3 mb-6 w-full max-w-4xl justify-center flex-wrap">
+                  {sorted.map(([ekey, cnt]) => {
+                    const e = emotionInfo(ekey);
+                    const heightPct = Math.max(20, (cnt / todayDetail.length) * 100);
+                    return (
+                      <div key={ekey} className="flex flex-col items-center gap-2">
+                        <span className="text-3xl font-black" style={{ color: theme.text }}>{cnt}</span>
+                        <div
+                          className="rounded-2xl flex items-center justify-center text-5xl transition-all"
+                          style={{
+                            background: e?.bgTo ?? "#ddd",
+                            width: `${Math.max(80, heightPct * 1.4)}px`,
+                            height: `${Math.max(90, heightPct * 2)}px`,
+                          }}
+                        >
+                          {e?.emoji ?? "❓"}
+                        </div>
+                        <span className="text-sm font-bold text-center" style={{ color: theme.text }}>{e?.label ?? ekey}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Proportional bar */}
+                <div className="flex w-full max-w-3xl h-8 rounded-full overflow-hidden gap-0.5 mb-6">
+                  {sorted.map(([ekey, cnt]) => {
+                    const e = emotionInfo(ekey);
+                    return (
+                      <div
+                        key={ekey}
+                        style={{ width: `${(cnt / todayDetail.length) * 100}%`, background: e?.border ?? "#ccc", minWidth: 8 }}
+                      />
+                    );
+                  })}
+                </div>
+
+                {/* Positive % badge */}
+                {posPct !== null && (
+                  <div className="px-8 py-3 rounded-full text-2xl font-black text-white shadow-lg"
+                    style={{ background: posPct >= 60 ? "#16a34a" : posPct >= 40 ? "#f59e0b" : "#dc2626" }}>
+                    {posPct >= 60 ? "😊" : posPct >= 40 ? "😐" : "😟"} {posPct}% positive
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        );
+      })()}
     </main>
   );
 }

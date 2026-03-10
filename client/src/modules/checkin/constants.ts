@@ -169,6 +169,15 @@ export function isDone(pupilId: string, periodKey: string): boolean {
   return !!map[`${pupilId}_${periodKey}`];
 }
 
+export function clearDoneMap(): void {
+  localStorage.removeItem("p4a.checkin.done");
+}
+
+export function countDoneForPeriod(periodKey: string): number {
+  const map = getDoneMap();
+  return Object.keys(map).filter((k) => k.endsWith(`_${periodKey}`)).length;
+}
+
 export interface QueuedCheckin {
   pupilId: string;
   dateLocal: string;

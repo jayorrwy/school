@@ -11,6 +11,7 @@ import {
   EMOTIONS, HELP_OPTIONS, CONTEXT_OPTIONS, PERIODS, CONCERN_EMOTIONS,
   getPeriodKey, getLocalDateStr, getLocalTimeStr,
   CHECKIN_THEMES, loadSettings, markDone, isDone, addToQueue, getQueue, clearQueue,
+  getDoneMap, clearDoneMap, countDoneForPeriod,
   type ThemeName, type CheckinSettings,
 } from "@/modules/checkin/constants";
 import type { Pupil } from "@shared/schema";
@@ -166,6 +167,8 @@ export default function CheckIn() {
   const currentPeriod = useRef(getPeriodKey());
   const noteRef = useRef<HTMLTextAreaElement>(null);
 
+  const [doneCount, setDoneCount] = useState(() => countDoneForPeriod(getPeriodKey()));
+
   useEffect(() => { retryQueue(); }, []);
 
   useEffect(() => {
@@ -270,6 +273,7 @@ export default function CheckIn() {
     if (!selectedPupil) return;
     checkinMutation.mutate({ pupilId: selectedPupil.id, emotionKey, helpKey, contextKey, note: noteVal });
     setScreen("thankyou");
+    setTimeout(() => setDoneCount(countDoneForPeriod(currentPeriod.current)), 300);
   }
 
   function resetToNames() {
@@ -279,6 +283,13 @@ export default function CheckIn() {
     setSelectedContext(null);
     setNote("");
     setAlreadyDone(false);
+    setShowRecheckPrompt(false);
+    setDoneCount(countDoneForPeriod(currentPeriod.current));
+  }
+
+  function handleResetPeriod() {
+    clearDoneMap();
+    setDoneCount(0);
     setShowRecheckPrompt(false);
   }
 
@@ -298,87 +309,165 @@ export default function CheckIn() {
       <AnimatePresence mode="wait">
 
         {/* ── NAMES ──────────────────────────────────────────────── */}
-        {screen === "names" && (
-          <motion.div key="names" className="flex flex-col h-full" {...(settings.reduceMotion ? fade : slide(-1))}>
-            <header className="shrink-0 flex items-center justify-between px-6 py-2.5" style={{ background: theme.soft }}>
-              <button
-                data-testid="checkin-back-home"
-                onClick={() => setLocation("/")}
-                className="flex items-center gap-1 text-sm font-semibold opacity-50 hover:opacity-80 transition-opacity"
-                style={{ color: theme.text }}
-              >
-                <ArrowLeft size={15} /> Home
-              </button>
-              <h1 className="text-2xl font-bold text-center" style={{ color: theme.text }}>
-                🧡 How are you feeling today?
-              </h1>
-              <button
-                data-testid="checkin-dashboard-btn"
-                onClick={() => setLocation("/checkin-dashboard")}
-                className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full opacity-40 hover:opacity-70 transition-opacity"
-                style={{ background: theme.card, color: theme.text }}
-              >
-                <LayoutDashboard size={13} /> Dashboard
-              </button>
-            </header>
+        {screen === "names" && (() => {
+          const periodInfo = PERIODS.find((p) => p.key === currentPeriod.current);
+          const totalPupils = pupils.length;
+          const allDone = totalPupils > 0 && doneCount >= totalPupils;
+          const pct = totalPupils > 0 ? Math.round((doneCount / totalPupils) * 100) : 0;
 
-            {showRecheckPrompt && selectedPupil && (
-              <div className="shrink-0 mx-4 mt-2 rounded-2xl px-4 py-2.5 flex items-center gap-3" style={{ background: theme.soft, border: `2px solid ${theme.accent}` }}>
-                <span className="text-lg">🌟</span>
-                <div className="flex-1">
-                  <p className="font-bold text-sm" style={{ color: theme.text }}>{selectedPupil.firstName} has already checked in this period!</p>
-                  {settings.allowRecheck && <p className="text-xs opacity-70" style={{ color: theme.text }}>Would you like to check in again?</p>}
+          return (
+            <motion.div key="names" className="flex flex-col h-full" {...(settings.reduceMotion ? fade : slide(-1))}>
+              <header className="shrink-0 flex items-center justify-between px-6 py-2.5" style={{ background: theme.soft }}>
+                <button
+                  data-testid="checkin-back-home"
+                  onClick={() => setLocation("/")}
+                  className="flex items-center gap-1 text-sm font-semibold opacity-50 hover:opacity-80 transition-opacity"
+                  style={{ color: theme.text }}
+                >
+                  <ArrowLeft size={15} /> Home
+                </button>
+                <h1 className="text-2xl font-bold text-center" style={{ color: theme.text }}>
+                  🧡 How are you feeling today?
+                </h1>
+                <button
+                  data-testid="checkin-dashboard-btn"
+                  onClick={() => setLocation("/checkin-dashboard")}
+                  className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full opacity-40 hover:opacity-70 transition-opacity"
+                  style={{ background: theme.card, color: theme.text }}
+                >
+                  <LayoutDashboard size={13} /> Dashboard
+                </button>
+              </header>
+
+              {/* Participation strip */}
+              {totalPupils > 0 && (
+                <div data-testid="participation-strip" className="shrink-0 px-4 pt-2 pb-1 flex flex-col gap-1">
+                  <div className="flex items-center justify-between text-xs font-bold" style={{ color: theme.text }}>
+                    <span className="opacity-60">
+                      {periodInfo ? `${periodInfo.label} · ${periodInfo.time}` : "Check-in"}
+                    </span>
+                    <span data-testid="participation-count" style={{ color: theme.btn }}>
+                      {doneCount} of {totalPupils} checked in
+                    </span>
+                  </div>
+                  <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: `${theme.btn}22` }}>
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{ width: `${pct}%`, background: theme.btn }}
+                    />
+                  </div>
                 </div>
-                {settings.allowRecheck && (
-                  <button onClick={() => { setShowRecheckPrompt(false); setScreen("emotions"); }}
-                    className="px-3 py-1.5 rounded-full text-sm font-bold text-white shrink-0"
-                    style={{ background: theme.btn }}>Check again</button>
-                )}
-                <button onClick={resetToNames}
-                  className="px-3 py-1.5 rounded-full text-sm font-semibold opacity-60 shrink-0"
-                  style={{ background: theme.card, color: theme.text }}>Back</button>
-              </div>
-            )}
+              )}
 
-            <div className="flex-1 overflow-hidden px-3 pt-2 pb-2">
-              <div
-                className="grid gap-2 h-full"
-                style={{ gridTemplateColumns: "repeat(4, 1fr)", gridTemplateRows: "repeat(7, 1fr)" }}
-              >
-                {pupils.map((pupil, index) => {
-                  const done = isDone(pupil.id, currentPeriod.current);
-                  const pal = NAME_PALETTES[index % NAME_PALETTES.length];
-                  const emoji = NAME_EMOJIS[index % NAME_EMOJIS.length];
-                  return (
-                    <motion.button
-                      key={pupil.id}
-                      data-testid={`name-${pupil.id}`}
-                      onClick={() => handleNameTap(pupil)}
-                      whileTap={settings.reduceMotion ? {} : { scale: 0.94 }}
-                      className="relative rounded-2xl flex flex-col items-center justify-center gap-0.5 font-bold transition-all duration-150 overflow-hidden"
-                      style={{
-                        background: done
-                          ? "linear-gradient(135deg, #e5e7eb, #d1d5db)"
-                          : `linear-gradient(135deg, ${pal.from}, ${pal.to})`,
-                        color: done ? "#9ca3af" : pal.text,
-                        border: `2px solid ${done ? "#d1d5db" : pal.to}`,
-                        boxShadow: done ? "none" : `0 2px 8px ${pal.to}44`,
-                        filter: done ? "grayscale(55%)" : "none",
-                        opacity: done ? 0.65 : 1,
-                      }}
+              {showRecheckPrompt && selectedPupil && (
+                <div className="shrink-0 mx-4 mt-2 rounded-2xl px-4 py-2.5 flex items-center gap-3" style={{ background: theme.soft, border: `2px solid ${theme.accent}` }}>
+                  <span className="text-lg">🌟</span>
+                  <div className="flex-1">
+                    <p className="font-bold text-sm" style={{ color: theme.text }}>{selectedPupil.firstName} has already checked in this period!</p>
+                    {settings.allowRecheck && <p className="text-xs opacity-70" style={{ color: theme.text }}>Would you like to check in again?</p>}
+                  </div>
+                  {settings.allowRecheck && (
+                    <button onClick={() => { setShowRecheckPrompt(false); setScreen("emotions"); }}
+                      className="px-3 py-1.5 rounded-full text-sm font-bold text-white shrink-0"
+                      style={{ background: theme.btn }}>Check again</button>
+                  )}
+                  <button onClick={resetToNames}
+                    className="px-3 py-1.5 rounded-full text-sm font-semibold opacity-60 shrink-0"
+                    style={{ background: theme.card, color: theme.text }}>Back</button>
+                </div>
+              )}
+
+              {/* All done screen */}
+              {allDone ? (
+                <motion.div
+                  key="alldone"
+                  data-testid="all-done-screen"
+                  initial={settings.reduceMotion ? {} : { opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  className="flex-1 flex flex-col items-center justify-center gap-5 px-8"
+                >
+                  <motion.div
+                    initial={settings.reduceMotion ? {} : { scale: 0.5, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ type: "spring", stiffness: 280, damping: 18, delay: 0.1 }}
+                    className="text-8xl"
+                  >🌟</motion.div>
+                  <div className="text-center">
+                    <h2 className="text-4xl font-bold mb-1" style={{ color: theme.text }}>All done!</h2>
+                    <p className="text-lg opacity-60" style={{ color: theme.text }}>
+                      Everyone in P4 has checked in this period.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2 justify-center">
+                    {EMOTIONS.map((e) => {
+                      const cnt = pupils.filter((p) => isDone(p.id, currentPeriod.current) && getDoneMap()[`${p.id}_${currentPeriod.current}`]).length;
+                      return cnt > 0 ? null : null;
+                    })}
+                    <span className="px-4 py-2 rounded-full font-bold text-sm" style={{ background: theme.card, color: theme.text }}>
+                      {totalPupils} pupils · {periodInfo?.label ?? "This period"}
+                    </span>
+                  </div>
+                  <div className="flex flex-col gap-3 w-full max-w-xs mt-2">
+                    <button
+                      data-testid="btn-go-dashboard"
+                      onClick={() => setLocation("/checkin-dashboard")}
+                      className="w-full py-3 rounded-2xl font-bold text-white text-base shadow-md transition-transform active:scale-95"
+                      style={{ background: theme.btn }}
                     >
-                      <span className="text-2xl leading-none">{emoji}</span>
-                      <span className="text-sm font-bold leading-tight px-1 text-center">{pupil.firstName}</span>
-                      {done && (
-                        <span className="absolute top-1 right-1.5 text-xs font-bold opacity-70">✓</span>
-                      )}
-                    </motion.button>
-                  );
-                })}
-              </div>
-            </div>
-          </motion.div>
-        )}
+                      📊 View Dashboard →
+                    </button>
+                    <button
+                      data-testid="btn-reset-period"
+                      onClick={handleResetPeriod}
+                      className="w-full py-3 rounded-2xl font-bold text-base border-2 transition-transform active:scale-95"
+                      style={{ borderColor: theme.btn, color: theme.btn, background: "transparent" }}
+                    >
+                      🔄 Reset for next period
+                    </button>
+                  </div>
+                </motion.div>
+              ) : (
+                <div className="flex-1 overflow-hidden px-3 pt-2 pb-2">
+                  <div
+                    className="grid gap-2 h-full"
+                    style={{ gridTemplateColumns: "repeat(4, 1fr)", gridTemplateRows: "repeat(7, 1fr)" }}
+                  >
+                    {pupils.map((pupil, index) => {
+                      const done = isDone(pupil.id, currentPeriod.current);
+                      const pal = NAME_PALETTES[index % NAME_PALETTES.length];
+                      const emoji = NAME_EMOJIS[index % NAME_EMOJIS.length];
+                      return (
+                        <motion.button
+                          key={pupil.id}
+                          data-testid={`name-${pupil.id}`}
+                          onClick={() => handleNameTap(pupil)}
+                          whileTap={settings.reduceMotion ? {} : { scale: 0.94 }}
+                          className="relative rounded-2xl flex flex-col items-center justify-center gap-0.5 font-bold transition-all duration-150 overflow-hidden"
+                          style={{
+                            background: done
+                              ? "linear-gradient(135deg, #e5e7eb, #d1d5db)"
+                              : `linear-gradient(135deg, ${pal.from}, ${pal.to})`,
+                            color: done ? "#9ca3af" : pal.text,
+                            border: `2px solid ${done ? "#d1d5db" : pal.to}`,
+                            boxShadow: done ? "none" : `0 2px 8px ${pal.to}44`,
+                            filter: done ? "grayscale(55%)" : "none",
+                            opacity: done ? 0.65 : 1,
+                          }}
+                        >
+                          <span className="text-2xl leading-none">{emoji}</span>
+                          <span className="text-sm font-bold leading-tight px-1 text-center">{pupil.firstName}</span>
+                          {done && (
+                            <span className="absolute top-1 right-1.5 text-xs font-bold opacity-70">✓</span>
+                          )}
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          );
+        })()}
 
         {/* ── EMOTIONS ───────────────────────────────────────────── */}
         {screen === "emotions" && selectedPupil && (
