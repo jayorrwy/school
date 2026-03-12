@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import type { Pupil, SubwayProgress } from "@shared/schema";
 
 // ── Constants ──────────────────────────────────────────────────────────────
@@ -8,12 +9,16 @@ import type { Pupil, SubwayProgress } from "@shared/schema";
 const PIN = "1234";
 
 const SUBWAY_IMAGES = [
-  { src:"/subway/station-tiles.png",  label:"Station Platform" },
-  { src:"/subway/orange-tiles.png",   label:"Tiled Walls" },
-  { src:"/subway/roundel-sign.png",   label:"Roundel Sign" },
-  { src:"/subway/train-platform.png", label:"Train Arriving" },
-  { src:"/subway/train-interior.png", label:"Inside the Train" },
-  { src:"/subway/tunnel-view.png",    label:"Tunnel View" },
+  { src:"/subway/platform-train.jpg",    label:"Platform — new train" },
+  { src:"/subway/train-arriving.jpg",    label:"Train arriving" },
+  { src:"/subway/new-train.jpg",         label:"New SPT train" },
+  { src:"/subway/old-train.jpg",         label:"Old SPT train" },
+  { src:"/subway/interior-new.jpg",      label:"New interior" },
+  { src:"/subway/interior-old.jpg",      label:"Old interior" },
+  { src:"/subway/mint-station.jpg",      label:"Station walls" },
+  { src:"/subway/west-street.jpg",       label:"West Street" },
+  { src:"/subway/subway-map.png",        label:"Route map" },
+  { src:"/subway/interiors-compare.jpg", label:"Old vs new" },
 ];
 
 const SESSION_STEPS = {
@@ -210,6 +215,7 @@ const STATUS_INFO: Record<string, { label:string; tile:string; bar:string; text:
 // ── Main Dashboard ─────────────────────────────────────────────────────────
 
 export default function SubwayDashboard() {
+  const [, setLocation] = useLocation();
   const [pinEntry, setPinEntry] = useState("");
   const [pinError, setPinError] = useState("");
   const [unlocked, setUnlocked] = useState(false);
@@ -288,6 +294,7 @@ export default function SubwayDashboard() {
       <div className="relative overflow-hidden px-5 py-4" style={{ background:"#0a0e1a", borderBottom:"2px solid #F47920" }}>
         <div className="flex items-center justify-between relative z-10">
           <div className="flex items-center gap-3">
+            <button onClick={() => setLocation("/")} className="w-10 h-10 rounded-xl flex items-center justify-center text-lg flex-shrink-0 transition-all hover:scale-105" style={{ background:"#1c2538", color:"#8899bb" }} title="Back to home">🏠</button>
             <Roundel size={52} />
             <div>
               <h1 className="font-black text-xl" style={{ fontFamily:"'Fredoka One', cursive", color:"#F47920" }}>P4a Subway Dashboard</h1>
@@ -342,8 +349,8 @@ export default function SubwayDashboard() {
                 <div className="space-y-4">
                   <div>
                     <h3 className="font-black text-base mb-3" style={{ fontFamily:"'Fredoka One', cursive", color:"#F47920" }}>📸 Reference Photos</h3>
-                    <div className="grid grid-cols-2 gap-2">
-                      {SUBWAY_IMAGES.slice(0,4).map(img => (
+                    <div className="grid grid-cols-3 gap-2">
+                      {SUBWAY_IMAGES.slice(0,6).map(img => (
                         <motion.button key={img.src} onClick={() => setImgZoom(img.src)} className="rounded-xl overflow-hidden relative group border border-[#1c2538]" whileHover={{ scale:1.04 }} whileTap={{ scale:0.96 }}>
                           <img src={img.src} alt={img.label} className="w-full h-24 object-cover transition-transform duration-700 group-hover:scale-110" />
                           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors" />
@@ -354,10 +361,18 @@ export default function SubwayDashboard() {
                   </div>
 
                   {guideSession === 1 && (
-                    <div>
-                      <h3 className="font-black text-base mb-3" style={{ fontFamily:"'Fredoka One', cursive", color:"#F47920" }}>📦 What Goes Where</h3>
-                      <div className="rounded-2xl p-3" style={{ background:"#141929" }}>
-                        <DioramaDiagram />
+                    <div className="space-y-3">
+                      <div>
+                        <h3 className="font-black text-base mb-2" style={{ fontFamily:"'Fredoka One', cursive", color:"#F47920" }}>🗺️ Station Map</h3>
+                        <motion.button onClick={() => setImgZoom("/subway/subway-map.png")} className="rounded-xl overflow-hidden w-full border border-[#1c2538] group" whileHover={{ scale:1.02 }}>
+                          <img src="/subway/subway-map.png" alt="Glasgow Subway map" className="w-full object-contain" style={{ maxHeight:110 }} />
+                        </motion.button>
+                      </div>
+                      <div>
+                        <h3 className="font-black text-base mb-2" style={{ fontFamily:"'Fredoka One', cursive", color:"#F47920" }}>📦 What Goes Where</h3>
+                        <div className="rounded-2xl p-3" style={{ background:"#141929" }}>
+                          <DioramaDiagram />
+                        </div>
                       </div>
                     </div>
                   )}

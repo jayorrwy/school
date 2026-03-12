@@ -23,12 +23,16 @@ const SUBWAY_COLOURS = [
 ];
 
 const SUBWAY_IMAGES = [
-  { src:"/subway/station-tiles.png",  label:"Station Platform" },
-  { src:"/subway/orange-tiles.png",   label:"Tiled Walls" },
-  { src:"/subway/roundel-sign.png",   label:"Roundel Sign" },
-  { src:"/subway/train-platform.png", label:"Train Arriving" },
-  { src:"/subway/train-interior.png", label:"Inside the Train" },
-  { src:"/subway/tunnel-view.png",    label:"Tunnel View" },
+  { src:"/subway/platform-train.jpg",    label:"Platform — new train" },
+  { src:"/subway/train-arriving.jpg",    label:"Train arriving" },
+  { src:"/subway/new-train.jpg",         label:"New SPT train" },
+  { src:"/subway/old-train.jpg",         label:"Old SPT train" },
+  { src:"/subway/interior-new.jpg",      label:"New train inside" },
+  { src:"/subway/interior-old.jpg",      label:"Old train inside" },
+  { src:"/subway/mint-station.jpg",      label:"Station walls" },
+  { src:"/subway/west-street.jpg",       label:"West Street" },
+  { src:"/subway/subway-map.png",        label:"Route map" },
+  { src:"/subway/interiors-compare.jpg", label:"Old vs new" },
 ];
 
 const S1_STEPS = ["Choose your station","Choose wall colour","Choose platform colour","Look at reference photos","Sketch your design","Check your plan"];
@@ -136,66 +140,191 @@ function Confetti() {
 
 // ── Drawing Canvas ─────────────────────────────────────────────────────────
 
+type DrawTool = "draw" | "erase" | "line" | "rect" | "oval" | "text";
+
+const CANVAS_COLOURS = [
+  { hex:"#F47920", label:"SPT Orange" },
+  { hex:"#FFFFFF", label:"White" },
+  { hex:"#F0EDD8", label:"Cream" },
+  { hex:"#6EC4A7", label:"Mint" },
+  { hex:"#C8C8C8", label:"Light grey" },
+  { hex:"#888888", label:"Mid grey" },
+  { hex:"#444444", label:"Dark grey" },
+  { hex:"#000000", label:"Black" },
+  { hex:"#CC3300", label:"Red" },
+  { hex:"#FFD700", label:"Yellow" },
+  { hex:"#2A6B7C", label:"Teal" },
+  { hex:"#3D7AB5", label:"Blue" },
+];
+
+const TOOL_BTNS: { id: DrawTool; icon: string; label: string }[] = [
+  { id:"draw",  icon:"✏️", label:"Pencil" },
+  { id:"erase", icon:"🧹", label:"Erase" },
+  { id:"line",  icon:"╱",  label:"Line" },
+  { id:"rect",  icon:"▭",  label:"Rect" },
+  { id:"oval",  icon:"⬭",  label:"Oval" },
+  { id:"text",  icon:"T",  label:"Text" },
+];
+
+const W = 800, H = 480;
+
+function initBackground(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = "#FFF8EE";
+  ctx.fillRect(0, 0, W, H);
+  // dashed shoebox outline
+  ctx.strokeStyle = "#F47920";
+  ctx.lineWidth = 3;
+  ctx.setLineDash([10, 7]);
+  const pad = 28;
+  ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+  ctx.setLineDash([]);
+  // platform floor strip
+  ctx.fillStyle = "#E8DCBA";
+  ctx.fillRect(pad, H - pad - 36, W - pad * 2, 36);
+  ctx.fillStyle = "#B89A60";
+  ctx.font = "bold 14px sans-serif";
+  ctx.fillText("Platform floor", pad + 12, H - pad - 14);
+  // hint label
+  ctx.fillStyle = "#C4AE80";
+  ctx.font = "12px sans-serif";
+  ctx.fillText("← your shoebox scene →", W / 2 - 80, pad + 20);
+}
+
 function DrawingCanvas({ onSave }: { onSave: (dataUrl: string) => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const overlayRef = useRef<HTMLCanvasElement>(null);
+  const snapshotRef = useRef<ImageData | null>(null);
+  const startPosRef = useRef<{ x: number; y: number } | null>(null);
   const drawing = useRef(false);
-  const [tool, setTool] = useState<"draw"|"erase">("draw");
-  const [brushSize, setBrushSize] = useState(8);
 
-  const getPos = useCallback((e: MouseEvent | TouchEvent, canvas: HTMLCanvasElement) => {
-    const rect = canvas.getBoundingClientRect();
-    const t = "touches" in e ? e.touches[0] : e;
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    return { x: (t.clientX - rect.left) * scaleX, y: (t.clientY - rect.top) * scaleY };
-  }, []);
+  const [tool, setTool] = useState<DrawTool>("draw");
+  const [colour, setColour] = useState("#F47920");
+  const [brushSize, setBrushSize] = useState(6);
+  const [textInput, setTextInput] = useState<{ x: number; y: number; visible: boolean; val: string }>({ x: 0, y: 0, visible: false, val: "" });
+  const [fontSize, setFontSize] = useState(22);
 
+  // Initialise canvas once
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    ctx.fillStyle = "#FFF8EE";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = "#F47920";
-    ctx.lineWidth = 3;
-    ctx.setLineDash([8, 6]);
-    const pad = 30;
-    ctx.strokeRect(pad, pad, canvas.width - pad * 2, canvas.height - pad * 2);
-    ctx.setLineDash([]);
-    ctx.fillStyle = "#D4A017";
-    ctx.fillRect(pad, canvas.height - pad - 28, canvas.width - pad * 2, 28);
-    ctx.fillStyle = "#8B7355";
-    ctx.fillText("Platform", pad + 8, canvas.height - pad - 10);
+    const ctx = canvas.getContext("2d")!;
+    initBackground(ctx);
   }, []);
 
-  const startDraw = useCallback((e: MouseEvent | TouchEvent) => {
-    e.preventDefault();
-    drawing.current = true;
-    const canvas = canvasRef.current!;
-    const ctx = canvas.getContext("2d")!;
-    const pos = getPos(e, canvas);
-    ctx.beginPath();
-    ctx.moveTo(pos.x, pos.y);
-  }, [getPos]);
+  const getPos = useCallback((e: MouseEvent | TouchEvent | React.MouseEvent | React.TouchEvent, canvas: HTMLCanvasElement) => {
+    const rect = canvas.getBoundingClientRect();
+    const t = ("touches" in e && e.touches.length > 0) ? (e as any).touches[0] : e;
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    return {
+      x: (t.clientX - rect.left) * scaleX,
+      y: (t.clientY - rect.top) * scaleY,
+      px: t.clientX - rect.left,
+      py: t.clientY - rect.top,
+    };
+  }, []);
 
-  const doDraw = useCallback((e: MouseEvent | TouchEvent) => {
-    e.preventDefault();
-    if (!drawing.current) return;
-    const canvas = canvasRef.current!;
-    const ctx = canvas.getContext("2d")!;
-    const pos = getPos(e, canvas);
-    ctx.lineWidth = tool === "erase" ? brushSize * 3 : brushSize;
+  const saveSnapshot = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    snapshotRef.current = canvas.getContext("2d")!.getImageData(0, 0, W, H);
+  }, []);
+
+  const restoreSnapshot = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !snapshotRef.current) return;
+    canvas.getContext("2d")!.putImageData(snapshotRef.current, 0, 0);
+  }, []);
+
+  const drawShape = useCallback((ctx: CanvasRenderingContext2D, sx: number, sy: number, ex: number, ey: number) => {
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = brushSize;
     ctx.lineCap = "round";
-    ctx.strokeStyle = tool === "erase" ? "#FFF8EE" : "#222";
-    ctx.lineTo(pos.x, pos.y);
-    ctx.stroke();
+    ctx.lineJoin = "round";
     ctx.beginPath();
-    ctx.moveTo(pos.x, pos.y);
-  }, [getPos, tool, brushSize]);
+    if (tool === "line") {
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+    } else if (tool === "rect") {
+      ctx.strokeRect(sx, sy, ex - sx, ey - sy);
+    } else if (tool === "oval") {
+      const rx = Math.abs(ex - sx) / 2;
+      const ry = Math.abs(ey - sy) / 2;
+      const cx = (sx + ex) / 2;
+      const cy = (sy + ey) / 2;
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }, [colour, brushSize, tool]);
 
-  const endDraw = useCallback(() => {
+  const stampText = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !textInput.val.trim()) return;
+    const ctx = canvas.getContext("2d")!;
+    ctx.font = `bold ${fontSize}px Fredoka One, Nunito, sans-serif`;
+    ctx.fillStyle = colour;
+    ctx.fillText(textInput.val, textInput.x, textInput.y);
+    onSave(canvas.toDataURL());
+    setTextInput(t => ({ ...t, visible: false, val: "" }));
+  }, [textInput, colour, fontSize, onSave]);
+
+  const handlePointerDown = useCallback((e: React.MouseEvent | React.TouchEvent) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    e.preventDefault();
+    const pos = getPos(e as any, canvas);
+
+    if (tool === "text") {
+      setTextInput({ x: pos.x, y: pos.y, visible: true, val: "" });
+      return;
+    }
+
+    drawing.current = true;
+    startPosRef.current = { x: pos.x, y: pos.y };
+
+    if (tool === "draw" || tool === "erase") {
+      const ctx = canvas.getContext("2d")!;
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    } else {
+      saveSnapshot();
+    }
+  }, [tool, getPos, saveSnapshot]);
+
+  const handlePointerMove = useCallback((e: React.MouseEvent | React.TouchEvent) => {
+    const canvas = canvasRef.current;
+    if (!canvas || !drawing.current) return;
+    e.preventDefault();
+    const pos = getPos(e as any, canvas);
+    const ctx = canvas.getContext("2d")!;
+
+    if (tool === "draw") {
+      ctx.lineWidth = brushSize;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = colour;
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    } else if (tool === "erase") {
+      ctx.lineWidth = brushSize * 4;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#FFF8EE";
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    } else if (startPosRef.current && (tool === "line" || tool === "rect" || tool === "oval")) {
+      restoreSnapshot();
+      drawShape(ctx, startPosRef.current.x, startPosRef.current.y, pos.x, pos.y);
+    }
+  }, [tool, brushSize, colour, getPos, restoreSnapshot, drawShape]);
+
+  const handlePointerUp = useCallback(() => {
+    if (!drawing.current) return;
     drawing.current = false;
+    startPosRef.current = null;
     const canvas = canvasRef.current;
     if (canvas) onSave(canvas.toDataURL());
   }, [onSave]);
@@ -204,53 +333,97 @@ function DrawingCanvas({ onSave }: { onSave: (dataUrl: string) => void }) {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d")!;
-    ctx.fillStyle = "#FFF8EE";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.strokeStyle = "#F47920";
-    ctx.lineWidth = 3;
-    ctx.setLineDash([8, 6]);
-    const pad = 30;
-    ctx.strokeRect(pad, pad, canvas.width - pad * 2, canvas.height - pad * 2);
-    ctx.setLineDash([]);
-    ctx.fillStyle = "#D4A017";
-    ctx.fillRect(pad, canvas.height - pad - 28, canvas.width - pad * 2, 28);
+    initBackground(ctx);
     onSave(canvas.toDataURL());
   }, [onSave]);
 
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    canvas.addEventListener("touchstart", startDraw, { passive: false });
-    canvas.addEventListener("touchmove", doDraw, { passive: false });
-    canvas.addEventListener("touchend", endDraw);
-    canvas.addEventListener("mousedown", startDraw as any);
-    canvas.addEventListener("mousemove", doDraw as any);
-    canvas.addEventListener("mouseup", endDraw);
-    return () => {
-      canvas.removeEventListener("touchstart", startDraw);
-      canvas.removeEventListener("touchmove", doDraw);
-      canvas.removeEventListener("touchend", endDraw);
-      canvas.removeEventListener("mousedown", startDraw as any);
-      canvas.removeEventListener("mousemove", doDraw as any);
-      canvas.removeEventListener("mouseup", endDraw);
-    };
-  }, [startDraw, doDraw, endDraw]);
-
   return (
-    <div>
-      <div className="rounded-xl overflow-hidden border-2 border-[#2a3550] touch-none" style={{ background: "#141929" }}>
-        <canvas ref={canvasRef} width={640} height={320} className="w-full" style={{ touchAction: "none" }} />
+    <div className="space-y-3">
+      {/* Tool selector */}
+      <div className="flex gap-1.5 flex-wrap">
+        {TOOL_BTNS.map(t => (
+          <button key={t.id} onClick={() => setTool(t.id)}
+            className="flex-1 min-w-[44px] py-2.5 rounded-xl font-black text-sm transition-all flex flex-col items-center gap-0.5"
+            style={{ background:tool===t.id ? "#F47920" : "#1c2538", color:tool===t.id ? "#fff" : "#8899bb", fontFamily:"'Fredoka One', cursive" }}>
+            <span className="text-base leading-none">{t.icon}</span>
+            <span className="text-[9px] font-bold uppercase tracking-wide leading-none">{t.label}</span>
+          </button>
+        ))}
+        <button onClick={clearCanvas} className="flex-1 min-w-[44px] py-2.5 rounded-xl font-black text-sm bg-[#1c2538] text-[#8899bb] hover:bg-[#2a3550] transition-all flex flex-col items-center gap-0.5">
+          <span className="text-base leading-none">🗑</span>
+          <span className="text-[9px] font-bold uppercase tracking-wide leading-none">Clear</span>
+        </button>
       </div>
-      <div className="flex gap-2 mt-3 flex-wrap">
-        <button onClick={() => setTool("draw")} className={`flex-1 py-2.5 rounded-xl font-bold text-sm transition-all ${tool==="draw" ? "bg-[#F47920] text-white" : "bg-[#1c2538] text-[#8899bb]"}`}>✏️ Draw</button>
-        <button onClick={() => setTool("erase")} className={`flex-1 py-2.5 rounded-xl font-bold text-sm transition-all ${tool==="erase" ? "bg-[#F47920] text-white" : "bg-[#1c2538] text-[#8899bb]"}`}>🧹 Erase</button>
-        <button onClick={clearCanvas} className="flex-1 py-2.5 rounded-xl font-bold text-sm bg-[#1c2538] text-[#8899bb] transition-all hover:bg-[#2a3550]">🗑 Clear</button>
+
+      {/* Colour palette */}
+      <div className="flex gap-2 flex-wrap items-center">
+        <span className="text-[#8899bb] text-xs font-bold">Colour:</span>
+        <div className="flex gap-1.5 flex-wrap">
+          {CANVAS_COLOURS.map(c => (
+            <button key={c.hex} onClick={() => setColour(c.hex)} title={c.label}
+              className="w-7 h-7 rounded-full border-2 transition-transform hover:scale-110"
+              style={{ background:c.hex, borderColor:colour===c.hex ? "#fff" : "transparent", transform:colour===c.hex ? "scale(1.3)" : "scale(1)", boxShadow:colour===c.hex ? "0 0 0 2px #F47920" : "none" }} />
+          ))}
+        </div>
       </div>
-      <div className="flex items-center gap-3 mt-3">
-        <span className="text-[#8899bb] text-sm">Size:</span>
-        <input type="range" min={3} max={30} value={brushSize} onChange={e => setBrushSize(Number(e.target.value))} className="flex-1 accent-[#F47920]" />
-        <span className="text-[#F47920] font-bold text-sm w-6 text-center">{brushSize}</span>
+
+      {/* Brush size + font size */}
+      <div className="flex items-center gap-3 flex-wrap">
+        <span className="text-[#8899bb] text-xs font-bold w-16">{tool === "text" ? "Font:" : "Size:"}</span>
+        {tool === "text" ? (
+          <input type="range" min={14} max={60} value={fontSize} onChange={e => setFontSize(Number(e.target.value))} className="flex-1 accent-[#F47920]" />
+        ) : (
+          <input type="range" min={2} max={40} value={brushSize} onChange={e => setBrushSize(Number(e.target.value))} className="flex-1 accent-[#F47920]" />
+        )}
+        <span className="text-[#F47920] font-black text-sm w-7 text-center">
+          {tool === "text" ? fontSize : brushSize}
+        </span>
       </div>
+
+      {/* Canvas */}
+      <div className="relative rounded-xl overflow-hidden border-2 border-[#2a3550]" style={{ background:"#141929" }}>
+        <canvas
+          ref={canvasRef}
+          width={W}
+          height={H}
+          className="w-full block"
+          style={{ touchAction:"none", cursor: tool === "text" ? "text" : tool === "erase" ? "cell" : "crosshair" }}
+          onMouseDown={handlePointerDown}
+          onMouseMove={handlePointerMove}
+          onMouseUp={handlePointerUp}
+          onMouseLeave={handlePointerUp}
+          onTouchStart={handlePointerDown}
+          onTouchMove={handlePointerMove}
+          onTouchEnd={handlePointerUp}
+        />
+
+        {/* Floating text input */}
+        {textInput.visible && (
+          <div
+            className="absolute flex items-center"
+            style={{
+              left: `${(textInput.x / W) * 100}%`,
+              top: `${(textInput.y / H) * 100}%`,
+              transform: "translate(-4px, -80%)",
+            }}
+          >
+            <input
+              autoFocus
+              value={textInput.val}
+              onChange={e => setTextInput(t => ({ ...t, val: e.target.value }))}
+              onKeyDown={e => { if (e.key === "Enter") stampText(); if (e.key === "Escape") setTextInput(t => ({ ...t, visible: false })); }}
+              onBlur={stampText}
+              className="outline-none border-b-2 border-dashed bg-transparent px-1"
+              style={{ color, fontFamily:"'Fredoka One', cursive", fontSize: `${Math.max(12, fontSize * 0.65)}px`, fontWeight:"bold", borderColor: colour, minWidth: 80 }}
+              placeholder="Type here…"
+            />
+          </div>
+        )}
+      </div>
+
+      {tool === "text" && (
+        <p className="text-xs text-center" style={{ color:"#8899bb" }}>Tap on the canvas where you want to add text, then type and press Enter</p>
+      )}
     </div>
   );
 }
