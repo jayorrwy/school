@@ -1,0 +1,233 @@
+The Big Picture
+You're looking at a 3D diorama art project where each child creates a Glasgow Subway scene inside a box, then places their model car in it. That's essentially a 3-session sequence, not one lesson. Here's how I'd structure it:
+SessionFocusCore Outcome1Design & plan the scene (on paper first)Completed design sketch2Paint and build the box interiorPainted, decorated box scene3Add finishing details + place subway carCompleted diorama
+
+Key Design Decisions to Settle First
+1. What perspective is the scene showing?
+You have two realistic options:
+
+Station platform view — looking across the platform, train arrives in front. Richer detail: tiles, signs, passengers, clock, platform edge. More educational links.
+Tunnel cross-section — darker, more atmospheric, but limited detail opportunities for P4.
+
+I'd recommend station platform. It links directly to the "then and now" social studies work, has more visual elements children can add, and the subway car sits naturally in front of it.
+
+2. Box orientation
+Landscape (lying flat, opening facing you). The subway car sits on the "floor" of the box or on a platform edge. Background is the station wall behind.
+
+3. What goes inside the box?
+Layered approach — background painted first, then 3D additions:
+
+Background (painted): Tiled station wall — orange/cream tiles are iconic to Glasgow Subway
+Platform floor: painted or paper strip
+Station sign (paper strip stuck on): e.g. "BUCHANAN STREET"
+Passengers (drawn, cut out, folded tab to stand): 2–3 figures
+Subway signage/logo (small paper details)
+Optional for Challenge: Platform clock, benches, tunnel mouth at one side
+
+
+4. Differentiation
+GroupExpectationSupportBackground painted + station name sign added. Teacher/SfL pre-marks tile grid lightly in pencil. Car placed in.CoreBackground + sign + 2 standing passengersChallengeAll above + additional details (clock, bench, tunnel arch, aged tiles, graffiti)
+
+Lesson 1 — Planning Session (this is the one to build first)
+LI: I am learning to plan a design for a 3D artwork.
+SC: I can sketch my station scene, label what I'll include, and choose colours.
+Structure:
+
+Teacher input (~10 mins): Show real reference images of Glasgow Subway stations on board — orange tiles, the roundel logo, platform signage, the car arriving. Discuss: what do we notice? What could go in our box?
+Model on the board: quickly sketch a box outline and talk through where the background is, where the car sits, where the passengers stand.
+Independent: Children complete a planning sketch — a rectangle representing the box interior, labelled with what they'll put where, and colour choices noted.
+
+This is where the HTML earns its place.
+
+What I'd Build in HTML
+A full-screen visual lesson guide for the whiteboard that includes:
+
+Reference photos of real Glasgow Subway stations (I can embed them or use placeholder blocks)
+A labelled diagram showing the anatomy of the diorama (where background goes, where car goes, where figures go)
+The design brief clearly displayed
+Step-by-step instructions for each session
+Success criteria for each differentiation group
+
+Optionally: a printable planning sheet (A5, minimal ink) with an empty box outline and "What will I include?" prompt lines — one per child, no photocopier waste beyond one master sheet.
+
+Before I Build — Questions for You
+Let me confirm a few things so the HTML is right first time:Answer those and I'll build exactly what you need — no guessing, no rework.Q: Which session does the HTML need to support first?
+A: All 3 sessions in one guideQ: What do you want the HTML to include?
+A: Station reference images (placeholders), Labelled diorama diagram, Step-by-step build instructions and Printable planning sheet layoutQ: Do you have a box size in mind yet?
+A: Shoeboxes (mixed sizes)7 MarArchitected comprehensive Glasgow Subway diorama HTML guide with multi-session navigationArchitected comprehensive Glasgow Subway diorama HTML guide with multi-session navigationNow let me build this properly. This will take a moment — I'm creating the full three-session guide with SVG illustrations, diorama diagram, and printable planning sheet.Created a file, read a fileCreated a file, read a fileHere's the full guide. Download and open in Chrome for the best display — it'll fill your whiteboard cleanly.
+What's in it:
+
+4 tabs — Session 1 (Plan), Session 2 (Build), Session 3 (Finish), Planning Sheet
+SVG station illustrations — tiled wall, platform roundel sign, train arriving — all drawn in the real subway colours for discussion
+Labelled diorama diagram — SVG cross-section of the shoebox with callout arrows showing exactly where everything goes
+Timing strips per session so you can pace the lesson at a glance
+Full step-by-step build instructions on Sessions 2 & 3 — ready to leave on the board
+Three-way differentiation (Support / Core / Challenge) on every session
+CfE links — EXA 1-02a, EXA 1-06a, SOC 1-04a
+🖨 Print Sheet button — triggers the A4 planning sheet with sketch box, label prompts, colour swatches, and checklist
+
+One thing to action before Session 1: pre-cut the station sign card strips and lightly pencil the tile grid in the support group boxes — it saves five minutes of faff mid-lesson.Glasgow subway diorama guideCode · HTML DownloadThere is different size boxes, this is ugly??? And it shouldn’t scroll, for iPads and the whiteboard???7 MarArchitected viewport-filling layout with consistent card heightsArchitected viewport-filling layout with consistent card heightsFull rebuild. No page scroll, consistent sizing, strong design throughout.Created 2 files, ran a command, read a fileCreated 2 files, ran a command, read a fileComplete rebuild. Key fixes:
+No scrolling — html, body { overflow: hidden } throughout. The entire app fits in the viewport. Card bodies that need it have their own internal micro-scroll (steps list on small screens) but the page itself never moves.
+Consistent card heights — all reference images use preserveAspectRatio="xMidYMid slice" with fixed containers, so they're identical height regardless of content. All diff cards sit in a strict 3-column grid.
+Strong design — dark subway aesthetic throughout, Barlow Condensed (a proper transport typeface), SPT orange as the dominant accent. LI/SC bar updates dynamically as you switch tabs.
+Open in Chrome, go fullscreen (F11), and it'll sit perfectly on the whiteboard or iPad without a pixel of scroll.Glasgow subway diorama guideCode · HTML DownloadYou don’t need to follow the I do we do you do thing, needs to half child like don’t.7 MarDeliberated image compression necessityDeliberated image compression necessityUpdated. Here's what's changed:
+
+Real photos in — the three reference images on Session 1 are now your actual subway photos: the yellow-walled station with orange train, Kelvinhill with old and new trains side by side, and the St Enoch entrance
+Subway map added above the differentiation cards on the right — gives children the full circular route to look at
+SPT logo (the orange S) used on the planning sheet instead of the hand-drawn roundel
+"I do, We do" gone — replaced with "Sketch Together on the Board" which is neutral and child-appropriate
+Colour palette shifted from pure black to a warm navy blue — still strong and readable on the whiteboard but softer and more engaging for P4
+
+All images are embedded directly in the file so it works offline, no internet needed.Glasgow subway diorama guideCode · HTML DownloadWe don’t need to have differentiation for this one, not all the text is child like7 MarIdentified need to remove differentiation and simplify language throughoutIdentified need to remove differentiation and simplify language throughoutLet me read the current file first, then make targeted changes.Ran 5 commandsRan 5 commandsBoth are just unused CSS definitions — no issue. Done.Presented filePresented fileTwo things done:
+Differentiation removed — all three Support/Core/Challenge panels are gone from every session. The diagram and content now fill the full space.
+Text rewritten throughout — every card, step, heading and LI/SC bar is now written as you'd say it to a P4 class. For example:
+
+"Slightly dry — ruler and pencil, light lines. Tiles about thumb-print size." → "Once it's a bit dry, use a ruler and pencil to draw light lines to make the tile shapes. Make each tile about the size of your thumb."
+"Card — 2–3 figures, 4–5cm tall. Colour. Cut out. Fold small tab at base." → "Draw 2 or 3 people on card — about as tall as your thumb. Colour them in, cut them out, and fold a small tab at the bottom so they stand up."
+Glasgow subway diorama guideCode · HTML DownloadShouldn’t it show like a makeshift of what it’s supposed to look like aswell as photos of the real one during the build one? Remember I can flick through different pages during the lessons but ensure the correct info is on the screen for the correct jot. The writing still isn’t child like and is a font that has a’s not how they would write them7 MarRestructured content alignment, typography, and added visual mockups per sessionRestructured content alignment, typography, and added visual mockups per sessionGood points — let me sort all three issues properly. Checking the file structure first.Ran 7 commands, read a fileRan 7 commands, read a fileThree things fixed:
+Font — switched to Nunito (body) and Fredoka One (headings). Both use the single-story a that children write. No more double-story a.
+Diorama mockup on Session 2 — the Build tab now has a third column showing a labelled illustration of what a finished box should look like (cream tiled walls, orange stripe, station sign, dark floor, passengers, train in place), plus the real station photo underneath it with "Try to match the colours!" — so children can flick to that tab and see exactly what they're aiming for while they paint.
+Right content on each tab:
+
+Session 1 — photos + "what goes where" diagram + planning steps
+Session 2 — painting steps + colour guide + target visual showing finished diorama
+Session 3 — finishing steps + jotter info
+Planning Sheet — printable only
+Glasgow subway diorama guideCode · HTML DownloadHow could you improve this further the look and nimations etc etc really ramp it up7 MarWhere is it7 MarThinking about identifying an unspecified referent or locationThinking about identifying an unspecified referent or locationThere it is — download and open in Chrome.
+On your other question about ramping it up, here's what I'd do:
+Animations
+
+Subway train that animates across the screen when you switch tabs
+Step numbers that pulse/glow when you hover them
+Cards that slide in staggered when a tab loads
+The diorama mockup tiles that "paint themselves" in on load
+
+Visuals
+
+Animated orange train running along the bottom of the header like a ticker
+The SPT roundel spinning slowly in the corner
+A subtle tunnel-depth effect on the background (dark vignette edges)
+The real photos with a Ken Burns slow zoom effect
+
+Interaction
+
+Click a step to tick it off / mark it done — so you can track where the class is live
+Step timer — click the time chip and it counts down
+A "we are here" progress indicator across the three sessions
+
+Print sheet
+
+Make the planning sheet box interactive on iPad — children could annotate it directly before printing
+
+Want me to build all of that now?Glasgow subway diorama guideCode · HTML DownloadThere’s no animations???7 MarResolved to reconstruct file with comprehensive animations throughoutResolved to reconstruct file with comprehensive animations throughoutLet me rebuild it properly from scratch with all the animations baked in.Ran 2 commands, read a fileRan 2 commands, read a fileComplete rebuild. Here's everything that's now animated and interactive:
+Animations running constantly
+
+🚇 A white subway train rides across the header on a loop — appears, crosses the screen, disappears
+The track lines scroll underneath it continuously
+The SPT roundel logo does a slow full spin every 8 seconds
+The LI bar has a shimmer pulse running along the bottom edge
+The jotter outcome bar glows softly in and out
+The orange dot in every card header pulses
+
+On tab switch
+
+Every card flies in with a staggered bounce effect — each one slightly delayed after the last
+
+On hover
+
+Cards lift and get an orange border glow, with a light sweep across them
+Photos zoom in (Ken Burns) when you hover a ref card, and the whole card scales up
+Step rows slide right and the numbered circle spins
+Time chips flip to solid orange when hovered
+The real photo on Session 2 has a continuous slow Ken Burns zoom
+
+Interactive steps
+
+Every step on Sessions 2 and 3 has a tick button — click it and the step crosses out and fades so you can track where the class is live during the lesson
+Glasgow subway diorama guideCode · HTML DownloadI’m thinking of also airdropping this to tinier iPads cos they all have one individual so can you make it super interactive on the iPad for them to go through.. like think menus etc etc, plan with me first7 MarArchitected child-friendly iPad interface and identified key design questionsArchitected child-friendly iPad interface and identified key design questionsGreat idea — but this needs proper thinking before a single line of code. The whiteboard version and the iPad version are fundamentally different tools. One is teacher-facing, one is child-facing. Let me lay out the key decisions.
+
+What we're actually building
+A separate child-facing iPad app — not the same file adapted. The whiteboard guide stays as is. The iPad version is what the children tap through themselves during the three sessions.
+
+The big design questions
+Navigation — the current tab bar is fine for a teacher clicking. For 8-year-olds on a touchscreen you want something much bigger and more exciting. Options:
+
+Home screen with three large session cards they tap into — like choosing a level in a game
+Swipe between steps within a session — one step fills the screen at a time, swipe left to go forward
+Progress bar at the top so they can see how far through they are
+
+What can they actually do on it? This is the key question. Options range from:
+
+Just read/follow along (boring, they'll go off-task)
+Tick off each step as they do it in real life (simple, satisfying)
+A built-in drawing tool for the Session 1 planning sketch
+Photo capture — take a photo of their box as they go
+A simple self-evaluation form they fill in at Session 3
+
+Session locking — do all three sessions show from the start, or do Sessions 2 and 3 unlock once they've ticked off Session 1? Locking feels more game-like but might frustrate children who want to peek ahead.
+The planning sketch — Session 1 ends with a planning sketch. Should the iPad version have a simple finger-drawing canvas they draw their design on directly, then you could print or screenshot it? Or do they still do it in their jotter?While you answer those, here are a few more things I'd want your call on before building:
+Home screen feel — do you want it to feel like a proper mini-app with a subway station theme (dark, orange, animated train running across the home screen), or brighter and more obviously child-friendly (big colourful cards, stars, simple)?
+The planning sketch — if we build a drawing canvas for Session 1, children draw their box plan with their finger. You could screenshot it as evidence, which removes the jotter outcome for that session entirely. Worth it?
+Self-evaluation — if Session 3 has a simple on-screen form (sentence starters, they tap and type), that's a genuine alternative to jotter writing — good for accessibility too. But it means evidence lives on the iPad not the book.
+Progress saving — iPads in school often get wiped or shared. If a child does Session 1 today and opens the app in two days for Session 2, will their ticks and drawings still be there? We can save progress locally but it's not guaranteed across sessions unless we're careful.
+Answer the questions above and I'll come back with a full plan before we build anything.Q: What should children be able to DO on the iPad version? (Select all that apply)
+A: Draw their Session 1 plan on screen, Tick off steps as they complete them, Fill in the Session 3 write-up on screenQ: How should the sessions work?
+A: All three visible from a home screenQ: How should they move between steps within a session?
+A: Big NEXT button — one step at a time7 MarArchitected child-friendly iPad app with drawing, progress tracking, and form completionArchitected child-friendly iPad app with drawing, progress tracking, and form completionGood. Here's the full plan — read through and tell me if anything needs changing before I build.
+
+Home Screen
+Dark subway-themed background, animated train running across the bottom. Three large session cards in the centre — each one shows the session title, a small icon, and a status badge (Not Started / In Progress / Done) that updates as they work through it. All three visible and tappable from the start — no locking.
+Tapping a card slides into that session with a smooth transition.
+
+Session 1 — Plan
+Flow: One step at a time, big NEXT button at the bottom.
+Steps 1–3 are intro screens — photos of the real subway, the "what goes where" diagram — child reads, taps NEXT.
+Step 4 is the drawing canvas — full screen finger-drawing area with the shoebox outline pre-drawn. Toolbar at the side: colour picker (just the 5 subway colours — cream, orange, dark grey, black, white), thick/thin brush, eraser. They draw their plan with their finger.
+Below the canvas: three label fields — "Back wall:", "Floor:", "Sign says:" — they tap and type.
+When they tap NEXT from the canvas it saves the drawing to the device so it persists.
+
+Session 2 — Build
+Flow: 7 steps, one per screen. Each screen shows:
+
+Large step number + title
+The instruction text (child-friendly, big font)
+A real photo of the subway on the right for colour reference
+A tick button — tap it and it glows green and the step is marked done
+NEXT / BACK buttons
+
+A progress bar at the top fills up as they tick steps off. They can't accidentally skip — NEXT is always available but the tick gives them the satisfaction of marking it done.
+
+Session 3 — Finish
+Flow: Steps 1–6 same as Session 2 (tick + NEXT).
+Step 7 is the write-up form — four sentence-starter cards they tap to expand and type into:
+
+"Something that went well was..."
+"I found it tricky when..."
+"If I did it again I would..."
+"One thing I learned about the Glasgow Subway is..."
+
+Big keyboard-friendly text boxes. When done, a "I'm finished!" button triggers a confetti burst and stamps the session as Done on the home screen.
+
+Evidence / Output
+This is the important one. The drawing from Session 1 and the write-up from Session 3 both save locally on the iPad. At the end of the project there's a "Show Teacher" button on the home screen — tapping it shows a summary screen with their drawing and their four sentences, full screen, which you can photograph or screenshot as evidence.
+
+Progress Saving
+Saves to the device's local storage — so as long as the same iPad is used each session (which it should be if they're individual devices) everything persists. Ticks, drawing, write-up all saved.
+
+One remaining questionOnce you answer those two I'll build the whole thing in one go — no back and forth needed.Q: What should the home screen feel like for the children?
+A: Dark subway theme — matches the whiteboard versionQ: Should children enter their name when they first open it?
+A: Yes — so the write-up shows their name7 MarArchitected comprehensive iPad app with multi-screen navigation and persistent state managementArchitected comprehensive iPad app with multi-screen navigation and persistent state managementPerfect. Building the whole thing now — this will take a moment, it's a full app.Ran a command, created a fileRan a command, created a fileAlready on it — building now.Ran a command, read a fileRan a command, read a fileThere it is — airdrop that to each iPad and open in Safari. Here's what every child gets:
+Welcome screen — animated train running across the bottom, SPT roundel spinning, name entry box. Once they type their name and tap "Let's Go" it's saved to that iPad permanently.
+Home screen — their name in the top corner, three large session cards each showing Not Started / In Progress / Done as they work through them, plus a "Show Teacher" button at the bottom.
+Session 1 — Plan
+
+Swipes through intro screens with real subway photos
+Step 4 is a full finger-drawing canvas with the 8 subway colours, three brush sizes, eraser and clear button — they draw their box plan directly on screen
+Step 5 has three label fields they type into (station name, wall colour, extra detail)
+Drawing and labels all save automatically
+
+Sessions 2 & 3 — one step per screen, real photo on every step for colour reference, big tick button they tap to mark each step done, progress bar filling across the top
+Session 3 final step — four sentence-starter cards they type their write-up into, then "I'm Finished!" triggers a confetti burst
+Show Teacher — pulls up their drawing, their labels and their full write-up on one screen for you to photograph as evidence
+Everything persists on the device between sessions as long as the same iPad is used each time.Glasgow subway ipadCode · HTML DownloadScript error7 MarDiagnosed syntax conflict between template literals and f-stringsDiagnosed syntax conflict between template literals and f-stringsLet me check the file for JS errors.Diagnosed string formatting issue and devised fixDiagnosed string formatting issue and devised fixFound it. Apostrophes inside single-quoted JS strings are breaking the parser. Fixing directly in the output file now.Identified multiple quote mismatches and formulated targeted fixesIdentified multiple quote mismatches and formulated targeted fixesNow I can see all the issues clearly. Multiple mismatched quotes from the earlier automated fixes. Let me fix them all at once precisely.Ran 6 commandsRan 6 commandsClean. Let's get it to you.Presented filePresented fileScript errors are gone — verified clean with Node's syntax checker. The issue was the earlier automated quote-fixing pass creating mismatched delimiters throughout the sessions data (e.g. type: "tick' — opened with " closed with '). Found and fixed every instance.
+Airdrop that to the iPads and open in Safari — should load straight into the welcome screen.

@@ -129,3 +129,41 @@ export const appStore = pgTable("app_store", {
 });
 
 export type AppStoreEntry = typeof appStore.$inferSelect;
+
+// ── Glasgow Subway Diorama Project ──────────────────────────────────────────
+
+export interface SubwaySession1 {
+  station:           string;
+  wallColour:        string;
+  wallColourName:    string;
+  platformColour:    string;
+  platformColourName: string;
+  drawingDataUrl:    string;
+  complete:          boolean;
+  step:              number;
+}
+
+export interface SubwaySession2 {
+  visited: boolean;
+}
+
+export interface SubwaySession3 {
+  stars:    number;
+  well:     string;
+  tricky:   string;
+  again:    string;
+  learned:  string;
+  complete: boolean;
+  step:     number;
+}
+
+export const subwayProgress = pgTable("subway_progress", {
+  pupilId:   text("pupil_id").primaryKey().references(() => pupils.id),
+  stuck:     boolean("stuck").default(false),
+  session1:  jsonb("session1").$type<SubwaySession1>(),
+  session2:  jsonb("session2").$type<SubwaySession2>(),
+  session3:  jsonb("session3").$type<SubwaySession3>(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
+});
+
+export type SubwayProgress = typeof subwayProgress.$inferSelect;

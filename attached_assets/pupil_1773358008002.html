@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Glasgow Subway Project</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#0a0e1a;
+  --card:#141929;
+  --card2:#1c2538;
+  --orange:#F47920;
+  --orange2:#ff9a45;
+  --blue:#3b82f6;
+  --green:#22c55e;
+  --red:#ef4444;
+  --text:#f0f4ff;
+  --muted:#8899bb;
+  --radius:16px;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;}
+.screen{display:none;position:absolute;inset:0;overflow-y:auto;padding:20px 16px 100px;}
+.screen.active{display:block;}
+h1,h2,.title{font-family:'Fredoka One',cursive;}
+
+/* Help button */
+#helpBtn{
+  position:fixed;top:14px;right:16px;z-index:999;
+  background:var(--card2);border:2px solid var(--muted);
+  color:var(--text);font-family:'Fredoka One',cursive;font-size:15px;
+  padding:8px 14px;border-radius:30px;cursor:pointer;
+  transition:all 0.2s;
+}
+#helpBtn.stuck{background:var(--red);border-color:var(--red);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.6;}}
+
+/* WELCOME */
+#screen-welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:30px 20px;}
+.logo-wrap{text-align:center;margin-bottom:32px;}
+.roundel{width:80px;height:80px;border-radius:50%;border:8px solid var(--orange);background:var(--bg);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px;}
+.roundel span{font-family:'Fredoka One',cursive;font-size:13px;color:var(--orange);text-align:center;line-height:1.2;}
+.logo-wrap h1{font-size:28px;color:var(--orange);}
+.logo-wrap p{color:var(--muted);font-size:14px;margin-top:4px;}
+.name-card{background:var(--card);border-radius:var(--radius);padding:24px;width:100%;max-width:340px;}
+.name-card label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;}
+.name-card select{
+  width:100%;background:var(--card2);color:var(--text);
+  border:2px solid var(--card2);border-radius:12px;
+  padding:14px 16px;font-size:18px;font-family:'Nunito',sans-serif;font-weight:700;
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='%238899bb'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;
+  outline:none;
+}
+.name-card select:focus{border-color:var(--orange);}
+.btn{
+  display:block;width:100%;margin-top:16px;
+  background:var(--orange);color:#fff;
+  font-family:'Fredoka One',cursive;font-size:22px;
+  border:none;border-radius:12px;padding:16px;cursor:pointer;
+  transition:opacity 0.2s;
+}
+.btn:disabled{opacity:0.3;cursor:not-allowed;}
+.btn.secondary{background:var(--card2);font-size:16px;padding:12px;}
+
+/* HOME */
+#screen-home{padding-top:70px;}
+.name-badge{
+  background:var(--card);border-radius:var(--radius);padding:16px 20px;
+  display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;
+}
+.name-badge .greeting{font-size:13px;color:var(--muted);}
+.name-badge .pname{font-family:'Fredoka One',cursive;font-size:22px;color:var(--orange);}
+.name-badge .change{font-size:12px;color:var(--muted);background:var(--card2);border:none;border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--muted);}
+
+.session-grid{display:flex;flex-direction:column;gap:14px;}
+.session-card{
+  background:var(--card);border-radius:var(--radius);padding:20px;
+  display:flex;align-items:center;gap:16px;cursor:pointer;
+  border:2px solid transparent;transition:border-color 0.2s;
+  position:relative;overflow:hidden;
+}
+.session-card.active-session{border-color:var(--orange);}
+.session-card.locked{opacity:0.4;cursor:not-allowed;}
+.session-card.done{border-color:var(--green);}
+.session-icon{
+  width:56px;height:56px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;flex-shrink:0;
+}
+.session-info h3{font-family:'Fredoka One',cursive;font-size:20px;}
+.session-info p{font-size:13px;color:var(--muted);margin-top:2px;}
+.session-badge{
+  margin-left:auto;padding:4px 12px;border-radius:20px;
+  font-size:12px;font-weight:700;flex-shrink:0;
+}
+.badge-todo{background:#1c2538;color:var(--muted);}
+.badge-go{background:var(--orange);color:#fff;}
+.badge-done{background:var(--green);color:#fff;}
+
+/* STEP FLOW */
+.step-header{
+  background:var(--card);border-radius:var(--radius);padding:16px 20px;
+  margin-bottom:20px;display:flex;align-items:center;gap:12px;
+}
+.step-header .back-btn{
+  background:var(--card2);border:none;color:var(--muted);
+  font-size:20px;width:36px;height:36px;border-radius:10px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.step-header h2{font-size:20px;color:var(--orange);}
+.step-dots{display:flex;gap:6px;margin-top:6px;}
+.step-dot{width:10px;height:10px;border-radius:50%;background:var(--card2);}
+.step-dot.done{background:var(--green);}
+.step-dot.active{background:var(--orange);}
+
+.step-card{background:var(--card);border-radius:var(--radius);padding:22px;margin-bottom:16px;}
+.step-num{font-size:12px;color:var(--orange);font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.step-card h3{font-family:'Fredoka One',cursive;font-size:22px;margin-bottom:8px;}
+.step-card p{color:var(--muted);font-size:14px;line-height:1.6;}
+
+/* Station select */
+.station-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;}
+.station-btn{
+  background:var(--card2);border:2px solid transparent;border-radius:12px;
+  padding:14px 8px;text-align:center;font-family:'Nunito',sans-serif;font-weight:700;font-size:14px;
+  cursor:pointer;color:var(--text);transition:all 0.15s;
+}
+.station-btn.selected{border-color:var(--orange);background:#2a1f0a;color:var(--orange);}
+
+/* Colour swatches */
+.swatch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px;}
+.swatch{
+  border-radius:12px;aspect-ratio:1;cursor:pointer;
+  border:3px solid transparent;transition:transform 0.15s,border-color 0.15s;
+  position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;
+}
+.swatch:active{transform:scale(0.95);}
+.swatch.selected{border-color:#fff;transform:scale(1.05);}
+.swatch span{font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,0.8);background:rgba(0,0,0,0.4);padding:2px 6px;border-radius:6px;}
+
+/* Canvas */
+.canvas-wrap{border-radius:12px;overflow:hidden;border:3px solid var(--card2);margin-top:16px;touch-action:none;}
+#drawCanvas{display:block;width:100%;background:#fff;}
+.canvas-tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.tool-btn{
+  flex:1;min-width:70px;background:var(--card2);border:none;color:var(--text);
+  font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;
+  padding:10px 8px;border-radius:10px;cursor:pointer;
+}
+.tool-btn.active{background:var(--orange);color:#fff;}
+
+/* Session 2 reference */
+.ref-section{margin-bottom:20px;}
+.ref-section h3{font-family:'Fredoka One',cursive;font-size:18px;color:var(--orange);margin-bottom:12px;}
+.ref-photos{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;}
+.ref-photo{
+  flex-shrink:0;width:140px;height:100px;border-radius:10px;
+  background:var(--card2);display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:var(--muted);text-align:center;padding:8px;
+  border:2px solid var(--card2);cursor:pointer;
+}
+.ref-photo img{width:100%;height:100%;object-fit:cover;border-radius:8px;}
+.tips-list{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.tips-list li{
+  background:var(--card);border-radius:10px;padding:12px 16px;
+  font-size:14px;display:flex;gap:10px;align-items:flex-start;
+}
+.tips-list li::before{content:"💡";flex-shrink:0;}
+
+/* Stars */
+.stars-row{display:flex;gap:16px;justify-content:center;margin:20px 0;}
+.star{font-size:48px;cursor:pointer;opacity:0.3;transition:opacity 0.15s,transform 0.15s;}
+.star.lit{opacity:1;transform:scale(1.1);}
+
+/* Textareas */
+.sentence-block{margin-bottom:16px;}
+.sentence-block label{display:block;font-weight:700;font-size:14px;margin-bottom:6px;color:var(--orange);}
+.sentence-block textarea{
+  width:100%;background:var(--card2);border:2px solid var(--card2);
+  color:var(--text);border-radius:10px;padding:12px;font-family:'Nunito',sans-serif;
+  font-size:15px;resize:none;height:80px;outline:none;line-height:1.5;
+}
+.sentence-block textarea:focus{border-color:var(--orange);}
+.sentence-block .starter{font-size:13px;color:var(--muted);margin-bottom:4px;}
+
+/* Lightbox */
+#lightbox{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);
+  z-index:9999;align-items:center;justify-content:center;
+}
+#lightbox.open{display:flex;}
+#lightbox img{max-width:92vw;max-height:85vh;border-radius:12px;}
+#lightbox .close-lb{
+  position:absolute;top:16px;right:16px;
+  background:var(--card2);border:none;color:var(--text);
+  font-size:24px;width:44px;height:44px;border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* Complete card */
+.complete-card{
+  background:linear-gradient(135deg,#0f2a0f,#0a1a0a);
+  border:2px solid var(--green);border-radius:var(--radius);
+  padding:28px;text-align:center;
+}
+.complete-card .tick{font-size:56px;margin-bottom:12px;}
+.complete-card h2{font-family:'Fredoka One',cursive;font-size:26px;color:var(--green);}
+.complete-card p{color:var(--muted);margin-top:8px;font-size:14px;}
+
+.nav-row{display:flex;gap:10px;margin-top:20px;}
+.nav-row .btn{margin-top:0;}
+</style>
+</head>
+<body>
+
+<!-- Help button (hidden on welcome) -->
+<button id="helpBtn" onclick="toggleHelp()" style="display:none">🙋 Help</button>
+
+<!-- LIGHTBOX -->
+<div id="lightbox"><button class="close-lb" onclick="closeLightbox()">✕</button><img id="lbImg" src="" alt=""></div>
+
+<!-- WELCOME SCREEN -->
+<div id="screen-welcome" class="screen active">
+  <div class="logo-wrap">
+    <div class="roundel"><span>SPT<br>🚇</span></div>
+    <h1>Glasgow Subway<br>Project</h1>
+    <p>P4a · Ashpark Primary</p>
+  </div>
+  <div class="name-card">
+    <label>Who are you?</label>
+    <select id="nameSelect" onchange="onNameChange(this.value)">
+      <option value="">— Choose your name —</option>
+      <option>Michael</option><option>Mark</option><option>Erin</option>
+      <option>Leo</option><option>Leah</option><option>Aurora</option>
+      <option>Radin</option><option>Aizah</option><option>Olivia</option>
+      <option>Jayden</option><option>Abbie</option><option>Mia</option>
+      <option>Harper</option><option>Cila</option><option>Minniegh</option>
+      <option>Emelie</option><option>Ryan</option><option>Rocco</option>
+      <option>Jay</option><option>Jessica</option><option>Muhannad</option>
+      <option>Mehmet</option><option>Marley</option><option>Brielle</option>
+      <option>Zayan</option><option>Joey</option><option>Libby</option>
+      <option>Liana</option>
+    </select>
+    <button class="btn" id="goBtn" disabled onclick="goHome()">Let's Go! 🚇</button>
+  </div>
+</div>
+
+<!-- HOME SCREEN -->
+<div id="screen-home" class="screen">
+  <div class="name-badge">
+    <div>
+      <div class="greeting">Hello,</div>
+      <div class="pname" id="homeNameLabel"></div>
+    </div>
+    <button class="change" onclick="changeName()">Not you?</button>
+  </div>
+  <div style="margin-bottom:16px;">
+    <button class="btn secondary" onclick="window.open('teacher.html','_blank')" style="font-size:14px;padding:10px;background:var(--card2);color:var(--muted);">🔑 Teacher View</button>
+  </div>
+  <div class="session-grid">
+    <div class="session-card active-session" id="card-s1" onclick="openSession(1)">
+      <div class="session-icon" style="background:#2a1f0a;">✏️</div>
+      <div class="session-info">
+        <h3>Session 1</h3>
+        <p>Plan your station design</p>
+      </div>
+      <div class="session-badge badge-go" id="badge-s1">Go!</div>
+    </div>
+    <div class="session-card locked" id="card-s2" onclick="openSession(2)">
+      <div class="session-icon" style="background:#0a1a2a;">🎨</div>
+      <div class="session-info">
+        <h3>Session 2</h3>
+        <p>Build &amp; paint your model</p>
+      </div>
+      <div class="session-badge badge-todo" id="badge-s2">Locked</div>
+    </div>
+    <div class="session-card locked" id="card-s3" onclick="openSession(3)">
+      <div class="session-icon" style="background:#0a1a0a;">⭐</div>
+      <div class="session-info">
+        <h3>Session 3</h3>
+        <p>Reflect on your work</p>
+      </div>
+      <div class="session-badge badge-todo" id="badge-s3">Locked</div>
+    </div>
+  </div>
+</div>
+
+<!-- SESSION 1 -->
+<div id="screen-s1" class="screen">
+  <div class="step-header">
+    <button class="back-btn" onclick="showScreen('screen-home')">←</button>
+    <div>
+      <h2>Session 1 — Plan</h2>
+      <div class="step-dots" id="s1-dots"></div>
+    </div>
+  </div>
+  <div id="s1-content"></div>
+</div>
+
+<!-- SESSION 2 -->
+<div id="screen-s2" class="screen">
+  <div class="step-header">
+    <button class="back-btn" onclick="showScreen('screen-home')">←</button>
+    <div><h2>Session 2 — Build &amp; Paint</h2></div>
+  </div>
+  <div class="ref-section">
+    <h3>📸 Reference Photos</h3>
+    <div class="ref-photos" id="refPhotos">
+      <div class="ref-photo" onclick="openLightbox(this)"><span>Hillhead<br>Station<br>Interior</span></div>
+      <div class="ref-photo" onclick="openLightbox(this)"><span>St Enoch<br>Platform<br>Tiles</span></div>
+      <div class="ref-photo" onclick="openLightbox(this)"><span>Subway<br>Signage<br>&amp; Colours</span></div>
+    </div>
+  </div>
+  <div class="ref-section">
+    <h3>🎨 Colour Reference</h3>
+    <div class="swatch-grid" id="refSwatches"></div>
+  </div>
+  <div class="ref-section">
+    <h3>Your Colour Choices</h3>
+    <div id="s2-colours" style="display:flex;gap:12px;flex-wrap:wrap;"></div>
+  </div>
+  <div class="ref-section">
+    <h3>💡 Top Tips</h3>
+    <ul class="tips-list">
+      <li>Paint the big wall colour first and let it dry before adding details.</li>
+      <li>Use a thin brush for lines and edges — thick brushes are for big areas.</li>
+      <li>Mix a little white into your colour to make it lighter for highlights.</li>
+      <li>Look at your Session 1 plan if you forget what colour you chose.</li>
+      <li>Less paint on the brush is better — you can always add more.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- SESSION 3 -->
+<div id="screen-s3" class="screen">
+  <div class="step-header">
+    <button class="back-btn" onclick="showScreen('screen-home')">←</button>
+    <div>
+      <h2>Session 3 — Reflect</h2>
+      <div class="step-dots" id="s3-dots"></div>
+    </div>
+  </div>
+  <div id="s3-content"></div>
+</div>
+
+<script>
+// ============================================================
+// FIREBASE CONFIG — REPLACE THESE VALUES
+// ============================================================
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "YOUR_PROJECT",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+// ============================================================
+
+let db;
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+} catch(e) {
+  console.warn("Firebase not configured:", e.message);
+}
+
+// ---- STATE ----
+let state = {
+  name: "",
+  stuck: false,
+  s1: { step: 0, station: "", wallColour: "", wallColourName: "", platformColour: "", platformColourName: "", complete: false },
+  s2: { visited: false },
+  s3: { step: 0, stars: 0, well: "", tricky: "", again: "", learned: "", complete: false }
+};
+
+const STATIONS = ["Hillhead","Kelvinbridge","St George's Cross","Cowcaddens","Buchanan Street","St Enoch","Bridge Street","West Street","Shields Road","Kinning Park","Cessnock","Ibrox","Govan","Partick","Kelvinhall"];
+
+const COLOURS = [
+  {name:"Cream",hex:"#F5F0DC"},{name:"Pale Blue",hex:"#A8C8E0"},{name:"Terracotta",hex:"#C1663A"},
+  {name:"Mint Green",hex:"#7DC5A0"},{name:"Deep Red",hex:"#8B1A1A"},{name:"Mustard",hex:"#D4A017"},
+  {name:"Slate Grey",hex:"#6B7A8D"},{name:"Warm White",hex:"#FAF7F0"},{name:"Navy",hex:"#1B2A4A"},
+  {name:"Pale Yellow",hex:"#F5E6A0"},{name:"Brick Red",hex:"#A0522D"},{name:"Sky Blue",hex:"#87CEEB"}
+];
+
+function loadState() {
+  const saved = localStorage.getItem('subwayState');
+  if (saved) {
+    try { state = Object.assign(state, JSON.parse(saved)); } catch(e){}
+  }
+}
+
+function saveState() {
+  localStorage.setItem('subwayState', JSON.stringify(state));
+  syncToFirebase();
+}
+
+function syncToFirebase() {
+  if (!db || !state.name) return;
+  const data = {
+    name: state.name,
+    stuck: state.stuck,
+    station: state.s1.station,
+    wallColour: state.s1.wallColour,
+    wallColourName: state.s1.wallColourName,
+    platformColour: state.s1.platformColour,
+    platformColourName: state.s1.platformColourName,
+    s1complete: state.s1.complete,
+    s2visited: state.s2.visited,
+    s3stars: state.s3.stars,
+    s3well: state.s3.well,
+    s3tricky: state.s3.tricky,
+    s3again: state.s3.again,
+    s3learned: state.s3.learned,
+    s3complete: state.s3.complete,
+    updated: Date.now()
+  };
+  db.ref("pupils/" + state.name).set(data).catch(e => console.warn("Sync failed:", e));
+}
+
+// ---- NAVIGATION ----
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('helpBtn').style.display = (id === 'screen-welcome') ? 'none' : 'block';
+  updateHelpBtn();
+}
+
+function onNameChange(val) {
+  document.getElementById('goBtn').disabled = !val;
+}
+
+function goHome() {
+  const sel = document.getElementById('nameSelect').value;
+  if (!sel) return;
+  state.name = sel;
+  saveState();
+  renderHome();
+  showScreen('screen-home');
+}
+
+function changeName() {
+  state.name = "";
+  document.getElementById('nameSelect').value = "";
+  document.getElementById('goBtn').disabled = true;
+  showScreen('screen-welcome');
+}
+
+function renderHome() {
+  document.getElementById('homeNameLabel').textContent = state.name;
+  updateHomeBadges();
+}
+
+function updateHomeBadges() {
+  const s1done = state.s1.complete;
+  const s2done = state.s2.visited;
+  const s3done = state.s3.complete;
+
+  const card1 = document.getElementById('card-s1');
+  const card2 = document.getElementById('card-s2');
+  const card3 = document.getElementById('card-s3');
+  const b1 = document.getElementById('badge-s1');
+  const b2 = document.getElementById('badge-s2');
+  const b3 = document.getElementById('badge-s3');
+
+  card1.className = 'session-card ' + (s1done ? 'done' : 'active-session');
+  b1.className = 'session-badge ' + (s1done ? 'badge-done' : 'badge-go');
+  b1.textContent = s1done ? 'Done ✓' : 'Go!';
+
+  card2.className = 'session-card ' + (s1done ? (s2done ? 'done' : 'active-session') : 'locked');
+  b2.className = 'session-badge ' + (s2done ? 'badge-done' : (s1done ? 'badge-go' : 'badge-todo'));
+  b2.textContent = s2done ? 'Done ✓' : (s1done ? 'Go!' : 'Locked');
+
+  card3.className = 'session-card ' + (s2done ? (s3done ? 'done' : 'active-session') : 'locked');
+  b3.className = 'session-badge ' + (s3done ? 'badge-done' : (s2done ? 'badge-go' : 'badge-todo'));
+  b3.textContent = s3done ? 'Done ✓' : (s2done ? 'Go!' : 'Locked');
+}
+
+function openSession(n) {
+  if (n === 2 && !state.s1.complete) return;
+  if (n === 3 && !state.s2.visited) return;
+  if (n === 1) { renderS1(); showScreen('screen-s1'); }
+  else if (n === 2) { renderS2(); state.s2.visited = true; saveState(); showScreen('screen-s2'); }
+  else if (n === 3) { renderS3(); showScreen('screen-s3'); }
+}
+
+// ---- HELP ----
+function toggleHelp() {
+  state.stuck = !state.stuck;
+  saveState();
+  updateHelpBtn();
+}
+function updateHelpBtn() {
+  const btn = document.getElementById('helpBtn');
+  if (!btn) return;
+  btn.textContent = state.stuck ? '✅ Help coming' : '🙋 Help';
+  btn.className = state.stuck ? 'stuck' : '';
+}
+
+// ---- SESSION 1 ----
+const S1_STEPS = ["Choose your station","Choose your wall colour","Choose your platform colour","Sketch your design","Save your plan"];
+
+function renderS1() {
+  const dots = document.getElementById('s1-dots');
+  dots.innerHTML = S1_STEPS.map((_,i) => {
+    let cls = i < state.s1.step ? 'done' : (i === state.s1.step ? 'active' : '');
+    return '<div class="step-dot ' + cls + '"></div>';
+  }).join('');
+  renderS1Step(state.s1.step);
+}
+
+function renderS1Step(step) {
+  const c = document.getElementById('s1-content');
+  if (step >= S1_STEPS.length) { renderS1Complete(); return; }
+
+  let html = '<div class="step-card">';
+  html += '<div class="step-num">Step ' + (step+1) + ' of ' + S1_STEPS.length + '</div>';
+  html += '<h3>' + S1_STEPS[step] + '</h3>';
+
+  if (step === 0) {
+    html += '<p>Pick the station you want to design. Look at the map in Session 2 for ideas.</p>';
+    html += '<div class="station-grid">';
+    STATIONS.forEach(s => {
+      const sel = state.s1.station === s ? ' selected' : '';
+      html += '<button class="station-btn' + sel + '" onclick="pickStation(this,\'' + s + '\')">' + s + '</button>';
+    });
+    html += '</div>';
+    html += '<button class="btn" id="s1next0" ' + (state.s1.station ? '' : 'disabled') + ' onclick="s1Next(1)">Next →</button>';
+
+  } else if (step === 1) {
+    html += '<p>Choose the main wall colour for your station.</p>';
+    html += '<div class="swatch-grid">';
+    COLOURS.forEach(col => {
+      const sel = state.s1.wallColour === col.hex ? ' selected' : '';
+      html += '<div class="swatch' + sel + '" style="background:' + col.hex + '" onclick="pickWallColour(\'' + col.hex + '\',\'' + col.name + '\',this)"><span>' + col.name + '</span></div>';
+    });
+    html += '</div>';
+    html += '<button class="btn" id="s1next1" ' + (state.s1.wallColour ? '' : 'disabled') + ' onclick="s1Next(2)">Next →</button>';
+
+  } else if (step === 2) {
+    html += '<p>Choose the colour for your platform floor or tiles.</p>';
+    html += '<div class="swatch-grid">';
+    COLOURS.forEach(col => {
+      const sel = state.s1.platformColour === col.hex ? ' selected' : '';
+      html += '<div class="swatch' + sel + '" style="background:' + col.hex + '" onclick="pickPlatformColour(\'' + col.hex + '\',\'' + col.name + '\',this)"><span>' + col.name + '</span></div>';
+    });
+    html += '</div>';
+    html += '<button class="btn" id="s1next2" ' + (state.s1.platformColour ? '' : 'disabled') + ' onclick="s1Next(3)">Next →</button>';
+
+  } else if (step === 3) {
+    html += '<p>Sketch your station scene. Show the walls, platform, and any details you want to build.</p>';
+    html += '<div class="canvas-wrap"><canvas id="drawCanvas" width="640" height="480"></canvas></div>';
+    html += '<div class="canvas-tools">';
+    html += '<button class="tool-btn active" id="toolDraw" onclick="setTool(\'draw\')">✏️ Draw</button>';
+    html += '<button class="tool-btn" id="toolErase" onclick="setTool(\'erase\')">🧹 Erase</button>';
+    html += '<button class="tool-btn" onclick="clearCanvas()">🗑 Clear</button>';
+    html += '</div>';
+    html += '<div style="display:flex;gap:10px;margin-top:12px;align-items:center;">';
+    html += '<span style="font-size:13px;color:var(--muted);">Size:</span>';
+    html += '<input type="range" id="brushSize" min="3" max="30" value="8" style="flex:1;">';
+    html += '</div>';
+    html += '<button class="btn" style="margin-top:16px;" onclick="s1Next(4)">Next →</button>';
+
+  } else if (step === 4) {
+    html += '<p>Check everything looks good. Your plan will be saved.</p>';
+    const wallC = COLOURS.find(c => c.hex === state.s1.wallColour);
+    const platC = COLOURS.find(c => c.hex === state.s1.platformColour);
+    html += '<div style="background:var(--card2);border-radius:12px;padding:16px;margin-top:16px;">';
+    html += '<div style="margin-bottom:10px;"><span style="color:var(--muted);font-size:13px;">Station: </span><strong>' + state.s1.station + '</strong></div>';
+    if (wallC) html += '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><div style="width:28px;height:28px;border-radius:6px;background:' + wallC.hex + ';border:2px solid #fff3;"></div><span>Wall: <strong>' + wallC.name + '</strong></span></div>';
+    if (platC) html += '<div style="display:flex;align-items:center;gap:10px;"><div style="width:28px;height:28px;border-radius:6px;background:' + platC.hex + ';border:2px solid #fff3;"></div><span>Platform: <strong>' + platC.name + '</strong></span></div>';
+    html += '</div>';
+    html += '<button class="btn" style="background:var(--green);margin-top:16px;" onclick="completeS1()">Save Plan ✓</button>';
+  }
+
+  html += '</div>';
+  c.innerHTML = html;
+
+  if (step === 3) {
+    requestAnimationFrame(() => requestAnimationFrame(() => initCanvas()));
+  }
+}
+
+function renderS1Complete() {
+  document.getElementById('s1-content').innerHTML =
+    '<div class="complete-card"><div class="tick">✅</div><h2>Plan saved!</h2><p>Head to Session 2 when your teacher says it\'s time to build.</p><button class="btn" style="margin-top:20px;" onclick="showScreen(\'screen-home\');renderHome();">Back to Home</button></div>';
+}
+
+function pickStation(el, name) {
+  state.s1.station = name;
+  document.querySelectorAll('.station-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  const next = document.getElementById('s1next0');
+  if (next) next.disabled = false;
+  saveState();
+}
+
+function pickWallColour(hex, name, el) {
+  state.s1.wallColour = hex;
+  state.s1.wallColourName = name;
+  document.querySelectorAll('#s1-content .swatch').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  const next = document.getElementById('s1next1');
+  if (next) next.disabled = false;
+  saveState();
+}
+
+function pickPlatformColour(hex, name, el) {
+  state.s1.platformColour = hex;
+  state.s1.platformColourName = name;
+  document.querySelectorAll('#s1-content .swatch').forEach(s => s.classList.remove('selected'));
+  el.classList.add('selected');
+  const next = document.getElementById('s1next2');
+  if (next) next.disabled = false;
+  saveState();
+}
+
+function s1Next(nextStep) {
+  state.s1.step = nextStep;
+  saveState();
+  renderS1();
+  renderDots('s1-dots', S1_STEPS.length, nextStep);
+}
+
+function completeS1() {
+  state.s1.complete = true;
+  state.s1.step = S1_STEPS.length;
+  saveState();
+  renderS1Complete();
+}
+
+function renderDots(id, total, current) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = Array.from({length:total},(_,i)=>'<div class="step-dot '+(i<current?'done':(i===current?'active':''))+'"></div>').join('');
+}
+
+// ---- CANVAS ----
+let drawCtx, drawing = false, tool = 'draw', brushCol = '#222222';
+
+function initCanvas() {
+  const canvas = document.getElementById('drawCanvas');
+  if (!canvas) return;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  drawCtx = canvas.getContext('2d');
+  drawCtx.scale(dpr, dpr);
+  drawCtx.fillStyle = '#ffffff';
+  drawCtx.fillRect(0,0,rect.width,rect.height);
+
+  // Restore saved drawing
+  const saved = localStorage.getItem('canvasData_' + state.name);
+  if (saved) {
+    const img = new Image();
+    img.onload = () => drawCtx.drawImage(img, 0, 0, rect.width, rect.height);
+    img.src = saved;
+  }
+
+  canvas.addEventListener('touchstart', startDraw, {passive:false});
+  canvas.addEventListener('touchmove', doDraw, {passive:false});
+  canvas.addEventListener('touchend', endDraw);
+  canvas.addEventListener('mousedown', e => { drawing=true; drawAt(e); });
+  canvas.addEventListener('mousemove', e => { if(drawing) drawAt(e); });
+  canvas.addEventListener('mouseup', () => { drawing=false; saveCanvas(); });
+}
+
+function getPos(e, canvas) {
+  const rect = canvas.getBoundingClientRect();
+  const t = e.touches ? e.touches[0] : e;
+  return {x: t.clientX - rect.left, y: t.clientY - rect.top};
+}
+
+function startDraw(e) {
+  e.preventDefault();
+  drawing = true;
+  const pos = getPos(e, e.target);
+  drawCtx.beginPath();
+  drawCtx.moveTo(pos.x, pos.y);
+}
+
+function doDraw(e) {
+  e.preventDefault();
+  if (!drawing) return;
+  const pos = getPos(e, e.target);
+  const size = parseInt(document.getElementById('brushSize').value) || 8;
+  drawCtx.lineWidth = tool === 'erase' ? size * 3 : size;
+  drawCtx.lineCap = 'round';
+  drawCtx.strokeStyle = tool === 'erase' ? '#ffffff' : '#222222';
+  drawCtx.lineTo(pos.x, pos.y);
+  drawCtx.stroke();
+  drawCtx.beginPath();
+  drawCtx.moveTo(pos.x, pos.y);
+}
+
+function endDraw(e) {
+  drawing = false;
+  saveCanvas();
+}
+
+function drawAt(e) {
+  const canvas = document.getElementById('drawCanvas');
+  const pos = getPos(e, canvas);
+  const size = parseInt(document.getElementById('brushSize').value) || 8;
+  if (!drawing) return;
+  drawCtx.lineWidth = tool === 'erase' ? size*3 : size;
+  drawCtx.lineCap = 'round';
+  drawCtx.strokeStyle = tool === 'erase' ? '#ffffff' : '#222222';
+  drawCtx.lineTo(pos.x, pos.y);
+  drawCtx.stroke();
+  drawCtx.beginPath();
+  drawCtx.moveTo(pos.x, pos.y);
+}
+
+function saveCanvas() {
+  const canvas = document.getElementById('drawCanvas');
+  if (!canvas) return;
+  try {
+    localStorage.setItem('canvasData_' + state.name, canvas.toDataURL());
+  } catch(e){}
+}
+
+function setTool(t) {
+  tool = t;
+  document.getElementById('toolDraw').classList.toggle('active', t==='draw');
+  document.getElementById('toolErase').classList.toggle('active', t==='erase');
+}
+
+function clearCanvas() {
+  if (!drawCtx) return;
+  const canvas = document.getElementById('drawCanvas');
+  const rect = canvas.getBoundingClientRect();
+  drawCtx.fillStyle = '#ffffff';
+  drawCtx.fillRect(0,0,rect.width,rect.height);
+  saveCanvas();
+}
+
+// ---- SESSION 2 ----
+function renderS2() {
+  const swatchEl = document.getElementById('refSwatches');
+  swatchEl.innerHTML = COLOURS.map(c =>
+    '<div class="swatch" style="background:' + c.hex + ';cursor:default;"><span>' + c.name + '</span></div>'
+  ).join('');
+
+  const colEl = document.getElementById('s2-colours');
+  const wallC = COLOURS.find(c => c.hex === state.s1.wallColour);
+  const platC = COLOURS.find(c => c.hex === state.s1.platformColour);
+  let html = '';
+  if (wallC) html += '<div style="background:var(--card);border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px;"><div style="width:32px;height:32px;border-radius:8px;background:' + wallC.hex + ';border:2px solid #fff2;"></div><div><div style="font-size:11px;color:var(--muted);">Wall colour</div><strong>' + wallC.name + '</strong></div></div>';
+  if (platC) html += '<div style="background:var(--card);border-radius:10px;padding:12px;display:flex;align-items:center;gap:10px;"><div style="width:32px;height:32px;border-radius:8px;background:' + platC.hex + ';border:2px solid #fff2;"></div><div><div style="font-size:11px;color:var(--muted);">Platform colour</div><strong>' + platC.name + '</strong></div></div>';
+  colEl.innerHTML = html;
+}
+
+// ---- SESSION 3 ----
+const S3_STEPS = ["Rate your model","Write up — part 1","Write up — part 2","All done!"];
+
+function renderS3() {
+  renderDots('s3-dots', S3_STEPS.length, state.s3.step);
+  renderS3Step(state.s3.step);
+}
+
+function renderS3Step(step) {
+  const c = document.getElementById('s3-content');
+  if (step >= 3) { renderS3Complete(); return; }
+
+  let html = '<div class="step-card">';
+  html += '<div class="step-num">Step ' + (step+1) + ' of ' + S3_STEPS.length + '</div>';
+  html += '<h3>' + S3_STEPS[step] + '</h3>';
+
+  if (step === 0) {
+    html += '<p>How happy are you with your finished model? Tap the stars to rate it.</p>';
+    html += '<div class="stars-row">';
+    for (let i = 1; i <= 3; i++) {
+      html += '<span class="star ' + (state.s3.stars >= i ? 'lit' : '') + '" onclick="rateStar(' + i + ')">⭐</span>';
+    }
+    html += '</div>';
+    const labels = ['','Not quite happy','Quite happy','Very happy!'];
+    html += '<p id="starLabel" style="text-align:center;color:var(--orange);font-weight:700;min-height:24px;">' + (state.s3.stars ? labels[state.s3.stars] : '') + '</p>';
+    html += '<button class="btn" ' + (state.s3.stars ? '' : 'disabled') + ' id="s3next0" onclick="s3Next(1)">Next →</button>';
+
+  } else if (step === 1) {
+    html += '<div class="sentence-block"><div class="starter">Something that went well was...</div><label>Something that went well</label><textarea placeholder="e.g. I was good at painting the walls neatly" oninput="state.s3.well=this.value;saveState()">' + (state.s3.well||'') + '</textarea></div>';
+    html += '<div class="sentence-block"><div class="starter">I found it tricky when...</div><label>Something I found tricky</label><textarea placeholder="e.g. I found it tricky to cut the card straight" oninput="state.s3.tricky=this.value;saveState()">' + (state.s3.tricky||'') + '</textarea></div>';
+    html += '<button class="btn" onclick="s3Next(2)">Next →</button>';
+
+  } else if (step === 2) {
+    html += '<div class="sentence-block"><div class="starter">If I did it again I would...</div><label>If I did it again</label><textarea placeholder="e.g. If I did it again I would add more detail to the signs" oninput="state.s3.again=this.value;saveState()">' + (state.s3.again||'') + '</textarea></div>';
+    html += '<div class="sentence-block"><div class="starter">I learned that...</div><label>I learned</label><textarea placeholder="e.g. I learned that the subway was built in 1896" oninput="state.s3.learned=this.value;saveState()">' + (state.s3.learned||'') + '</textarea></div>';
+    html += '<button class="btn" style="background:var(--green);" onclick="completeS3()">Finish ✓</button>';
+  }
+
+  html += '</div>';
+  c.innerHTML = html;
+}
+
+function renderS3Complete() {
+  document.getElementById('s3-content').innerHTML =
+    '<div class="complete-card"><div class="tick">🎉</div><h2>All done!</h2><p>Amazing work on your Glasgow Subway model. Your teacher can see everything you wrote.</p><button class="btn" style="margin-top:20px;" onclick="showScreen(\'screen-home\');renderHome();">Back to Home</button></div>';
+}
+
+function rateStar(n) {
+  state.s3.stars = n;
+  saveState();
+  renderS3Step(0);
+}
+
+function s3Next(step) {
+  state.s3.step = step;
+  saveState();
+  renderS3();
+}
+
+function completeS3() {
+  state.s3.complete = true;
+  state.s3.step = 3;
+  saveState();
+  renderS3Complete();
+}
+
+// ---- LIGHTBOX ----
+function openLightbox(el) {
+  const img = el.querySelector('img');
+  if (!img) return;
+  document.getElementById('lbImg').src = img.src;
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+// ---- INIT ----
+loadState();
+if (state.name) {
+  document.getElementById('nameSelect').value = state.name;
+  document.getElementById('goBtn').disabled = false;
+  renderHome();
+  showScreen('screen-home');
+} else {
+  showScreen('screen-welcome');
+}
+</script>
+</body>
+</html>

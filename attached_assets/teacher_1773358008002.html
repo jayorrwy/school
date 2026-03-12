@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Dashboard — P4a Subway</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#080d18;--card:#111827;--card2:#1c2538;
+  --orange:#F47920;--blue:#3b82f6;--green:#22c55e;
+  --amber:#f59e0b;--red:#ef4444;--text:#f0f4ff;--muted:#6b7a99;
+  --radius:14px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Nunito',sans-serif;min-height:100vh;}
+
+/* PIN SCREEN */
+#pin-screen{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;padding:20px;
+}
+.pin-card{background:var(--card);border-radius:20px;padding:40px 32px;text-align:center;max-width:320px;width:100%;}
+.pin-card h1{font-family:'Fredoka One',cursive;font-size:26px;color:var(--orange);margin-bottom:6px;}
+.pin-card p{color:var(--muted);font-size:14px;margin-bottom:24px;}
+.pin-display{
+  font-family:'Fredoka One',cursive;font-size:36px;letter-spacing:12px;
+  background:var(--card2);border-radius:12px;padding:14px;margin-bottom:20px;
+  min-height:68px;display:flex;align-items:center;justify-content:center;
+}
+.pin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.pin-btn{
+  background:var(--card2);border:none;color:var(--text);
+  font-family:'Fredoka One',cursive;font-size:24px;
+  padding:18px;border-radius:12px;cursor:pointer;transition:background 0.15s;
+}
+.pin-btn:hover{background:#2a3550;}
+.pin-btn.wide{grid-column:span 2;}
+.pin-error{color:var(--red);font-size:14px;margin-top:12px;min-height:20px;}
+
+/* DASHBOARD */
+#dashboard{display:none;padding:20px;}
+.dash-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:20px;flex-wrap:wrap;gap:12px;
+}
+.dash-title{font-family:'Fredoka One',cursive;font-size:24px;color:var(--orange);}
+.status-strip{display:flex;gap:10px;flex-wrap:wrap;}
+.stat-pill{
+  background:var(--card);border-radius:20px;padding:6px 14px;
+  font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px;
+}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+.dot-grey{background:#4b5563;}
+.dot-amber{background:var(--amber);}
+.dot-blue{background:var(--blue);}
+.dot-green{background:var(--green);}
+.dot-red{background:var(--red);}
+.refresh-note{font-size:12px;color:var(--muted);}
+
+/* GRID */
+.pupil-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+  gap:10px;
+}
+.pupil-tile{
+  background:var(--card);border-radius:var(--radius);padding:14px 10px;
+  text-align:center;cursor:pointer;transition:transform 0.15s,border-color 0.15s;
+  border:2px solid transparent;position:relative;overflow:hidden;
+}
+.pupil-tile:hover{transform:translateY(-2px);}
+.pupil-tile .pname{font-family:'Fredoka One',cursive;font-size:15px;margin-bottom:6px;}
+.pupil-tile .status-bar{height:5px;border-radius:3px;margin-bottom:8px;}
+.pupil-tile .status-label{font-size:11px;font-weight:700;padding:3px 8px;border-radius:10px;}
+
+.tile-grey{border-color:#4b5563;}
+.tile-grey .status-bar{background:#4b5563;}
+.tile-grey .status-label{background:#2a2f3f;color:#6b7a99;}
+
+.tile-amber{border-color:var(--amber);}
+.tile-amber .status-bar{background:var(--amber);}
+.tile-amber .status-label{background:#2a1f00;color:var(--amber);}
+
+.tile-blue{border-color:var(--blue);}
+.tile-blue .status-bar{background:var(--blue);}
+.tile-blue .status-label{background:#001333;color:var(--blue);}
+
+.tile-green{border-color:var(--green);}
+.tile-green .status-bar{background:var(--green);}
+.tile-green .status-label{background:#002210;color:var(--green);}
+
+.tile-red{border-color:var(--red);animation:redPulse 1s infinite;}
+@keyframes redPulse{0%,100%{border-color:var(--red);}50%{border-color:transparent;}}
+.tile-red .status-bar{background:var(--red);}
+.tile-red .status-label{background:#330000;color:var(--red);}
+
+/* MODAL */
+#modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);
+  z-index:100;align-items:flex-start;justify-content:center;
+  padding:20px;overflow-y:auto;
+}
+#modal-overlay.open{display:flex;}
+#modal-box{
+  background:var(--card);border-radius:20px;padding:28px;
+  width:100%;max-width:600px;margin:auto;position:relative;
+}
+.modal-close{
+  position:absolute;top:16px;right:16px;background:var(--card2);border:none;
+  color:var(--text);font-size:20px;width:36px;height:36px;border-radius:50%;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+.modal-name{font-family:'Fredoka One',cursive;font-size:28px;color:var(--orange);margin-bottom:4px;}
+.modal-station{font-size:14px;color:var(--muted);margin-bottom:20px;}
+
+.info-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;}
+.colour-badge{
+  display:flex;align-items:center;gap:8px;background:var(--card2);
+  border-radius:10px;padding:10px 14px;
+}
+.colour-swatch{width:24px;height:24px;border-radius:6px;border:2px solid rgba(255,255,255,0.2);}
+.colour-badge .label{font-size:12px;color:var(--muted);}
+.colour-badge .cname{font-weight:700;font-size:14px;}
+
+.section-head{font-family:'Fredoka One',cursive;font-size:16px;color:var(--orange);margin:16px 0 10px;}
+.answer-block{background:var(--card2);border-radius:10px;padding:14px;margin-bottom:10px;}
+.answer-block .q{font-size:12px;color:var(--muted);margin-bottom:4px;}
+.answer-block .a{font-size:15px;font-weight:600;line-height:1.5;}
+
+.stars-display{font-size:28px;margin-bottom:4px;}
+.print-btn{
+  margin-top:20px;width:100%;background:var(--orange);color:#fff;
+  border:none;border-radius:12px;padding:14px;
+  font-family:'Fredoka One',cursive;font-size:18px;cursor:pointer;
+}
+
+/* PRINT */
+@media print{
+  body{background:#fff;color:#000;}
+  #dashboard,#modal-overlay{display:block!important;}
+  .pupil-grid,.dash-header,.modal-close,.print-btn{display:none!important;}
+  #modal-overlay{position:static;padding:0;background:none;}
+  #modal-box{max-width:100%;box-shadow:none;border:none;background:#fff;color:#000;padding:0;}
+  .modal-name{color:#000;}
+  .section-head{color:#333;}
+  .answer-block{border:1px solid #ddd;background:#f9f9f9;margin-bottom:8px;}
+  .colour-badge{border:1px solid #ddd;background:#f9f9f9;}
+  .modal-station{color:#555;}
+  .answer-block .q{color:#555;}
+  .print-header{display:block!important;}
+}
+.print-header{
+  display:none;margin-bottom:16px;
+  font-family:'Fredoka One',cursive;font-size:18px;
+}
+</style>
+</head>
+<body>
+
+<!-- PIN SCREEN -->
+<div id="pin-screen">
+  <div class="pin-card">
+    <h1>🚇 Teacher View</h1>
+    <p>P4a Glasgow Subway Project</p>
+    <div class="pin-display" id="pinDisplay">_ _ _ _</div>
+    <div class="pin-grid">
+      <button class="pin-btn" onclick="pinPress('1')">1</button>
+      <button class="pin-btn" onclick="pinPress('2')">2</button>
+      <button class="pin-btn" onclick="pinPress('3')">3</button>
+      <button class="pin-btn" onclick="pinPress('4')">4</button>
+      <button class="pin-btn" onclick="pinPress('5')">5</button>
+      <button class="pin-btn" onclick="pinPress('6')">6</button>
+      <button class="pin-btn" onclick="pinPress('7')">7</button>
+      <button class="pin-btn" onclick="pinPress('8')">8</button>
+      <button class="pin-btn" onclick="pinPress('9')">9</button>
+      <button class="pin-btn" onclick="pinPress('0')">0</button>
+      <button class="pin-btn" onclick="pinBack()">⌫</button>
+    </div>
+    <div class="pin-error" id="pinError"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+  <div class="dash-header">
+    <div>
+      <div class="dash-title">🚇 P4a Subway Dashboard</div>
+      <div class="refresh-note" id="lastUpdate">Connecting…</div>
+    </div>
+    <div class="status-strip">
+      <div class="stat-pill"><span class="dot dot-red"></span><span id="cnt-stuck">0</span> stuck</div>
+      <div class="stat-pill"><span class="dot dot-amber"></span><span id="cnt-s1">0</span> planning</div>
+      <div class="stat-pill"><span class="dot dot-blue"></span><span id="cnt-s2">0</span> building</div>
+      <div class="stat-pill"><span class="dot dot-green"></span><span id="cnt-done">0</span> done</div>
+    </div>
+  </div>
+  <div class="pupil-grid" id="pupilGrid"></div>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" onclick="closeModal(event)">
+  <div id="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="print-header">P4a Glasgow Subway Diorama — Evidence Record</div>
+    <div class="modal-name" id="m-name"></div>
+    <div class="modal-station" id="m-station"></div>
+    <div class="info-row" id="m-colours"></div>
+    <div class="stars-display" id="m-stars"></div>
+    <div class="section-head">Written Reflection</div>
+    <div class="answer-block"><div class="q">Something that went well was…</div><div class="a" id="m-well">—</div></div>
+    <div class="answer-block"><div class="q">I found it tricky when…</div><div class="a" id="m-tricky">—</div></div>
+    <div class="answer-block"><div class="q">If I did it again I would…</div><div class="a" id="m-again">—</div></div>
+    <div class="answer-block"><div class="q">I learned that…</div><div class="a" id="m-learned">—</div></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:12px;">CfE: EXA 1-02a · SOC 1-04a · LIT 1-28a</div>
+    <button class="print-btn" onclick="window.print()">🖨 Print Evidence Sheet</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// FIREBASE CONFIG — REPLACE THESE VALUES (same as pupil.html)
+// ============================================================
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "YOUR_PROJECT",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+const TEACHER_PIN = "1234"; // Change this before deploying
+// ============================================================
+
+const CLASS = ["Michael","Mark","Erin","Leo","Leah","Aurora","Radin","Aizah","Olivia","Jayden","Abbie","Mia","Harper","Cila","Minniegh","Emelie","Ryan","Rocco","Jay","Jessica","Muhannad","Mehmet","Marley","Brielle","Zayan","Joey","Libby","Liana"];
+
+let db, pupilData = {}, pinEntry = "";
+
+// PIN
+function pinPress(d) {
+  if (pinEntry.length >= 4) return;
+  pinEntry += d;
+  updatePinDisplay();
+  if (pinEntry.length === 4) checkPin();
+}
+function pinBack() {
+  pinEntry = pinEntry.slice(0,-1);
+  updatePinDisplay();
+  document.getElementById('pinError').textContent = "";
+}
+function updatePinDisplay() {
+  const stars = pinEntry.split('').map(() => '●').join(' ');
+  const blanks = Array(4 - pinEntry.length).fill('_').join(' ');
+  document.getElementById('pinDisplay').textContent = (stars + (stars && blanks ? ' ' : '') + blanks) || '_ _ _ _';
+}
+function checkPin() {
+  if (pinEntry === TEACHER_PIN) {
+    document.getElementById('pin-screen').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    initFirebase();
+  } else {
+    document.getElementById('pinError').textContent = "Wrong PIN. Try again.";
+    pinEntry = "";
+    updatePinDisplay();
+  }
+}
+
+// Firebase
+function initFirebase() {
+  try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    db.ref("pupils").on("value", snap => {
+      const raw = snap.val() || {};
+      pupilData = {};
+      Object.values(raw).forEach(p => { if (p.name) pupilData[p.name] = p; });
+      renderGrid();
+      document.getElementById('lastUpdate').textContent = "Last updated: " + new Date().toLocaleTimeString();
+    });
+  } catch(e) {
+    document.getElementById('lastUpdate').textContent = "Firebase not configured — showing empty state";
+    renderGrid();
+  }
+}
+
+function getStatus(p) {
+  if (!p) return 'none';
+  if (p.stuck) return 'stuck';
+  if (p.s3complete) return 'done';
+  if (p.s2visited) return 's2';
+  if (p.s1complete) return 's1done';
+  if (p.station || p.wallColour) return 's1';
+  return 'none';
+}
+
+function statusLabel(s) {
+  const map = {none:'Not started',s1:'Planning',s1done:'S1 done',s2:'Building',done:'Done ✓',stuck:'Needs help!'};
+  return map[s] || 'Not started';
+}
+function tileClass(s) {
+  const map = {none:'tile-grey',s1:'tile-amber',s1done:'tile-amber',s2:'tile-blue',done:'tile-green',stuck:'tile-red'};
+  return map[s] || 'tile-grey';
+}
+
+function renderGrid() {
+  const grid = document.getElementById('pupilGrid');
+  let html = '';
+  let cntStuck=0,cntS1=0,cntS2=0,cntDone=0;
+
+  CLASS.forEach(name => {
+    const p = pupilData[name] || null;
+    const s = getStatus(p);
+    if (s === 'stuck') cntStuck++;
+    if (s === 's1' || s === 's1done') cntS1++;
+    if (s === 's2') cntS2++;
+    if (s === 'done') cntDone++;
+
+    html += '<div class="pupil-tile ' + tileClass(s) + '" onclick="openModal(\'' + name + '\')">';
+    html += '<div class="status-bar"></div>';
+    html += '<div class="pname">' + name + '</div>';
+    html += '<div class="status-label">' + statusLabel(s) + '</div>';
+    html += '</div>';
+  });
+
+  grid.innerHTML = html;
+  document.getElementById('cnt-stuck').textContent = cntStuck;
+  document.getElementById('cnt-s1').textContent = cntS1;
+  document.getElementById('cnt-s2').textContent = cntS2;
+  document.getElementById('cnt-done').textContent = cntDone;
+}
+
+function openModal(name) {
+  const p = pupilData[name] || {};
+  document.getElementById('m-name').textContent = name;
+  document.getElementById('m-station').textContent = p.station ? "Station: " + p.station : "Station not yet chosen";
+
+  let coloursHtml = '';
+  if (p.wallColour) {
+    coloursHtml += '<div class="colour-badge"><div class="colour-swatch" style="background:' + p.wallColour + '"></div><div><div class="label">Wall colour</div><div class="cname">' + (p.wallColourName||'') + '</div></div></div>';
+  }
+  if (p.platformColour) {
+    coloursHtml += '<div class="colour-badge"><div class="colour-swatch" style="background:' + p.platformColour + '"></div><div><div class="label">Platform colour</div><div class="cname">' + (p.platformColourName||'') + '</div></div></div>';
+  }
+  document.getElementById('m-colours').innerHTML = coloursHtml || '<span style="color:var(--muted);font-size:14px;">No colour choices recorded yet</span>';
+
+  const stars = p.s3stars || 0;
+  document.getElementById('m-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3-stars) + (stars ? ['','  Not quite happy','  Quite happy','  Very happy!'][stars] : '');
+
+  document.getElementById('m-well').textContent = p.s3well || '—';
+  document.getElementById('m-tricky').textContent = p.s3tricky || '—';
+  document.getElementById('m-again').textContent = p.s3again || '—';
+  document.getElementById('m-learned').textContent = p.s3learned || '—';
+
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('modal-overlay') || e.target.classList.contains('modal-close')) {
+    document.getElementById('modal-overlay').classList.remove('open');
+  }
+}
+</script>
+</body>
+</html>

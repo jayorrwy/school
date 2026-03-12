@@ -51,6 +51,7 @@ const dashboardApps: AppCard[] = [
   { key: "checkin-dash", title: "Check-In Dashboard", emoji: "💛", description: "Emotional check-in logs, period summaries, trends & CSV export", gradient: "from-[#431200] to-[#92400e]", shadow: "shadow-[0_4px_20px_rgba(249,115,22,0.3)]", path: "/checkin-dashboard" },
   { key: "literacy-dash", title: "Literacy Dashboard", emoji: "🔤", description: "Adaptive spelling & grammar benchmarks · Heatmap · Intervention planner", gradient: "from-[#064e3b] to-[#059669]", shadow: "shadow-[0_4px_20px_rgba(5,150,105,0.3)]", path: "/literacy-dashboard" },
   { key: "maths-dash", title: "Maths Millionaire", emoji: "⭐", description: "Times tables · Fractions · Calendar · Benchmark & intervention dashboard", gradient: "from-[#1a1000] to-[#4a2c00]", shadow: "shadow-[0_4px_20px_rgba(255,165,0,0.3)]", path: "/maths-millionaire", badge: "NEW" },
+  { key: "subway-dash", title: "Subway Dashboard", emoji: "🚇", description: "Glasgow Subway Diorama · Lesson guide · Live pupil progress · CfE outcomes", gradient: "from-[#0a1020] to-[#1a2a4a]", shadow: "shadow-[0_4px_20px_rgba(244,121,32,0.35)]", path: "/subway-dashboard", badge: "NEW" },
 ];
 
 function useUKTime() {
@@ -178,7 +179,7 @@ export default function Index() {
           {/* ── PUPIL KIOSK (now 4 cards, 2×2) ─────────────────── */}
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
             <div className="text-[9px] font-black text-white/35 uppercase tracking-widest mb-2 pl-0.5">📱 Pupil Kiosk</div>
-            <div className="grid grid-cols-5 gap-2">{/* 5 kiosk cards */}
+            <div className="grid grid-cols-6 gap-2">{/* 6 kiosk cards */}
 
               {/* Morning Meeting */}
               <button
@@ -252,6 +253,22 @@ export default function Index() {
                   <div className="font-body text-[10px] font-semibold mt-0.5" style={{ color:"rgba(255,215,0,0.7)" }}>Wheel of Fortune · P4</div>
                 </div>
                 <span className="text-[8px] font-display px-1.5 py-0.5 rounded-full leading-none" style={{ background:"rgba(255,215,0,0.18)", color:"#FFD700" }}>NEW</span>
+              </button>
+
+              {/* Glasgow Subway */}
+              <button
+                data-testid="card-subway"
+                onClick={() => setLocation("/subway")}
+                className="group rounded-[20px] px-4 py-5 text-left flex flex-col items-center gap-2 transition-all duration-200 hover:scale-[1.02] hover:shadow-xl overflow-hidden relative"
+                style={{ background:"linear-gradient(135deg,#0a0e1a 0%,#1a2a4a 50%,#0f1828 100%)", border:"2px solid rgba(244,121,32,0.45)", boxShadow:"0 6px 28px rgba(244,121,32,0.28)" }}
+              >
+                <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full" style={{ background:"rgba(244,121,32,0.08)" }} />
+                <div className="text-4xl group-hover:scale-110 transition-transform duration-200" style={{ filter:"drop-shadow(0 0 8px rgba(244,121,32,0.55))" }}>🚇</div>
+                <div className="text-center relative z-10">
+                  <div className="font-display text-[15px] text-white drop-shadow-sm leading-tight">Glasgow Subway</div>
+                  <div className="font-body text-[10px] font-semibold mt-0.5" style={{ color:"rgba(244,121,32,0.75)" }}>Diorama project · P4</div>
+                </div>
+                <span className="text-[8px] font-display px-1.5 py-0.5 rounded-full leading-none" style={{ background:"rgba(244,121,32,0.18)", color:"#F47920" }}>NEW</span>
               </button>
             </div>
           </motion.div>

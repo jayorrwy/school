@@ -1,10 +1,10 @@
 import {
   scores, pupils, checkins, emotionImages,
   literacyQuestions, literacySessions, literacyResponses,
-  mathsScores, appStore,
+  mathsScores, appStore, subwayProgress,
   type Score, type InsertScore, type Pupil, type Checkin, type InsertCheckin,
   type EmotionImage, type LiteracyQuestion, type LiteracySession, type LiteracyResponse,
-  type MathsScore,
+  type MathsScore, type SubwayProgress,
 } from "@shared/schema";
 import { db } from "./db";
 import { desc, eq, and, gte, lte, sql, inArray, like } from "drizzle-orm";
@@ -608,6 +608,28 @@ export class DatabaseStorage implements IStorage {
   async getStoreByPrefix(prefix: string): Promise<{ key: string; value: unknown }[]> {
     const rows = await db.select().from(appStore).where(like(appStore.key, `${prefix}%`));
     return rows.map((r) => ({ key: r.key, value: r.value }));
+  }
+
+  // ── Subway Progress ─────────────────────────────────────────────────────
+  async getSubwayProgress(pupilId: string): Promise<SubwayProgress | null> {
+    const [row] = await db.select().from(subwayProgress).where(eq(subwayProgress.pupilId, pupilId));
+    return row ?? null;
+  }
+
+  async getAllSubwayProgress(): Promise<SubwayProgress[]> {
+    return await db.select().from(subwayProgress);
+  }
+
+  async upsertSubwayProgress(pupilId: string, data: Partial<Omit<SubwayProgress, "pupilId" | "updatedAt">>): Promise<SubwayProgress> {
+    const [row] = await db
+      .insert(subwayProgress)
+      .values({ pupilId, ...data, updatedAt: new Date() })
+      .onConflictDoUpdate({
+        target: subwayProgress.pupilId,
+        set: { ...data, updatedAt: new Date() },
+      })
+      .returning();
+    return row;
   }
 }
 

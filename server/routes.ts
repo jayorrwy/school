@@ -230,6 +230,38 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     } catch { res.status(500).json({ message: "Failed to clear scores" }); }
   });
 
+  // ── Subway Diorama Project ──────────────────────────────────────────────
+  app.get("/api/subway/all", async (_req, res) => {
+    try { res.json(await storage.getAllSubwayProgress()); }
+    catch { res.status(500).json({ message: "Failed to fetch subway progress" }); }
+  });
+
+  app.get("/api/subway/:pupilId", async (req, res) => {
+    try {
+      const data = await storage.getSubwayProgress(req.params.pupilId);
+      if (!data) return res.status(404).json({ message: "No progress found" });
+      res.json(data);
+    } catch { res.status(500).json({ message: "Failed to fetch subway progress" }); }
+  });
+
+  app.put("/api/subway/:pupilId", async (req, res) => {
+    try {
+      const { stuck, session1, session2, session3 } = req.body as {
+        stuck?: boolean;
+        session1?: unknown;
+        session2?: unknown;
+        session3?: unknown;
+      };
+      const updated = await storage.upsertSubwayProgress(req.params.pupilId, {
+        ...(stuck !== undefined && { stuck }),
+        ...(session1 !== undefined && { session1: session1 as any }),
+        ...(session2 !== undefined && { session2: session2 as any }),
+        ...(session3 !== undefined && { session3: session3 as any }),
+      });
+      res.json(updated);
+    } catch { res.status(500).json({ message: "Failed to save subway progress" }); }
+  });
+
   // ── App Store (key-value, used by Class Jobs etc) ───────────────────────
   app.get("/api/store", async (req, res) => {
     try {

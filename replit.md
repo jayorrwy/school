@@ -21,6 +21,14 @@ P4 Teaching Hub is an interactive whiteboard application built for Ashpark Prima
 14. **Literacy Check-In** (`/literacy`) — Pupil kiosk with adaptive spelling & grammar. Full DB persistence. Teacher dashboard at `/literacy-dashboard`.
 15. **Class Jobs** (`/class-jobs`) — DB-backed via `app_store` table. State syncs from DB on load; every `lsSet` call also mirrors to DB via `PUT /api/store/:key`. Module at `client/src/modules/class-jobs/useStore.ts`.
 
+16. **Morning Meeting** (`/morning-meeting`) — Walk-in class board for the start of the day.
+17. **Spelling Wheel** (`/spelling-wheel`) — Wheel of Fortune-style spelling game for P4 word sets with team mode, clue ladder, BANKRUPT & FREE SPIN.
+18. **Glasgow Subway Diorama Project** (`/subway`) — Pupil iPad kiosk app for the P4 Glasgow Subway shoebox diorama project. Dark navy/orange SPT theme. Three sessions: (1) Plan — station picker (15 Glasgow Subway stations), wall colour swatch (12 colours), platform colour swatch, reference photo lightbox (6 AI-generated Glasgow Subway images at `/subway/*.png`), finger-draw canvas with shoebox outline pre-drawn, plan summary; (2) Build & Paint — reference photos gallery + colour guide + painting tips + mark done; (3) Reflect — 3-star rating + 4 sentence starter textareas (went well / tricky / again / learned) + confetti on finish. State persists to API on every meaningful action. Animated subway train loops across bottom; SPT roundel spins. Teacher whiteboard dashboard at `/subway-dashboard`.
+
+**Glasgow Subway Teacher Dashboard** (`/subway-dashboard`) — PIN-gated (1234) teacher whiteboard tool. Header: animated looping subway train, spinning roundel, live status pill counts (stuck/planning/building/done). Guide tab: 3 session tabs (Plan/Build/Reflect) each with — reference photo grid with lightbox, coloured guide panel (diorama SVG diagram / colour guide / CfE outcomes), and scrollable step-by-step instruction cards with timing strips (tickable to cross off during lesson). Pupils tab: responsive grid of coloured pupil tiles showing status, pulsing red border when stuck/help requested, click to open detail modal showing colour choices, sketch image, and reflection write-up. Auto-refreshes every 30s.
+
+**DB**: `subway_progress` table (`pupil_id` PK refs `pupils`, `stuck` bool, `session1`/`session2`/`session3` jsonb, `updated_at`). API: `GET /api/subway/all`, `GET /api/subway/:pupilId`, `PUT /api/subway/:pupilId`.
+
 Game scores and all key state saved to PostgreSQL database.
 
 ---

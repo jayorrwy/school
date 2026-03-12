@@ -25,6 +25,8 @@ import LiteracyDashboard from "@/pages/literacy-dashboard";
 import MathsMillionaire from "@/pages/maths-millionaire";
 import MorningMeeting from "@/pages/morning-meeting";
 import SpellingWheel from "@/pages/spelling-wheel";
+import SubwayPupil from "@/pages/subway-pupil";
+import SubwayDashboard from "@/pages/subway-dashboard";
 
 function Router() {
   return (
@@ -50,6 +52,8 @@ function Router() {
       <Route path="/maths-millionaire" component={MathsMillionaire} />
       <Route path="/morning-meeting" component={MorningMeeting} />
       <Route path="/spelling-wheel" component={SpellingWheel} />
+      <Route path="/subway" component={SubwayPupil} />
+      <Route path="/subway-dashboard" component={SubwayDashboard} />
       <Route component={NotFound} />
     </Switch>
   );
