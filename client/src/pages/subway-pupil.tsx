@@ -503,13 +503,16 @@ export default function SubwayPupil() {
     if (pupil) {
       fetch(`/api/subway/${pupil.id}`).then(r => r.json()).then(data => {
         if (!data.message) {
-          setState(prev => ({
-            ...prev,
-            stuck: data.stuck ?? false,
-            s1: data.session1 ? { ...defaultS1, ...data.session1 } : { ...defaultS1 },
-            s2: data.session2 ? data.session2 : { ...defaultS2 },
-            s3: data.session3 ? { ...defaultS3, ...data.session3 } : { ...defaultS3 },
-          }));
+          setState(prev => {
+            if (prev.name !== name) return prev;
+            return {
+              ...prev,
+              stuck: data.stuck ?? false,
+              s1: data.session1 ? { ...defaultS1, ...data.session1 } : { ...defaultS1 },
+              s2: data.session2 ? { ...defaultS2, ...data.session2 } : { ...defaultS2 },
+              s3: data.session3 ? { ...defaultS3, ...data.session3 } : { ...defaultS3 },
+            };
+          });
         }
       }).catch(() => {});
     }
