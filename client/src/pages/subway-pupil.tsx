@@ -414,7 +414,7 @@ function DrawingCanvas({ onSave }: { onSave: (dataUrl: string) => void }) {
               onKeyDown={e => { if (e.key === "Enter") stampText(); if (e.key === "Escape") setTextInput(t => ({ ...t, visible: false })); }}
               onBlur={stampText}
               className="outline-none border-b-2 border-dashed bg-transparent px-1"
-              style={{ color, fontFamily:"'Fredoka One', cursive", fontSize: `${Math.max(12, fontSize * 0.65)}px`, fontWeight:"bold", borderColor: colour, minWidth: 80 }}
+              style={{ color: colour, fontFamily:"'Fredoka One', cursive", fontSize: `${Math.max(12, fontSize * 0.65)}px`, fontWeight:"bold", borderColor: colour, minWidth: 80 }}
               placeholder="Type here…"
             />
           </div>
