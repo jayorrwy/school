@@ -491,7 +491,13 @@ export default function SubwayPupil() {
   }, [state.stuck, updateState]);
 
   const goHome = useCallback((name: string) => {
-    setState(prev => ({ ...prev, name }));
+    setState({
+      name,
+      stuck: false,
+      s1: { ...defaultS1 },
+      s2: { ...defaultS2 },
+      s3: { ...defaultS3 },
+    });
     setScreen("home");
     const pupil = pupils.find(p => p.firstName === name);
     if (pupil) {
@@ -500,9 +506,9 @@ export default function SubwayPupil() {
           setState(prev => ({
             ...prev,
             stuck: data.stuck ?? false,
-            s1: data.session1 ? { ...defaultS1, ...data.session1 } : prev.s1,
-            s2: data.session2 ? data.session2 : prev.s2,
-            s3: data.session3 ? { ...defaultS3, ...data.session3 } : prev.s3,
+            s1: data.session1 ? { ...defaultS1, ...data.session1 } : { ...defaultS1 },
+            s2: data.session2 ? data.session2 : { ...defaultS2 },
+            s3: data.session3 ? { ...defaultS3, ...data.session3 } : { ...defaultS3 },
           }));
         }
       }).catch(() => {});
