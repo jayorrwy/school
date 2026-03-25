@@ -1,0 +1,29 @@
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+[1G[0K12:05:57 AM [express] Seeded 28 pupils
+[literacy-seed] Already seeded 7173 questions — skipping
+12:05:57 AM [express] serving on port 5000
+12:06:06 AM [express] GET /api/pupils 304 in 4ms :: [{"id":"p01","firstName":"Michael","active":true},{"id":"p02","firstName":"Jayden","active":true},{"id":"p03","firstName
+12:06:21 AM [express] GET /api/pupils 304 in 22ms :: [{"id":"p01","firstName":"Michael","active":true},{"id":"p02","firstName":"Jayden","active":true},{"id":"p03","firstName
+12:06:21 AM [express] GET /api/subway/all 200 in 23ms :: [{"pupilId":"p06","stuck":false,"session1":{"step":4,"station":"Kelvinbridge","complete":false,"wallColour":"#D4A017","d
+12:06:51 AM [express] GET /api/subway/all 304 in 11ms :: [{"pupilId":"p06","stuck":false,"session1":{"step":4,"station":"Kelvinbridge","complete":false,"wallColour":"#D4A017","d
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[1;1H[0J[2m12:07:06 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/subway-pupil.tsx, /src/index.css[22m
+12:08:36 AM [express] GET /api/pupils 304 in 11ms :: [{"id":"p01","firstName":"Michael","active":true},{"id":"p02","firstName":"Jayden","active":true},{"id":"p03","firstName
+12:10:16 AM [express] GET /api/pupils 304 in 17ms :: [{"id":"p01","firstName":"Michael","active":true},{"id":"p02","firstName":"Jayden","active":true},{"id":"p03","firstName

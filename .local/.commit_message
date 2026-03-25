@@ -1,0 +1,27 @@
+Fix pupil state not resetting when switching between pupils
+
+Task #4: When selecting a different pupil on the welcome screen, the
+previous pupil's session data (colours, drawings, reflections, status)
+remained visible. Two bugs in the goHome() function:
+
+1. setState used a partial spread `{ ...prev, name }` which kept all
+   previous pupil's s1/s2/s3 data intact when changing names.
+2. When the API returned 404 for a pupil with no progress, the
+   `if (!data.message)` guard skipped any state update, leaving
+   the old pupil's data on screen.
+
+Fix: goHome() now resets the entire state to fresh defaults (defaultS1,
+defaultS2, defaultS3) immediately when a name is picked, before the API
+fetch. The API response handler also falls back to fresh defaults (not
+prev state) when session data is null/undefined.
+
+Additional improvements from code review:
+- Added stale-response guard: `if (prev.name !== name) return prev`
+  prevents a slow API response from overwriting data if the user
+  switched pupils quickly before the fetch resolved.
+- Aligned s2 merge pattern with s1/s3: now uses
+  `{ ...defaultS2, ...data.session2 }` for consistency.
+
+Verified with e2e test: Michael (has progress) shows "Done", switch to
+Jayden (no progress) shows "Not Started" for all sessions, switch back
+to Michael correctly reloads his saved data.

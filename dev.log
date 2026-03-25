@@ -1,0 +1,8 @@
+
+> rest-express@1.0.0 dev
+> cross-env NODE_ENV=development tsx server/index.ts
+
+4:05:01 PM [express] Seeded 28 pupils
+4:05:01 PM [express] serving on port 5000
+4:05:36 PM [express] GET /api/store/hub_settings 304 in 73ms :: {"value":{"classYear":"P5","schoolName":"Ashpark Primary School"}}
+4:05:38 PM [express] GET /api/store/hub_settings 304 in 2ms :: {"value":{"classYear":"P5","schoolName":"Ashpark Primary School"}}

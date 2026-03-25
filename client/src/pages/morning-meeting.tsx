@@ -1,8 +1,22 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+﻿import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
+import {
+  Cloud,
+  CloudDrizzle,
+  CloudFog,
+  CloudLightning,
+  CloudRain,
+  CloudSnow,
+  CloudSun,
+  Coffee,
+  Sun,
+  Utensils,
+  type LucideIcon,
+} from "lucide-react";
+import { useHubSettings } from "@/modules/hub-settings/context";
 
-// ─── TYPES ────────────────────────────────────────────────────────
+// â”€â”€â”€ TYPES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 interface GCCEvent { sessionYear: string; dateStart: string; dateEnd: string; label: string; type: "holiday"|"inservice"|"termstart"|"termend"; badge: string; notes: string; }
 interface Riddle { id: string; difficulty: "Easy"|"Medium"|"Hard"; riddle: string; hint: string; answer: string; }
 interface DiscussionPrompt { difficulty: string; prompt: string; followUp: string; stems: string[]; }
@@ -17,16 +31,16 @@ type ScreenMode = "walkin"|"meeting";
 type Season = "spring"|"summer"|"autumn"|"winter";
 
 const DEFAULT_SETTINGS: Settings = {
-  greeting: "Good morning, P4a! ✨", autoSwitch: true, switchTime: "09:15",
+  greeting: "Good morning, P4a! âœ¨", autoSwitch: true, switchTime: "09:15",
   useGccHolidays: true, animMode: "full", riddleDifficulty: "Any",
   wordOrNumber: "word", projectorMode: false,
 };
 
 const CATEGORIES = ["community","hwb","literacy","numeracy","seasonal","classroom"];
-const CAT_LABELS: Record<string,string> = { community:"🏫 Community", hwb:"💛 HWB", literacy:"📖 Literacy", numeracy:"🔢 Numeracy", seasonal:"🍂 Seasonal", classroom:"🎒 Classroom" };
+const CAT_LABELS: Record<string,string> = { community:"ðŸ« Community", hwb:"ðŸ’› HWB", literacy:"ðŸ“– Literacy", numeracy:"ðŸ”¢ Numeracy", seasonal:"ðŸ‚ Seasonal", classroom:"ðŸŽ’ Classroom" };
 const DIFFICULTIES = ["Support","Core","Extension"];
 
-// P4 CfE word bank — spelling patterns + topic vocabulary (150 words)
+// P4 CfE word bank â€” spelling patterns + topic vocabulary (150 words)
 const WORD_OF_DAY = [
   // Common P4 spelling words
   "although","because","beautiful","believe","breathe","caught","ceiling","certain",
@@ -53,7 +67,7 @@ const WORD_OF_DAY = [
   "vibration","volume","wilderness","investigate","observation","comparison","conclusion",
 ];
 
-// P4 number bank — curated for mathematical discussion (multiples, squares, real-world)
+// P4 number bank â€” curated for mathematical discussion (multiples, squares, real-world)
 const NUMBER_OF_DAY = [
   4,9,16,24,25,36,48,49,52,56,60,64,72,81,84,90,96,100,108,120,
   144,150,168,180,196,200,225,240,256,270,288,300,324,360,365,366,
@@ -63,7 +77,7 @@ const NUMBER_OF_DAY = [
   7,12,13,28,29,31,52,60,365,24,60,1000,100,1000000,
 ];
 
-// ─── SEASON THEMES (LIGHT, bright, pastel) ────────────────────────
+// â”€â”€â”€ SEASON THEMES (LIGHT, bright, pastel) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const SEASON_THEMES: Record<Season, { bg: string; textColor: string; accent: string; cardBg: string; cardBorder: string; topBar: string; particleColours: string[] }> = {
   spring: { bg:"linear-gradient(135deg,#fdf4ff 0%,#f0fdf4 35%,#fef9c3 65%,#fce7f3 100%)", textColor:"#3b1c5a", accent:"#a855f7", cardBg:"rgba(253,244,255,0.90)", cardBorder:"#d8b4fe", topBar:"rgba(253,244,255,0.92)", particleColours:["#f9a8d4","#c084fc","#86efac","#fde68a","#fbcfe8","#ffffff","#ddd6fe"] },
   summer: { bg:"linear-gradient(135deg,#fefce8 0%,#ecfdf5 30%,#eff6ff 65%,#fffbeb 100%)", textColor:"#1c1107", accent:"#f59e0b", cardBg:"rgba(255,253,235,0.90)", cardBorder:"#fde68a", topBar:"rgba(255,253,235,0.92)", particleColours:["#fcd34d","#fbbf24","#fde68a","#fff9c4","#fdba74","#f97316"] },
@@ -71,30 +85,73 @@ const SEASON_THEMES: Record<Season, { bg: string; textColor: string; accent: str
   winter: { bg:"linear-gradient(135deg,#f0f9ff 0%,#e0f2fe 30%,#f5f3ff 65%,#fdf2f8 100%)", textColor:"#0c1a35", accent:"#0284c7", cardBg:"rgba(240,249,255,0.92)", cardBorder:"#7dd3fc", topBar:"rgba(240,249,255,0.94)", particleColours:["#e0f2fe","#bae6fd","#f0f9ff","#ffffff","#ddd6fe","#c7d2fe"] },
 };
 
-// ─── WEATHER HELPERS ──────────────────────────────────────────────
-function getWeatherDesc(code: number): { headline: string; emoji: string } {
-  if (code === 0) return { emoji:"☀️", headline:"The sky is clear and sunny today!" };
-  if (code <= 2)  return { emoji:"🌤", headline:"It is mostly sunny with a few clouds today." };
-  if (code === 3) return { emoji:"☁️", headline:"The sky is covered with clouds today. It is quite grey outside." };
-  if (code <= 48) return { emoji:"🌫", headline:"It is foggy today! The fog makes it hard to see very far." };
-  if (code <= 55) return { emoji:"🌦", headline:"There is a light drizzle falling today. It is damp and cool outside." };
-  if (code <= 67) return { emoji:"☔", headline:"It is raining in Glasgow today! Make sure you have your coat and umbrella!" };
-  if (code <= 77) return { emoji:"❄️", headline:"It is snowing today! How exciting! It is very cold outside." };
-  if (code <= 82) return { emoji:"🌦", headline:"There are rain showers today. It might rain on and off throughout the day!" };
-  return { emoji:"⛈", headline:"There is a thunderstorm today! Big claps of thunder and flashes of lightning!" };
+// â”€â”€â”€ WEATHER HELPERS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+function getWeatherDesc(code: number): { headline: string; icon: LucideIcon } {
+  if (code === 0) return { icon: Sun, headline:"The sky is clear and sunny today!" };
+  if (code <= 2)  return { icon: CloudSun, headline:"It is mostly sunny with a few clouds today." };
+  if (code === 3) return { icon: Cloud, headline:"The sky is covered with clouds today. It is quite grey outside." };
+  if (code <= 48) return { icon: CloudFog, headline:"It is foggy today! The fog makes it hard to see very far." };
+  if (code <= 55) return { icon: CloudDrizzle, headline:"There is a light drizzle falling today. It is damp and cool outside." };
+  if (code <= 67) return { icon: CloudRain, headline:"It is raining in Glasgow today! Make sure you have your coat and umbrella!" };
+  if (code <= 77) return { icon: CloudSnow, headline:"It is snowing today! How exciting! It is very cold outside." };
+  if (code <= 82) return { icon: CloudDrizzle, headline:"There are rain showers today. It might rain on and off throughout the day!" };
+  return { icon: CloudLightning, headline:"There is a thunderstorm today! Big claps of thunder and flashes of lightning!" };
 }
 
 function getTempDesc(temp: number): string {
-  if (temp <= -5) return `Bitterly cold at ${temp}°C — frost everywhere! Keep well wrapped up.`;
-  if (temp <= 0)  return `Freezing at ${temp}°C! Ice on the ground — be careful outside!`;
+  if (temp <= -5) return `Bitterly cold at ${temp}°C - frost everywhere! Keep well wrapped up.`;
+  if (temp <= 0)  return `Freezing at ${temp}°C! Ice on the ground - be careful outside!`;
   if (temp <= 4)  return `Very cold at ${temp}°C. Hat, scarf and gloves are essential today!`;
-  if (temp <= 7)  return `Cold at ${temp}°C — a thick coat and gloves are a must!`;
+  if (temp <= 7)  return `Cold at ${temp}°C - a thick coat and gloves are a must!`;
   if (temp <= 10) return `Chilly at ${temp}°C. A warm coat is definitely needed today.`;
   if (temp <= 13) return `Cool at ${temp}°C. A coat will keep you comfortable outside.`;
   if (temp <= 16) return `Mild at ${temp}°C. A light jacket should be enough today.`;
-  if (temp <= 19) return `Pleasantly warm at ${temp}°C — a great day to be outside!`;
+  if (temp <= 19) return `Pleasantly warm at ${temp}°C - a great day to be outside!`;
   if (temp <= 23) return `Warm and sunny at ${temp}°C. Enjoy the lovely weather!`;
-  return `Hot at ${temp}°C for Glasgow — a rare treat! Suncream weather!`;
+  return `Hot at ${temp}°C for Glasgow - a rare treat! Suncream weather!`;
+}
+
+function getKidWeatherLine(code: number, temp: number): string {
+  if (code <= 2) {
+    return temp <= 10
+      ? "Bright and sunny, but still a bit cool. A light coat is a good idea."
+      : "Bright and sunny. Nice weather for outside play.";
+  }
+  if (code === 3) {
+    return temp <= 10
+      ? "Cloudy and cool. It may feel a bit grey outside."
+      : "Cloudy and calm. A nice day for a light layer.";
+  }
+  if (code <= 48) {
+    return "Foggy and grey. It may feel chilly, so stay wrapped up.";
+  }
+  if (code <= 55) {
+    return temp <= 10
+      ? "A light drizzle and cool air. Bring a coat to stay dry."
+      : "A little drizzle and damp air. Best to keep a coat nearby.";
+  }
+  if (code <= 67) {
+    return temp <= 8
+      ? "Wet and chilly. Bring a coat and umbrella."
+      : "Rainy and wet. Keep dry with a coat or umbrella.";
+  }
+  if (code <= 77) {
+    return "Very cold and snowy. Wrap up warm and be careful outside.";
+  }
+  if (code <= 82) {
+    return "Showery and changeable. A coat would help today.";
+  }
+  return "Stormy and wild. Best to stay safe and inside if you can.";
+}
+
+function getWeatherIconTone(code: number): { color: string; bg: string; border: string } {
+  if (code === 0) return { color: "#d97706", bg: "rgba(245, 158, 11, 0.16)", border: "rgba(245, 158, 11, 0.28)" };
+  if (code <= 2) return { color: "#0284c7", bg: "rgba(14, 165, 233, 0.14)", border: "rgba(14, 165, 233, 0.24)" };
+  if (code === 3) return { color: "#64748b", bg: "rgba(148, 163, 184, 0.16)", border: "rgba(148, 163, 184, 0.28)" };
+  if (code <= 48) return { color: "#475569", bg: "rgba(148, 163, 184, 0.18)", border: "rgba(100, 116, 139, 0.22)" };
+  if (code <= 67) return { color: "#2563eb", bg: "rgba(59, 130, 246, 0.16)", border: "rgba(59, 130, 246, 0.26)" };
+  if (code <= 77) return { color: "#0891b2", bg: "rgba(34, 211, 238, 0.16)", border: "rgba(34, 211, 238, 0.28)" };
+  return { color: "#7c3aed", bg: "rgba(168, 85, 247, 0.16)", border: "rgba(168, 85, 247, 0.28)" };
 }
 
 function getWeatherOverlay(code: number): string {
@@ -106,7 +163,7 @@ function getWeatherOverlay(code: number): string {
   return "rgba(51,65,85,0.10)";
 }
 
-// ─── TIME HELPERS ─────────────────────────────────────────────────
+// â”€â”€â”€ TIME HELPERS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function getUKParts(d: Date) {
   const fmt = (unit: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat("en-GB", { timeZone:"Europe/London", ...unit }).format(d);
@@ -141,7 +198,7 @@ function daysUntil(isoDate: string): number {
   return Math.floor(Math.max(0, (new Date(isoDate).getTime() - Date.now()) / 86400000));
 }
 
-// ─── SEASON PARTICLES ─────────────────────────────────────────────
+// â”€â”€â”€ SEASON PARTICLES â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function SeasonParticles({ season, animMode }: { season: Season; animMode: string }) {
   const counts = { spring: 18, summer: 12, autumn: 16, winter: 22 };
   const particles = useMemo(() => {
@@ -178,7 +235,7 @@ function SeasonParticles({ season, animMode }: { season: Season; animMode: strin
             animation:`petalSway ${p.duration}s ${p.delay}s ease-in-out infinite` }} />;
         }
         if (season === "summer") {
-          const star = p.id % 3 === 0 ? "★" : p.id % 3 === 1 ? "✦" : "✧";
+          const star = p.id % 3 === 0 ? "â˜…" : p.id % 3 === 1 ? "âœ¦" : "âœ§";
           return <span key={p.id} style={{ ...baseStyle, fontSize: p.size + 8, color: col, opacity: 0.82, display:"block",
             textShadow:`0 0 8px ${col}`,
             animation:`goldSparkle ${p.duration}s ${p.delay}s ease-in-out infinite` }}>{star}</span>;
@@ -189,7 +246,7 @@ function SeasonParticles({ season, animMode }: { season: Season; animMode: strin
         }
         if (p.id % 3 === 0) {
           return <span key={p.id} style={{ ...baseStyle, fontSize: p.size * 0.8 + 6, color: col, opacity: 0.85, display:"block",
-            animation:`snowfall ${p.duration + 4}s ${p.delay}s linear infinite` }}>❄</span>;
+            animation:`snowfall ${p.duration + 4}s ${p.delay}s linear infinite` }}>â„</span>;
         }
         return <div key={p.id} style={{ ...baseStyle, width: p.size * 0.6 + 4, height: p.size * 0.6 + 4, borderRadius:"50%", background: col, opacity: 0.70,
           animation:`snowfall ${p.duration + 3}s ${p.delay}s linear infinite` }} />;
@@ -198,11 +255,13 @@ function SeasonParticles({ season, animMode }: { season: Season; animMode: strin
   );
 }
 
-// ─── MAIN COMPONENT ───────────────────────────────────────────────
+// â”€â”€â”€ MAIN COMPONENT â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 export default function MorningMeeting() {
+  const { classYear } = useHubSettings();
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [now, setNow] = useState(new Date());
   const [minuteKey, setMinuteKey] = useState(0);
+  const greetingText = settings.greeting === DEFAULT_SETTINGS.greeting ? `Good morning, ${classYear}! âœ¨` : settings.greeting;
   const [screenMode, setScreenMode] = useState<ScreenMode>(() => {
     const override = localStorage.getItem(`mm_mode_${todayKey()}`);
     if (override) return override as ScreenMode;
@@ -235,20 +294,25 @@ export default function MorningMeeting() {
 
   // Do Now
   const DEFAULT_DONOW: DoNowItem[] = [
-    { text:"Get your jotter and a sharp pencil", icon:"✏️" },
-    { text:"Read your independent reading book", icon:"📖" },
-    { text:"Write today's date on a fresh page", icon:"📅" },
+    { text:"Get your jotter and a sharp pencil", icon:"âœï¸" },
+    { text:"Read your independent reading book", icon:"ðŸ“–" },
+    { text:"Write today's date on a fresh page", icon:"ðŸ“…" },
   ];
   const [doNowItems, setDoNowItems] = useState<DoNowItem[]>(() => {
     try {
       const d = localStorage.getItem(`mm_donow_${todayKey()}`);
       if (!d) return DEFAULT_DONOW;
       const parsed = JSON.parse(d);
-      return parsed.map((it: any) => ({ text: it.text || "", icon: it.icon || (it.checked !== undefined ? "📋" : "📋") }));
+      if (!Array.isArray(parsed)) return DEFAULT_DONOW;
+      const normalized = parsed
+        .map((it: any) => ({ text: String(it?.text || "").trim(), icon: String(it?.icon || "ðŸ“‹") }))
+        .filter((it: DoNowItem) => it.text.length > 0);
+      return normalized.length ? normalized : DEFAULT_DONOW;
     } catch { return DEFAULT_DONOW; }
   });
-  const [doNowTitle, setDoNowTitle] = useState(() => { try { return localStorage.getItem("mm_donow_title") || "📋 DO NOW"; } catch { return "📋 DO NOW"; } });
+  const [doNowTitle, setDoNowTitle] = useState(() => { try { return localStorage.getItem("mm_donow_title") || "ðŸ“‹ DO NOW"; } catch { return "ðŸ“‹ DO NOW"; } });
   const [countdownFmt, setCountdownFmt] = useState<"words"|"clock">("words");
+  const visibleDoNowItems = doNowItems.length ? doNowItems : DEFAULT_DONOW;
 
   // Kindness / word
   const [kindness, setKindness] = useState(() => { try { return localStorage.getItem(`mm_kindness_${todayKey()}`) || ""; } catch { return ""; } });
@@ -265,7 +329,7 @@ export default function MorningMeeting() {
 
   const longPressTimer = useRef<ReturnType<typeof setTimeout>|null>(null);
 
-  // ── DERIVED ─────────────────────────────────────────────────────
+  // â”€â”€ DERIVED â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const { hours, minutes, seconds, dateStr, month, ukDay } = getUKParts(now);
   const isWeekend = [0, 6].includes(ukDay); // 0=Sun, 6=Sat
   const weekendName = ukDay === 0 ? "Sunday" : "Saturday";
@@ -275,6 +339,7 @@ export default function MorningMeeting() {
   const calm   = settings.animMode !== "full";
 
   const weatherInfo  = weather ? getWeatherDesc(weather.code) : null;
+  const TopBarWeatherIcon = weatherInfo?.icon;
   const tempDesc     = weather ? getTempDesc(weather.temp) : null;
   const weatherLayer = weather ? getWeatherOverlay(weather.code) : "transparent";
 
@@ -310,7 +375,7 @@ export default function MorningMeeting() {
 
   const countdownDisplay = secsUntil > 0 ? formatCountdown(secsUntil, countdownFmt) : null;
 
-  // ── PINNED WORD / NUMBER (shuffle overrides date-seed) ───────────
+  // â”€â”€ PINNED WORD / NUMBER (shuffle overrides date-seed) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [pinnedWord, setPinnedWord] = useState<string>(() => {
     try { return localStorage.getItem(`mm_word_${todayKey()}`) || ""; } catch { return ""; }
   });
@@ -344,7 +409,7 @@ export default function MorningMeeting() {
     try { localStorage.setItem(`mm_num_${todayKey()}`, String(next)); } catch {}
   }
 
-  // ── EFFECTS ──────────────────────────────────────────────────────
+  // â”€â”€ EFFECTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   useEffect(() => {
     const id = setInterval(() => {
       const n = new Date();
@@ -447,7 +512,7 @@ export default function MorningMeeting() {
     if (next === "1234") { setPinVerified(true); setPinInput(""); }
   };
 
-  // ── CSS ANIMATIONS ────────────────────────────────────────────────
+  // â”€â”€ CSS ANIMATIONS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const CSS = `
     @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Fredoka:wght@400;600&display=swap');
     * { box-sizing:border-box; margin:0; padding:0; }
@@ -467,7 +532,7 @@ export default function MorningMeeting() {
     .donow-item:hover { transform:scale(1.01); }
   `;
 
-  // ── SHARED SUB-COMPONENTS ─────────────────────────────────────────
+  // â”€â”€ SHARED SUB-COMPONENTS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const card = (extra?: React.CSSProperties): React.CSSProperties => ({
     background: theme.cardBg, border:`2px solid ${theme.cardBorder}`,
     borderRadius:20, boxShadow:"0 4px 24px rgba(0,0,0,0.07)",
@@ -481,69 +546,257 @@ export default function MorningMeeting() {
     if (!weatherInfo) {
       return (
         <div style={{ ...card(), padding: compact?"14px 16px":"20px 22px", display:"flex", alignItems:"center", gap:12 }}>
-          <span style={{ fontSize:40 }}>🌤</span>
-          <div style={{ fontFamily:ff, fontSize:20, color:theme.textColor }}>Loading weather for Glasgow…</div>
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: 52,
+              height: 52,
+              borderRadius: 16,
+              background: "rgba(14, 165, 233, 0.14)",
+              border: "1.5px solid rgba(14, 165, 233, 0.24)",
+              color: "#0284c7",
+              flexShrink: 0,
+            }}
+          >
+            <CloudSun size={28} />
+          </span>
+          <div style={{ fontFamily:ff, fontSize:20, color:theme.textColor }}>Loading weather for Glasgow...</div>
         </div>
       );
     }
     const hasForecasts = weather && (weather.breakTemp !== undefined || weather.lunchTemp !== undefined);
     const fcastPills = [
-      weather?.breakTemp !== undefined ? { label:"☕ Break 10:30", emoji: getWeatherDesc(weather.breakCode!).emoji, temp: weather.breakTemp } : null,
-      weather?.lunchTemp !== undefined ? { label:"🍽 Lunch 12:00", emoji: getWeatherDesc(weather.lunchCode!).emoji, temp: weather.lunchTemp } : null,
-    ].filter(Boolean) as { label:string; emoji:string; temp:number }[];
+      weather?.breakTemp !== undefined ? { label:"Break 10:30", temp: weather.breakTemp, code: weather.breakCode!, slotIcon: Coffee } : null,
+      weather?.lunchTemp !== undefined ? { label:"Lunch 12:00", temp: weather.lunchTemp, code: weather.lunchCode!, slotIcon: Utensils } : null,
+    ].filter(Boolean) as { label:string; temp:number; code:number; slotIcon: LucideIcon }[];
+    const forecastPillHeight = compact ? 60 : 68;
+    const forecastIconSize = compact ? 26 : 30;
+    const forecastTempSize = compact ? 18 : 22;
+    const forecastLabelSize = compact ? 12 : 13;
+    const panelBackground = `linear-gradient(135deg, rgba(255,255,255,0.86) 0%, ${theme.cardBg} 58%, ${currentWeatherTone.bg} 100%)`;
+    const panelShadow = `0 10px 28px ${currentWeatherTone.border}`;
+    const badgeStyle: React.CSSProperties = {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: 8,
+      width: "fit-content",
+      padding: compact ? "6px 10px" : "7px 12px",
+      borderRadius: 999,
+      background: "rgba(255,255,255,0.58)",
+      border: `1px solid ${currentWeatherTone.border}`,
+      boxShadow: `0 4px 14px ${currentWeatherTone.bg}`,
+      fontFamily: ff,
+      color: currentWeatherTone.color,
+      fontSize: compact ? 11 : 12,
+      letterSpacing: 0.3,
+    };
+    const laterTodayStyle: React.CSSProperties = {
+      display: "inline-flex",
+      alignItems: "center",
+      gap: 8,
+      alignSelf: "flex-start",
+      padding: compact ? "4px 10px" : "5px 12px",
+      borderRadius: 999,
+      background: `${theme.accent}12`,
+      border: `1px solid ${theme.cardBorder}`,
+      color: theme.accent,
+      fontFamily: ff,
+      fontSize: compact ? 11 : 12,
+      textTransform: "uppercase",
+      letterSpacing: 0.9,
+    };
+    const forecastCardStyle: React.CSSProperties = {
+      display: "flex",
+      alignItems: "center",
+      gap: 12,
+      minHeight: forecastPillHeight,
+      padding: compact ? "10px 14px" : "12px 16px",
+      borderRadius: 18,
+      background: `linear-gradient(135deg, rgba(255,255,255,0.72) 0%, ${theme.cardBg} 70%, ${getWeatherIconTone(weather.code).bg} 100%)`,
+      border: `1.5px solid ${theme.cardBorder}`,
+      boxShadow: `0 8px 18px rgba(15, 23, 42, 0.06), inset 0 0 0 1px ${theme.accent}18`,
+      fontFamily: ff,
+      fontSize: forecastLabelSize,
+      color: theme.textColor,
+      position: "relative",
+      overflow: "hidden",
+    };
+    const forecastTitle = (label: string) => label.split(" ").slice(1).join(" ");
+    const currentKidLine = getKidWeatherLine(weather.code, weather.temp);
+    const CurrentWeatherIcon = weatherInfo.icon;
+    const currentWeatherTone = getWeatherIconTone(weather.code);
+
     if (compact) {
       return (
-        <div style={{ ...card(), padding:"12px 14px", display:"flex", flexDirection:"column", gap:6 }}>
-          <div style={{ display:"flex", alignItems:"center", gap:12 }}>
-            <span style={{ fontSize:46 }}>{weatherInfo.emoji}</span>
-            <div>
-              <div style={{ fontFamily:ff, fontSize:18, color:theme.textColor, lineHeight:1.3 }}>{weatherInfo.headline}</div>
-              {tempDesc && <div style={{ fontFamily:ff, fontSize:14, color:theme.accent, marginTop:4 }}>{tempDesc}</div>}
+        <div style={{ ...card({ background: panelBackground, boxShadow: panelShadow }), padding:"12px 14px", display:"flex", flexDirection:"column", gap:8 }}>
+          <div style={badgeStyle}>
+            <CurrentWeatherIcon size={14} />
+            <span>Today's Weather</span>
+          </div>
+          <div style={{ display:"flex", alignItems:"flex-start", gap:14 }}>
+            <span
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: 58,
+                height: 58,
+                borderRadius: 18,
+                flexShrink: 0,
+                background: `radial-gradient(circle at 30% 30%, rgba(255,255,255,0.92), ${currentWeatherTone.bg})`,
+                border: `1.5px solid ${currentWeatherTone.border}`,
+                boxShadow: `0 10px 18px ${currentWeatherTone.bg}`,
+                color: currentWeatherTone.color,
+              }}
+            >
+              <CurrentWeatherIcon size={30} />
+            </span>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ fontFamily:ff, fontSize:18, color:theme.accent, lineHeight:1, fontWeight:900 }}>{weather!.temp}°C</div>
+              <div style={{ fontFamily:ff, fontSize:16, color:theme.textColor, lineHeight:1.25, marginTop:4, fontWeight:700 }}>{weatherInfo.headline}</div>
+              <div style={{ fontFamily:ff, fontSize:14, color:theme.accent, lineHeight:1.25, marginTop:6, fontWeight:700, background:`${theme.accent}12`, border:`1px solid ${theme.cardBorder}`, borderRadius:14, padding:"7px 10px" }}>{currentKidLine}</div>
+              {tempDesc && <div style={{ fontFamily:ff, fontSize:13, color:theme.textColor, marginTop:5, opacity:0.76 }}>{tempDesc}</div>}
             </div>
           </div>
           {hasForecasts && (
-            <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
+            <>
+              <div style={laterTodayStyle}>Later Today</div>
+              <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginTop:2 }}>
               {fcastPills.map(p => (
-                <div key={p.label} style={{ display:"flex", alignItems:"center", gap:5, padding:"3px 10px", borderRadius:20, background:`${theme.accent}12`, border:`1.5px solid ${theme.cardBorder}`, fontFamily:ff, fontSize:12, color:theme.textColor }}>
-                  <span>{p.emoji}</span>
-                  <span style={{ color:`${theme.textColor}88` }}>{p.label}</span>
-                  <span style={{ color:theme.accent, fontWeight:600 }}>{p.temp}°C</span>
+                <div key={p.label} style={{ ...forecastCardStyle, alignItems: "flex-start" }}>
+                  <div style={{ position:"absolute", inset:0, background:`linear-gradient(90deg, ${getWeatherIconTone(p.code).bg}, transparent 55%)`, opacity:0.65, pointerEvents:"none" }} />
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      width: forecastPillHeight - 14,
+                      height: forecastPillHeight - 14,
+                      borderRadius: 14,
+                      background: `radial-gradient(circle at 30% 30%, rgba(255,255,255,0.92), ${getWeatherIconTone(p.code).bg})`,
+                      border: `1px solid ${getWeatherIconTone(p.code).border}`,
+                      color: getWeatherIconTone(p.code).color,
+                      flexShrink: 0,
+                      boxShadow: `0 8px 18px ${getWeatherIconTone(p.code).bg}`,
+                      position: "relative",
+                      zIndex: 1,
+                    }}
+                  >
+                    {(() => {
+                      const SlotIcon = p.slotIcon;
+                      const ForecastIcon = getWeatherDesc(p.code).icon;
+                      return (
+                        <span style={{ position: "relative", display: "inline-flex", width: 28, height: 28, alignItems: "center", justifyContent: "center" }}>
+                          <ForecastIcon size={22} />
+                          <span style={{ position: "absolute", right: -6, bottom: -6, display: "inline-flex", alignItems: "center", justifyContent: "center", width: 16, height: 16, borderRadius: 999, background: theme.cardBg, color: theme.accent }}>
+                            <SlotIcon size={10} />
+                          </span>
+                        </span>
+                      );
+                    })()}
+                  </span>
+                  <span style={{ display:"flex", flexDirection:"column", gap:3, minWidth:0, flex:1, position:"relative", zIndex:1 }}>
+                    <span style={{ color:`${theme.textColor}aa`, fontSize:12, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{p.label}</span>
+                    <span style={{ color:theme.accent, fontWeight:800, fontSize:forecastTempSize, lineHeight:1 }}>{p.temp}°C</span>
+                    <span style={{ color:theme.textColor, fontSize:11, lineHeight:1.25, opacity:0.9 }}>{getKidWeatherLine(p.code, p.temp)}</span>
+                  </span>
                 </div>
               ))}
-            </div>
+              </div>
+            </>
           )}
         </div>
       );
     }
+
     return (
-      <div style={{ ...card(), padding:"14px 18px", display:"flex", flexDirection:"column", gap:8 }}>
-        <div style={{ display:"flex", alignItems:"center", gap:14 }}>
-          <span style={{ fontSize:"clamp(40px,6vh,72px)", lineHeight:1, flexShrink:0 }}>{weatherInfo.emoji}</span>
+      <div style={{ ...card({ background: panelBackground, boxShadow: panelShadow }), padding:"16px 18px 14px", display:"flex", flexDirection:"column", gap:10 }}>
+        <div style={badgeStyle}>
+          <CurrentWeatherIcon size={16} />
+          <span>Today's Weather Story</span>
+        </div>
+        <div style={{ display:"flex", alignItems:"flex-start", gap:16 }}>
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+                width: 74,
+                height: 74,
+                borderRadius: 22,
+                flexShrink: 0,
+                background: `radial-gradient(circle at 30% 30%, rgba(255,255,255,0.92), ${currentWeatherTone.bg})`,
+                border: `1.5px solid ${currentWeatherTone.border}`,
+                color: currentWeatherTone.color,
+                boxShadow: `0 14px 26px ${currentWeatherTone.bg}`,
+              }}
+            >
+              <CurrentWeatherIcon size={36} />
+            </span>
           <div style={{ flex:1, minWidth:0 }}>
-            <div style={{ fontFamily:ff, fontSize:"clamp(36px,7vh,90px)", lineHeight:1, color:theme.accent, fontWeight:900 }}>{weather!.temp}°C</div>
-            <div style={{ fontFamily:ff, fontSize:"clamp(15px,2.4vh,28px)", color:theme.textColor, lineHeight:1.2, marginTop:2 }}>{weatherInfo.headline}</div>
-            {tempDesc && <div style={{ fontFamily:ff, fontSize:"clamp(11px,1.6vh,18px)", color:theme.accent, marginTop:3, opacity:0.85 }}>{tempDesc}</div>}
+            <div style={{ display:"flex", alignItems:"baseline", gap:10, flexWrap:"wrap" }}>
+              <div style={{ fontFamily:ff, fontSize:"clamp(40px,7vh,90px)", lineHeight:0.95, color:theme.accent, fontWeight:900 }}>{weather!.temp}°C</div>
+              <div style={{ fontFamily:ff, fontSize:"clamp(16px,2.6vh,30px)", color:theme.textColor, lineHeight:1.2, fontWeight:700 }}>{weatherInfo.headline}</div>
+            </div>
+            <div style={{ fontFamily:ff, fontSize:"clamp(13px,1.7vh,20px)", color:theme.accent, marginTop:8, opacity:0.98, fontWeight:700, background:`${theme.accent}12`, border:`1px solid ${theme.cardBorder}`, borderRadius:16, padding:"10px 12px", display:"inline-block" }}>{getKidWeatherLine(weather.code, weather.temp)}</div>
+            {tempDesc && <div style={{ fontFamily:ff, fontSize:"clamp(12px,1.6vh,18px)", color:theme.textColor, marginTop:6, opacity:0.78 }}>{tempDesc}</div>}
           </div>
         </div>
         {hasForecasts && (
-          <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
+          <>
+            <div style={laterTodayStyle}>Later Today</div>
+            <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginTop:2 }}>
             {fcastPills.map(p => (
-              <div key={p.label} style={{ display:"flex", alignItems:"center", gap:5, padding:"3px 10px", borderRadius:20, background:`${theme.accent}12`, border:`1.5px solid ${theme.cardBorder}`, fontFamily:ff, fontSize:"clamp(11px,1.5vh,15px)", color:theme.textColor }}>
-                <span>{p.emoji}</span>
-                <span style={{ color:`${theme.textColor}88` }}>{p.label}</span>
-                <span style={{ color:theme.accent, fontWeight:600 }}>{p.temp}°C</span>
+              <div key={p.label} style={{ ...forecastCardStyle, alignItems: "flex-start" }}>
+                <div style={{ position:"absolute", inset:0, background:`linear-gradient(90deg, ${getWeatherIconTone(p.code).bg}, transparent 60%)`, opacity:0.65, pointerEvents:"none" }} />
+                <span
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: forecastPillHeight - 14,
+                    height: forecastPillHeight - 14,
+                    borderRadius: 14,
+                    background: `radial-gradient(circle at 30% 30%, rgba(255,255,255,0.92), ${getWeatherIconTone(p.code).bg})`,
+                    border: `1px solid ${getWeatherIconTone(p.code).border}`,
+                    color: getWeatherIconTone(p.code).color,
+                    flexShrink: 0,
+                    boxShadow: `0 10px 20px ${getWeatherIconTone(p.code).bg}`,
+                    position: "relative",
+                    zIndex: 1,
+                  }}
+                >
+                  {(() => {
+                    const SlotIcon = p.slotIcon;
+                    const ForecastIcon = getWeatherDesc(p.code).icon;
+                    return (
+                      <span style={{ position: "relative", display: "inline-flex", width: 32, height: 32, alignItems: "center", justifyContent: "center" }}>
+                        <ForecastIcon size={26} />
+                        <span style={{ position: "absolute", right: -8, bottom: -8, display: "inline-flex", alignItems: "center", justifyContent: "center", width: 18, height: 18, borderRadius: 999, background: theme.cardBg, color: theme.accent }}>
+                          <SlotIcon size={11} />
+                        </span>
+                      </span>
+                    );
+                  })()}
+                </span>
+                <span style={{ display:"flex", flexDirection:"column", gap:3, minWidth:0, flex:1, position:"relative", zIndex:1 }}>
+                  <span style={{ color:`${theme.textColor}aa`, fontSize:12, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{p.label}</span>
+                  <span style={{ color:theme.accent, fontWeight:800, fontSize:"clamp(18px,2.4vh,26px)", lineHeight:1 }}>{p.temp}°C</span>
+                  <span style={{ color:theme.textColor, fontSize:"clamp(11px,1.4vh,16px)", lineHeight:1.25, opacity:0.9 }}>{getKidWeatherLine(p.code, p.temp)}</span>
+                </span>
               </div>
             ))}
-          </div>
+            </div>
+          </>
         )}
         <div style={{ fontFamily:ff, fontSize:13, color:`${theme.textColor}55`, borderTop:`1px solid ${theme.cardBorder}`, paddingTop:6 }}>
-          📍 Glasgow, Scotland
+          Glasgow, Scotland
         </div>
       </div>
     );
-  }
-
-  // Next Holiday Panel
+  }  // Next Holiday Panel
   function NextHolidayPanel({ compact = false }: { compact?: boolean }) {
     if (!nextHoliday) return null;
     const days = daysUntil(nextHoliday.dateStart);
@@ -555,14 +808,14 @@ export default function MorningMeeting() {
           <div style={{ fontFamily:ff, fontSize:13, color:`${theme.textColor}88`, textTransform:"uppercase", letterSpacing:1.5 }}>Next school holiday</div>
           <div style={{ fontFamily:ff, fontSize: compact?16:20, color:theme.textColor, lineHeight:1.2 }}>{nextHoliday.label}</div>
           <div style={{ fontFamily:ff, fontSize: compact?20:26, color:urgentColour, marginTop:2 }}>
-            {days === 0 ? "Starting today! 🎉" : days === 1 ? "Tomorrow! 🎉" : `in ${days} days`}
+            {days === 0 ? "Starting today! ðŸŽ‰" : days === 1 ? "Tomorrow! ðŸŽ‰" : `in ${days} days`}
           </div>
         </div>
       </div>
     );
   }
 
-  // ── RENDER ────────────────────────────────────────────────────────
+  // â”€â”€ RENDER â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   return (
     <div style={{ position:"fixed", inset:0, overflow:"hidden", display:"flex", flexDirection:"column", background:theme.bg }}>
       <style>{CSS}</style>
@@ -573,10 +826,10 @@ export default function MorningMeeting() {
       {/* Weather overlay */}
       <div style={{ position:"absolute", inset:0, background:weatherLayer, pointerEvents:"none", zIndex:2 }} />
 
-      {/* ═══ TOP BAR ════════════════════════════════════════════════ */}
+      {/* â•â•â• TOP BAR â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <div style={{ position:"relative", zIndex:10, flexShrink:0, display:"flex", alignItems:"center", gap:8, padding: proj?"4px 12px":"8px 16px", background:`${theme.topBar}`, backdropFilter:"blur(14px)", borderBottom:`1px solid ${theme.cardBorder}` }}>
         <Link href="/">
-          <button className="mm-btn" style={{ padding:"5px 14px", borderRadius:20, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:theme.textColor, fontFamily:ff, fontSize:14 }}>← Hub</button>
+          <button className="mm-btn" style={{ padding:"5px 14px", borderRadius:20, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:theme.textColor, fontFamily:ff, fontSize:14 }}>â† Hub</button>
         </Link>
 
         {screenMode === "meeting" && !proj && (
@@ -586,8 +839,13 @@ export default function MorningMeeting() {
         )}
 
         {!proj && weatherInfo && weather && (
-          <div style={{ display:"flex", alignItems:"center", gap:6, padding:"4px 12px", borderRadius:20, background:theme.cardBg, border:`1.5px solid ${theme.cardBorder}`, fontFamily:ff, fontSize:13, color:theme.textColor }}>
-            {weatherInfo.emoji} Glasgow · {weather.temp}°C
+          <div style={{ display:"flex", alignItems:"center", gap:8, padding:"4px 12px", borderRadius:20, background:theme.cardBg, border:`1.5px solid ${theme.cardBorder}`, fontFamily:ff, fontSize:13, color:theme.textColor }}>
+            {TopBarWeatherIcon ? (
+              <span style={{ display:"inline-flex", alignItems:"center", justifyContent:"center", width:24, height:24, borderRadius:999, background:getWeatherIconTone(weather.code).bg, color:getWeatherIconTone(weather.code).color, border:`1px solid ${getWeatherIconTone(weather.code).border}` }}>
+                <TopBarWeatherIcon size={14} />
+              </span>
+            ) : null}
+            Glasgow - {weather.temp}°C
           </div>
         )}
 
@@ -599,20 +857,20 @@ export default function MorningMeeting() {
 
         <div style={{ marginLeft:"auto", display:"flex", gap:6, alignItems:"center" }}>
           {screenMode === "meeting"
-            ? <button className="mm-btn" onClick={() => setMode("walkin")} style={{ padding:"5px 14px", borderRadius:20, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:theme.textColor, fontFamily:ff, fontSize:13 }}>🕐 Walk-In</button>
-            : !isWeekend && <button className="mm-btn" onClick={() => setMode("meeting")} style={{ padding:"5px 14px", borderRadius:20, border:`2px solid ${theme.accent}`, background:`${theme.accent}18`, color:theme.accent, fontFamily:ff, fontSize:13 }}>☀️ Start Meeting</button>
+            ? <button className="mm-btn" onClick={() => setMode("walkin")} style={{ padding:"5px 14px", borderRadius:20, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:theme.textColor, fontFamily:ff, fontSize:13 }}>ðŸ• Walk-In</button>
+            : !isWeekend && <button className="mm-btn" onClick={() => setMode("meeting")} style={{ padding:"5px 14px", borderRadius:20, border:`2px solid ${theme.accent}`, background:`${theme.accent}18`, color:theme.accent, fontFamily:ff, fontSize:13 }}>â˜€ï¸ Start Meeting</button>
           }
-          <button className="mm-btn" onClick={() => updateSettings({ projectorMode: !proj })} style={{ padding:"5px 14px", borderRadius:20, border:`1.5px solid ${proj?theme.accent:theme.cardBorder}`, background:proj?`${theme.accent}20`:theme.cardBg, color:proj?theme.accent:theme.textColor, fontFamily:ff, fontSize:13 }}>📺 {proj?"On":"Projector"}</button>
-          <button className="mm-btn" data-testid="btn-settings" onClick={() => { setShowCustomiser(true); setPinVerified(false); setPinInput(""); }} style={{ padding:"5px 14px", borderRadius:20, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:theme.textColor, fontFamily:ff, fontSize:13 }}>⚙️ Settings</button>
+          <button className="mm-btn" onClick={() => updateSettings({ projectorMode: !proj })} style={{ padding:"5px 14px", borderRadius:20, border:`1.5px solid ${proj?theme.accent:theme.cardBorder}`, background:proj?`${theme.accent}20`:theme.cardBg, color:proj?theme.accent:theme.textColor, fontFamily:ff, fontSize:13 }}>ðŸ“º {proj?"On":"Projector"}</button>
+          <button className="mm-btn" data-testid="btn-settings" onClick={() => { setShowCustomiser(true); setPinVerified(false); setPinInput(""); }} style={{ padding:"5px 14px", borderRadius:20, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:theme.textColor, fontFamily:ff, fontSize:13 }}>âš™ï¸ Settings</button>
         </div>
       </div>
 
-      {/* ═══ WALK-IN WEEKEND MODE ═══════════════════════════════════ */}
+      {/* â•â•â• WALK-IN WEEKEND MODE â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       {screenMode === "walkin" && isWeekend && (
         <div style={{ flex:1, position:"relative", zIndex:5, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:20, padding:"20px 40px", overflow:"hidden" }}>
           <motion.div initial={{ opacity:0, y:-20 }} animate={{ opacity:1, y:0 }} style={{ textAlign:"center" }}>
             <div style={{ fontFamily:ff, fontSize: proj?80:56, color:theme.textColor, lineHeight:1.1 }}>
-              {weekendName === "Sunday" ? "🌞" : "🎉"} It's {weekendName}!
+              {weekendName === "Sunday" ? "ðŸŒž" : "ðŸŽ‰"} It's {weekendName}!
             </div>
             <div style={{ fontFamily:ff, fontSize: proj?38:28, color:theme.accent, marginTop:8 }}>No school today!</div>
           </motion.div>
@@ -631,7 +889,7 @@ export default function MorningMeeting() {
         </div>
       )}
 
-      {/* ═══ WALK-IN NORMAL MODE ════════════════════════════════════ */}
+      {/* â•â•â• WALK-IN NORMAL MODE â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       {screenMode === "walkin" && !isWeekend && (
         <div style={{ flex:1, minHeight:0, position:"relative", zIndex:5, display:"flex", flexDirection:"column", overflow:"hidden" }}>
           {/* GIANT CLOCK BLOCK */}
@@ -659,7 +917,7 @@ export default function MorningMeeting() {
             </motion.div>
 
             <div style={{ fontFamily:ff, fontSize: proj?22:22, color:theme.accent, textAlign:"center" }}>
-              {settings.greeting}
+              {greetingText}
             </div>
           </div>
 
@@ -669,13 +927,13 @@ export default function MorningMeeting() {
             <div style={{ flex:"0 0 56%", minHeight:0, ...card({ display:"flex", flexDirection:"column", gap:8, padding:"12px 16px", borderLeft:`5px solid ${theme.accent}` }) }}>
               <div style={{ fontFamily:ff, fontSize: proj?28:23, color:theme.textColor, flexShrink:0 }}>{doNowTitle}</div>
               <div style={{ flex:1, minHeight:0, display:"flex", flexDirection:"column", gap:7, overflow:"hidden", justifyContent:"center" }}>
-                {doNowItems.map((item, i) => (
+                {visibleDoNowItems.map((item, i) => (
                   <div key={i} className="donow-item" data-testid={`donow-item-${i}`}
                     style={{ display:"flex", alignItems:"center", gap:14, padding:"11px 16px", borderRadius:16,
                       minHeight:60, background:`${theme.accent}0e`,
                       border:`2px solid ${theme.cardBorder}`,
                       borderLeft:`5px solid ${theme.accent}` }}>
-                    <span style={{ fontSize:36, flexShrink:0, lineHeight:1 }}>{item.icon || "📋"}</span>
+                    <span style={{ fontSize:36, flexShrink:0, lineHeight:1 }}>{item.icon || "ðŸ“‹"}</span>
                     <span style={{ fontFamily:ff, fontSize: proj?28:24, color:theme.textColor, lineHeight:1.25 }}>{item.text}</span>
                   </div>
                 ))}
@@ -693,14 +951,14 @@ export default function MorningMeeting() {
                     <div style={{ fontFamily:ff, fontSize:12, color:`${theme.textColor}66`, textTransform:"uppercase", letterSpacing:2 }}>Morning Meeting starts in</div>
                     <div style={{ fontFamily:ff, fontSize: proj?52:44, color:theme.accent, lineHeight:1.1, textAlign:"center" }}>{countdownDisplay}</div>
                     <div style={{ display:"flex", gap:6, alignItems:"center" }}>
-                      <button className="mm-btn" onClick={() => setMode("meeting")} style={{ padding:"5px 14px", borderRadius:20, border:`1.5px solid ${theme.accent}`, background:`${theme.accent}15`, color:theme.accent, fontFamily:ff, fontSize:13 }}>▶ Start now</button>
-                      <button className="mm-btn" title="Toggle countdown format" onClick={() => setCountdownFmt(f => f==="words"?"clock":"words")} style={{ padding:"5px 10px", borderRadius:20, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:`${theme.textColor}77`, fontFamily:ff, fontSize:12 }}>{countdownFmt==="words"?"⏱":"💬"}</button>
+                      <button className="mm-btn" onClick={() => setMode("meeting")} style={{ padding:"5px 14px", borderRadius:20, border:`1.5px solid ${theme.accent}`, background:`${theme.accent}15`, color:theme.accent, fontFamily:ff, fontSize:13 }}>â–¶ Start now</button>
+                      <button className="mm-btn" title="Toggle countdown format" onClick={() => setCountdownFmt(f => f==="words"?"clock":"words")} style={{ padding:"5px 10px", borderRadius:20, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:`${theme.textColor}77`, fontFamily:ff, fontSize:12 }}>{countdownFmt==="words"?"â±":"ðŸ’¬"}</button>
                     </div>
                   </>
                 ) : (
                   <div style={{ textAlign:"center" }}>
-                    <div style={{ fontFamily:ff, fontSize:20, color:theme.accent }}>Morning Meeting time! ☀️</div>
-                    <button className="mm-btn" onClick={() => setMode("meeting")} style={{ marginTop:8, padding:"6px 18px", borderRadius:20, border:`2px solid ${theme.accent}`, background:`${theme.accent}18`, color:theme.accent, fontFamily:ff, fontSize:14 }}>▶ Go to Meeting</button>
+                    <div style={{ fontFamily:ff, fontSize:20, color:theme.accent }}>Morning Meeting time! â˜€ï¸</div>
+                    <button className="mm-btn" onClick={() => setMode("meeting")} style={{ marginTop:8, padding:"6px 18px", borderRadius:20, border:`2px solid ${theme.accent}`, background:`${theme.accent}18`, color:theme.accent, fontFamily:ff, fontSize:14 }}>â–¶ Go to Meeting</button>
                   </div>
                 )}
               </div>
@@ -709,16 +967,16 @@ export default function MorningMeeting() {
         </div>
       )}
 
-      {/* ═══ MEETING MODE ═══════════════════════════════════════════ */}
+      {/* â•â•â• MEETING MODE â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       {screenMode === "meeting" && (
         <div style={{ flex:1, minHeight:0, position:"relative", zIndex:5, display:"flex", flexDirection:"column", overflow:"hidden", padding:"8px 12px 6px", gap:8 }}>
           {/* MAIN GRID: left=Discussion, right=3-row column */}
           <div style={{ flex:1, minHeight:0, display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, overflow:"hidden" }}>
 
-            {/* DISCUSSION GENERATOR — full left column */}
+            {/* DISCUSSION GENERATOR â€” full left column */}
             <motion.div initial={{ opacity:0, y:14 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.04 }}
               style={{ ...card({ padding:"14px 16px", display:"flex", flexDirection:"column", gap:10 }) }}>
-              <div style={{ fontFamily:ff, fontSize:22, color:theme.textColor, flexShrink:0 }}>💬 Discussion</div>
+              <div style={{ fontFamily:ff, fontSize:22, color:theme.textColor, flexShrink:0 }}>ðŸ’¬ Discussion</div>
 
               {/* Category chips */}
               <div style={{ display:"flex", gap:5, flexWrap:"wrap", flexShrink:0 }}>
@@ -735,7 +993,7 @@ export default function MorningMeeting() {
                 {DIFFICULTIES.map(d => (
                   <button key={d} className="mm-btn" onClick={() => { if(!promptLocked) setSelDifficulty(d); }}
                     style={{ flex:1, padding:"5px 8px", borderRadius:16, border:`2px solid ${selDifficulty===d?theme.textColor:theme.cardBorder}`, background:selDifficulty===d?`${theme.textColor}15`:theme.cardBg, color:selDifficulty===d?theme.textColor:`${theme.textColor}66`, fontFamily:ff, fontSize:13, textAlign:"center" }}>
-                    {d==="Support"?"🟢":d==="Core"?"🟡":"🔴"} {d}
+                    {d==="Support"?"ðŸŸ¢":d==="Core"?"ðŸŸ¡":"ðŸ”´"} {d}
                   </button>
                 ))}
               </div>
@@ -746,7 +1004,7 @@ export default function MorningMeeting() {
                   {currentPrompt ? (
                     <motion.div key={currentPrompt.prompt} initial={{opacity:0,x:-16}} animate={{opacity:1,x:0}} exit={{opacity:0,x:16}} transition={{duration:0.3}} style={{display:"flex",flexDirection:"column",gap:10}}>
                       <div style={{ fontFamily:ff, fontSize: proj?26:24, color:theme.textColor, lineHeight:1.4 }}>{currentPrompt.prompt}</div>
-                      <div style={{ fontFamily:ff, fontSize: proj?19:17, color:theme.accent, fontStyle:"italic", lineHeight:1.35 }}>💭 {currentPrompt.followUp}</div>
+                      <div style={{ fontFamily:ff, fontSize: proj?19:17, color:theme.accent, fontStyle:"italic", lineHeight:1.35 }}>ðŸ’­ {currentPrompt.followUp}</div>
                       <div style={{ display:"flex", flexWrap:"wrap", gap:5 }}>
                         {currentPrompt.stems.map((s,i) => (
                           <span key={i} style={{ padding:"4px 10px", borderRadius:12, background:`${theme.accent}15`, border:`1.5px solid ${theme.accent}44`, fontFamily:ff, fontSize:13, color:theme.accent }}>{s}</span>
@@ -754,7 +1012,7 @@ export default function MorningMeeting() {
                       </div>
                     </motion.div>
                   ) : (
-                    <div style={{ fontFamily:ff, fontSize:16, color:`${theme.textColor}55`, textAlign:"center" }}>No prompts — try a different filter</div>
+                    <div style={{ fontFamily:ff, fontSize:16, color:`${theme.textColor}55`, textAlign:"center" }}>No prompts â€” try a different filter</div>
                   )}
                 </AnimatePresence>
               </div>
@@ -762,15 +1020,15 @@ export default function MorningMeeting() {
               {/* Timer */}
               {discussTimer > 0 && (
                 <div style={{ display:"flex", alignItems:"center", gap:8, padding:"6px 12px", borderRadius:12, background:`${theme.accent}12`, border:`1.5px solid ${theme.accent}44`, flexShrink:0 }}>
-                  <span style={{ fontFamily:ff, fontSize:22, color:discussTimer<30?"#dc2626":theme.accent }}>⏱ {pad2(Math.floor(discussTimer/60))}:{pad2(discussTimer%60)}</span>
-                  <button className="mm-btn" onClick={() => setTimerRunning(r=>!r)} style={{ padding:"3px 10px", borderRadius:10, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:theme.textColor, fontFamily:ff, fontSize:13 }}>{timerRunning?"⏸":"▶"}</button>
+                  <span style={{ fontFamily:ff, fontSize:22, color:discussTimer<30?"#dc2626":theme.accent }}>â± {pad2(Math.floor(discussTimer/60))}:{pad2(discussTimer%60)}</span>
+                  <button className="mm-btn" onClick={() => setTimerRunning(r=>!r)} style={{ padding:"3px 10px", borderRadius:10, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:theme.textColor, fontFamily:ff, fontSize:13 }}>{timerRunning?"â¸":"â–¶"}</button>
                 </div>
               )}
 
               <div style={{ display:"flex", gap:6, flexShrink:0, flexWrap:"wrap" }}>
-                <button className="mm-btn" onClick={() => { setPromptLocked(false); pickNewPrompt(); }} style={{ flex:1, padding:"7px 10px", borderRadius:14, border:`2px solid ${theme.accent}`, background:`${theme.accent}15`, color:theme.accent, fontFamily:ff, fontSize:14 }}>🎲 New prompt</button>
-                <button className="mm-btn" onClick={() => { if(currentPrompt){ setPromptLocked(!promptLocked); try { promptLocked ? localStorage.removeItem(`mm_discussion_${todayKey()}`) : localStorage.setItem(`mm_discussion_${todayKey()}`, JSON.stringify(currentPrompt)); } catch {} } }} style={{ padding:"7px 12px", borderRadius:14, border:`2px solid ${theme.cardBorder}`, background:promptLocked?`${theme.accent}12`:theme.cardBg, color:promptLocked?theme.accent:theme.textColor, fontFamily:ff, fontSize:14 }}>{promptLocked?"🔓 Unlock":"🔒 Keep"}</button>
-                <button className="mm-btn" onClick={() => { setDiscussTimer(120); setTimerRunning(true); }} style={{ padding:"7px 12px", borderRadius:14, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:`${theme.textColor}88`, fontFamily:ff, fontSize:13 }}>⏱ 2min</button>
+                <button className="mm-btn" onClick={() => { setPromptLocked(false); pickNewPrompt(); }} style={{ flex:1, padding:"7px 10px", borderRadius:14, border:`2px solid ${theme.accent}`, background:`${theme.accent}15`, color:theme.accent, fontFamily:ff, fontSize:14 }}>ðŸŽ² New prompt</button>
+                <button className="mm-btn" onClick={() => { if(currentPrompt){ setPromptLocked(!promptLocked); try { promptLocked ? localStorage.removeItem(`mm_discussion_${todayKey()}`) : localStorage.setItem(`mm_discussion_${todayKey()}`, JSON.stringify(currentPrompt)); } catch {} } }} style={{ padding:"7px 12px", borderRadius:14, border:`2px solid ${theme.cardBorder}`, background:promptLocked?`${theme.accent}12`:theme.cardBg, color:promptLocked?theme.accent:theme.textColor, fontFamily:ff, fontSize:14 }}>{promptLocked?"ðŸ”“ Unlock":"ðŸ”’ Keep"}</button>
+                <button className="mm-btn" onClick={() => { setDiscussTimer(120); setTimerRunning(true); }} style={{ padding:"7px 12px", borderRadius:14, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:`${theme.textColor}88`, fontFamily:ff, fontSize:13 }}>â± 2min</button>
               </div>
             </motion.div>
 
@@ -786,7 +1044,7 @@ export default function MorningMeeting() {
               <motion.div initial={{ opacity:0, y:14 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.12 }}
                 style={{ ...card({ padding:"12px 16px", display:"flex", flexDirection:"column", gap:8, flex:1, overflow:"hidden" }) }}>
                 <div style={{ display:"flex", alignItems:"center", gap:8, flexShrink:0 }}>
-                  <span style={{ fontFamily:ff, fontSize:20, color:theme.textColor }}>🎭 Riddle of the Day</span>
+                  <span style={{ fontFamily:ff, fontSize:20, color:theme.textColor }}>ðŸŽ­ Riddle of the Day</span>
                   {todayRiddle && <span style={{ padding:"3px 10px", borderRadius:10, background:`${theme.accent}18`, border:`1.5px solid ${theme.accent}44`, fontFamily:ff, fontSize:12, color:theme.accent, marginLeft:"auto" }}>{todayRiddle.difficulty}</span>}
                 </div>
 
@@ -795,26 +1053,26 @@ export default function MorningMeeting() {
                     <>
                       <div style={{ fontFamily:ff, fontSize: proj?22:20, color:theme.textColor, lineHeight:1.4 }}>"{todayRiddle.riddle}"</div>
                       <AnimatePresence>
-                        {hintShown && <motion.div key="hint" initial={{opacity:0,height:0}} animate={{opacity:1,height:"auto"}} exit={{opacity:0,height:0}} style={{ fontFamily:ff, fontSize:15, color:"#92400e", fontStyle:"italic" }}>💡 {todayRiddle.hint}</motion.div>}
+                        {hintShown && <motion.div key="hint" initial={{opacity:0,height:0}} animate={{opacity:1,height:"auto"}} exit={{opacity:0,height:0}} style={{ fontFamily:ff, fontSize:15, color:"#92400e", fontStyle:"italic" }}>ðŸ’¡ {todayRiddle.hint}</motion.div>}
                         {answerShown && (
                           <motion.div key="answer" initial={{opacity:0,scale:0.8}} animate={{opacity:1,scale:1}} transition={{type:"spring",stiffness:320,damping:22}}
                             style={{ fontFamily:ff, fontSize: proj?22:20, color:"#166534", padding:"8px 14px", borderRadius:14, background:"#dcfce7", border:"2px solid #86efac", position:"relative" }}>
-                            ✅ {todayRiddle.answer}
-                            {confetti && [..."🎉🌟✨💫⭐"].map((e,i) => (
+                            âœ… {todayRiddle.answer}
+                            {confetti && [..."ðŸŽ‰ðŸŒŸâœ¨ðŸ’«â­"].map((e,i) => (
                               <span key={i} style={{ position:"absolute", fontSize:20, top:-12, left:`${15+i*18}%`, animation:`leafSpin 0.7s ease-out ${i*0.08}s forwards`, pointerEvents:"none" }}>{e}</span>
                             ))}
                           </motion.div>
                         )}
                       </AnimatePresence>
                     </>
-                  ) : <div style={{ fontFamily:ff, fontSize:15, color:`${theme.textColor}44`, textAlign:"center" }}>Loading riddle…</div>}
+                  ) : <div style={{ fontFamily:ff, fontSize:15, color:`${theme.textColor}44`, textAlign:"center" }}>Loading riddleâ€¦</div>}
                 </div>
 
                 <div style={{ display:"flex", gap:5, flexShrink:0, flexWrap:"wrap" }}>
-                  <button className="mm-btn" onClick={() => setHintShown(h=>!h)} style={{ flex:1, padding:"6px 8px", borderRadius:12, border:"2px solid #fde68a", background:"#fffbeb", color:"#92400e", fontFamily:ff, fontSize:13 }}>💡 {hintShown?"Hide":"Hint"}</button>
-                  <button className="mm-btn" onClick={() => { setAnswerShown(a=>!a); if(!answerShown){ setConfetti(true); setTimeout(()=>setConfetti(false),1000); } }} style={{ flex:1, padding:"6px 8px", borderRadius:12, border:"2px solid #86efac", background:"#f0fdf4", color:"#166534", fontFamily:ff, fontSize:13 }}>✅ {answerShown?"Hide":"Reveal"}</button>
-                  <button className="mm-btn" onClick={() => { setHintShown(false); setAnswerShown(false); const p = settings.riddleDifficulty==="Any"?riddles:riddles.filter(r=>r.difficulty===settings.riddleDifficulty); setTodayRiddle(p[Math.floor(Math.random()*p.length)]); try{localStorage.removeItem(`mm_riddle_${todayKey()}`);}catch{} }} style={{ padding:"6px 10px", borderRadius:12, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:`${theme.textColor}88`, fontFamily:ff, fontSize:13 }}>🎲</button>
-                  <button className="mm-btn" onClick={() => { if(todayRiddle) try{localStorage.setItem(`mm_riddle_${todayKey()}`,JSON.stringify(todayRiddle));}catch{} }} style={{ padding:"6px 10px", borderRadius:12, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:`${theme.textColor}88`, fontFamily:ff, fontSize:13 }}>📌</button>
+                  <button className="mm-btn" onClick={() => setHintShown(h=>!h)} style={{ flex:1, padding:"6px 8px", borderRadius:12, border:"2px solid #fde68a", background:"#fffbeb", color:"#92400e", fontFamily:ff, fontSize:13 }}>ðŸ’¡ {hintShown?"Hide":"Hint"}</button>
+                  <button className="mm-btn" onClick={() => { setAnswerShown(a=>!a); if(!answerShown){ setConfetti(true); setTimeout(()=>setConfetti(false),1000); } }} style={{ flex:1, padding:"6px 8px", borderRadius:12, border:"2px solid #86efac", background:"#f0fdf4", color:"#166534", fontFamily:ff, fontSize:13 }}>âœ… {answerShown?"Hide":"Reveal"}</button>
+                  <button className="mm-btn" onClick={() => { setHintShown(false); setAnswerShown(false); const p = settings.riddleDifficulty==="Any"?riddles:riddles.filter(r=>r.difficulty===settings.riddleDifficulty); setTodayRiddle(p[Math.floor(Math.random()*p.length)]); try{localStorage.removeItem(`mm_riddle_${todayKey()}`);}catch{} }} style={{ padding:"6px 10px", borderRadius:12, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:`${theme.textColor}88`, fontFamily:ff, fontSize:13 }}>ðŸŽ²</button>
+                  <button className="mm-btn" onClick={() => { if(todayRiddle) try{localStorage.setItem(`mm_riddle_${todayKey()}`,JSON.stringify(todayRiddle));}catch{} }} style={{ padding:"6px 10px", borderRadius:12, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:`${theme.textColor}88`, fontFamily:ff, fontSize:13 }}>ðŸ“Œ</button>
                 </div>
               </motion.div>
 
@@ -827,49 +1085,49 @@ export default function MorningMeeting() {
 
               {/* Calendar button */}
               <motion.div initial={{ opacity:0 }} animate={{ opacity:1 }} transition={{ delay:0.2 }} style={{ flexShrink:0 }}>
-                <button className="mm-btn" onClick={() => setShowCalendar(true)} style={{ width:"100%", padding:"8px", borderRadius:14, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:theme.textColor, fontFamily:ff, fontSize:13 }}>📅 View GCC School Calendar</button>
+                <button className="mm-btn" onClick={() => setShowCalendar(true)} style={{ width:"100%", padding:"8px", borderRadius:14, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:theme.textColor, fontFamily:ff, fontSize:13 }}>ðŸ“… View GCC School Calendar</button>
               </motion.div>
             </div>
           </div>
 
-          {/* WORD / NUMBER OF DAY — HUGE bottom bar */}
+          {/* WORD / NUMBER OF DAY â€” HUGE bottom bar */}
           <motion.div initial={{ opacity:0, y:20 }} animate={{ opacity:1, y:0 }} transition={{ delay:0.2 }}
             style={{ flexShrink:0, height:110, overflow:"hidden", ...card({ padding:"8px 20px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:16 }) }}>
             <div style={{ display:"flex", flexDirection:"column", gap:4, flexShrink:0 }}>
-              <button className="mm-btn" onClick={()=>updateSettings({wordOrNumber:"word"})} style={{ padding:"3px 10px", borderRadius:20, border:`2px solid ${settings.wordOrNumber==="word"?theme.accent:theme.cardBorder}`, background:settings.wordOrNumber==="word"?`${theme.accent}20`:theme.cardBg, color:settings.wordOrNumber==="word"?theme.accent:theme.textColor, fontFamily:ff, fontSize:12 }}>🔤 Word</button>
-              <button className="mm-btn" onClick={()=>updateSettings({wordOrNumber:"number"})} style={{ padding:"3px 10px", borderRadius:20, border:`2px solid ${settings.wordOrNumber==="number"?theme.accent:theme.cardBorder}`, background:settings.wordOrNumber==="number"?`${theme.accent}20`:theme.cardBg, color:settings.wordOrNumber==="number"?theme.accent:theme.textColor, fontFamily:ff, fontSize:12 }}>🔢 Number</button>
+              <button className="mm-btn" onClick={()=>updateSettings({wordOrNumber:"word"})} style={{ padding:"3px 10px", borderRadius:20, border:`2px solid ${settings.wordOrNumber==="word"?theme.accent:theme.cardBorder}`, background:settings.wordOrNumber==="word"?`${theme.accent}20`:theme.cardBg, color:settings.wordOrNumber==="word"?theme.accent:theme.textColor, fontFamily:ff, fontSize:12 }}>ðŸ”¤ Word</button>
+              <button className="mm-btn" onClick={()=>updateSettings({wordOrNumber:"number"})} style={{ padding:"3px 10px", borderRadius:20, border:`2px solid ${settings.wordOrNumber==="number"?theme.accent:theme.cardBorder}`, background:settings.wordOrNumber==="number"?`${theme.accent}20`:theme.cardBg, color:settings.wordOrNumber==="number"?theme.accent:theme.textColor, fontFamily:ff, fontSize:12 }}>ðŸ”¢ Number</button>
             </div>
 
             {settings.wordOrNumber === "word" ? (
               <div style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:12, lineHeight:1 }}>
                 <div style={{ textAlign:"center", animation:calm?"none":"wordBounce 4s ease-in-out infinite" }}>
                   <div style={{ fontFamily:ff, fontSize: proj?84:70, color:theme.accent, letterSpacing:5, lineHeight:1 }}>{wordOfDay}</div>
-                  <div style={{ fontFamily:ff, fontSize:13, color:`${theme.textColor}55` }}>Word of the Day — changes every day</div>
+                  <div style={{ fontFamily:ff, fontSize:13, color:`${theme.textColor}55` }}>Word of the Day â€” changes every day</div>
                 </div>
                 <button className="mm-btn" onClick={shuffleWord} title="Pick a different word"
-                  style={{ flexShrink:0, width:44, height:44, borderRadius:"50%", border:`2px solid ${theme.accent}`, background:`${theme.accent}18`, color:theme.accent, fontSize:20, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer" }}>🔀</button>
+                  style={{ flexShrink:0, width:44, height:44, borderRadius:"50%", border:`2px solid ${theme.accent}`, background:`${theme.accent}18`, color:theme.accent, fontSize:20, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer" }}>ðŸ”€</button>
               </div>
             ) : (
               <div style={{ flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:12, lineHeight:1 }}>
                 <div style={{ textAlign:"center" }}>
                   <div style={{ fontFamily:ff, fontSize: proj?84:70, color:theme.accent, lineHeight:1 }}>{numOfDay.toLocaleString()}</div>
-                  <div style={{ fontFamily:ff, fontSize:13, color:`${theme.textColor}55` }}>Number of the Day — what do you know about it?</div>
+                  <div style={{ fontFamily:ff, fontSize:13, color:`${theme.textColor}55` }}>Number of the Day â€” what do you know about it?</div>
                 </div>
                 <button className="mm-btn" onClick={shuffleNum} title="Pick a different number"
-                  style={{ flexShrink:0, width:44, height:44, borderRadius:"50%", border:`2px solid ${theme.accent}`, background:`${theme.accent}18`, color:theme.accent, fontSize:20, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer" }}>🔀</button>
+                  style={{ flexShrink:0, width:44, height:44, borderRadius:"50%", border:`2px solid ${theme.accent}`, background:`${theme.accent}18`, color:theme.accent, fontSize:20, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer" }}>ðŸ”€</button>
               </div>
             )}
 
             {/* Kindness input */}
             <div style={{ display:"flex", alignItems:"center", gap:8, minWidth:180, flexShrink:0 }}>
-              <span style={{ fontSize:22 }}>💛</span>
-              <input value={kindness} onChange={e=>setKindness(e.target.value)} placeholder="Kind words today…" style={{ flex:1, border:"none", borderBottom:`2px solid ${theme.cardBorder}`, padding:"4px 6px", fontSize:14, background:"transparent", color:theme.textColor, fontFamily:ff }} />
+              <span style={{ fontSize:22 }}>ðŸ’›</span>
+              <input value={kindness} onChange={e=>setKindness(e.target.value)} placeholder="Kind words todayâ€¦" style={{ flex:1, border:"none", borderBottom:`2px solid ${theme.cardBorder}`, padding:"4px 6px", fontSize:14, background:"transparent", color:theme.textColor, fontFamily:ff }} />
             </div>
           </motion.div>
         </div>
       )}
 
-      {/* ═══ CALENDAR MODAL ═══════════════════════════════════════════ */}
+      {/* â•â•â• CALENDAR MODAL â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <AnimatePresence>
         {showCalendar && (
           <motion.div initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setShowCalendar(false)}
@@ -877,8 +1135,8 @@ export default function MorningMeeting() {
             <motion.div initial={{scale:0.9,opacity:0}} animate={{scale:1,opacity:1}} exit={{scale:0.9,opacity:0}}
               onClick={e=>e.stopPropagation()} style={{ background:"white", border:`2px solid ${theme.cardBorder}`, borderRadius:24, width:"min(620px,94vw)", maxHeight:"88vh", overflow:"auto", padding:22 }}>
               <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:16 }}>
-                <div style={{ fontFamily:ff, fontSize:20, color:theme.textColor }}>📅 GCC School Calendar</div>
-                <button className="mm-btn" onClick={()=>setShowCalendar(false)} style={{ padding:"4px 12px", borderRadius:10, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:theme.textColor, fontFamily:ff, fontSize:14 }}>✕ Close</button>
+                <div style={{ fontFamily:ff, fontSize:20, color:theme.textColor }}>ðŸ“… GCC School Calendar</div>
+                <button className="mm-btn" onClick={()=>setShowCalendar(false)} style={{ padding:"4px 12px", borderRadius:10, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:theme.textColor, fontFamily:ff, fontSize:14 }}>âœ• Close</button>
               </div>
 
               <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:8, marginBottom:16 }}>
@@ -891,9 +1149,9 @@ export default function MorningMeeting() {
               </div>
 
               <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10 }}>
-                <button className="mm-btn" onClick={()=>setCalMonth(m=>new Date(m.getFullYear(),m.getMonth()-1,1))} style={{ padding:"5px 14px", borderRadius:10, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:theme.textColor, fontFamily:ff, fontSize:14 }}>◀</button>
+                <button className="mm-btn" onClick={()=>setCalMonth(m=>new Date(m.getFullYear(),m.getMonth()-1,1))} style={{ padding:"5px 14px", borderRadius:10, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:theme.textColor, fontFamily:ff, fontSize:14 }}>â—€</button>
                 <div style={{ fontFamily:ff, fontSize:18, color:theme.textColor }}>{calMonth.toLocaleDateString("en-GB",{month:"long",year:"numeric"})}</div>
-                <button className="mm-btn" onClick={()=>setCalMonth(m=>new Date(m.getFullYear(),m.getMonth()+1,1))} style={{ padding:"5px 14px", borderRadius:10, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:theme.textColor, fontFamily:ff, fontSize:14 }}>▶</button>
+                <button className="mm-btn" onClick={()=>setCalMonth(m=>new Date(m.getFullYear(),m.getMonth()+1,1))} style={{ padding:"5px 14px", borderRadius:10, border:`1.5px solid ${theme.cardBorder}`, background:theme.cardBg, color:theme.textColor, fontFamily:ff, fontSize:14 }}>â–¶</button>
               </div>
 
               <div style={{ display:"grid", gridTemplateColumns:"repeat(7,1fr)", gap:3 }}>
@@ -937,7 +1195,7 @@ export default function MorningMeeting() {
         )}
       </AnimatePresence>
 
-      {/* ═══ TEACHER CUSTOMISER ═══════════════════════════════════════ */}
+      {/* â•â•â• TEACHER CUSTOMISER â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
       <AnimatePresence>
         {showCustomiser && (
           <motion.div initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>setShowCustomiser(false)}
@@ -946,19 +1204,19 @@ export default function MorningMeeting() {
               onClick={e=>e.stopPropagation()} style={{ position:"absolute", top:0, right:0, bottom:0, width:"min(380px,90vw)", background:"#ffffff", borderLeft:`2px solid ${theme.cardBorder}`, display:"flex", flexDirection:"column", overflow:"hidden" }}>
 
               <div style={{ padding:"16px 18px", borderBottom:`1px solid #f1f5f9`, display:"flex", alignItems:"center", justifyContent:"space-between", flexShrink:0 }}>
-                <div style={{ fontFamily:ff, fontSize:18, color:"#0f172a" }}>⚙️ Teacher Settings</div>
-                <button className="mm-btn" onClick={()=>setShowCustomiser(false)} style={{ padding:"4px 12px", borderRadius:10, border:"1.5px solid #e2e8f0", background:"#f8fafc", color:"#0f172a", fontFamily:ff, fontSize:14 }}>✕</button>
+                <div style={{ fontFamily:ff, fontSize:18, color:"#0f172a" }}>âš™ï¸ Teacher Settings</div>
+                <button className="mm-btn" onClick={()=>setShowCustomiser(false)} style={{ padding:"4px 12px", borderRadius:10, border:"1.5px solid #e2e8f0", background:"#f8fafc", color:"#0f172a", fontFamily:ff, fontSize:14 }}>âœ•</button>
               </div>
 
               {!pinVerified ? (
                 <div style={{ flex:1, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:18, padding:24 }}>
-                  <div style={{ fontFamily:ff, fontSize:20, color:"#0f172a", textAlign:"center" }}>🔒 Enter Teacher PIN</div>
+                  <div style={{ fontFamily:ff, fontSize:20, color:"#0f172a", textAlign:"center" }}>ðŸ”’ Enter Teacher PIN</div>
                   <div style={{ display:"flex", gap:10 }}>
                     {[0,1,2,3].map(i => <div key={i} style={{ width:18, height:18, borderRadius:"50%", background:pinInput.length>i?theme.accent:"#e2e8f0" }}/>)}
                   </div>
                   <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:8 }}>
-                    {["1","2","3","4","5","6","7","8","9","←","0","✓"].map(d => (
-                      <button key={d} className="mm-btn" onClick={()=>{ if(d==="←") setPinInput(p=>p.slice(0,-1)); else if(d!=="✓") handlePinDigit(d); }}
+                    {["1","2","3","4","5","6","7","8","9","â†","0","âœ“"].map(d => (
+                      <button key={d} className="mm-btn" onClick={()=>{ if(d==="â†") setPinInput(p=>p.slice(0,-1)); else if(d!=="âœ“") handlePinDigit(d); }}
                         style={{ padding:"14px", borderRadius:14, border:`2px solid ${theme.cardBorder}`, background:"#f8fafc", color:"#0f172a", fontFamily:ff, fontSize:22, cursor:"pointer" }}>{d}</button>
                     ))}
                   </div>
@@ -969,7 +1227,7 @@ export default function MorningMeeting() {
                   <div style={{ display:"flex", gap:4, padding:"8px 12px", flexWrap:"wrap", borderBottom:"1px solid #f1f5f9", flexShrink:0 }}>
                     {["greeting","switch","donow","riddle","holidays","anim"].map(t => (
                       <button key={t} className="mm-btn" onClick={()=>setCustomiserTab(t)} style={{ padding:"4px 12px", borderRadius:20, border:`1.5px solid ${customiserTab===t?theme.accent:"#e2e8f0"}`, background:customiserTab===t?`${theme.accent}18`:"#f8fafc", color:customiserTab===t?theme.accent:"#64748b", fontFamily:ff, fontSize:12 }}>
-                        {t==="greeting"?"👋":t==="switch"?"⏱":t==="donow"?"📋":t==="riddle"?"🎭":t==="holidays"?"📅":"✨"} {t.charAt(0).toUpperCase()+t.slice(1)}
+                        {t==="greeting"?"ðŸ‘‹":t==="switch"?"â±":t==="donow"?"ðŸ“‹":t==="riddle"?"ðŸŽ­":t==="holidays"?"ðŸ“…":"âœ¨"} {t.charAt(0).toUpperCase()+t.slice(1)}
                       </button>
                     ))}
                   </div>
@@ -977,7 +1235,7 @@ export default function MorningMeeting() {
                   <div style={{ flex:1, overflowY:"auto", padding:16, display:"flex", flexDirection:"column", gap:12 }}>
                     {customiserTab==="greeting" && (<>
                       <CLabel>Greeting text</CLabel>
-                      <input value={settings.greeting} onChange={e=>updateSettings({greeting:e.target.value})} style={{ width:"100%", padding:"8px 12px", borderRadius:10, border:"1.5px solid #e2e8f0", background:"#f8fafc", color:"#0f172a", fontFamily:ff, fontSize:14 }} />
+                      <input value={greetingText} onChange={e=>updateSettings({greeting:e.target.value})} style={{ width:"100%", padding:"8px 12px", borderRadius:10, border:"1.5px solid #e2e8f0", background:"#f8fafc", color:"#0f172a", fontFamily:ff, fontSize:14 }} />
                     </>)}
 
                     {customiserTab==="switch" && (<>
@@ -988,7 +1246,7 @@ export default function MorningMeeting() {
                       </div>
                       <CLabel>Switch time</CLabel>
                       <input type="time" value={settings.switchTime} onChange={e=>updateSettings({switchTime:e.target.value})} style={{ padding:"8px 12px", borderRadius:10, border:"1.5px solid #e2e8f0", background:"#f8fafc", color:"#0f172a", fontFamily:ff, fontSize:16 }} />
-                      <button className="mm-btn" onClick={()=>{ try{localStorage.removeItem(`mm_mode_${todayKey()}`);}catch{} setScreenMode("walkin"); }} style={{ padding:"7px 14px", borderRadius:12, border:"1.5px solid #fca5a5", background:"#fff1f2", color:"#dc2626", fontFamily:ff, fontSize:13 }}>🔄 Reset today's mode</button>
+                      <button className="mm-btn" onClick={()=>{ try{localStorage.removeItem(`mm_mode_${todayKey()}`);}catch{} setScreenMode("walkin"); }} style={{ padding:"7px 14px", borderRadius:12, border:"1.5px solid #fca5a5", background:"#fff1f2", color:"#dc2626", fontFamily:ff, fontSize:13 }}>ðŸ”„ Reset today's mode</button>
                     </>)}
 
                     {customiserTab==="donow" && (<>
@@ -998,12 +1256,12 @@ export default function MorningMeeting() {
                       {doNowItems.map((item,i)=>(
                         <div key={i} style={{ display:"flex", flexDirection:"column", gap:5, padding:"8px 10px", borderRadius:12, border:"1.5px solid #e2e8f0", background:"#f8fafc" }}>
                           <div style={{ display:"flex", gap:6, alignItems:"center" }}>
-                            <span style={{ fontSize:24 }}>{item.icon || "📋"}</span>
+                            <span style={{ fontSize:24 }}>{item.icon || "ðŸ“‹"}</span>
                             <input value={item.text} onChange={e=>setDoNowItems(prev=>prev.map((it,idx)=>idx===i?{...it,text:e.target.value}:it))} style={{ flex:1, padding:"5px 8px", borderRadius:8, border:"1px solid #e2e8f0", background:"white", color:"#0f172a", fontFamily:ff, fontSize:13 }} />
-                            <button className="mm-btn" onClick={()=>setDoNowItems(prev=>prev.filter((_,idx)=>idx!==i))} style={{ padding:"4px 10px", borderRadius:8, border:"1px solid #fca5a5", background:"#fff1f2", color:"#dc2626", fontFamily:ff, fontSize:12 }}>✕</button>
+                            <button className="mm-btn" onClick={()=>setDoNowItems(prev=>prev.filter((_,idx)=>idx!==i))} style={{ padding:"4px 10px", borderRadius:8, border:"1px solid #fca5a5", background:"#fff1f2", color:"#dc2626", fontFamily:ff, fontSize:12 }}>âœ•</button>
                           </div>
                           <div style={{ display:"flex", flexWrap:"wrap", gap:3 }}>
-                            {["✏️","📖","📅","🔢","🎨","🎵","🏃","📝","🔍","💡","🗣️","🖊️","🧠","🌍","⏰","🎯"].map(emoji=>(
+                            {["âœï¸","ðŸ“–","ðŸ“…","ðŸ”¢","ðŸŽ¨","ðŸŽµ","ðŸƒ","ðŸ“","ðŸ”","ðŸ’¡","ðŸ—£ï¸","ðŸ–Šï¸","ðŸ§ ","ðŸŒ","â°","ðŸŽ¯"].map(emoji=>(
                               <button key={emoji} className="mm-btn" onClick={()=>setDoNowItems(prev=>prev.map((it,idx)=>idx===i?{...it,icon:emoji}:it))}
                                 style={{ fontSize:18, padding:"3px 5px", borderRadius:8, border:`2px solid ${item.icon===emoji?theme.accent:"#e2e8f0"}`, background:item.icon===emoji?`${theme.accent}18`:"white", cursor:"pointer" }}>{emoji}</button>
                             ))}
@@ -1011,7 +1269,7 @@ export default function MorningMeeting() {
                         </div>
                       ))}
                       {doNowItems.length < 6 && (
-                        <button className="mm-btn" onClick={()=>setDoNowItems(prev=>[...prev,{text:"",icon:"📋"}])} style={{ padding:"7px", borderRadius:10, border:`1.5px dashed ${theme.accent}`, background:"transparent", color:theme.accent, fontFamily:ff, fontSize:13, width:"100%" }}>+ Add item</button>
+                        <button className="mm-btn" onClick={()=>setDoNowItems(prev=>[...prev,{text:"",icon:"ðŸ“‹"}])} style={{ padding:"7px", borderRadius:10, border:`1.5px dashed ${theme.accent}`, background:"transparent", color:theme.accent, fontFamily:ff, fontSize:13, width:"100%" }}>+ Add item</button>
                       )}
                     </>)}
 
@@ -1030,7 +1288,7 @@ export default function MorningMeeting() {
                         <CBtn active={settings.useGccHolidays} onClick={()=>updateSettings({useGccHolidays:true})} accent="#22c55e">ON</CBtn>
                         <CBtn active={!settings.useGccHolidays} onClick={()=>updateSettings({useGccHolidays:false})} accent="#ef4444">OFF</CBtn>
                       </div>
-                      <button className="mm-btn" onClick={()=>{ setShowCustomiser(false); setShowCalendar(true); }} style={{ padding:"8px 14px", borderRadius:12, border:`1.5px solid ${theme.accent}`, background:`${theme.accent}12`, color:theme.accent, fontFamily:ff, fontSize:14, textAlign:"center" }}>📅 View Full Calendar</button>
+                      <button className="mm-btn" onClick={()=>{ setShowCustomiser(false); setShowCalendar(true); }} style={{ padding:"8px 14px", borderRadius:12, border:`1.5px solid ${theme.accent}`, background:`${theme.accent}12`, color:theme.accent, fontFamily:ff, fontSize:14, textAlign:"center" }}>ðŸ“… View Full Calendar</button>
                     </>)}
 
                     {customiserTab==="anim" && (<>
@@ -1052,7 +1310,7 @@ export default function MorningMeeting() {
   );
 }
 
-// ─── CUSTOMISER HELPERS ───────────────────────────────────────────
+// â”€â”€â”€ CUSTOMISER HELPERS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function CLabel({ children }: { children: React.ReactNode }) {
   return <div style={{ fontFamily:"'Fredoka One',cursive", fontSize:11, color:"#94a3b8", textTransform:"uppercase", letterSpacing:1.5, marginTop:4 }}>{children}</div>;
 }

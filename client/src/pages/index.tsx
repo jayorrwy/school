@@ -1,312 +1,754 @@
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from "react";
 import { useLocation } from "wouter";
-import { BackgroundBlobs } from "@/components/BackgroundBlobs";
-import { motion } from "framer-motion";
-import { ChevronRight } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  School,
+  Settings,
+  Sparkles,
+  X,
+  type LucideIcon,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  featuredToolKeys,
+  getToolSubtitle,
+  getToolTitle,
+  hubSections,
+  hubToolsByKey,
+  type HubSectionKey,
+  type HubToolMeta,
+} from "@/modules/hub/catalog";
+import { useHubSettings } from "@/modules/hub-settings/context";
 
-const cardVariant = {
-  hidden: { opacity: 0, y: 10 },
-  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 340, damping: 28 } },
-};
-
-const container = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.035 } },
-};
-
-interface AppCard {
-  key: string;
-  title: string;
-  emoji: string;
-  description: string;
-  gradient: string;
-  shadow: string;
-  path: string;
-  badge?: string;
+interface CivicEvent {
+  label: string;
+  badge: string;
+  type: "holiday" | "inservice" | "termstart" | "termend";
 }
 
-const literacyApps: AppCard[] = [
-  { key: "writing", title: "Writing Whiteboard", emoji: "✏️", description: "Have-a-Go prompts, Report & Explanation writing, Sentence Builder, Word Banks", gradient: "from-[#1E1B4B] to-[#3730A3]", shadow: "shadow-[0_4px_20px_rgba(30,27,75,0.4)]", path: "/writing" },
-  { key: "flash", title: "Flash & Recall", emoji: "⭐", description: "Timed flashcards for P3 & P4 common words with sentences and scoring", gradient: "from-[#667eea] to-[#764ba2]", shadow: "shadow-[0_4px_20px_rgba(118,75,162,0.4)]", path: "/flash-recall" },
-  { key: "spelling", title: "Spelling Wall", emoji: "📚", description: "Look & Learn, Dictation, Test, Build the Word, Spot the Mistake and more", gradient: "from-[#7C3AED] to-[#0F0A2E]", shadow: "shadow-[0_4px_20px_rgba(124,58,237,0.4)]", path: "/spelling-wall" },
-  { key: "spelling-wheel", title: "Spelling Wheel", emoji: "🎡", description: "Wheel of Fortune · P4 word sets · Team mode · Clue ladder · BANKRUPT & FREE SPIN", gradient: "from-[#07001a] to-[#200048]", shadow: "shadow-[0_4px_20px_rgba(255,215,0,0.3)]", path: "/spelling-wheel", badge: "NEW" },
-  { key: "grammar", title: "Write on Track", emoji: "✍️", description: "18 interactive WoT lessons — tap to fix errors in I Do, We Do, You Do", gradient: "from-[#78350F] to-[#D97706]", shadow: "shadow-[0_4px_20px_rgba(217,119,6,0.4)]", path: "/grammar" },
-  { key: "reading", title: "Comprehension Depth", emoji: "📖", description: "Fact/Inference Sort, Evidence Hunt, Sequence Surgery, Word Choice Zoom & more", gradient: "from-[#0c2a2a] to-[#0d9488]", shadow: "shadow-[0_4px_20px_rgba(13,148,136,0.4)]", path: "/reading" },
-];
+type HubSettingsDraft = {
+  schoolName: string;
+  classYear: string;
+  academicYear: string;
+};
 
-const numeracyApps: AppCard[] = [
-  { key: "numeracy", title: "Numeracy Toolkit", emoji: "🔢", description: "Daily Starter, Arrays, Fractions Lab, Colour-coded Clock, Calendar & Checks", gradient: "from-[#0f4c2a] to-[#16a34a]", shadow: "shadow-[0_4px_20px_rgba(22,163,74,0.4)]", path: "/numeracy" },
-  { key: "games", title: "P4 Games Hub", emoji: "🎮", description: "Wordle, Country Guesser, Sentence Fix, Factor Hunter, Inverse It and more", gradient: "from-[#0d1b2a] to-[#1b3a6b]", shadow: "shadow-[0_4px_20px_rgba(13,27,42,0.5)]", path: "/games" },
-  { key: "oracy", title: "Speaking & Listening", emoji: "🗣", description: "Listening Ladder, Paraphrase Pass, Question Boss, Barrier Talk & Clarity", gradient: "from-[#1a0533] to-[#7c3aed]", shadow: "shadow-[0_4px_20px_rgba(124,58,237,0.4)]", path: "/oracy" },
-];
+type HubMainTab = "overview" | HubSectionKey;
 
-const classroomApps: AppCard[] = [
-  { key: "classjobs", title: "Class Jobs", emoji: "📋", description: "Smart weekly job rotation — fair assignment, drag & drop, history & wall-print", gradient: "from-[#431407] to-[#c2410c]", shadow: "shadow-[0_4px_20px_rgba(194,65,12,0.4)]", path: "/class-jobs" },
-  { key: "expectations", title: "Class Expectations", emoji: "🏷️", description: "Sticker library, Teach Mode spotlight, Scenario Spinner, A3 poster print", gradient: "from-[#4a044e] to-[#9f1239]", shadow: "shadow-[0_4px_20px_rgba(159,18,57,0.4)]", path: "/expectations", badge: "NEW" },
-  { key: "lineup", title: "Line-Up Shuffle", emoji: "🎯", description: "Best-effort alternation, Reveal Next, absent toggle, A3 poster & print strips", gradient: "from-[#312e81] to-[#7c3aed]", shadow: "shadow-[0_4px_20px_rgba(109,40,217,0.45)]", path: "/lineup", badge: "NEW" },
-  { key: "handwriting", title: "Handwriting Toolkit", emoji: "🖊️", description: "Nelson Pre-Lessons Book 3 with PDF viewer, overlay tools & cursive print", gradient: "from-[#0f172a] via-[#1e3a5f] to-[#0c4a6e]", shadow: "shadow-[0_4px_20px_rgba(15,23,42,0.5)]", path: "/handwriting", badge: "NEW" },
-];
+const HUB_TAB_ORDER: HubMainTab[] = ["overview", "literacy", "numeracy", "classroom", "dashboards"];
 
-const dashboardApps: AppCard[] = [
-  { key: "checkin-dash", title: "Check-In Dashboard", emoji: "💛", description: "Emotional check-in logs, period summaries, trends & CSV export", gradient: "from-[#431200] to-[#92400e]", shadow: "shadow-[0_4px_20px_rgba(249,115,22,0.3)]", path: "/checkin-dashboard" },
-  { key: "literacy-dash", title: "Literacy Dashboard", emoji: "🔤", description: "Adaptive spelling & grammar benchmarks · Heatmap · Intervention planner", gradient: "from-[#064e3b] to-[#059669]", shadow: "shadow-[0_4px_20px_rgba(5,150,105,0.3)]", path: "/literacy-dashboard" },
-  { key: "maths-dash", title: "Maths Millionaire", emoji: "⭐", description: "Times tables · Fractions · Calendar · Benchmark & intervention dashboard", gradient: "from-[#1a1000] to-[#4a2c00]", shadow: "shadow-[0_4px_20px_rgba(255,165,0,0.3)]", path: "/maths-millionaire", badge: "NEW" },
-  { key: "subway-dash", title: "Subway Dashboard", emoji: "🚇", description: "Glasgow Subway Diorama · Lesson guide · Live pupil progress · CfE outcomes", gradient: "from-[#0a1020] to-[#1a2a4a]", shadow: "shadow-[0_4px_20px_rgba(244,121,32,0.35)]", path: "/subway-dashboard", badge: "NEW" },
-];
+const TAB_META: Record<
+  HubMainTab,
+  { label: string; eyebrow: string; description: string; tone: string }
+> = {
+  overview: {
+    label: "Overview",
+    eyebrow: "Today's boards",
+    description: "Open the main teaching tools and see each section from one screen.",
+    tone: "overview",
+  },
+  literacy: {
+    label: "Literacy & Language",
+    eyebrow: "Words and ideas",
+    description: "Reading, spelling, writing and reporter tools grouped together.",
+    tone: "literacy",
+  },
+  numeracy: {
+    label: "Numeracy & Games",
+    eyebrow: "Practice and play",
+    description: "Maths tools, games and speaking tasks in one section.",
+    tone: "numeracy",
+  },
+  classroom: {
+    label: "Classroom",
+    eyebrow: "Daily routines",
+    description: "Daily classroom tools for routines, notes and organisation.",
+    tone: "classroom",
+  },
+  dashboards: {
+    label: "Dashboards",
+    eyebrow: "Teacher overview",
+    description: "Teacher dashboards for check-ins and pupil views.",
+    tone: "dashboards",
+  },
+};
+
+const SECTION_BOARD_META: Record<
+  HubSectionKey,
+  {
+    eyebrow: string;
+    subtitle: string;
+    accentWord: string;
+    columns: number;
+    stickers: string[];
+  }
+> = {
+  literacy: {
+    eyebrow: "Literacy & Language",
+    subtitle: "Writing, spelling, reading and reporter tools in one colourful language corner.",
+    accentWord: "Create",
+    columns: 4,
+    stickers: ["Story sparks", "Word power"],
+  },
+  numeracy: {
+    eyebrow: "Numeracy & Games",
+    subtitle: "Daily maths teaching, retrieval games and speaking tasks ready for the board.",
+    accentWord: "Explore",
+    columns: 3,
+    stickers: ["Quick play", "Maths moves"],
+  },
+  classroom: {
+    eyebrow: "Classroom",
+    subtitle: "Everything that helps the day run smoothly, kindly and clearly.",
+    accentWord: "Organise",
+    columns: 4,
+    stickers: ["Daily flow", "Ready to teach"],
+  },
+  dashboards: {
+    eyebrow: "Dashboards",
+    subtitle: "Teacher-facing snapshots and check-in views for calm decision making.",
+    accentWord: "Reflect",
+    columns: 2,
+    stickers: ["Teacher view", "Joined-up picture"],
+  },
+};
 
 function useUKTime() {
   const [time, setTime] = useState(new Date());
+
   useEffect(() => {
-    const id = setInterval(() => setTime(new Date()), 1000);
-    return () => clearInterval(id);
+    const timer = setInterval(() => setTime(new Date()), 1000);
+    return () => clearInterval(timer);
   }, []);
-  const fmt = (opts: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", ...opts }).format(time);
+
+  const format = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", ...options }).format(time);
+
+  const timeStr = format({ hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+  const parts = timeStr.split(":");
+  const hour = parts[0] ?? "00";
+  const minute = parts[1] ?? "00";
+  const second = parts[2] ?? "00";
+
   return {
-    timeStr: fmt({ hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false }),
-    dateStr: fmt({ weekday: "short", day: "numeric", month: "short" }),
+    hour,
+    minute,
+    second,
+    dateStr: format({ weekday: "short", day: "numeric", month: "short" }),
     isoDate: new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(time),
   };
 }
 
-function SectionHeader({ emoji, label }: { emoji: string; label: string }) {
+function buildTags(subtitle: string) {
+  return subtitle
+    .split(/[Â·â€¢|·•]/)
+    .flatMap((part) => part.split("Ã‚Â·"))
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .slice(0, 3);
+}
+
+function ToolCard({
+  tool,
+  index,
+  title,
+  subtitle,
+  onActivate,
+  onDeactivate,
+  onSelect,
+}: {
+  tool: HubToolMeta;
+  index: number;
+  title: string;
+  subtitle: string;
+  onActivate: (toolKey: string) => void;
+  onDeactivate: () => void;
+  onSelect: (tool: HubToolMeta) => void;
+}) {
+  const tags = buildTags(subtitle);
+
   return (
-    <div className="flex items-center gap-3 mb-3">
-      <div className="w-1 h-4 rounded-full bg-white/25 shrink-0" />
-      <span className="text-base">{emoji}</span>
-      <h3 className="font-display text-xs text-white/50 uppercase tracking-widest whitespace-nowrap">{label}</h3>
-      <div className="flex-1 h-px bg-white/10" />
-    </div>
+    <button
+      type="button"
+      data-testid={`card-${tool.key}`}
+      className="mission-tool-card"
+      data-tone={tool.tone}
+      style={{ "--stagger": `${index * 45}ms` } as CSSProperties}
+      onMouseEnter={() => onActivate(tool.key)}
+      onMouseLeave={onDeactivate}
+      onFocus={() => onActivate(tool.key)}
+      onBlur={onDeactivate}
+      onClick={() => onSelect(tool)}
+    >
+      <span className="mission-tool-card__rail" />
+      <span className="mission-tool-card__halo" aria-hidden="true" />
+      {tool.badge ? (
+        <span className="mission-tool-card__badge hub-tool-card__badge--shimmer">{tool.badge}</span>
+      ) : null}
+      <span className="mission-tool-card__icon-wrap">
+        <span className="mission-tool-card__icon">{tool.icon}</span>
+      </span>
+      <span className="mission-tool-card__body">
+        <span className={`mission-tool-card__title ${tool.badge ? "mission-tool-card__title--with-badge" : ""}`}>
+          {title}
+        </span>
+        <span className="mission-tool-card__description">{tool.description}</span>
+        <span className="mission-tool-card__tags" aria-label={`${title} tags`}>
+          {tags.map((tag) => (
+            <span key={`${tool.key}-${tag}`} className="mission-tool-card__tag">
+              {tag}
+            </span>
+          ))}
+        </span>
+      </span>
+      <span className="mission-tool-card__arrow" aria-hidden="true">
+        <ArrowRight size={18} />
+      </span>
+    </button>
   );
 }
 
-function ToolCard({ app, onClick }: { app: AppCard; onClick: () => void }) {
+function FeaturedCard({
+  tool,
+  title,
+  subtitle,
+  index,
+  onActivate,
+  onDeactivate,
+  onSelect,
+}: {
+  tool: HubToolMeta;
+  title: string;
+  subtitle: string;
+  index: number;
+  onActivate: (toolKey: string) => void;
+  onDeactivate: () => void;
+  onSelect: (tool: HubToolMeta) => void;
+}) {
   return (
-    <motion.div variants={cardVariant}>
-      <button
-        onClick={onClick}
-        data-testid={`card-${app.key}`}
-        className={`group relative w-full rounded-[20px] bg-gradient-to-br ${app.gradient} ${app.shadow} px-4 py-4 text-left transition-all duration-200 hover:scale-[1.03] hover:shadow-2xl overflow-hidden border border-white/10 flex items-start gap-3`}
-      >
-        <div className="absolute inset-0 bg-white/0 group-hover:bg-white/[0.04] transition-colors duration-200 rounded-[20px]" />
-        <div className="absolute -top-4 -right-4 w-16 h-16 rounded-full bg-white/5 group-hover:bg-white/10 transition-colors" />
-        <div className="text-3xl shrink-0 group-hover:scale-110 transition-transform duration-200 mt-0.5">{app.emoji}</div>
-        <div className="flex-1 min-w-0 relative z-10">
-          <div className="flex items-center gap-1.5 mb-1">
-            <h2 className="font-display text-[14px] text-white leading-tight drop-shadow-sm">{app.title}</h2>
-            {app.badge && (
-              <span className="text-[7px] font-display px-1.5 py-0.5 rounded-full bg-white/25 text-white shrink-0 leading-none">{app.badge}</span>
-            )}
-          </div>
-          <p className="font-body text-[11px] text-white/70 font-semibold leading-snug line-clamp-2">{app.description}</p>
+    <button
+      type="button"
+      data-testid={`card-${tool.key}`}
+      className="mission-featured"
+      data-featured={tool.key}
+      data-tone={tool.tone}
+      style={{ "--stagger": `${index * 55}ms` } as CSSProperties}
+      onMouseEnter={() => onActivate(tool.key)}
+      onMouseLeave={onDeactivate}
+      onFocus={() => onActivate(tool.key)}
+      onBlur={onDeactivate}
+      onClick={() => onSelect(tool)}
+    >
+      <span className="mission-featured__glow" aria-hidden="true" />
+      <span className="mission-featured__content">
+        <span className="mission-featured__icon">{tool.icon}</span>
+        <span className="mission-featured__text">
+          <span className="mission-featured__eyebrow">Featured board</span>
+          <span className="mission-featured__title">{title}</span>
+          <span className="mission-featured__subtitle">{subtitle}</span>
+        </span>
+      </span>
+      <span className="mission-featured__action">
+        Open
+        <ArrowRight size={18} />
+      </span>
+      {tool.badge ? <span className="mission-featured__badge">{tool.badge}</span> : null}
+    </button>
+  );
+}
+
+function BoardHeader({
+  icon: Icon,
+  sectionKey,
+  title,
+  subtitle,
+  count,
+  stickers,
+}: {
+  icon: LucideIcon;
+  sectionKey: HubSectionKey;
+  title: string;
+  subtitle: string;
+  count: number;
+  stickers: string[];
+}) {
+  return (
+    <div className="mission-board__header" data-section={sectionKey}>
+      <div className="mission-board__heading">
+        <span className="mission-board__icon">
+          <Icon size={20} />
+        </span>
+        <div className="mission-board__heading-copy">
+          <span className="mission-board__eyebrow">{title}</span>
+          <h3 className="mission-board__title">{subtitle}</h3>
         </div>
-        <ChevronRight size={13} className="shrink-0 text-white/35 group-hover:text-white/70 transition-colors mt-1" />
-      </button>
-    </motion.div>
+      </div>
+      <div className="mission-board__meta">
+        {stickers.map((sticker) => (
+          <span key={`${sectionKey}-${sticker}`} className="mission-board__sticker">
+            {sticker}
+          </span>
+        ))}
+        <span className="mission-board__count">{count} tools</span>
+      </div>
+    </div>
   );
 }
 
 export default function Index() {
   const [, setLocation] = useLocation();
-  const { timeStr, dateStr, isoDate } = useUKTime();
-  const [gccEvent, setGccEvent] = useState<{ label: string; badge: string; type: string } | null>(null);
+  const { hour, minute, second, dateStr, isoDate } = useUKTime();
+  const { schoolName, classYear, academicYear, saveSettings, isSaving } = useHubSettings();
+
+  const [gccEvent, setGccEvent] = useState<CivicEvent | null>(null);
+  const [selectedToolKey, setSelectedToolKey] = useState("morning-meeting");
+  const [previewToolKey, setPreviewToolKey] = useState<string | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<HubMainTab>("overview");
+  const [isTabLeaving, setIsTabLeaving] = useState(false);
+  const [draft, setDraft] = useState<HubSettingsDraft>({
+    schoolName,
+    classYear,
+    academicYear,
+  });
+  const [saveError, setSaveError] = useState("");
+  const [saveSuccess, setSaveSuccess] = useState(false);
+
+  const hubForCards = useMemo(
+    () => ({ schoolName, classYear, academicYear }),
+    [schoolName, classYear, academicYear],
+  );
+
+  const activeTool = hubToolsByKey[previewToolKey ?? selectedToolKey] ?? hubToolsByKey["morning-meeting"];
+  const featuredTools = featuredToolKeys.map((key) => hubToolsByKey[key]);
+  const activeTitle = getToolTitle(activeTool, hubForCards);
+  const activeSubtitle = getToolSubtitle(activeTool, hubForCards);
+  const activeTags = buildTags(activeSubtitle);
+  const activeTabMeta = TAB_META[activeTab];
+
+  const overviewBoards = useMemo(
+    () =>
+      hubSections.map((section) => ({
+        ...section,
+        tools: section.rows.flat().map((key) => hubToolsByKey[key]),
+        boardMeta: SECTION_BOARD_META[section.key],
+      })),
+    [],
+  );
+
+  const sectionTab = useMemo(() => hubSections.find((section) => section.key === activeTab), [activeTab]);
+
+  const hubTabs = useMemo(
+    () => [
+      { id: "overview" as const, label: "Overview" },
+      ...hubSections.map((section) => ({ id: section.key, label: section.label })),
+    ],
+    [],
+  );
+
+  const tabIndex = HUB_TAB_ORDER.indexOf(activeTab);
+  const safeTabIndex = tabIndex >= 0 ? tabIndex : 0;
+
+  function goToTab(next: HubMainTab) {
+    if (next === activeTab || isTabLeaving) return;
+    setIsTabLeaving(true);
+    window.setTimeout(() => {
+      setActiveTab(next);
+      setIsTabLeaving(false);
+    }, 220);
+  }
+
+  useEffect(() => {
+    setDraft({ schoolName, classYear, academicYear });
+  }, [schoolName, classYear, academicYear]);
 
   useEffect(() => {
     fetch("/data/glasgowSchoolHolidays.json")
-      .then(r => r.json())
-      .then(d => {
-        const today = isoDate;
-        const ev = (d.events || []).find((e: any) => today >= e.dateStart && today <= e.dateEnd);
-        if (ev) setGccEvent(ev);
+      .then((response) => response.json())
+      .then((data) => {
+        const event = (data.events || []).find(
+          (item: CivicEvent & { dateStart: string; dateEnd: string }) =>
+            isoDate >= item.dateStart && isoDate <= item.dateEnd,
+        );
+        setGccEvent(event ?? null);
       })
-      .catch(() => {});
+      .catch(() => setGccEvent(null));
   }, [isoDate]);
 
+  function navigateToTool(tool: HubToolMeta) {
+    setSelectedToolKey(tool.key);
+    setLocation(tool.path);
+  }
+
+  function handleActivate(toolKey: string) {
+    setPreviewToolKey(toolKey);
+  }
+
+  function handleDeactivate() {
+    setPreviewToolKey(null);
+  }
+
+  async function handleSaveSettings(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaveError("");
+    setSaveSuccess(false);
+
+    try {
+      await saveSettings({
+        schoolName: draft.schoolName,
+        classYear: draft.classYear,
+        academicYear: draft.academicYear.trim(),
+      });
+      setSaveSuccess(true);
+      window.setTimeout(() => {
+        setSettingsOpen(false);
+        setSaveSuccess(false);
+      }, 420);
+    } catch {
+      setSaveError("Unable to save just now. Please try again.");
+    }
+  }
+
   return (
-    <main className="h-screen w-screen relative flex flex-col bg-background overflow-hidden">
-      <BackgroundBlobs />
-
-      {/* ── HEADER ──────────────────────────────────────────────── */}
-      <header className="relative overflow-hidden bg-gradient-to-br from-[#1E1B4B] to-[#3730A3] py-2.5 px-5 shadow-2xl shrink-0">
-        <div className="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-white/10 blur-3xl animate-pulse" />
-        <div className="absolute -bottom-8 right-[10%] w-32 h-32 rounded-full bg-yellow-400/10 blur-2xl animate-pulse" style={{ animationDelay: "2s" }} />
-        <div className="absolute top-0 right-0 w-48 h-full bg-gradient-to-l from-indigo-900/30 to-transparent" />
-
-        <div className="relative z-10 max-w-6xl mx-auto flex items-center gap-4">
-          <div className="flex-1 text-center">
-            <motion.h1 initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} className="font-display text-2xl md:text-3xl text-white drop-shadow-lg mb-0">
-              🎓 P4 Teaching Hub
-            </motion.h1>
-            <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="font-body text-sm text-blue-100 font-semibold">
-              Ashpark Primary School · Interactive Whiteboard Tools
-            </motion.p>
+    <main className="mission-hub" data-active-tab={activeTab}>
+      <header className="mission-hub__header">
+        <div className="mission-hub__header-inner">
+          <div className="mission-brand">
+            <div className="mission-brand__crest" aria-hidden="true">
+              <School size={18} />
+            </div>
+            <div className="mission-brand__copy">
+              <div className="mission-brand__title-row">
+                <h1 className="mission-brand__title">{classYear} Teaching Hub</h1>
+              </div>
+              <div className="mission-brand__subtitle-row">
+                <p className="mission-brand__subtitle">{schoolName}</p>
+                <button
+                  type="button"
+                  className="mission-brand__settings"
+                  onClick={() => setSettingsOpen(true)}
+                  aria-label="Open hub settings"
+                  title="Hub Settings"
+                >
+                  <Settings size={15} />
+                </button>
+              </div>
+            </div>
           </div>
 
-          {/* Live clock + Morning Meeting button */}
-          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }} className="shrink-0 flex flex-col items-end gap-1.5">
-            <div className="flex items-center gap-2">
-              <div className="text-right">
-                <div className="font-display text-xl text-white tabular-nums leading-none">{timeStr}</div>
-                <div className="font-body text-[11px] text-blue-200 font-semibold">{dateStr}</div>
+          <div className="mission-status">
+            {gccEvent ? (
+              <span className="mission-status__event" title={gccEvent.label}>
+                {gccEvent.badge}
+              </span>
+            ) : null}
+            <div className="mission-clock">
+              <div className="hub-clock__time" aria-live="polite">
+                <span>{hour}</span>
+                <span className="hub-clock__sep">:</span>
+                <span>{minute}</span>
+                <span className="hub-clock__sep">:</span>
+                <span className="hub-clock__sec" key={second}>
+                  {second}
+                </span>
               </div>
-              <button
-                data-testid="btn-morning-meeting-hero"
-                onClick={() => setLocation("/morning-meeting")}
-                className="group flex items-center gap-2 px-3 py-2 rounded-xl bg-sky-500/25 border border-sky-400/40 hover:bg-sky-500/40 hover:scale-[1.04] transition-all duration-200 shadow-[0_0_16px_rgba(56,189,248,0.3)]"
-                style={{ animation: "mmHeroGlow 3s ease-in-out infinite" }}
-              >
-                <span className="text-2xl group-hover:scale-110 transition-transform duration-200">🌅</span>
-                <div className="text-left">
-                  <div className="font-display text-[13px] text-white leading-tight">Morning Meeting</div>
-                  <div className="font-body text-[9px] text-sky-200 font-semibold">Walk-in · Class board</div>
-                </div>
-              </button>
+              <div className="mission-clock__date">{dateStr}</div>
             </div>
-            {gccEvent && (
-              <div className={`flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10px] font-display ${gccEvent.type === "holiday" ? "bg-red-500/20 border-red-400/40 text-red-200" : gccEvent.type === "inservice" ? "bg-blue-500/20 border-blue-400/40 text-blue-200" : "bg-amber-500/20 border-amber-400/40 text-amber-200"}`}>
-                <span>{gccEvent.badge}</span>
-                <span>{gccEvent.label}</span>
-              </div>
-            )}
-          </motion.div>
+          </div>
         </div>
-        <style>{`@keyframes mmHeroGlow { 0%,100%{ box-shadow:0 0 16px rgba(56,189,248,0.3); } 50%{ box-shadow:0 0 28px rgba(56,189,248,0.6); } }`}</style>
       </header>
 
-      <div className="flex-1 overflow-y-auto">
-        <div className="max-w-5xl mx-auto px-5 py-5 space-y-6">
-
-          {/* ── PUPIL KIOSK (now 4 cards, 2×2) ─────────────────── */}
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}>
-            <div className="text-[9px] font-black text-white/35 uppercase tracking-widest mb-2 pl-0.5">📱 Pupil Kiosk</div>
-            <div className="grid grid-cols-6 gap-2">{/* 6 kiosk cards */}
-
-              {/* Morning Meeting */}
-              <button
-                data-testid="card-morning-meeting"
-                onClick={() => setLocation("/morning-meeting")}
-                className="group rounded-[20px] bg-gradient-to-br from-[#0c4a6e] to-[#0ea5e9] shadow-[0_6px_28px_rgba(14,165,233,0.4)] px-4 py-5 text-left border border-white/15 flex flex-col items-center gap-2 transition-all duration-200 hover:scale-[1.02] hover:shadow-xl overflow-hidden relative"
-              >
-                <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-white/10 group-hover:bg-white/15 transition-colors" />
-                <div className="text-4xl group-hover:scale-110 transition-transform duration-200">🌅</div>
-                <div className="text-center relative z-10">
-                  <div className="font-display text-[15px] text-white drop-shadow-sm leading-tight">Morning Meeting</div>
-                  <div className="font-body text-[10px] text-white/65 font-semibold mt-0.5">Walk-in · Class board</div>
-                </div>
-                <span className="text-[8px] font-display px-1.5 py-0.5 rounded-full bg-sky-400/25 text-sky-200 leading-none">NEW</span>
-              </button>
-
-              {/* Check-In */}
-              <button
-                data-testid="card-checkin"
-                onClick={() => setLocation("/checkin")}
-                className="group rounded-[20px] bg-gradient-to-br from-[#f97316] via-[#e879f9] to-[#ec4899] shadow-[0_6px_28px_rgba(249,115,22,0.4)] px-4 py-5 text-left border border-white/15 flex flex-col items-center gap-2 transition-all duration-200 hover:scale-[1.02] hover:shadow-xl overflow-hidden relative"
-              >
-                <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-white/10 group-hover:bg-white/15 transition-colors" />
-                <div className="text-4xl group-hover:scale-110 transition-transform duration-200">💛</div>
-                <div className="text-center relative z-10">
-                  <div className="font-display text-[15px] text-white drop-shadow-sm leading-tight">Emotional Check-In</div>
-                  <div className="font-body text-[10px] text-white/65 font-semibold mt-0.5">Inside Out · Pupil kiosk</div>
-                </div>
-              </button>
-
-              {/* Literacy Check-In */}
-              <button
-                data-testid="card-literacy-kiosk"
-                onClick={() => setLocation("/literacy")}
-                className="group rounded-[20px] bg-gradient-to-br from-[#064e3b] via-[#047857] to-[#059669] shadow-[0_6px_28px_rgba(5,150,105,0.4)] px-4 py-5 text-left border border-white/15 flex flex-col items-center gap-2 transition-all duration-200 hover:scale-[1.02] hover:shadow-xl overflow-hidden relative"
-              >
-                <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-white/10 group-hover:bg-white/15 transition-colors" />
-                <div className="text-4xl group-hover:scale-110 transition-transform duration-200">🔤</div>
-                <div className="text-center relative z-10">
-                  <div className="font-display text-[15px] text-white drop-shadow-sm leading-tight">Literacy Check-In</div>
-                  <div className="font-body text-[10px] text-white/65 font-semibold mt-0.5">Spelling & Grammar · Pupil kiosk</div>
-                </div>
-              </button>
-
-              {/* Maths Millionaire */}
-              <button
-                data-testid="card-maths-kiosk"
-                onClick={() => setLocation("/maths-millionaire")}
-                className="group rounded-[20px] bg-gradient-to-br from-[#1a0e00] via-[#3d2200] to-[#1a0e00] shadow-[0_6px_28px_rgba(255,165,0,0.3)] px-4 py-5 text-left border border-[rgba(255,215,0,0.3)] flex flex-col items-center gap-2 transition-all duration-200 hover:scale-[1.02] hover:shadow-xl overflow-hidden relative"
-              >
-                <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full bg-yellow-400/5 group-hover:bg-yellow-400/10 transition-colors" />
-                <div className="text-4xl group-hover:scale-110 transition-transform duration-200">⭐</div>
-                <div className="text-center relative z-10">
-                  <div className="font-display text-[15px] text-white drop-shadow-sm leading-tight">Maths Millionaire</div>
-                  <div className="font-body text-[10px] text-white/65 font-semibold mt-0.5">Times tables · Fractions · Pupil kiosk</div>
-                </div>
-                <span className="text-[8px] font-display px-1.5 py-0.5 rounded-full bg-yellow-400/20 text-yellow-300 leading-none">NEW</span>
-              </button>
-
-              {/* Spelling Wheel */}
-              <button
-                data-testid="card-spelling-wheel"
-                onClick={() => setLocation("/spelling-wheel")}
-                className="group rounded-[20px] px-4 py-5 text-left flex flex-col items-center gap-2 transition-all duration-200 hover:scale-[1.02] hover:shadow-xl overflow-hidden relative"
-                style={{ background:"linear-gradient(135deg,#07001a 0%,#1a003a 50%,#07001a 100%)", border:"2px solid rgba(255,215,0,0.4)", boxShadow:"0 6px 28px rgba(255,215,0,0.22)" }}
-              >
-                <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full" style={{ background:"rgba(255,215,0,0.06)" }} />
-                <div className="text-4xl group-hover:scale-110 transition-transform duration-200" style={{ filter:"drop-shadow(0 0 8px rgba(255,215,0,0.6))" }}>🎡</div>
-                <div className="text-center relative z-10">
-                  <div className="font-display text-[15px] text-white drop-shadow-sm leading-tight">Spelling Wheel</div>
-                  <div className="font-body text-[10px] font-semibold mt-0.5" style={{ color:"rgba(255,215,0,0.7)" }}>Wheel of Fortune · P4</div>
-                </div>
-                <span className="text-[8px] font-display px-1.5 py-0.5 rounded-full leading-none" style={{ background:"rgba(255,215,0,0.18)", color:"#FFD700" }}>NEW</span>
-              </button>
-
-              {/* Glasgow Subway */}
-              <button
-                data-testid="card-subway"
-                onClick={() => setLocation("/subway")}
-                className="group rounded-[20px] px-4 py-5 text-left flex flex-col items-center gap-2 transition-all duration-200 hover:scale-[1.02] hover:shadow-xl overflow-hidden relative"
-                style={{ background:"linear-gradient(135deg,#0a0e1a 0%,#1a2a4a 50%,#0f1828 100%)", border:"2px solid rgba(244,121,32,0.45)", boxShadow:"0 6px 28px rgba(244,121,32,0.28)" }}
-              >
-                <div className="absolute -top-6 -right-6 w-20 h-20 rounded-full" style={{ background:"rgba(244,121,32,0.08)" }} />
-                <div className="text-4xl group-hover:scale-110 transition-transform duration-200" style={{ filter:"drop-shadow(0 0 8px rgba(244,121,32,0.55))" }}>🚇</div>
-                <div className="text-center relative z-10">
-                  <div className="font-display text-[15px] text-white drop-shadow-sm leading-tight">Glasgow Subway</div>
-                  <div className="font-body text-[10px] font-semibold mt-0.5" style={{ color:"rgba(244,121,32,0.75)" }}>Diorama project · P4</div>
-                </div>
-                <span className="text-[8px] font-display px-1.5 py-0.5 rounded-full leading-none" style={{ background:"rgba(244,121,32,0.18)", color:"#F47920" }}>NEW</span>
-              </button>
+      <div className="mission-hub__scroll">
+        <div className="mission-hub__inner">
+          <section className="mission-hero" data-tone={activeTool.tone}>
+            <div className="mission-hero__copy">
+              <span className="mission-hero__eyebrow">{activeTabMeta.eyebrow}</span>
+              <h2 className="mission-hero__title">{classYear} Teaching Hub</h2>
+              <p className="mission-hero__subtitle">
+                {schoolName}
+                {academicYear ? ` · ${academicYear}` : ""} · Interactive whiteboard tools.
+              </p>
+              <p className="mission-hero__description">{activeTabMeta.description}</p>
+              <div className="mission-hero__chips">
+                <span className="mission-hero__chip mission-hero__chip--soft">Hub overview</span>
+                <span className="mission-hero__chip">{featuredTools.length} featured tools</span>
+                {gccEvent ? <span className="mission-hero__chip">{gccEvent.label}</span> : null}
+              </div>
             </div>
-          </motion.div>
 
-          {/* ── LITERACY ──────────────────────────────────────── */}
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-            <SectionHeader emoji="📝" label="Literacy & Language" />
-            <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-4 gap-2.5">
-              {literacyApps.map((app) => <ToolCard key={app.key} app={app} onClick={() => setLocation(app.path)} />)}
-            </motion.div>
-          </motion.div>
+            <button
+              type="button"
+              className="mission-hero-preview"
+              data-tone={activeTool.tone}
+              data-testid={activeTool.key === "morning-meeting" ? "btn-morning-meeting-hero" : undefined}
+              onClick={() => navigateToTool(activeTool)}
+            >
+              <span className="mission-hero-preview__label">Ready to open</span>
+              <div className="mission-hero-preview__main">
+                <span className="mission-hero-preview__icon">{activeTool.icon}</span>
+                <div className="mission-hero-preview__copy">
+                  <span className="mission-hero-preview__title">
+                    {activeTitle}
+                    <Sparkles size={16} />
+                  </span>
+                  <span className="mission-hero-preview__subtitle">{activeSubtitle}</span>
+                  <span className="mission-hero-preview__description">{activeTool.description}</span>
+                </div>
+              </div>
+              <div className="mission-hero-preview__footer">
+                <div className="mission-hero-preview__tags">
+                  {activeTags.map((tag) => (
+                    <span key={`${activeTool.key}-${tag}`} className="mission-hero-preview__tag">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <span className="mission-hero-preview__action">
+                  Open tool
+                  <ArrowRight size={18} />
+                </span>
+              </div>
+            </button>
 
-          {/* ── NUMERACY ──────────────────────────────────────── */}
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
-            <SectionHeader emoji="🔢" label="Numeracy & Games" />
-            <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-4 gap-2.5">
-              {numeracyApps.map((app) => <ToolCard key={app.key} app={app} onClick={() => setLocation(app.path)} />)}
-            </motion.div>
-          </motion.div>
+            <div className="mission-hero__art" aria-hidden="true">
+              <span className="mission-hero__shape mission-hero__shape--sun" />
+              <span className="mission-hero__shape mission-hero__shape--cloud" />
+              <span className="mission-hero__shape mission-hero__shape--ribbon" />
+              <span className="mission-hero__sticker mission-hero__sticker--one">Class hub</span>
+              <span className="mission-hero__sticker mission-hero__sticker--two">Quick access</span>
+            </div>
+          </section>
 
-          {/* ── CLASSROOM ─────────────────────────────────────── */}
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-            <SectionHeader emoji="🏫" label="Classroom" />
-            <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-4 gap-2.5">
-              {classroomApps.map((app) => <ToolCard key={app.key} app={app} onClick={() => setLocation(app.path)} />)}
-            </motion.div>
-          </motion.div>
+          <nav className="hub-tabbar" aria-label="Hub sections">
+            <div className="hub-tabbar__track">
+              <span
+                className="hub-tabbar__pill"
+                style={{ "--hub-tab-index": safeTabIndex } as CSSProperties}
+                aria-hidden="true"
+              />
+              {hubTabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  className={`hub-tabbar__tab ${activeTab === tab.id ? "is-active" : ""}`}
+                  data-tone={TAB_META[tab.id].tone}
+                  onClick={() => goToTab(tab.id)}
+                  aria-current={activeTab === tab.id ? "page" : undefined}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </nav>
 
-          {/* ── DASHBOARDS ────────────────────────────────────── */}
-          <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
-            <SectionHeader emoji="📊" label="Dashboards" />
-            <motion.div variants={container} initial="hidden" animate="show" className="grid grid-cols-4 gap-2.5">
-              {dashboardApps.map((app) => <ToolCard key={app.key} app={app} onClick={() => setLocation(app.path)} />)}
-            </motion.div>
-          </motion.div>
+          <div className={`hub-panel${isTabLeaving ? " hub-panel--leaving" : ""}`}>
+            {activeTab === "overview" ? (
+              <>
+                <section className="mission-board mission-board--featured">
+                  <div className="mission-board__header mission-board__header--featured">
+                    <div className="mission-board__heading">
+                      <span className="mission-board__icon mission-board__icon--featured">
+                        <Sparkles size={20} />
+                      </span>
+                      <div className="mission-board__heading-copy">
+                        <span className="mission-board__eyebrow">Featured tools</span>
+                        <h3 className="mission-board__title">
+                          Start the day with the boards you use most often.
+                        </h3>
+                      </div>
+                    </div>
+                    <div className="mission-board__meta">
+                      <span className="mission-board__sticker">Morning flow</span>
+                      <span className="mission-board__sticker">Class favourites</span>
+                    </div>
+                  </div>
 
+                  <div className="hub-panel__featured">
+                    {featuredTools.map((tool, index) => (
+                      <FeaturedCard
+                        key={`featured-${tool.key}`}
+                        tool={tool}
+                        index={index}
+                        title={getToolTitle(tool, hubForCards)}
+                        subtitle={getToolSubtitle(tool, hubForCards)}
+                        onActivate={handleActivate}
+                        onDeactivate={handleDeactivate}
+                        onSelect={navigateToTool}
+                      />
+                    ))}
+                  </div>
+                </section>
+
+                <div className="mission-board-stack">
+                  {overviewBoards.map((section) => (
+                    <section key={section.key} className="mission-board" data-section={section.key}>
+                      <BoardHeader
+                        icon={section.icon}
+                        sectionKey={section.key}
+                        title={section.boardMeta.eyebrow}
+                        subtitle={section.boardMeta.subtitle}
+                        count={section.tools.length}
+                        stickers={section.boardMeta.stickers}
+                      />
+                      <div
+                        className="mission-board__grid"
+                        style={{ "--board-columns": section.boardMeta.columns } as CSSProperties}
+                      >
+                        {section.tools.map((tool, index) => (
+                          <ToolCard
+                            key={`${section.key}-${tool.key}`}
+                            tool={tool}
+                            index={index}
+                            title={getToolTitle(tool, hubForCards)}
+                            subtitle={getToolSubtitle(tool, hubForCards)}
+                            onActivate={handleActivate}
+                            onDeactivate={handleDeactivate}
+                            onSelect={navigateToTool}
+                          />
+                        ))}
+                      </div>
+                    </section>
+                  ))}
+                </div>
+              </>
+            ) : sectionTab ? (
+              <section className="mission-board mission-board--single" data-section={sectionTab.key}>
+                <BoardHeader
+                  icon={sectionTab.icon}
+                  sectionKey={sectionTab.key}
+                  title={SECTION_BOARD_META[sectionTab.key].eyebrow}
+                  subtitle={SECTION_BOARD_META[sectionTab.key].subtitle}
+                  count={sectionTab.rows.flat().length}
+                  stickers={SECTION_BOARD_META[sectionTab.key].stickers}
+                />
+                <div
+                  className="mission-board__grid"
+                  style={{ "--board-columns": SECTION_BOARD_META[sectionTab.key].columns } as CSSProperties}
+                >
+                  {sectionTab.rows.flat().map((key, index) => {
+                    const tool = hubToolsByKey[key];
+                    return (
+                      <ToolCard
+                        key={`${sectionTab.key}-${tool.key}`}
+                        tool={tool}
+                        index={index}
+                        title={getToolTitle(tool, hubForCards)}
+                        subtitle={getToolSubtitle(tool, hubForCards)}
+                        onActivate={handleActivate}
+                        onDeactivate={handleDeactivate}
+                        onSelect={navigateToTool}
+                      />
+                    );
+                  })}
+                </div>
+              </section>
+            ) : null}
+          </div>
         </div>
       </div>
+
+      {settingsOpen ? (
+        <div className="mission-settings">
+          <div className="mission-settings__overlay" role="presentation" onClick={() => setSettingsOpen(false)} />
+
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="hub-settings-title"
+            className="mission-settings__panel"
+          >
+            <button
+              type="button"
+              className="mission-settings__close"
+              onClick={() => setSettingsOpen(false)}
+              aria-label="Close settings"
+            >
+              <X size={16} />
+            </button>
+
+            <div className="mission-settings__header">
+              <div className="mission-settings__icon">
+                <Settings size={18} />
+              </div>
+              <div>
+                <h2 id="hub-settings-title" className="mission-settings__title">
+                  Hub Settings
+                </h2>
+                <p className="mission-settings__subtitle">
+                  Changes are saved to your account and sync across devices.
+                </p>
+              </div>
+            </div>
+
+            <form className="mission-settings__form" onSubmit={handleSaveSettings}>
+              <div className="mission-settings__field">
+                <Label htmlFor="schoolName" className="mission-settings__label">
+                  School Name
+                </Label>
+                <Input
+                  id="schoolName"
+                  value={draft.schoolName}
+                  onChange={(event) => setDraft((current) => ({ ...current, schoolName: event.target.value }))}
+                  className="mission-settings__input"
+                />
+              </div>
+
+              <div className="mission-settings__field">
+                <Label htmlFor="classYear" className="mission-settings__label">
+                  Class / Year Group
+                </Label>
+                <Input
+                  id="classYear"
+                  value={draft.classYear}
+                  onChange={(event) => setDraft((current) => ({ ...current, classYear: event.target.value }))}
+                  className="mission-settings__input"
+                />
+                <p className="mission-settings__helper">
+                  Used in tool descriptions and card labels throughout the hub.
+                </p>
+              </div>
+
+              <div className="mission-settings__field">
+                <Label htmlFor="academicYear" className="mission-settings__label">
+                  Academic session
+                </Label>
+                <Input
+                  id="academicYear"
+                  value={draft.academicYear}
+                  onChange={(event) => setDraft((current) => ({ ...current, academicYear: event.target.value }))}
+                  placeholder="e.g. 2025/26"
+                  className="mission-settings__input"
+                />
+                <p className="mission-settings__helper">
+                  Shown on pupil snapshots with the year group. Optional.
+                </p>
+              </div>
+
+              {saveError ? <p className="mission-settings__error">{saveError}</p> : null}
+
+              <div className="mission-settings__actions">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="mission-settings__button mission-settings__button--ghost"
+                  onClick={() => setSettingsOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  className="mission-settings__button mission-settings__button--primary"
+                  disabled={isSaving}
+                >
+                  {isSaving ? "Saving..." : saveSuccess ? <><Check size={14} /> Saved</> : "Save Changes"}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      ) : null}
     </main>
   );
 }

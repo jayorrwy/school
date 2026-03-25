@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
+import { useHubSettings } from "@/modules/hub-settings/context";
 
 // ─── WORD DATA ────────────────────────────────────────────────────────────────
 interface Word { w: string; e: string; h: string; s: string; clue: string; sen: string; }
@@ -241,6 +242,7 @@ function redactSen(sen: string, word: string): string {
 
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
 export default function SpellingWheel() {
+  const { schoolName, classYear } = useHubSettings();
   const ff = "'Fredoka One',cursive";
 
   // Game state
@@ -862,7 +864,7 @@ export default function SpellingWheel() {
         {phase==='group' && (
           <motion.div initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} style={{ position:'fixed', inset:0, zIndex:100, background:'rgba(3,0,10,.96)', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:18 }}>
             <div style={{ fontFamily:ff, fontSize:'clamp(1.3rem,3.2vw,2.2rem)', color:'#FFD700', textShadow:'0 0 26px rgba(255,215,0,.5)', textAlign:'center' }}>🎡 Spelling Wheel of Fortune</div>
-            <div style={{ fontSize:'.65rem', fontWeight:900, letterSpacing:3, textTransform:'uppercase', color:'rgba(255,255,255,.3)' }}>P4a · Ashpark Primary · Choose your group</div>
+            <div style={{ fontSize:'.65rem', fontWeight:900, letterSpacing:3, textTransform:'uppercase', color:'rgba(255,255,255,.3)' }}>{classYear} · {schoolName} · Choose your group</div>
 
             <div style={{ display:'flex', gap:10, flexWrap:'wrap', justifyContent:'center' }}>
               {[['ss','⭐ Super Spellers','#e74c3c'],['mm','🧠 Masterminds','#3498db'],['gg','💎 Genius Gems','#27ae60']].map(([g,label,bg])=>(

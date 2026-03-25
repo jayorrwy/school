@@ -3,8 +3,9 @@ import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
 import { storage } from "./storage";
-import { seedLiteracyPack } from "./seed-literacy";
 import classSeed from "./classSeed.json";
+
+const SEED_DEMO_CLASS = process.env.SEED_DEMO_CLASS === "1" || process.env.SEED_DEMO_CLASS === "true";
 
 const app = express();
 const httpServer = createServer(app);
@@ -62,11 +63,13 @@ app.use((req, res, next) => {
 });
 
 async function seedPupils() {
+  if (!SEED_DEMO_CLASS) return;
   try {
-    for (const p of classSeed) {
-      await storage.upsertPupil({ id: p.id, firstName: p.firstName });
+    for (let i = 0; i < classSeed.length; i++) {
+      const p = classSeed[i] as { id: string; firstName: string };
+      await storage.upsertPupil({ id: p.id, firstName: p.firstName, sortOrder: (i + 1) * 10 });
     }
-    log(`Seeded ${classSeed.length} pupils`);
+    log(`Seeded ${classSeed.length} demo pupils (SEED_DEMO_CLASS)`);
   } catch (err) {
     log(`Pupil seed failed: ${err}`);
   }
@@ -75,7 +78,6 @@ async function seedPupils() {
 (async () => {
   await registerRoutes(httpServer, app);
   await seedPupils();
-  await seedLiteracyPack();
 
   app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
@@ -93,7 +95,7 @@ async function seedPupils() {
   }
 
   const port = parseInt(process.env.PORT || "5000", 10);
-  httpServer.listen({ port, host: "0.0.0.0", reusePort: true }, () => {
+  httpServer.listen({ port, host: "0.0.0.0" }, () => {
     log(`serving on port ${port}`);
   });
 })();

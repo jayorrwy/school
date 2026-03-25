@@ -1,0 +1,28 @@
+
+> rest-express@1.0.0 dev
+> cross-env NODE_ENV=development tsx server/index.ts
+
+9:00:23 PM [express] serving on port 5000
+9:02:04 PM [express] GET /api/store/hub_settings 200 in 197ms :: {"value":{"classYear":"P5","schoolName":"Ashpark Primary School","academicYear":"25/26"}}
+9:02:07 PM [express] GET /api/pupils-dashboard 200 in 43ms :: {"window":"week","summary":{"pupilsWithNotesCount":1,"pupilsNeedingSupportLatestQcCount":0,"checkinsLoggedCount":1,"pupi
+9:02:15 PM [express] GET /api/pupils/p27/snapshot 200 in 11ms :: {"pupil":{"id":"p27","name":"Olivia","yearGroup":"P5","academicYear":"25/26"},"recentObservations":[{"id":4,"pupilId":"p
+9:02:59 PM [express] GET /api/pupils/p27/snapshot 200 in 56ms :: {"pupil":{"id":"p27","name":"Olivia","yearGroup":"P5","academicYear":"25/26"},"recentObservations":[{"id":4,"pupilId":"p
+[2m21:03:11[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/pupil-snapshot.tsx, /src/index.css[22m
+[2m21:03:21[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/pupil-snapshot.tsx, /src/index.css[22m
+[2m21:03:51[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/pupil-snapshot.tsx, /src/index.css[22m
+9:04:53 PM [express] GET /api/store/hub_settings 200 in 165ms :: {"value":{"classYear":"P5","schoolName":"Ashpark Primary School","academicYear":"25/26"}}
+9:04:54 PM [express] GET /api/store/hub_settings 304 in 1ms :: {"value":{"classYear":"P5","schoolName":"Ashpark Primary School","academicYear":"25/26"}}
+9:05:54 PM [express] GET /api/store/hub_settings 304 in 39ms :: {"value":{"classYear":"P5","schoolName":"Ashpark Primary School","academicYear":"25/26"}}
+9:05:57 PM [express] GET /api/store/hub_settings 304 in 1ms :: {"value":{"classYear":"P5","schoolName":"Ashpark Primary School","academicYear":"25/26"}}
+9:05:59 PM [express] GET /api/store/hub_settings 304 in 2ms :: {"value":{"classYear":"P5","schoolName":"Ashpark Primary School","academicYear":"25/26"}}
+9:09:50 PM [express] GET /api/store/hub_settings 304 in 52ms :: {"value":{"classYear":"P5","schoolName":"Ashpark Primary School","academicYear":"25/26"}}
+9:09:52 PM [express] GET /api/store/hub_settings 304 in 2ms :: {"value":{"classYear":"P5","schoolName":"Ashpark Primary School","academicYear":"25/26"}}
+9:10:24 PM [express] GET /api/pupils-dashboard 304 in 48ms :: {"window":"week","summary":{"pupilsWithNotesCount":1,"pupilsNeedingSupportLatestQcCount":0,"checkinsLoggedCount":1,"pupi
+9:10:26 PM [express] GET /api/pupils/p27/snapshot 304 in 11ms :: {"pupil":{"id":"p27","name":"Olivia","yearGroup":"P5","academicYear":"25/26"},"recentObservations":[{"id":4,"pupilId":"p
+[2m21:11:05[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/games.tsx, /src/index.css[22m
+[2m21:18:57[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/index.css, /src/pages/index.tsx[22m
+9:18:57 PM [express] GET /api/store/hub_settings 304 in 43ms :: {"value":{"classYear":"P5","schoolName":"Ashpark Primary School","academicYear":"25/26"}}
+9:18:57 PM [express] GET /api/pupils/p27/snapshot 304 in 60ms :: {"pupil":{"id":"p27","name":"Olivia","yearGroup":"P5","academicYear":"25/26"},"recentObservations":[{"id":4,"pupilId":"p
+[2m21:19:03[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/games.tsx, /src/index.css[22m
+9:24:36 PM [express] GET /api/store/hub_settings 304 in 149ms :: {"value":{"classYear":"P5","schoolName":"Ashpark Primary School","academicYear":"25/26"}}
+[2m21:30:35[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/index.tsx, /src/index.css[22m

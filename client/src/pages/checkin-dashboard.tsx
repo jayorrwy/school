@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -16,8 +16,8 @@ import {
 import { apiRequest } from "@/lib/queryClient";
 import {
   EMOTIONS, PERIODS, CONTEXT_OPTIONS, CONCERN_EMOTIONS, HIGH_CONCERN,
-  CHECKIN_THEMES, loadSettings, saveSettings, getPeriodKey,
-  type ThemeName, type CheckinSettings,
+  CHECKIN_THEMES, FOLLOW_UP_STATUSES, loadSettings, saveSettings, getPeriodKey,
+  type ThemeName, type CheckinSettings, type FollowUpStatusKey,
 } from "@/modules/checkin/constants";
 import type { Checkin } from "@shared/schema";
 
@@ -46,6 +46,9 @@ function daysAgo(n: number): string {
 }
 function emotionInfo(key: string) { return EMOTIONS.find((e) => e.key === key); }
 function contextInfo(key: string) { return CONTEXT_OPTIONS.find((c) => c.key === key); }
+function followUpInfo(key: string | null | undefined) {
+  return FOLLOW_UP_STATUSES.find((status) => status.key === key) ?? FOLLOW_UP_STATUSES[0];
+}
 function periodInfo(key: string) {
   return PERIODS.find((p) => p.key === key) ?? { key, label: key, time: "" };
 }
@@ -78,6 +81,123 @@ function topEntry<T extends string>(map: Record<T, number>): T | null {
   let best: T | null = null; let max = 0;
   for (const [k, v] of Object.entries(map) as [T, number][]) { if (v > max) { max = v; best = k; } }
   return best;
+}
+
+function intensityLabel(value: number | null | undefined): string {
+  if (value === 3) return "Big";
+  if (value === 2) return "Medium";
+  if (value === 1) return "Small";
+  return "Unrated";
+}
+
+function intensityTone(value: number | null | undefined) {
+  if (value === 3) return { color: "#dc2626", bg: "rgba(220,38,38,0.14)" };
+  if (value === 2) return { color: "#d97706", bg: "rgba(217,119,6,0.14)" };
+  if (value === 1) return { color: "#2563eb", bg: "rgba(37,99,235,0.14)" };
+  return { color: "#64748b", bg: "rgba(100,116,139,0.14)" };
+}
+
+function IntensityMeter({ value }: { value: number | null | undefined }) {
+  const tone = intensityTone(value);
+  return (
+    <div className="inline-flex items-center gap-2">
+      <span className="px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: tone.bg, color: tone.color }}>
+        {intensityLabel(value)}
+      </span>
+      <span className="inline-flex items-end gap-1 rounded-full px-2 py-1" style={{ background: "rgba(255,255,255,0.04)" }}>
+        {[1, 2, 3].map((step) => (
+          <span
+            key={step}
+            className="w-2 rounded-full"
+            style={{
+              height: `${7 + step * 4}px`,
+              background: (value ?? 0) >= step ? tone.color : "rgba(148,163,184,0.28)",
+            }}
+          />
+        ))}
+      </span>
+    </div>
+  );
+}
+
+function EmotionImagePanel({
+  emotion,
+  className = "",
+  fallbackInitial,
+}: {
+  emotion: ReturnType<typeof emotionInfo>;
+  className?: string;
+  fallbackInitial?: string;
+}) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
+
+  if (!emotion) {
+    return (
+      <div className={`relative overflow-hidden ${className}`} style={{ background: "linear-gradient(135deg, rgba(148,163,184,0.24), rgba(71,85,105,0.22))" }}>
+        <div className="absolute inset-0 bg-gradient-to-r from-black/20 via-transparent to-black/10" />
+        <div className="relative z-10 flex h-full items-center justify-center text-2xl font-black text-slate-200">
+          {fallbackInitial ?? "?"}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className={`relative overflow-hidden ${className}`} style={{ background: `linear-gradient(135deg, ${emotion.bgFrom}, ${emotion.bgTo})` }}>
+      {!imgFailed ? (
+        <>
+          <img
+            src={`/api/insideout/${emotion.key}`}
+            alt={emotion.label}
+            onLoad={() => setImgLoaded(true)}
+            onError={() => setImgFailed(true)}
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${imgLoaded ? "opacity-100" : "opacity-0"}`}
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/50 via-black/12 to-transparent" />
+        </>
+      ) : null}
+      {imgFailed ? (
+        <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-white/10 to-transparent" />
+      ) : null}
+      <div className="absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-black/30 to-transparent" />
+      <div className="relative z-10 flex h-full items-end p-3">
+        <div className="rounded-2xl px-2.5 py-1.5 text-white shadow-sm" style={{ background: "rgba(15,23,42,0.46)", backdropFilter: "blur(4px)" }}>
+          <div className="text-lg font-black leading-none">{emotion.emoji}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function EmotionTextBlock({
+  emotion,
+  dateText,
+  extra,
+  theme,
+}: {
+  emotion: ReturnType<typeof emotionInfo>;
+  dateText?: string;
+  extra?: ReactNode;
+  theme: ThemeObj;
+}) {
+  return (
+    <div className="min-w-0 flex-1">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-lg font-black leading-tight" style={{ color: theme.text }}>{emotion?.label ?? "Emotion"}</p>
+          <p className="mt-1 text-sm font-semibold opacity-80" style={{ color: theme.text }}>{emotion?.childLabel ?? "Feeling"}</p>
+        </div>
+        {dateText ? <span className="text-xs font-semibold opacity-45 shrink-0" style={{ color: theme.text }}>{dateText}</span> : null}
+      </div>
+      {emotion?.helperText ? (
+        <div className="mt-2 rounded-2xl px-3 py-2.5" style={{ background: "rgba(255,255,255,0.06)" }}>
+          <p className="text-sm leading-relaxed font-medium" style={{ color: theme.text }}>{emotion.helperText}</p>
+        </div>
+      ) : null}
+      {extra ? <div className="mt-3">{extra}</div> : null}
+    </div>
+  );
 }
 
 // ── Shared prop types for note-editing sub-components ────────────────────────
@@ -207,20 +327,41 @@ function SpeechBubbleNote({
 function WellbeingCard({
   r, muted = false, isRepeated = false, theme, editingNoteId, teacherNoteInput,
   setEditingNoteId, setTeacherNoteInput, updateTeacherNoteMutation,
-  reviewMutation, deleteMutation,
+  reviewMutation, deleteMutation, followUpStatus, followUpMutation,
 }: {
   r: CheckinWithName;
   muted?: boolean;
   isRepeated?: boolean;
   reviewMutation: { mutate: (args: { id: string; reviewed: boolean }) => void; isPending: boolean };
   deleteMutation: { mutate: (id: string) => void };
+  followUpStatus: FollowUpStatusKey;
+  followUpMutation: { mutate: (args: { id: string; status: FollowUpStatusKey }) => void; isPending: boolean };
 } & NoteHandlerProps) {
   const e = emotionInfo(r.emotionKey);
   const isHigh = HIGH_CONCERN.has(r.emotionKey);
   const ctx = r.contextKey ? contextInfo(r.contextKey) : null;
+  const followUp = followUpInfo(followUpStatus);
   const noteHandlers: NoteHandlerProps = { theme, editingNoteId, teacherNoteInput, setEditingNoteId, setTeacherNoteInput, updateTeacherNoteMutation };
   return (
     <div className="rounded-2xl shadow-sm overflow-hidden transition-opacity" style={{ background: theme.card, opacity: muted ? 0.6 : 1 }}>
+      <div className="flex items-stretch border-b" style={{ borderColor: theme.soft }}>
+        <EmotionImagePanel emotion={e} fallbackInitial={r.firstName.charAt(0)} className="w-28 shrink-0" />
+        <div className="flex-1 p-4">
+          <EmotionTextBlock
+            emotion={e}
+            dateText={`${r.timeLocal} - ${periodInfo(r.periodKey).label}`}
+            theme={theme}
+            extra={
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-bold text-base" style={{ color: theme.text }}>{r.firstName}</span>
+                <IntensityMeter value={r.intensity} />
+                {isRepeated ? <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">Repeated concern</span> : null}
+                {ctx ? <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: ctx.bgTo, color: "#1e1b4b" }}>{ctx.label}</span> : null}
+              </div>
+            }
+          />
+        </div>
+      </div>
       <div className="px-4 pt-3 pb-1">
         <div className="flex items-center gap-3 flex-wrap">
           {!muted && <div className={`w-3 h-3 rounded-full shrink-0 ${isHigh ? "bg-red-500" : "bg-amber-400"}`} />}
@@ -229,6 +370,7 @@ function WellbeingCard({
           <span className="font-bold text-base" style={{ color: theme.text }}>{r.firstName}</span>
           {isRepeated && <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">🔁 Repeated concern</span>}
           <span className="flex items-center gap-1 px-2.5 py-1 rounded-full text-sm font-bold" style={{ background: e ? e.bgTo : "#ddd", color: "#1e1b4b" }}>{e?.emoji} {e?.label ?? r.emotionKey}</span>
+          {r.intensity ? <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: `${theme.btn}18`, color: theme.text }}>{intensityLabel(r.intensity)}</span> : null}
           <span className="text-xs opacity-50 font-semibold" style={{ color: theme.text }}>{r.timeLocal}</span>
           <span className="text-xs opacity-50 font-semibold" style={{ color: theme.text }}>{periodInfo(r.periodKey).label}</span>
           <div className="ml-auto flex items-center gap-1">
@@ -266,6 +408,29 @@ function WellbeingCard({
         {r.helpKey && (
           <div className="pl-11 mt-1">
             <span className="text-xs px-2 py-0.5 rounded-full font-semibold opacity-70" style={{ background: theme.soft, color: theme.text }}>🤝 {r.helpKey.replace(/_/g, " ")}</span>
+          </div>
+        )}
+        {!muted && (
+          <div className="pl-11 mt-2 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-bold opacity-60" style={{ color: theme.text }}>Follow-up:</span>
+            {FOLLOW_UP_STATUSES.map((status) => (
+              <button
+                key={status.key}
+                onClick={() => followUpMutation.mutate({ id: r.id, status: status.key })}
+                disabled={followUpMutation.isPending}
+                className="px-2.5 py-1 rounded-full text-xs font-bold border transition-all"
+                style={{
+                  background: followUpStatus === status.key ? status.bg : "transparent",
+                  borderColor: followUpStatus === status.key ? status.color : theme.soft,
+                  color: followUpStatus === status.key ? status.color : theme.text,
+                }}
+              >
+                {status.shortLabel}
+              </button>
+            ))}
+            <span className="text-xs font-semibold px-2 py-1 rounded-full" style={{ background: followUp.bg, color: followUp.color }}>
+              {followUp.label}
+            </span>
           </div>
         )}
         {!muted && (
@@ -375,6 +540,16 @@ export default function CheckInDashboard() {
   >({
     queryKey: ["/api/insideout"],
     queryFn: () => fetch("/api/insideout").then((r) => r.json()),
+    enabled: unlocked,
+  });
+  const { data: followUpStore = [] } = useQuery<{ key: string; value: { status?: FollowUpStatusKey } }[]>({
+    queryKey: ["/api/store", "checkin_followup"],
+    queryFn: () => fetch("/api/store?prefix=checkin_followup:").then((r) => r.json()),
+    enabled: unlocked,
+  });
+  const { data: todaySupportWindow = [] } = useQuery<CheckinWithName[]>({
+    queryKey: ["/api/checkins/range", advanceDay(todayDate, -6), todayDate, "support-window"],
+    queryFn: () => fetch(`/api/checkins/range?from=${advanceDay(todayDate, -6)}&to=${todayDate}`).then((r) => r.json()),
     enabled: unlocked,
   });
 
@@ -515,6 +690,38 @@ export default function CheckInDashboard() {
   }
 
   const uploadedKeys = new Set(imageList.map((i) => i.emotionKey));
+  const followUpMap = Object.fromEntries(
+    followUpStore.map((entry) => [entry.key.replace("checkin_followup:", ""), entry.value?.status ?? "none"]),
+  ) as Record<string, FollowUpStatusKey>;
+
+  const todayRepeatedConcernIds = (() => {
+    const byPupil: Record<string, Set<string>> = {};
+    for (const row of todaySupportWindow) {
+      if (!CONCERN_EMOTIONS.has(row.emotionKey)) continue;
+      const pupilId = row.pupilId ?? "unknown";
+      if (!byPupil[pupilId]) byPupil[pupilId] = new Set();
+      byPupil[pupilId].add(row.dateLocal);
+    }
+    return new Set(
+      Object.entries(byPupil)
+        .filter(([, days]) => days.size >= 2)
+        .map(([pupilId]) => pupilId),
+    );
+  })();
+
+  const needsAttentionNow = [...todayDetail]
+    .filter((row) => CONCERN_EMOTIONS.has(row.emotionKey))
+    .map((row) => {
+      const score =
+        (HIGH_CONCERN.has(row.emotionKey) ? 40 : 20) +
+        ((row.intensity ?? 1) * 12) +
+        (row.note ? 10 : 0) +
+        (!row.reviewed ? 16 : 0) +
+        (todayRepeatedConcernIds.has(row.pupilId ?? "unknown") ? 18 : 0);
+      return { row, score, repeated: todayRepeatedConcernIds.has(row.pupilId ?? "unknown"), followUp: followUpMap[row.id] ?? "none" };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
 
   // ── Mutations ─────────────────────────────────────────────────────────────
   const deleteMutation = useMutation({
@@ -538,6 +745,11 @@ export default function CheckInDashboard() {
     mutationFn: ({ id, reviewed }: { id: string; reviewed: boolean }) =>
       apiRequest("PATCH", `/api/checkins/${id}`, { reviewed }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["/api/checkins"] }),
+  });
+  const followUpMutation = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: FollowUpStatusKey }) =>
+      apiRequest("PUT", `/api/store/checkin_followup:${id}`, { value: { status } }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["/api/store", "checkin_followup"] }),
   });
   const uploadImageMutation = useMutation({
     mutationFn: ({ key, imageData, mimeType }: { key: string; imageData: string; mimeType: string }) =>
@@ -575,13 +787,14 @@ export default function CheckInDashboard() {
   }
 
   function exportCSV() {
-    const lines = ["date,period,pupil_id,first_name,emotion,intensity,help,context,note,teacher_note,reviewed,timestamp"];
+    const lines = ["date,period,pupil_id,first_name,emotion,intensity,help,context,note,teacher_note,reviewed,follow_up,timestamp"];
     exportData.forEach((r) => {
       lines.push([
         r.dateLocal, r.periodKey, r.pupilId ?? "", r.firstName,
         r.emotionKey, r.intensity ?? "", r.helpKey ?? "",
         r.contextKey ?? "", r.note ?? "", r.teacherNote ?? "",
         r.reviewed ? "yes" : "no",
+        followUpMap[r.id] ?? "none",
         r.timestampUtc ? new Date(r.timestampUtc).toISOString() : "",
       ].map((v) => (String(v).includes(",") ? `"${v}"` : v)).join(","));
     });
@@ -733,6 +946,63 @@ export default function CheckInDashboard() {
                 </button>
               </div>
             </div>
+
+            {needsAttentionNow.length > 0 && (
+              <div className="rounded-3xl p-4 shadow-sm" style={{ background: theme.card, borderLeft: "4px solid #ef4444" }}>
+                <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: "#ef4444" }}>Needs Attention Now</p>
+                    <p className="text-sm opacity-70 mt-1" style={{ color: theme.text }}>These pupils are most likely to need a quick check-in from you.</p>
+                  </div>
+                  <span className="px-3 py-1 rounded-full text-xs font-bold text-white bg-red-500">{needsAttentionNow.length} priority</span>
+                </div>
+                <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                  {needsAttentionNow.map(({ row, repeated, followUp }) => {
+                    const e = emotionInfo(row.emotionKey);
+                    const status = followUpInfo(followUp);
+                    return (
+                      <div key={row.id} className="rounded-[28px] border overflow-hidden" style={{ background: theme.bg, borderColor: theme.soft }}>
+                        <div className="flex min-h-[190px]">
+                          <EmotionImagePanel emotion={e} fallbackInitial={row.firstName.charAt(0)} className="w-28 shrink-0" />
+                          <div className="flex-1 p-4">
+                            <div className="flex items-start justify-between gap-3">
+                              <div>
+                                <p className="text-lg font-black leading-tight" style={{ color: theme.text }}>{row.firstName}</p>
+                                <p className="text-sm font-bold mt-1" style={{ color: e?.border ?? theme.btn }}>{e?.label ?? row.emotionKey}</p>
+                              </div>
+                              <span className="text-xs font-semibold opacity-45" style={{ color: theme.text }}>{row.timeLocal}</span>
+                            </div>
+                            <p className="text-sm font-semibold mt-2 opacity-80" style={{ color: theme.text }}>{e?.childLabel ?? "Feeling"}</p>
+                            <div className="mt-2 rounded-2xl px-3 py-2.5" style={{ background: "rgba(255,255,255,0.06)" }}>
+                              <p className="text-sm leading-relaxed" style={{ color: theme.text }}>{e?.helperText ?? "No explanation available."}</p>
+                            </div>
+                            <div className="mt-3 flex flex-wrap items-center gap-2">
+                              <IntensityMeter value={row.intensity} />
+                              <span className="px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: status.bg, color: status.color }}>{status.label}</span>
+                              {repeated ? <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-orange-100 text-orange-700">Repeated concern</span> : null}
+                              {row.note ? <span className="px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: "rgba(37,99,235,0.14)", color: "#2563eb" }}>Has note</span> : null}
+                            </div>
+                            <div className="mt-3 flex items-center gap-2 flex-wrap text-xs" style={{ color: theme.text }}>
+                              <span className="opacity-60">{periodInfo(row.periodKey).label}</span>
+                              {row.contextKey ? <span className="px-2 py-0.5 rounded-full font-bold" style={{ background: contextInfo(row.contextKey)?.bgTo ?? theme.soft, color: "#1e1b4b" }}>{contextInfo(row.contextKey)?.label}</span> : null}
+                            </div>
+                            <div className="mt-4 flex items-center gap-2 flex-wrap">
+                              <button
+                                onClick={() => reviewMutation.mutate({ id: row.id, reviewed: true })}
+                                className="px-3 py-1.5 rounded-full text-xs font-bold"
+                                style={{ background: "#dcfce7", color: "#166534" }}
+                              >
+                                Mark seen
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             {/* Stat cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
@@ -944,6 +1214,8 @@ export default function CheckInDashboard() {
                   key={r.id} r={r} {...noteHandlers}
                   isRepeated={repeatedConcernPupils.some((p) => p.firstName === r.firstName)}
                   reviewMutation={reviewMutation} deleteMutation={deleteMutation}
+                  followUpStatus={followUpMap[r.id] ?? "none"}
+                  followUpMutation={followUpMutation}
                 />
               ))
             )}
@@ -965,6 +1237,8 @@ export default function CheckInDashboard() {
                           key={r.id} r={r} muted {...noteHandlers}
                           isRepeated={repeatedConcernPupils.some((p) => p.firstName === r.firstName)}
                           reviewMutation={reviewMutation} deleteMutation={deleteMutation}
+                          followUpStatus={followUpMap[r.id] ?? "none"}
+                          followUpMutation={followUpMutation}
                         />
                       ))}
                     </motion.div>
@@ -1731,6 +2005,47 @@ export default function CheckInDashboard() {
                           <p className="text-xs opacity-30 mt-2" style={{ color: theme.text }}>Joy=+2, Nostalgia=+1, Envy/Ennui/Embarrassment/Disgust=−1, Sadness/Anger/Fear/Anxiety=−2</p>
                         </div>
                       )}
+
+                      {/* Emotion snapshots */}
+                      <div className="rounded-2xl p-4 shadow-sm" style={{ background: theme.card }}>
+                        <p className="text-sm font-bold mb-3" style={{ color: theme.text }}>Emotion snapshots</p>
+                        {pc.length === 0 ? (
+                          <p className="text-sm opacity-40 italic" style={{ color: theme.text }}>No recent check-ins yet.</p>
+                        ) : (
+                          <div className="space-y-3">
+                            {pc.slice(0, 3).map((c) => {
+                              const e = emotionInfo(c.emotionKey);
+                              const ctx = c.contextKey ? contextInfo(c.contextKey) : null;
+                              return (
+                                <div key={`snapshot-${c.id}`} className="rounded-3xl overflow-hidden border" style={{ borderColor: `${theme.soft}88`, background: theme.bg }}>
+                                  <div className="flex items-stretch">
+                                    <EmotionImagePanel emotion={e} fallbackInitial={selectedPupil?.firstName?.charAt(0)} className="w-24 shrink-0" />
+                                    <div className="flex-1 p-4">
+                                      <EmotionTextBlock
+                                        emotion={e}
+                                        dateText={`${fmtDateShort(c.dateLocal)} - ${periodInfo(c.periodKey).label}`}
+                                        theme={theme}
+                                        extra={
+                                          <div className="flex flex-wrap items-center gap-2">
+                                            <IntensityMeter value={c.intensity} />
+                                            {ctx ? <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: ctx.bgTo, color: "#1e1b4b" }}>{ctx.label}</span> : null}
+                                            {c.note ? <span className="px-2 py-0.5 rounded-full text-xs font-bold" style={{ background: "rgba(37,99,235,0.14)", color: "#2563eb" }}>Has note</span> : null}
+                                          </div>
+                                        }
+                                      />
+                                      {c.note ? (
+                                        <div className="mt-3 rounded-2xl px-4 py-3" style={{ background: theme.soft }}>
+                                          <p className="text-sm leading-relaxed italic" style={{ color: theme.text }}>{c.note}</p>
+                                        </div>
+                                      ) : null}
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
 
                       {/* Their words */}
                       <div className="rounded-2xl p-4 shadow-sm" style={{ background: theme.card }}>

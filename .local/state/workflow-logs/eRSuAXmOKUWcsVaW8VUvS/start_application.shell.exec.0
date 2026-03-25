@@ -1,0 +1,95 @@
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+[1G[0K11:59:27 PM [express] Seeded 28 pupils
+[literacy-seed] Already seeded 7173 questions — skipping
+11:59:28 PM [express] serving on port 5000
+11:59:40 PM [express] GET /api/pupils 304 in 11ms :: [{"id":"p01","firstName":"Michael","active":true},{"id":"p02","firstName":"Jayden","active":true},{"id":"p03","firstName
+11:59:42 PM [express] GET /api/subway/p06 404 in 2ms :: {"message":"No progress found"}
+11:59:44 PM [express] PUT /api/subway/p06 200 in 52ms :: {"pupilId":"p06","stuck":false,"session1":{"step":0,"station":"Kelvinbridge","complete":false,"wallColour":"","drawingDa
+11:59:48 PM [express] PUT /api/subway/p06 200 in 6ms :: {"pupilId":"p06","stuck":false,"session1":{"step":1,"station":"Kelvinbridge","complete":false,"wallColour":"","drawingDa
+11:59:49 PM [express] PUT /api/subway/p06 200 in 5ms :: {"pupilId":"p06","stuck":false,"session1":{"step":1,"station":"Kelvinbridge","complete":false,"wallColour":"#D4A017","dr
+11:59:50 PM [express] PUT /api/subway/p06 200 in 5ms :: {"pupilId":"p06","stuck":false,"session1":{"step":2,"station":"Kelvinbridge","complete":false,"wallColour":"#D4A017","dr
+11:59:52 PM [express] PUT /api/subway/p06 200 in 6ms :: {"pupilId":"p06","stuck":false,"session1":{"step":2,"station":"Kelvinbridge","complete":false,"wallColour":"#D4A017","dr
+11:59:52 PM [express] PUT /api/subway/p06 200 in 4ms :: {"pupilId":"p06","stuck":false,"session1":{"step":3,"station":"Kelvinbridge","complete":false,"wallColour":"#D4A017","dr
+11:59:59 PM [express] PUT /api/subway/p06 200 in 5ms :: {"pupilId":"p06","stuck":false,"session1":{"step":4,"station":"Kelvinbridge","complete":false,"wallColour":"#D4A017","dr
+12:00:21 AM [express] GET /api/pupils 304 in 13ms :: [{"id":"p01","firstName":"Michael","active":true},{"id":"p02","firstName":"Jayden","active":true},{"id":"p03","firstName
+12:01:53 AM [express] GET /api/pupils 304 in 10ms :: [{"id":"p01","firstName":"Michael","active":true},{"id":"p02","firstName":"Jayden","active":true},{"id":"p03","firstName
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[1;1H[0J[2m12:01:54 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/subway-pupil.tsx, /src/index.css[22m
+12:01:55 AM [express] GET /api/subway/p08 404 in 3ms :: {"message":"No progress found"}
+12:01:57 AM [express] PUT /api/subway/p08 200 in 45ms :: {"pupilId":"p08","stuck":false,"session1":{"step":0,"station":"Kelvinbridge","complete":false,"wallColour":"","drawingDa
+12:01:59 AM [express] PUT /api/subway/p08 200 in 5ms :: {"pupilId":"p08","stuck":false,"session1":{"step":1,"station":"Kelvinbridge","complete":false,"wallColour":"","drawingDa
+12:02:00 AM [express] PUT /api/subway/p08 200 in 8ms :: {"pupilId":"p08","stuck":false,"session1":{"step":1,"station":"Kelvinbridge","complete":false,"wallColour":"#1B2A4A","dr
+12:02:02 AM [express] PUT /api/subway/p08 200 in 4ms :: {"pupilId":"p08","stuck":false,"session1":{"step":2,"station":"Kelvinbridge","complete":false,"wallColour":"#1B2A4A","dr
+12:02:03 AM [express] PUT /api/subway/p08 200 in 4ms :: {"pupilId":"p08","stuck":false,"session1":{"step":2,"station":"Kelvinbridge","complete":false,"wallColour":"#1B2A4A","dr
+12:02:04 AM [express] PUT /api/subway/p08 200 in 5ms :: {"pupilId":"p08","stuck":false,"session1":{"step":3,"station":"Kelvinbridge","complete":false,"wallColour":"#1B2A4A","dr
+12:02:07 AM [express] PUT /api/subway/p08 200 in 5ms :: {"pupilId":"p08","stuck":false,"session1":{"step":4,"station":"Kelvinbridge","complete":false,"wallColour":"#1B2A4A","dr
+12:02:10 AM [express] PUT /api/subway/p08 200 in 15ms :: {"pupilId":"p08","stuck":false,"session1":{"step":5,"station":"Kelvinbridge","complete":false,"wallColour":"#1B2A4A","dr
+12:02:10 AM [express] PUT /api/subway/p08 200 in 18ms :: {"pupilId":"p08","stuck":false,"session1":{"step":5,"station":"Kelvinbridge","complete":false,"wallColour":"#1B2A4A","dr
+12:02:13 AM [express] PUT /api/subway/p08 200 in 9ms :: {"pupilId":"p08","stuck":false,"session1":{"step":6,"station":"Kelvinbridge","complete":true,"wallColour":"#1B2A4A","dra
+12:02:34 AM [express] GET /api/subway/p09 404 in 17ms :: {"message":"No progress found"}
+12:02:39 AM [express] PUT /api/subway/p09 200 in 6ms :: {"pupilId":"p09","stuck":false,"session1":null,"session2":{"visited":true},"session3":null,"updatedAt":"2026-03-13T00:02
+12:03:06 AM [express] GET /api/subway/p11 404 in 11ms :: {"message":"No progress found"}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[1;1H[0J[2m12:04:41 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/subway-pupil.tsx, /src/index.css[22m [33m(x2)[39m

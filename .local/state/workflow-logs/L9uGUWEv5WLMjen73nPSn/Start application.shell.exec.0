@@ -1,0 +1,11 @@
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+[1G[0K1:05:09 AM [express] Seeded 28 pupils
+[literacy-seed] Already seeded 7173 questions — skipping
+1:05:10 AM [express] serving on port 5000
+1:05:22 AM [express] GET /api/pupils 304 in 18ms :: [{"id":"p01","firstName":"Michael","active":true},{"id":"p02","firstName":"Jayden","active":true},{"id":"p03","firstName
+1:05:24 AM [express] GET /api/checkins/summary 304 in 4ms :: [{"periodKey":"OTHER","emotionKey":"anger","count":1},{"periodKey":"OTHER","emotionKey":"embarrassment","count":1},{"per
+1:05:24 AM [express] GET /api/insideout 304 in 4ms :: [{"emotionKey":"joy","mimeType":"image/webp","sizeBytes":207690,"updatedAt":"2026-03-01T03:07:49.627Z"},{"emotionKey":"s
+1:05:24 AM [express] GET /api/checkins 304 in 26ms :: [{"id":"c5ea5390-0d86-4b7b-9741-7644112ca568","pupilId":"p07","dateLocal":"2026-03-10","timeLocal":"00:52","timestampUtc

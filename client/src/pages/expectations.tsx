@@ -11,6 +11,7 @@ import {
   type Category, type Expectation,
 } from "@/data/expectations";
 import { getStickerComponent, STICKERS } from "@/components/stickers";
+import { useHubSettings } from "@/modules/hub-settings/context";
 
 function lsGet<T>(key: string, fb: T): T {
   try { const v = localStorage.getItem(key); return v !== null ? JSON.parse(v) : fb; } catch { return fb; }
@@ -25,6 +26,7 @@ interface RevealState { cardId: string; tab: "looks" | "sounds" | "notyet" | nul
 
 export default function ClassExpectations() {
   const [, setLocation] = useLocation();
+  const { schoolName, classYear } = useHubSettings();
   const [selectedIds, setSelectedIds]   = useState<string[]>(() => lsGet("exp_selected", []));
   const [mode, setMode]                 = useState<"today"|"week">(() => lsGet("exp_mode","today"));
   const [themeName, setThemeName]       = useState<string>(() => lsGet("exp_theme","Cotton Candy"));
@@ -121,10 +123,10 @@ h1{font-family:'Fredoka One',sans-serif;font-size:34pt;color:${theme.text};text-
 .looks{padding-left:5mm;font-size:14pt;line-height:1.8;}
 .footer{margin-top:8mm;border-top:1px solid #e2e8f0;padding-top:4mm;text-align:center;font-size:11pt;color:#94a3b8;}
 </style></head><body>
-<h1>🏷️ P4a Class Expectations</h1>
+<h1>🏷️ ${classYear} Class Expectations</h1>
 <div class="date">${mode === "today" ? "Today" : "This Week"} · ${new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</div>
 <div class="blocks">${blockHtml}</div>
-<div class="footer">Ashpark Primary School · P4a</div>
+<div class="footer">${schoolName} · ${classYear}</div>
 </body></html>`);
     w.document.close();
     setTimeout(() => w.print(), 700);
@@ -550,7 +552,7 @@ h1{font-family:'Fredoka One',sans-serif;font-size:34pt;color:${theme.text};text-
             >
               <div className="px-2 py-1.5 shrink-0 text-center" style={{ background: theme.soft }}>
                 <div className="font-black text-[8px] leading-tight" style={{ fontFamily:"'Fredoka One',sans-serif", color: theme.text }}>
-                  🏷️ P4a Class Expectations
+                  🏷️ {classYear} Class Expectations
                 </div>
                 <div className="text-[6px] opacity-60" style={{ color: theme.text }}>{mode === "today" ? "Today" : "This Week"}</div>
               </div>
@@ -575,7 +577,7 @@ h1{font-family:'Fredoka One',sans-serif;font-size:34pt;color:${theme.text};text-
                 })}
               </div>
               <div className="px-2 py-1 shrink-0 text-center text-[6px] opacity-40 border-t" style={{ color: theme.text, borderColor: theme.border }}>
-                Ashpark Primary School
+                {schoolName}
               </div>
             </div>
           </div>

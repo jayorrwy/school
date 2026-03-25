@@ -1,0 +1,22 @@
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+[1G[0K12:05:01 AM [express] Seeded 28 pupils
+[literacy-seed] Already seeded 7173 questions — skipping
+12:05:02 AM [express] serving on port 5000
+12:05:15 AM [express] GET /api/pupils 304 in 17ms :: [{"id":"p01","firstName":"Michael","active":true},{"id":"p02","firstName":"Jayden","active":true},{"id":"p03","firstName
+12:05:16 AM [express] GET /api/subway/p08 200 in 4ms :: {"pupilId":"p08","stuck":false,"session1":{"step":6,"station":"Kelvinbridge","complete":true,"wallColour":"#1B2A4A","dra
+12:05:19 AM [express] GET /api/pupils 200 in 3ms :: [{"id":"p01","firstName":"Michael","active":true},{"id":"p02","firstName":"Jayden","active":true},{"id":"p03","firstName
+12:05:23 AM [express] GET /api/subway/p04 404 in 5ms :: {"message":"No progress found"}
+12:05:24 AM [express] GET /api/subway/p01 200 in 7ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+12:05:26 AM [express] PUT /api/subway/p04 200 in 5ms :: {"pupilId":"p04","stuck":false,"session1":{"step":0,"station":"Hillhead","complete":false,"wallColour":"","drawingDataUr
+12:05:28 AM [express] PUT /api/subway/p04 200 in 6ms :: {"pupilId":"p04","stuck":false,"session1":{"step":1,"station":"Hillhead","complete":false,"wallColour":"","drawingDataUr
+12:05:29 AM [express] PUT /api/subway/p04 200 in 5ms :: {"pupilId":"p04","stuck":false,"session1":{"step":1,"station":"Hillhead","complete":false,"wallColour":"#1B2A4A","drawin
+12:05:29 AM [express] PUT /api/subway/p04 200 in 4ms :: {"pupilId":"p04","stuck":false,"session1":{"step":1,"station":"Hillhead","complete":false,"wallColour":"#1B2A4A","drawin
+12:05:31 AM [express] PUT /api/subway/p04 200 in 5ms :: {"pupilId":"p04","stuck":false,"session1":{"step":2,"station":"Hillhead","complete":false,"wallColour":"#1B2A4A","drawin
+12:05:32 AM [express] PUT /api/subway/p04 200 in 5ms :: {"pupilId":"p04","stuck":false,"session1":{"step":2,"station":"Hillhead","complete":false,"wallColour":"#1B2A4A","drawin
+12:05:33 AM [express] PUT /api/subway/p04 200 in 5ms :: {"pupilId":"p04","stuck":false,"session1":{"step":3,"station":"Hillhead","complete":false,"wallColour":"#1B2A4A","drawin
+12:05:35 AM [express] PUT /api/subway/p04 200 in 4ms :: {"pupilId":"p04","stuck":false,"session1":{"step":4,"station":"Hillhead","complete":false,"wallColour":"#1B2A4A","drawin
+12:05:38 AM [express] GET /api/subway/p02 404 in 1ms :: {"message":"No progress found"}
+12:05:48 AM [express] GET /api/subway/p01 304 in 16ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing

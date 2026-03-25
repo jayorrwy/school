@@ -1,0 +1,7 @@
+[1G[0K⠙[1G[0K
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+[1G[0K⠙[1G[0K8:36:21 PM [express] Seeded 28 pupils
+[literacy-seed] Already seeded 7173 questions — skipping
+8:36:22 PM [express] serving on port 5000

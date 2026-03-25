@@ -1,5 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { Link } from "wouter";
+import { useHubSettings } from "@/modules/hub-settings/context";
 
 // ─────────────────────────────────────────────────────────────────
 // DATA
@@ -571,6 +572,7 @@ function Modal({ open, onClose, title, children }: { open: boolean; onClose: () 
 // MAIN COMPONENT
 // ─────────────────────────────────────────────────────────────────
 export default function SpellingWall() {
+  const { schoolName, classYear } = useHubSettings();
 
   // ── TEACHER STATE ──────────────────────────────────────────────
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -906,8 +908,8 @@ export default function SpellingWall() {
           <div style={{ display:"flex", alignItems:"center", gap:8 }}>
             <span style={{ fontSize:22 }}>📚</span>
             <div>
-              <div style={{ fontFamily:"'Fredoka One',cursive", fontSize:sizes.headerTitle, color:"white", lineHeight:1 }}>P4a Spelling Wall</div>
-              {!projectorMode && <div style={{ fontFamily:"'Nunito',sans-serif", fontWeight:700, fontSize:9, color:"rgba(255,255,255,0.3)" }}>Ashpark Primary School</div>}
+              <div style={{ fontFamily:"'Fredoka One',cursive", fontSize:sizes.headerTitle, color:"white", lineHeight:1 }}>{classYear} Spelling Wall</div>
+              {!projectorMode && <div style={{ fontFamily:"'Nunito',sans-serif", fontWeight:700, fontSize:9, color:"rgba(255,255,255,0.3)" }}>{schoolName}</div>}
             </div>
           </div>
           <div style={{ display:"flex", gap:4, alignItems:"center" }}>

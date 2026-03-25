@@ -1313,6 +1313,28 @@ export default function NumeracyToolkit() {
         <button onClick={() => setLocation("/")} style={{ display: "flex", alignItems: "center", gap: 6, background: T.bg, border: `2px solid ${T.border}`, borderRadius: 20, padding: "5px 12px", color: T.text, fontFamily: "Nunito,sans-serif", fontWeight: 800, cursor: "pointer", fontSize: ".85rem" }}>
           <Home size={13} /> Hub
         </button>
+        <button
+          type="button"
+          onClick={() => setLocation("/quick-check")}
+          title="Open Quick Check exit ticket"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            gap: 6,
+            background: T.bg,
+            border: `2px solid ${T.border}`,
+            borderRadius: 20,
+            padding: "5px 12px",
+            color: T.muted,
+            fontFamily: "Nunito,sans-serif",
+            fontWeight: 700,
+            cursor: "pointer",
+            fontSize: ".8rem",
+            whiteSpace: "nowrap",
+          }}
+        >
+          Quick Check
+        </button>
         <span style={{ fontFamily: "'Fredoka One',cursive", fontSize: "1.3rem", color: T.accent, flex: 1 }}>
           🔢 Numeracy Teaching Toolkit
           {mod && <span style={{ color: T.muted, fontFamily: "Nunito,sans-serif", fontWeight: 700, fontSize: "1rem" }}> › {mod.name}</span>}

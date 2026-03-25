@@ -20,13 +20,20 @@ import ClassExpectations from "@/pages/expectations";
 import LineUpShuffle from "@/pages/lineup";
 import CheckIn from "@/pages/checkin";
 import CheckInDashboard from "@/pages/checkin-dashboard";
-import LiteracyCheckIn from "@/pages/literacy";
-import LiteracyDashboard from "@/pages/literacy-dashboard";
-import MathsMillionaire from "@/pages/maths-millionaire";
 import MorningMeeting from "@/pages/morning-meeting";
 import SpellingWheel from "@/pages/spelling-wheel";
-import SubwayPupil from "@/pages/subway-pupil";
-import SubwayDashboard from "@/pages/subway-dashboard";
+import QuickCheckPage from "@/pages/quick-check";
+import ClassSetupPage from "@/pages/class-setup";
+import ObservationsPage from "@/pages/observations";
+import GuidedGroupsPage from "@/pages/guided-groups";
+import PupilSnapshotPage from "@/pages/pupil-snapshot";
+import PupilsDashboardPage from "@/pages/pupils-dashboard";
+import MobileEmpirePage from "@/pages/mobile-empire";
+import NewsroundPage from "@/pages/newsround";
+import NewsroundDashboardPage from "@/pages/newsround-dashboard";
+import NewsroundLivePage from "@/pages/newsround-live";
+import NewsroundTeleprompterPage from "@/pages/newsround-teleprompter";
+import { HubSettingsProvider } from "@/modules/hub-settings/context";
 
 function Router() {
   return (
@@ -47,13 +54,19 @@ function Router() {
       <Route path="/lineup" component={LineUpShuffle} />
       <Route path="/checkin" component={CheckIn} />
       <Route path="/checkin-dashboard" component={CheckInDashboard} />
-      <Route path="/literacy" component={LiteracyCheckIn} />
-      <Route path="/literacy-dashboard" component={LiteracyDashboard} />
-      <Route path="/maths-millionaire" component={MathsMillionaire} />
+      <Route path="/pupils-dashboard" component={PupilsDashboardPage} />
       <Route path="/morning-meeting" component={MorningMeeting} />
       <Route path="/spelling-wheel" component={SpellingWheel} />
-      <Route path="/subway" component={SubwayPupil} />
-      <Route path="/subway-dashboard" component={SubwayDashboard} />
+      <Route path="/quick-check" component={QuickCheckPage} />
+      <Route path="/class-setup" component={ClassSetupPage} />
+      <Route path="/observations" component={ObservationsPage} />
+      <Route path="/guided-groups" component={GuidedGroupsPage} />
+      <Route path="/pupils/:id" component={PupilSnapshotPage} />
+      <Route path="/mobile-empire" component={MobileEmpirePage} />
+      <Route path="/newsround" component={NewsroundPage} />
+      <Route path="/newsround/dashboard" component={NewsroundDashboardPage} />
+      <Route path="/newsround/live" component={NewsroundLivePage} />
+      <Route path="/newsround/teleprompter" component={NewsroundTeleprompterPage} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -62,10 +75,12 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
+      <HubSettingsProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+        </TooltipProvider>
+      </HubSettingsProvider>
     </QueryClientProvider>
   );
 }

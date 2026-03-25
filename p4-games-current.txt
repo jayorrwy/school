@@ -1,0 +1,74 @@
+P4 Games Section - Current Contents
+
+This document describes the P4 Games section as it exists in the app right now.
+
+Where it appears
+- Home dashboard card: "P4 Games Hub"
+- Route: "/games"
+- The hub is split into two tabs:
+  - Literacy
+  - Numeracy
+
+What the section currently contains
+
+Literacy games
+1. Wordle
+   - Teacher sets a secret word.
+   - The class guesses the word in up to 6 tries.
+   - It is a word-guessing game with coloured feedback.
+
+2. Guess the Flag
+   - The player looks at a flag and chooses the correct country.
+   - It is a quick country and flag recognition game.
+
+3. Country Guesser
+   - The class tries to guess a secret country.
+   - The game gives distance and direction clues after guesses.
+
+4. Sentence Fix
+   - Players tap the red error words in a sentence.
+   - They then fix the sentence by choosing the correct word or punctuation.
+   - This is a grammar and punctuation correction game.
+
+5. Timeline
+   - Players guess the year of an event.
+   - The game tells them how close their guess is.
+
+6. Convince the Class
+   - Players choose a motion and debate it.
+   - It is a persuasive speaking and listening activity for the class.
+
+7. Find It Fast
+   - Players tap grammar or word-class targets quickly.
+   - It is a speed spotting game for nouns, verbs, connectives, and similar language features.
+
+8. Feelings Thermometer
+   - Players read a scenario and choose how it makes them feel.
+   - It is an emotions and wellbeing check-in game.
+
+Numeracy games
+1. Factor Hunter
+   - Players reveal clues to find the mystery number.
+   - It is a number and factor investigation game.
+
+2. Inverse It
+   - Players practise multiplication and division facts quickly.
+   - It is a rapid recall game.
+
+3. Fraction of a Number
+   - Players find fractions such as a half, quarter, three quarters, or one third of a quantity.
+   - It is a fraction calculation game.
+
+4. Spot the Mistake
+   - Players decide whether a calculation is correct or wrong.
+   - It is an error-spotting game for maths work.
+
+5. Time Trap
+   - Players read a clock and choose the correct time.
+   - It is a time-reading game.
+
+Summary
+- The current P4 Games section is a hub, not just one game.
+- It contains 13 mini-games in total.
+- 8 are under Literacy and 5 are under Numeracy.
+- The visible home-card subtitle only mentions a few examples, but the full hub has more games inside it.

@@ -594,6 +594,29 @@ function OptBtn({ children, onClick, state }: { children: React.ReactNode; onCli
   );
 }
 
+/* ─── STAGE + DIFFICULTY PICKER (shared by new P4-P7 games) ─── */
+type Stage = "P4"|"P5"|"P6"|"P7";
+type Diff = "support"|"core"|"challenge";
+const STAGES: Stage[] = ["P4","P5","P6","P7"];
+const DIFFS: Diff[] = ["support","core","challenge"];
+const DIFF_COLORS: Record<Diff, string> = { support: C.yellow, core: C.blue, challenge: C.purple };
+
+function StageAndDiffPicker({ stage, setStage, diff, setDiff, color }: { stage: Stage; setStage: (s: Stage) => void; diff: Diff; setDiff: (d: Diff) => void; color: string }) {
+  const pill = (active: boolean, bg: string): React.CSSProperties => ({ padding: "5px 12px", borderRadius: 20, border: "none", background: active ? bg : C.surface, color: active ? "#0d1b2a" : C.muted, fontFamily: "Nunito,sans-serif", fontWeight: 900, fontSize: ".82rem", cursor: "pointer" });
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 6, width: "100%", maxWidth: 620 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <span style={{ fontFamily: "Nunito,sans-serif", fontWeight: 800, fontSize: ".78rem", color: C.muted, minWidth: 40 }}>Stage</span>
+        {STAGES.map(s => <button key={s} onClick={() => setStage(s)} style={pill(stage === s, color)}>{s}</button>)}
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <span style={{ fontFamily: "Nunito,sans-serif", fontWeight: 800, fontSize: ".78rem", color: C.muted, minWidth: 40 }}>Level</span>
+        {DIFFS.map(d => <button key={d} onClick={() => setDiff(d)} style={pill(diff === d, DIFF_COLORS[d])}>{d}</button>)}
+      </div>
+    </div>
+  );
+}
+
 /* ═══════════════════════════════════════════════════════════
    MINI CLOCK SVG
 ═══════════════════════════════════════════════════════════ */
@@ -3529,6 +3552,628 @@ function FeelingsThermometerGame() {
 }
 
 /* ═══════════════════════════════════════════════════════════
+   GAME — PLACE VALUE POPPER
+═══════════════════════════════════════════════════════════ */
+function PlaceValuePopperGame() {
+  const [stage, setStage] = useState<Stage>("P4");
+  const [diff, setDiff] = useState<Diff>("core");
+  const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [msg, setMsg] = useState("");
+  const [answered, setAnswered] = useState(false);
+  const [inputVal, setInputVal] = useState("");
+  const [q, setQ] = useState<{ display: string; digitIdx: number; digitValue: number; placeLabel: string } | null>(null);
+  const [opts, setOpts] = useState<number[]>([]);
+
+  const gen = useCallback((s = stage, d = diff) => {
+    const ranges: Record<Stage, [number, number]> = { P4: [100, 9999], P5: [1000, 99999], P6: [10000, 999999], P7: [100000, 9999999] };
+    const [lo, hi] = d === "support" ? [ranges[s][0], Math.floor((ranges[s][0] + ranges[s][1]) / 3)] : d === "challenge" ? [Math.floor(ranges[s][1] / 2), ranges[s][1]] : ranges[s];
+    const num = Math.floor(Math.random() * (hi - lo + 1)) + lo;
+    const display = num.toLocaleString("en-GB");
+    const digits = String(num).split("");
+    const idx = Math.floor(Math.random() * digits.length);
+    const place = Math.pow(10, digits.length - 1 - idx);
+    const digitValue = parseInt(digits[idx]) * place;
+    const labels: Record<number, string> = { 1: "ones", 10: "tens", 100: "hundreds", 1000: "thousands", 10000: "ten thousands", 100000: "hundred thousands", 1000000: "millions" };
+    const placeLabel = labels[place] || `×${place}`;
+    // generate MC options for support
+    const wrong = new Set([digitValue]);
+    const options = [digitValue];
+    while (options.length < 4) {
+      const fake = parseInt(digits[idx]) * Math.pow(10, Math.floor(Math.random() * digits.length));
+      if (!wrong.has(fake) && fake >= 0) { wrong.add(fake); options.push(fake); }
+      if (wrong.size > 20) break;
+    }
+    while (options.length < 4) { const r = Math.floor(Math.random() * (hi / 10)); if (!wrong.has(r)) { wrong.add(r); options.push(r); } }
+    setQ({ display, digitIdx: idx, digitValue, placeLabel });
+    setOpts(options.sort(() => Math.random() - 0.5));
+    setAnswered(false); setMsg(""); setInputVal("");
+  }, [stage, diff]);
+
+  useEffect(() => { gen(); }, []);
+
+  function changeSettings(s: Stage, d: Diff) { setStage(s); setDiff(d); setScore(0); setStreak(0); gen(s, d); }
+  function check(val: number) {
+    if (answered) return;
+    setAnswered(true);
+    if (val === q!.digitValue) { setScore(s => s + 1); setStreak(s => s + 1); setMsg(`✅ Correct! The ${q!.placeLabel} digit is worth ${q!.digitValue.toLocaleString("en-GB")}`); if (streak + 1 >= 5) confetti({ particleCount: 80, spread: 70 }); }
+    else { setStreak(0); setMsg(`❌ It was ${q!.digitValue.toLocaleString("en-GB")} (the ${q!.placeLabel} place)`); }
+  }
+  function submitTyped() { check(parseInt(inputVal) || -1); }
+
+  // render the number with highlighted digit
+  const renderNumber = () => {
+    if (!q) return null;
+    const raw = q.display.replace(/,/g, "");
+    let charIdx = 0; let targetCharIdx = 0;
+    for (let i = 0; i < q.display.length; i++) { if (q.display[i] !== ",") { if (charIdx === q.digitIdx) { targetCharIdx = i; break; } charIdx++; } }
+    return (
+      <span>{q.display.split("").map((ch, i) => (
+        <span key={i} style={i === targetCharIdx ? { background: C.blue, color: "#fff", borderRadius: 6, padding: "2px 6px" } : {}}>{ch}</span>
+      ))}</span>
+    );
+  };
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, padding: "16px 12px", flex: 1 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", maxWidth: 620 }}>
+        <span style={{ fontFamily: FONT, fontSize: "1.5rem", color: C.blue }}>💥 Place Value Popper</span>
+      </div>
+      <StageAndDiffPicker stage={stage} setStage={s => changeSettings(s, diff)} diff={diff} setDiff={d => changeSettings(stage, d)} color={C.blue} />
+      <div style={{ background: C.surface, border: `3px solid ${C.blue}`, borderRadius: 18, padding: "28px 40px", textAlign: "center", width: "100%", maxWidth: 620 }}>
+        <p style={{ fontFamily: FONT, fontSize: "3.5rem", color: C.text, margin: 0, letterSpacing: 4 }}>{renderNumber()}</p>
+        <p style={{ fontFamily: "Nunito,sans-serif", fontWeight: 700, color: C.muted, marginTop: 8 }}>What is the value of the highlighted digit?</p>
+      </div>
+      {diff === "support" ? (
+        <div style={{ display: "flex", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
+          {opts.map(o => <OptBtn key={o} onClick={() => check(o)} state={answered ? (o === q?.digitValue ? "correct" : "wrong") : "neutral"}>{o.toLocaleString("en-GB")}</OptBtn>)}
+        </div>
+      ) : (
+        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          <input value={inputVal} onChange={e => setInputVal(e.target.value)} onKeyDown={e => e.key === "Enter" && submitTyped()} placeholder="Type the value…" disabled={answered}
+            style={{ background: C.surface, border: `2px solid ${C.border}`, borderRadius: 12, padding: "12px 18px", fontFamily: FONT, fontSize: "1.5rem", color: C.text, width: 200, textAlign: "center", outline: "none" }} />
+          <Btn onClick={submitTyped} color={C.blue} disabled={answered}>Check</Btn>
+        </div>
+      )}
+      <MsgBar color={msg.startsWith("✅") ? C.green : msg.startsWith("❌") ? C.red : undefined}>{msg || "Look at the highlighted digit!"}</MsgBar>
+      <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        <span style={{ fontFamily: "Nunito,sans-serif", fontWeight: 800, fontSize: ".9rem", color: C.muted, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, padding: "4px 12px" }}>Score: {score} | Streak: {streak}</span>
+        <Btn onClick={() => gen()} color={C.blue}>Next ➜</Btn>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   GAME — WHAT COMES NEXT?
+═══════════════════════════════════════════════════════════ */
+function WhatComesNextGame() {
+  const [stage, setStage] = useState<Stage>("P4");
+  const [diff, setDiff] = useState<Diff>("core");
+  const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [msg, setMsg] = useState("");
+  const [answered, setAnswered] = useState(false);
+  const [inputVal, setInputVal] = useState("");
+  const [seq, setSeq] = useState<number[]>([]);
+  const [blankIdx, setBlankIdx] = useState(0);
+  const [answer, setAnswer] = useState(0);
+  const [rule, setRule] = useState("");
+
+  const gen = useCallback((s = stage, d = diff) => {
+    let step = 0, start = 0, len = 6, ruleText = "";
+    if (s === "P4") {
+      const steps = [2, 5, 10, 25, 100];
+      step = steps[Math.floor(Math.random() * steps.length)];
+      start = Math.floor(Math.random() * 5) * step;
+      ruleText = `Add ${step} each time`;
+    } else if (s === "P5") {
+      const steps = [3, 4, 6, 7, 8, 9];
+      step = steps[Math.floor(Math.random() * steps.length)];
+      start = Math.floor(Math.random() * 5) * step;
+      ruleText = `Add ${step} each time`;
+    } else if (s === "P6") {
+      const neg = Math.random() < 0.4;
+      if (neg) {
+        step = -([2, 3, 5, 10][Math.floor(Math.random() * 4)]);
+        start = Math.floor(Math.random() * 20) + 20;
+        ruleText = `Subtract ${-step} each time`;
+      } else {
+        const dSteps = [0.5, 0.25, 0.1, 1.5];
+        const ds = dSteps[Math.floor(Math.random() * dSteps.length)];
+        step = ds;
+        start = Math.round(Math.random() * 5 * 10) / 10;
+        ruleText = `Add ${ds} each time`;
+      }
+    } else { // P7
+      const type = Math.floor(Math.random() * 3);
+      if (type === 0) { // squares
+        const sq = [1,4,9,16,25,36,49,64,81,100];
+        const startI = Math.floor(Math.random() * 4);
+        const full = sq.slice(startI, startI + len);
+        const bi = d === "challenge" ? Math.floor(Math.random() * (len - 2)) + 1 : len - 1;
+        const ans = full[bi];
+        setSeq(full); setBlankIdx(bi); setAnswer(ans); setRule("Square numbers");
+        setAnswered(false); setMsg(""); setInputVal("");
+        return;
+      } else if (type === 1) { // two-step
+        step = [2, 3][Math.floor(Math.random() * 2)];
+        const add = [1, -1, 2][Math.floor(Math.random() * 3)];
+        start = Math.floor(Math.random() * 5) + 1;
+        const full: number[] = [start];
+        for (let i = 1; i < len; i++) full.push(full[i - 1] * step + add);
+        const bi = d === "challenge" ? Math.floor(Math.random() * (len - 2)) + 1 : len - 1;
+        setSeq(full); setBlankIdx(bi); setAnswer(full[bi]); setRule(`×${step} then ${add >= 0 ? "+" : ""}${add}`);
+        setAnswered(false); setMsg(""); setInputVal("");
+        return;
+      } else { // negative counting
+        step = -([3, 5, 7, 11][Math.floor(Math.random() * 4)]);
+        start = Math.floor(Math.random() * 30) + 30;
+        ruleText = `Subtract ${-step} each time`;
+      }
+    }
+    const full: number[] = [];
+    for (let i = 0; i < len; i++) full.push(Math.round((start + step * i) * 100) / 100);
+    const bi = d === "challenge" ? Math.floor(Math.random() * (len - 2)) + 1 : len - 1;
+    setSeq(full); setBlankIdx(bi); setAnswer(full[bi]); setRule(ruleText);
+    setAnswered(false); setMsg(""); setInputVal("");
+  }, [stage, diff]);
+
+  useEffect(() => { gen(); }, []);
+
+  function changeSettings(s: Stage, d: Diff) { setStage(s); setDiff(d); setScore(0); setStreak(0); gen(s, d); }
+  function check() {
+    if (answered) return;
+    setAnswered(true);
+    const val = parseFloat(inputVal);
+    if (val === answer) { setScore(s => s + 1); setStreak(s => s + 1); setMsg(`✅ Correct! The rule is: ${rule}`); if (streak + 1 >= 5) confetti({ particleCount: 80, spread: 70 }); }
+    else { setStreak(0); setMsg(`❌ The answer was ${answer}. Rule: ${rule}`); }
+  }
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, padding: "16px 12px", flex: 1 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", maxWidth: 620 }}>
+        <span style={{ fontFamily: FONT, fontSize: "1.5rem", color: C.amber }}>🔢 What Comes Next?</span>
+      </div>
+      <StageAndDiffPicker stage={stage} setStage={s => changeSettings(s, diff)} diff={diff} setDiff={d => changeSettings(stage, d)} color={C.amber} />
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
+        {seq.map((n, i) => (
+          <div key={i} style={{ background: i === blankIdx ? "transparent" : C.surface, border: `3px solid ${i === blankIdx ? C.amber : C.border}`, borderRadius: 14, padding: "14px 18px", minWidth: 70, textAlign: "center", fontFamily: FONT, fontSize: "1.8rem", color: i === blankIdx ? (answered ? C.amber : C.muted) : C.text, animation: i === blankIdx && !answered ? "pulse 1.5s infinite" : undefined }}>
+            {i === blankIdx ? (answered ? answer : "?") : n}
+          </div>
+        ))}
+      </div>
+      {diff === "support" && <p style={{ fontFamily: "Nunito,sans-serif", fontWeight: 700, color: C.muted, margin: 0 }}>Rule: {rule}</p>}
+      <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        <input value={inputVal} onChange={e => setInputVal(e.target.value)} onKeyDown={e => e.key === "Enter" && check()} placeholder="Your answer…" disabled={answered}
+          style={{ background: C.surface, border: `2px solid ${C.border}`, borderRadius: 12, padding: "12px 18px", fontFamily: FONT, fontSize: "1.5rem", color: C.text, width: 160, textAlign: "center", outline: "none" }} />
+        <Btn onClick={check} color={C.amber} disabled={answered}>Check</Btn>
+      </div>
+      <MsgBar color={msg.startsWith("✅") ? C.green : msg.startsWith("❌") ? C.red : undefined}>{msg || "Find the missing number in the pattern!"}</MsgBar>
+      <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        <span style={{ fontFamily: "Nunito,sans-serif", fontWeight: 800, fontSize: ".9rem", color: C.muted, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, padding: "4px 12px" }}>Score: {score} | Streak: {streak}</span>
+        <Btn onClick={() => gen()} color={C.amber}>Next ➜</Btn>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   GAME — COIN COUNTER
+═══════════════════════════════════════════════════════════ */
+const COIN_VALS = [1, 2, 5, 10, 20, 50, 100, 200];
+const COIN_LABELS: Record<number, string> = { 1: "1p", 2: "2p", 5: "5p", 10: "10p", 20: "20p", 50: "50p", 100: "£1", 200: "£2" };
+const COIN_COLORS: Record<number, string> = { 1: "#b87333", 2: "#b87333", 5: "#b87333", 10: "#C0C0C0", 20: "#C0C0C0", 50: "#C0C0C0", 100: "#FFD700", 200: "#FFD700" };
+
+function formatPence(p: number) { return p >= 100 ? `£${(p / 100).toFixed(2)}` : `${p}p`; }
+
+function CoinCounterGame() {
+  const [stage, setStage] = useState<Stage>("P4");
+  const [diff, setDiff] = useState<Diff>("core");
+  const [score, setScore] = useState(0);
+  const [msg, setMsg] = useState("");
+  const [answered, setAnswered] = useState(false);
+  const [target, setTarget] = useState(0);
+  const [qType, setQType] = useState<"make"|"change">("make");
+  const [changeFrom, setChangeFrom] = useState(0);
+  const [selected, setSelected] = useState<number[]>([]);
+  const [fewest, setFewest] = useState(false);
+  const availableCoins = stage === "P4" ? [1,2,5,10,20,50,100] : COIN_VALS;
+
+  const gen = useCallback((s = stage, d = diff) => {
+    const maxP: Record<Stage, number> = { P4: 100, P5: 500, P6: 1000, P7: 2000 };
+    const max = d === "support" ? Math.floor(maxP[s] / 2) : d === "challenge" ? maxP[s] : Math.floor(maxP[s] * 0.75);
+    const isChange = (s === "P5" || s === "P6" || s === "P7") && Math.random() < 0.4;
+    let t: number;
+    if (d === "support") {
+      t = (Math.floor(Math.random() * (max / 10)) + 1) * 10;
+    } else {
+      t = Math.floor(Math.random() * (max - 5)) + 5;
+    }
+    if (isChange) {
+      const from = s === "P5" ? 500 : s === "P6" ? (Math.random() < 0.5 ? 500 : 1000) : (Math.random() < 0.5 ? 1000 : 2000);
+      const itemCost = Math.floor(Math.random() * (from - 50)) + 50;
+      setTarget(from - itemCost);
+      setChangeFrom(from);
+      setQType("change");
+    } else {
+      setTarget(t);
+      setQType("make");
+      setChangeFrom(0);
+    }
+    setFewest(d === "challenge");
+    setSelected([]); setAnswered(false); setMsg("");
+  }, [stage, diff]);
+
+  useEffect(() => { gen(); }, []);
+
+  function changeSettings(s: Stage, d: Diff) { setStage(s); setDiff(d); setScore(0); gen(s, d); }
+  function addCoin(val: number) { if (!answered) setSelected(prev => [...prev, val]); }
+  function removeCoin(idx: number) { if (!answered) setSelected(prev => prev.filter((_, i) => i !== idx)); }
+  const total = selected.reduce((a, b) => a + b, 0);
+
+  function check() {
+    if (answered) return;
+    setAnswered(true);
+    if (total === target) {
+      if (fewest) {
+        // calculate min coins greedily
+        let rem = target; let count = 0;
+        const av = (stage === "P4" ? [1,2,5,10,20,50,100] : COIN_VALS).slice().sort((a,b) => b - a);
+        for (const c of av) { while (rem >= c) { rem -= c; count++; } }
+        if (selected.length <= count) { setScore(s => s + 1); setMsg(`✅ Perfect! ${selected.length} coins — the fewest possible!`); confetti({ particleCount: 80, spread: 70 }); }
+        else { setScore(s => s + 1); setMsg(`✅ Correct total! But you used ${selected.length} coins — the fewest is ${count}.`); }
+      } else { setScore(s => s + 1); setMsg(`✅ Correct! ${formatPence(target)}`); }
+    } else { setMsg(`❌ You made ${formatPence(total)} — the target was ${formatPence(target)}`); }
+  }
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, padding: "16px 12px", flex: 1 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", maxWidth: 620 }}>
+        <span style={{ fontFamily: FONT, fontSize: "1.5rem", color: C.yellow }}>🪙 Coin Counter</span>
+      </div>
+      <StageAndDiffPicker stage={stage} setStage={s => changeSettings(s, diff)} diff={diff} setDiff={d => changeSettings(stage, d)} color={C.yellow} />
+      <div style={{ background: C.surface, border: `3px solid ${C.yellow}`, borderRadius: 18, padding: "20px 30px", textAlign: "center", width: "100%", maxWidth: 620 }}>
+        {qType === "make" ? (
+          <p style={{ fontFamily: FONT, fontSize: "2.5rem", color: C.yellow, margin: 0 }}>Make {formatPence(target)}</p>
+        ) : (
+          <p style={{ fontFamily: FONT, fontSize: "2rem", color: C.yellow, margin: 0 }}>Change from {formatPence(changeFrom)}<br/><span style={{ fontSize: "1.2rem", color: C.muted }}>Give back {formatPence(target)}</span></p>
+        )}
+        {fewest && <p style={{ fontFamily: "Nunito,sans-serif", fontWeight: 700, color: C.purple, margin: "6px 0 0" }}>⭐ Use the fewest coins possible!</p>}
+      </div>
+      {/* Coins to pick */}
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", justifyContent: "center" }}>
+        {availableCoins.map(v => (
+          <button key={v} onClick={() => addCoin(v)} disabled={answered} style={{ width: 64, height: 64, borderRadius: "50%", border: `3px solid ${COIN_COLORS[v]}`, background: `${COIN_COLORS[v]}22`, fontFamily: FONT, fontSize: "1rem", color: COIN_COLORS[v], cursor: answered ? "not-allowed" : "pointer", opacity: answered ? 0.5 : 1, transition: "transform .1s" }}
+            onMouseEnter={e => { if (!answered) (e.currentTarget as HTMLElement).style.transform = "scale(1.1)"; }}
+            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1)"; }}
+          >{COIN_LABELS[v]}</button>
+        ))}
+      </div>
+      {/* Selected coins (purse) */}
+      <div style={{ background: C.surface, border: `1px solid ${C.border}`, borderRadius: 14, padding: "10px 16px", minHeight: 50, width: "100%", maxWidth: 620, display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+        <span style={{ fontFamily: "Nunito,sans-serif", fontWeight: 800, fontSize: ".85rem", color: C.muted, marginRight: 8 }}>Purse:</span>
+        {selected.length === 0 && <span style={{ fontFamily: "Nunito,sans-serif", color: C.muted, fontSize: ".85rem" }}>Tap coins to add them</span>}
+        {selected.map((v, i) => (
+          <button key={i} onClick={() => removeCoin(i)} disabled={answered} style={{ width: 40, height: 40, borderRadius: "50%", border: `2px solid ${COIN_COLORS[v]}`, background: `${COIN_COLORS[v]}33`, fontFamily: "Nunito,sans-serif", fontWeight: 900, fontSize: ".7rem", color: COIN_COLORS[v], cursor: answered ? "default" : "pointer" }}>{COIN_LABELS[v]}</button>
+        ))}
+        <span style={{ marginLeft: "auto", fontFamily: FONT, fontSize: "1.2rem", color: total === target ? C.green : C.text }}>= {formatPence(total)}</span>
+      </div>
+      <Btn onClick={check} color={C.yellow} disabled={answered || selected.length === 0}>Check</Btn>
+      <MsgBar color={msg.startsWith("✅") ? C.green : msg.startsWith("❌") ? C.red : undefined}>{msg || "Pick coins to make the amount!"}</MsgBar>
+      <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        <span style={{ fontFamily: "Nunito,sans-serif", fontWeight: 800, fontSize: ".9rem", color: C.muted, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, padding: "4px 12px" }}>Score: {score}</span>
+        <Btn onClick={() => gen()} color={C.yellow}>Next ➜</Btn>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   GAME — SPELLING BEE BUZZ
+═══════════════════════════════════════════════════════════ */
+const SPELL_WORDS: Record<Stage, { word: string; hint?: string }[]> = {
+  P4: [
+    {word:"because",hint:"b-e-c…"},{word:"friend",hint:"f-r-i…"},{word:"said",hint:"s-a…"},{word:"people",hint:"p-e-o…"},{word:"their",hint:"t-h-e…"},
+    {word:"would",hint:"w-o-u…"},{word:"could",hint:"c-o-u…"},{word:"should",hint:"s-h-o…"},{word:"water",hint:"w-a…"},{word:"again",hint:"a-g…"},
+    {word:"beautiful",hint:"b-e-a…"},{word:"different",hint:"d-i-f…"},{word:"every",hint:"e-v…"},{word:"through",hint:"t-h-r…"},{word:"though",hint:"t-h-o…"},
+    {word:"thought",hint:"t-h-o…"},{word:"where",hint:"w-h-e…"},{word:"there",hint:"t-h-e…"},{word:"which",hint:"w-h-i…"},{word:"enough",hint:"e-n-o…"},
+    {word:"school",hint:"s-c-h…"},{word:"caught",hint:"c-a-u…"},{word:"brother",hint:"b-r-o…"},{word:"tongue",hint:"t-o-n…"},{word:"surprise",hint:"s-u-r…"},
+  ],
+  P5: [
+    {word:"disappear"},{word:"unfriendly"},{word:"rewriting"},{word:"carefully"},{word:"happily"},
+    {word:"government"},{word:"environment"},{word:"beginning"},{word:"February"},{word:"Wednesday"},
+    {word:"definitely"},{word:"separate"},{word:"recognise"},{word:"opportunity"},{word:"especially"},
+    {word:"immediately"},{word:"regularly"},{word:"accidentally"},{word:"occasionally"},{word:"necessary"},
+    {word:"impossible"},{word:"uncomfortable"},{word:"unbelievable"},{word:"disappointed"},{word:"remembering"},
+  ],
+  P6: [
+    {word:"knight"},{word:"gnome"},{word:"wrinkle"},{word:"autumn"},{word:"whistle"},
+    {word:"scissors"},{word:"rhythm"},{word:"knowledge"},{word:"guarantee"},{word:"parliament"},
+    {word:"conscience"},{word:"fascinate"},{word:"physical"},{word:"restaurant"},{word:"programme"},
+    {word:"atmosphere"},{word:"communicate"},{word:"pronunciation"},{word:"embarrass"},{word:"committee"},
+    {word:"possession"},{word:"accommodation"},{word:"exaggerate"},{word:"mischievous"},{word:"privilege"},
+  ],
+  P7: [
+    {word:"phenomenon"},{word:"questionnaire"},{word:"correspondence"},{word:"particularly"},{word:"sufficient"},
+    {word:"acknowledge"},{word:"assassination"},{word:"bureaucracy"},{word:"catastrophe"},{word:"entrepreneur"},
+    {word:"maintenance"},{word:"occasionally"},{word:"surveillance"},{word:"lieutenant"},{word:"refrigerator"},
+    {word:"sophisticated"},{word:"miscellaneous"},{word:"extraordinary"},{word:"acquaintance"},{word:"conscientious"},
+    {word:"superintendent"},{word:"manoeuvre"},{word:"reconnaissance"},{word:"millennium"},{word:"perpendicular"},
+  ],
+};
+
+function SpellingBeeBuzzGame() {
+  const [stage, setStage] = useState<Stage>("P4");
+  const [diff, setDiff] = useState<Diff>("core");
+  const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [msg, setMsg] = useState("");
+  const [phase, setPhase] = useState<"show"|"type"|"result">("show");
+  const [word, setWord] = useState<{ word: string; hint?: string } | null>(null);
+  const [inputVal, setInputVal] = useState("");
+  const [showTimer, setShowTimer] = useState(0);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const getDuration = (d: Diff) => d === "support" ? 5000 : d === "core" ? 3000 : 1500;
+
+  const gen = useCallback((s = stage, d = diff) => {
+    const pool = SPELL_WORDS[s];
+    const w = pool[Math.floor(Math.random() * pool.length)];
+    setWord(w); setPhase("show"); setInputVal(""); setMsg(""); setShowTimer(100);
+    // start countdown
+    if (timerRef.current) clearInterval(timerRef.current);
+    const dur = getDuration(d);
+    const step = 50;
+    let elapsed = 0;
+    timerRef.current = setInterval(() => {
+      elapsed += step;
+      setShowTimer(Math.max(0, 100 - (elapsed / dur) * 100));
+      if (elapsed >= dur) {
+        clearInterval(timerRef.current!);
+        timerRef.current = null;
+        setPhase("type");
+      }
+    }, step);
+  }, [stage, diff]);
+
+  useEffect(() => { gen(); return () => { if (timerRef.current) clearInterval(timerRef.current); }; }, []);
+
+  function changeSettings(s: Stage, d: Diff) { setStage(s); setDiff(d); setScore(0); setStreak(0); gen(s, d); }
+
+  function check() {
+    if (phase !== "type" || !word) return;
+    setPhase("result");
+    if (inputVal.trim().toLowerCase() === word.word.toLowerCase()) {
+      setScore(s => s + 1); setStreak(s => s + 1);
+      setMsg(`✅ Correct! "${word.word}"`);
+      if (streak + 1 >= 5) confetti({ particleCount: 80, spread: 70 });
+    } else {
+      setStreak(0);
+      setMsg(`❌ The correct spelling is "${word.word}"`);
+    }
+  }
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, padding: "16px 12px", flex: 1 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", maxWidth: 620 }}>
+        <span style={{ fontFamily: FONT, fontSize: "1.5rem", color: C.amber }}>🐝 Spelling Bee Buzz</span>
+      </div>
+      <StageAndDiffPicker stage={stage} setStage={s => changeSettings(s, diff)} diff={diff} setDiff={d => changeSettings(stage, d)} color={C.amber} />
+      <div style={{ background: C.surface, border: `3px solid ${C.amber}`, borderRadius: 18, padding: "28px 40px", textAlign: "center", width: "100%", maxWidth: 620, position: "relative", overflow: "hidden" }}>
+        {/* Timer bar */}
+        {phase === "show" && <div style={{ position: "absolute", top: 0, left: 0, height: 4, width: `${showTimer}%`, background: C.amber, transition: "width 50ms linear" }} />}
+        {phase === "show" && word && (
+          <p style={{ fontFamily: FONT, fontSize: "3rem", color: C.amber, margin: 0, letterSpacing: 6 }}>{word.word}</p>
+        )}
+        {phase === "type" && (
+          <div>
+            <p style={{ fontFamily: FONT, fontSize: "1.8rem", color: C.muted, margin: 0 }}>Now spell it!</p>
+            <p style={{ fontFamily: "Nunito,sans-serif", fontWeight: 700, color: C.muted, fontSize: ".85rem", marginTop: 4 }}>{word?.word.length} letters</p>
+          </div>
+        )}
+        {phase === "result" && word && (
+          <p style={{ fontFamily: FONT, fontSize: "3rem", color: inputVal.trim().toLowerCase() === word.word.toLowerCase() ? C.green : C.red, margin: 0, letterSpacing: 4 }}>{word.word}</p>
+        )}
+      </div>
+      {phase === "type" && (
+        <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+          <input value={inputVal} onChange={e => setInputVal(e.target.value)} onKeyDown={e => e.key === "Enter" && check()} autoFocus placeholder="Type the word…"
+            style={{ background: C.surface, border: `2px solid ${C.border}`, borderRadius: 12, padding: "12px 18px", fontFamily: FONT, fontSize: "1.5rem", color: C.text, width: 260, textAlign: "center", outline: "none" }} />
+          <Btn onClick={check} color={C.amber}>Check</Btn>
+          {diff === "support" && word?.hint && <span style={{ fontFamily: "Nunito,sans-serif", fontWeight: 700, color: C.muted }}>Hint: {word.hint}</span>}
+        </div>
+      )}
+      <MsgBar color={msg.startsWith("✅") ? C.green : msg.startsWith("❌") ? C.red : undefined}>{msg || (phase === "show" ? "Look carefully at the word!" : phase === "type" ? "Type the word from memory!" : "")}</MsgBar>
+      <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        <span style={{ fontFamily: "Nunito,sans-serif", fontWeight: 800, fontSize: ".9rem", color: C.muted, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, padding: "4px 12px" }}>Score: {score} | Streak: {streak}</span>
+        {phase === "result" && <Btn onClick={() => gen()} color={C.amber}>Next Word ➜</Btn>}
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
+   GAME — SYNONYM SWAP
+═══════════════════════════════════════════════════════════ */
+const SYNSW_DATA: Record<Stage, { word: string; type: "synonym"|"antonym"; correct: string; distractors: string[] }[]> = {
+  P4: [
+    {word:"big",type:"synonym",correct:"large",distractors:["small","thin","round"]},
+    {word:"happy",type:"synonym",correct:"glad",distractors:["sad","angry","tired"]},
+    {word:"sad",type:"synonym",correct:"unhappy",distractors:["glad","sleepy","calm"]},
+    {word:"fast",type:"synonym",correct:"quick",distractors:["slow","heavy","long"]},
+    {word:"small",type:"synonym",correct:"tiny",distractors:["huge","tall","wide"]},
+    {word:"nice",type:"synonym",correct:"kind",distractors:["mean","loud","dull"]},
+    {word:"scared",type:"synonym",correct:"afraid",distractors:["brave","calm","strong"]},
+    {word:"angry",type:"synonym",correct:"cross",distractors:["happy","quiet","gentle"]},
+    {word:"cold",type:"synonym",correct:"chilly",distractors:["warm","bright","soft"]},
+    {word:"start",type:"synonym",correct:"begin",distractors:["stop","end","wait"]},
+    {word:"shut",type:"synonym",correct:"close",distractors:["open","lock","push"]},
+    {word:"loud",type:"synonym",correct:"noisy",distractors:["quiet","soft","calm"]},
+    {word:"easy",type:"synonym",correct:"simple",distractors:["hard","long","tricky"]},
+    {word:"pretty",type:"synonym",correct:"beautiful",distractors:["ugly","plain","dark"]},
+    {word:"slim",type:"synonym",correct:"thin",distractors:["fat","wide","round"]},
+    {word:"wet",type:"synonym",correct:"damp",distractors:["dry","hot","dusty"]},
+    {word:"shout",type:"synonym",correct:"yell",distractors:["whisper","sing","talk"]},
+    {word:"look",type:"synonym",correct:"gaze",distractors:["hear","smell","taste"]},
+    {word:"run",type:"synonym",correct:"sprint",distractors:["walk","sit","crawl"]},
+    {word:"cry",type:"synonym",correct:"weep",distractors:["laugh","smile","grin"]},
+  ],
+  P5: [
+    {word:"enormous",type:"synonym",correct:"huge",distractors:["tiny","narrow","short"]},
+    {word:"furious",type:"synonym",correct:"angry",distractors:["calm","happy","bored"]},
+    {word:"timid",type:"synonym",correct:"shy",distractors:["bold","loud","brave"]},
+    {word:"weary",type:"synonym",correct:"tired",distractors:["awake","excited","fresh"]},
+    {word:"brave",type:"synonym",correct:"courageous",distractors:["scared","weak","timid"]},
+    {word:"gloomy",type:"synonym",correct:"miserable",distractors:["cheerful","bright","sunny"]},
+    {word:"wealthy",type:"synonym",correct:"rich",distractors:["poor","cheap","free"]},
+    {word:"ancient",type:"synonym",correct:"old",distractors:["modern","new","fresh"]},
+    {word:"swift",type:"synonym",correct:"rapid",distractors:["sluggish","still","lazy"]},
+    {word:"dreadful",type:"synonym",correct:"terrible",distractors:["wonderful","decent","fine"]},
+    {word:"feeble",type:"synonym",correct:"weak",distractors:["strong","firm","tough"]},
+    {word:"gigantic",type:"synonym",correct:"massive",distractors:["miniature","slim","petite"]},
+    {word:"cunning",type:"synonym",correct:"clever",distractors:["foolish","honest","dull"]},
+    {word:"mend",type:"synonym",correct:"repair",distractors:["break","damage","ruin"]},
+    {word:"vanish",type:"synonym",correct:"disappear",distractors:["appear","arrive","grow"]},
+    {word:"reply",type:"synonym",correct:"answer",distractors:["ask","ignore","forget"]},
+    {word:"tremble",type:"synonym",correct:"shake",distractors:["freeze","stand","balance"]},
+    {word:"perhaps",type:"synonym",correct:"maybe",distractors:["never","always","certainly"]},
+    {word:"occur",type:"synonym",correct:"happen",distractors:["prevent","avoid","miss"]},
+    {word:"assist",type:"synonym",correct:"help",distractors:["hinder","block","stop"]},
+  ],
+  P6: [
+    {word:"brave",type:"antonym",correct:"cowardly",distractors:["bold","heroic","daring"]},
+    {word:"generous",type:"antonym",correct:"selfish",distractors:["kind","giving","helpful"]},
+    {word:"purchase",type:"synonym",correct:"buy",distractors:["sell","borrow","rent"]},
+    {word:"commence",type:"synonym",correct:"begin",distractors:["finish","pause","halt"]},
+    {word:"transparent",type:"antonym",correct:"opaque",distractors:["clear","visible","shiny"]},
+    {word:"expand",type:"antonym",correct:"shrink",distractors:["grow","stretch","swell"]},
+    {word:"temporary",type:"antonym",correct:"permanent",distractors:["brief","short","passing"]},
+    {word:"victory",type:"antonym",correct:"defeat",distractors:["win","triumph","success"]},
+    {word:"demolish",type:"synonym",correct:"destroy",distractors:["build","create","repair"]},
+    {word:"peculiar",type:"synonym",correct:"strange",distractors:["normal","usual","common"]},
+    {word:"seldom",type:"synonym",correct:"rarely",distractors:["often","always","usually"]},
+    {word:"exterior",type:"antonym",correct:"interior",distractors:["outside","surface","edge"]},
+    {word:"ascend",type:"antonym",correct:"descend",distractors:["climb","rise","soar"]},
+    {word:"genuine",type:"antonym",correct:"fake",distractors:["real","true","honest"]},
+    {word:"maximum",type:"antonym",correct:"minimum",distractors:["most","highest","greatest"]},
+    {word:"occupied",type:"antonym",correct:"vacant",distractors:["busy","full","taken"]},
+    {word:"abundant",type:"synonym",correct:"plentiful",distractors:["scarce","rare","sparse"]},
+    {word:"cautious",type:"synonym",correct:"careful",distractors:["reckless","hasty","bold"]},
+    {word:"detest",type:"synonym",correct:"hate",distractors:["love","enjoy","admire"]},
+    {word:"permit",type:"synonym",correct:"allow",distractors:["forbid","block","ban"]},
+  ],
+  P7: [
+    {word:"benevolent",type:"synonym",correct:"kind",distractors:["cruel","harsh","wicked"]},
+    {word:"loquacious",type:"synonym",correct:"talkative",distractors:["silent","quiet","reserved"]},
+    {word:"meticulous",type:"synonym",correct:"thorough",distractors:["careless","sloppy","hasty"]},
+    {word:"vindictive",type:"synonym",correct:"spiteful",distractors:["forgiving","gentle","merciful"]},
+    {word:"resilient",type:"synonym",correct:"tough",distractors:["fragile","delicate","weak"]},
+    {word:"ambiguous",type:"antonym",correct:"clear",distractors:["vague","uncertain","hazy"]},
+    {word:"audacious",type:"synonym",correct:"bold",distractors:["timid","cautious","meek"]},
+    {word:"frugal",type:"synonym",correct:"thrifty",distractors:["wasteful","extravagant","lavish"]},
+    {word:"jubilant",type:"synonym",correct:"joyful",distractors:["gloomy","miserable","sombre"]},
+    {word:"obsolete",type:"synonym",correct:"outdated",distractors:["modern","current","new"]},
+    {word:"precarious",type:"antonym",correct:"safe",distractors:["risky","dangerous","unstable"]},
+    {word:"eloquent",type:"synonym",correct:"articulate",distractors:["unclear","stuttering","mumbling"]},
+    {word:"adversity",type:"antonym",correct:"prosperity",distractors:["hardship","struggle","misfortune"]},
+    {word:"conceal",type:"antonym",correct:"reveal",distractors:["hide","cover","mask"]},
+    {word:"replenish",type:"synonym",correct:"refill",distractors:["empty","drain","deplete"]},
+    {word:"imminent",type:"synonym",correct:"approaching",distractors:["distant","remote","unlikely"]},
+    {word:"pinnacle",type:"synonym",correct:"peak",distractors:["base","bottom","valley"]},
+    {word:"tranquil",type:"antonym",correct:"chaotic",distractors:["peaceful","calm","serene"]},
+    {word:"profound",type:"synonym",correct:"deep",distractors:["shallow","trivial","slight"]},
+    {word:"elaborate",type:"synonym",correct:"detailed",distractors:["simple","plain","basic"]},
+  ],
+};
+
+function SynonymSwapGame() {
+  const [stage, setStage] = useState<Stage>("P4");
+  const [diff, setDiff] = useState<Diff>("core");
+  const [score, setScore] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [msg, setMsg] = useState("");
+  const [answered, setAnswered] = useState(false);
+  const [q, setQ] = useState<typeof SYNSW_DATA["P4"][0] | null>(null);
+  const [opts, setOpts] = useState<string[]>([]);
+  const [picked, setPicked] = useState<Record<string, "correct"|"wrong">>({});
+  const [timeLeft, setTimeLeft] = useState(100);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const getTimerMs = (d: Diff) => d === "support" ? 15000 : d === "core" ? 10000 : 7000;
+
+  const gen = useCallback((s = stage, d = diff) => {
+    const pool = SYNSW_DATA[s];
+    const item = pool[Math.floor(Math.random() * pool.length)];
+    const numOpts = d === "support" ? 3 : d === "challenge" ? 5 : 4;
+    const options = [item.correct, ...item.distractors.slice(0, numOpts - 1)].sort(() => Math.random() - 0.5);
+    setQ(item); setOpts(options); setPicked({}); setMsg(""); setAnswered(false); setTimeLeft(100);
+    // start timer
+    if (timerRef.current) clearInterval(timerRef.current);
+    const dur = getTimerMs(d);
+    const step = 100;
+    let elapsed = 0;
+    timerRef.current = setInterval(() => {
+      elapsed += step;
+      const tl = Math.max(0, 100 - (elapsed / dur) * 100);
+      setTimeLeft(tl);
+      if (tl <= 0) {
+        clearInterval(timerRef.current!);
+        timerRef.current = null;
+        // auto-fail: use functional updates to avoid stale closure
+        setAnswered(true);
+        setPicked(prev => ({ ...prev, [item.correct]: "correct" }));
+        setMsg(`⏰ Time's up! The answer was "${item.correct}"`);
+        setStreak(0);
+      }
+    }, step);
+  }, [stage, diff]);
+
+  useEffect(() => { gen(); return () => { if (timerRef.current) clearInterval(timerRef.current); }; }, []);
+
+  function changeSettings(s: Stage, d: Diff) { setStage(s); setDiff(d); setScore(0); setStreak(0); gen(s, d); }
+
+  function pick(val: string) {
+    if (answered || !q) return;
+    if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = null; }
+    setAnswered(true);
+    if (val === q.correct) {
+      setPicked({ [val]: "correct" }); setScore(s => s + 1); setStreak(s => s + 1);
+      setMsg(`✅ Correct! "${q.word}" → "${q.correct}"`);
+      if (streak + 1 >= 5) confetti({ particleCount: 80, spread: 70 });
+    } else {
+      setPicked({ [val]: "wrong", [q.correct]: "correct" }); setStreak(0);
+      setMsg(`❌ The answer was "${q.correct}"`);
+    }
+  }
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, padding: "16px 12px", flex: 1 }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", maxWidth: 620 }}>
+        <span style={{ fontFamily: FONT, fontSize: "1.5rem", color: C.green }}>🔄 Synonym Swap</span>
+      </div>
+      <StageAndDiffPicker stage={stage} setStage={s => changeSettings(s, diff)} diff={diff} setDiff={d => changeSettings(stage, d)} color={C.green} />
+      <div style={{ background: C.surface, border: `3px solid ${C.green}`, borderRadius: 18, padding: "24px 40px", textAlign: "center", width: "100%", maxWidth: 620, position: "relative", overflow: "hidden" }}>
+        {/* Timer bar */}
+        <div style={{ position: "absolute", top: 0, left: 0, height: 4, width: `${timeLeft}%`, background: timeLeft > 30 ? C.green : C.red, transition: "width 100ms linear" }} />
+        <p style={{ fontFamily: "Nunito,sans-serif", fontWeight: 700, color: C.muted, margin: "0 0 6px", fontSize: ".9rem" }}>
+          Find {q?.type === "antonym" ? "an antonym" : "a synonym"} for:
+        </p>
+        <p style={{ fontFamily: FONT, fontSize: "3rem", color: C.green, margin: 0 }}>{q?.word}</p>
+      </div>
+      <div style={{ display: "flex", gap: 14, flexWrap: "wrap", justifyContent: "center" }}>
+        {opts.map(o => <OptBtn key={o} onClick={() => pick(o)} state={picked[o]}>{o}</OptBtn>)}
+      </div>
+      <MsgBar color={msg.startsWith("✅") ? C.green : msg.startsWith("❌") || msg.startsWith("⏰") ? C.red : undefined}>{msg || "Pick the best match!"}</MsgBar>
+      <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        <span style={{ fontFamily: "Nunito,sans-serif", fontWeight: 800, fontSize: ".9rem", color: C.muted, background: C.surface, border: `1px solid ${C.border}`, borderRadius: 20, padding: "4px 12px" }}>Score: {score} | Streak: {streak}</span>
+        <Btn onClick={() => gen()} color={C.green}>Next ➜</Btn>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════
    HUB & NAVIGATION
 ═══════════════════════════════════════════════════════════ */
 const LIT_GAMES = [
@@ -3536,10 +4181,12 @@ const LIT_GAMES = [
   { id: "flags",       name: "Guess the Flag",       icon: "🏳️", desc: "Look at the flag and pick the right country!",                  color: C.green  },
   { id: "country",     name: "Country Guesser",      icon: "🌍", desc: "Guess the secret country — distance and direction clues!",      color: C.blue   },
   { id: "sentence",    name: "Sentence Fix",         icon: "✏️", desc: "Tap the red error words and fix the sentence",                  color: C.purple },
+  { id: "spelling",    name: "Spelling Bee Buzz",    icon: "🐝", desc: "See the word, remember it, spell it right!",                     color: C.amber },
   { id: "timeline",    name: "Timeline",             icon: "📅", desc: "Guess the year — how close can you get?",                       color: C.orange },
   { id: "convince",    name: "Convince the Class",   icon: "🗣", desc: "Pick a motion and debate it — persuasive oracy for the whole class!", color: C.green },
   { id: "finditfast",  name: "Find It Fast",         icon: "🔍", desc: "Tap the nouns, verbs, connectives and more — spot them fast!",  color: C.purple },
   { id: "feelings",    name: "Feelings Thermometer", icon: "🌡️", desc: "Read the scenario — how does it make you feel?",               color: "#f43f5e" },
+  { id: "synonymswap", name: "Synonym Swap",         icon: "🔄", desc: "Match words to their synonyms and antonyms!",                    color: C.green },
 ];
 const NUM_GAMES = [
   { id: "factor", name: "Factor Hunter", icon: "🔍", desc: "Reveal clues to find the mystery number", color: C.purple },
@@ -3547,6 +4194,9 @@ const NUM_GAMES = [
   { id: "fracnum", name: "Fraction of a Number", icon: "🍕", desc: "Find ½, ¼, ¾, ⅓ of quantities", color: C.green },
   { id: "spotmistake", name: "Spot the Mistake", icon: "🔎", desc: "Correct or wrong? Spot the calculation error", color: C.orange },
   { id: "timeread", name: "Time Trap", icon: "⏰", desc: "Read the clock — pick the right time", color: C.red },
+  { id: "placevalue", name: "Place Value Popper", icon: "💥", desc: "What is the highlighted digit worth?", color: C.blue },
+  { id: "sequence", name: "What Comes Next?", icon: "🔢", desc: "Complete the number pattern!", color: C.amber },
+  { id: "coins", name: "Coin Counter", icon: "🪙", desc: "Make amounts and give change with coins", color: C.yellow },
 ];
 
 function GameCard({ game, onClick }: { game: typeof LIT_GAMES[0]; onClick: () => void }) {
@@ -3562,7 +4212,7 @@ function GameCard({ game, onClick }: { game: typeof LIT_GAMES[0]; onClick: () =>
   );
 }
 
-type GameId = "wordle"|"flags"|"country"|"sentence"|"timeline"|"convince"|"factor"|"inverse"|"fracnum"|"spotmistake"|"timeread"|"finditfast"|"feelings"|null;
+type GameId = "wordle"|"flags"|"country"|"sentence"|"timeline"|"convince"|"factor"|"inverse"|"fracnum"|"spotmistake"|"timeread"|"finditfast"|"feelings"|"spelling"|"synonymswap"|"placevalue"|"sequence"|"coins"|null;
 
 export default function GamesHub() {
   const [, setLocation] = useLocation();
@@ -3583,6 +4233,11 @@ export default function GamesHub() {
     if (activeGame === "timeread") return <TimeReadGame />;
     if (activeGame === "finditfast") return <FindItFastGame />;
     if (activeGame === "feelings") return <FeelingsThermometerGame />;
+    if (activeGame === "placevalue") return <PlaceValuePopperGame />;
+    if (activeGame === "sequence") return <WhatComesNextGame />;
+    if (activeGame === "coins") return <CoinCounterGame />;
+    if (activeGame === "spelling") return <SpellingBeeBuzzGame />;
+    if (activeGame === "synonymswap") return <SynonymSwapGame />;
     return null;
   }
 

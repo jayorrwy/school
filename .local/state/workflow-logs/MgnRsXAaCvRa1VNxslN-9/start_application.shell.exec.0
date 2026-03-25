@@ -1,0 +1,14 @@
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+[1G[0K11:47:00 PM [express] Seeded 28 pupils
+[literacy-seed] Already seeded 7173 questions — skipping
+11:47:01 PM [express] serving on port 5000
+11:47:17 PM [express] GET /api/pupils 200 in 16ms :: [{"id":"p01","firstName":"Michael","active":true},{"id":"p02","firstName":"Jayden","active":true},{"id":"p03","firstName
+11:47:22 PM [express] GET /api/subway/p01 200 in 3ms :: {"pupilId":"p01","stuck":false,"session1":{"step":4,"station":"Hillhead","complete":false,"wallColour":"#D4A017","drawin
+11:48:01 PM [express] PUT /api/subway/p01 200 in 17ms :: {"pupilId":"p01","stuck":false,"session1":{"step":3,"station":"Hillhead","complete":false,"wallColour":"#D4A017","drawin
+11:48:08 PM [express] PUT /api/subway/p01 200 in 20ms :: {"pupilId":"p01","stuck":false,"session1":{"step":2,"station":"Hillhead","complete":false,"wallColour":"#D4A017","drawin
+11:49:38 PM [express] PUT /api/subway/p01 200 in 18ms :: {"pupilId":"p01","stuck":false,"session1":{"step":1,"station":"Hillhead","complete":false,"wallColour":"#D4A017","drawin
+11:50:10 PM [express] GET /api/subway/all 200 in 16ms :: [{"pupilId":"p01","stuck":false,"session1":{"step":1,"station":"Hillhead","complete":false,"wallColour":"#D4A017","drawi
+11:50:10 PM [express] GET /api/pupils 200 in 22ms :: [{"id":"p01","firstName":"Michael","active":true},{"id":"p02","firstName":"Jayden","active":true},{"id":"p03","firstName

@@ -1,24 +1,30 @@
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
+import { api, pupilRowSchema, type PupilRow } from "@shared/routes";
+import { z } from "zod";
 import {
   ChevronLeft, Shuffle, Lock, Unlock, Undo2, Printer, Scissors,
   Users, Settings, X, ChevronRight, Eye, EyeOff, ArrowLeftRight,
   Download, Upload, RotateCcw, Check,
 } from "lucide-react";
-import seedData from "@/data/p4aClassList.json";
 import {
   generateLineup, type Pupil, type LineupSettings, type Gender,
 } from "@/modules/lineup/lineupAlgorithms";
+import { useHubSettings } from "@/modules/hub-settings/context";
 
 function lsGet<T>(key: string, fb: T): T {
   try { const v = localStorage.getItem(key); return v !== null ? JSON.parse(v) : fb; } catch { return fb; }
 }
 function lsSet(key: string, val: unknown) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
 
-const SEED_PUPILS: Pupil[] = (seedData as Array<{ id: string; firstName: string; gender: string }>).map(p => ({
-  id: p.id, firstName: p.firstName, gender: p.gender as Gender, absent: false,
-}));
+const rosterSchema = z.array(pupilRowSchema);
+
+function normalizeGender(g: string | null | undefined, fallback: Gender): Gender {
+  if (g === "boy" || g === "girl" || g === "unspecified") return g;
+  return fallback;
+}
 
 const LINEUP_THEMES: Record<string, { bg: string; card: string; accent: string; soft: string; text: string; row: string; rowBorder: string; badge: string; badgeText: string }> = {
   "Cotton Candy": {
@@ -43,7 +49,8 @@ const dotPattern = (color: string) =>
 
 export default function LineUpShuffle() {
   const [, setLocation] = useLocation();
-  const [pupils, setPupils]         = useState<Pupil[]>(() => lsGet("p4a.lineup.pupils", SEED_PUPILS));
+  const { schoolName, classYear } = useHubSettings();
+  const [pupils, setPupils]         = useState<Pupil[]>(() => lsGet("p4a.lineup.pupils", []));
   const [order, setOrder]           = useState<string[]>(() => lsGet("p4a.lineup.order", []));
   const [history, setHistory]       = useState<string[][]>(() => lsGet("p4a.lineup.history", []));
   const [revealedCount, setRevealed]= useState(0);
@@ -63,6 +70,31 @@ export default function LineUpShuffle() {
 
   const theme = LINEUP_THEMES[themeName] ?? LINEUP_THEMES["Cotton Candy"];
   const md = reduceMotion ? 0 : 0.25;
+
+  const { data: rosterRows } = useQuery({
+    queryKey: [api.pupils.list.path, "active"],
+    queryFn: async (): Promise<PupilRow[]> => {
+      const res = await fetch(api.pupils.list.path, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to load class list");
+      return rosterSchema.parse(await res.json());
+    },
+  });
+
+  useEffect(() => {
+    if (!rosterRows?.length) return;
+    setPupils((prev) => {
+      const prevById = new Map(prev.map((p) => [p.id, p]));
+      return rosterRows.map((row) => {
+        const old = prevById.get(row.id);
+        return {
+          id: row.id,
+          firstName: row.firstName,
+          gender: normalizeGender(row.gender ?? null, old?.gender ?? "unspecified"),
+          absent: old?.absent ?? false,
+        };
+      });
+    });
+  }, [rosterRows]);
 
   useEffect(() => { lsSet("p4a.lineup.pupils", pupils); }, [pupils]);
   useEffect(() => { lsSet("p4a.lineup.order", order); }, [order]);
@@ -174,11 +206,11 @@ body{font-family:'Nunito',sans-serif;background:#fff;color:#1e293b;padding:8mm;}
 .footer{margin-top:6mm;border-top:1.5px solid #e2e8f0;padding-top:4mm;text-align:center;font-size:10pt;color:#94a3b8;font-weight:700;}
 .reminder{background:${t.soft};border-radius:10px;padding:8px 14px;text-align:center;font-size:11pt;color:${t.text};font-weight:700;margin-bottom:4mm;}
 </style></head><body>
-<div class="banner"><h1>🎯 P4a Line-Up Order</h1><div class="sub">Best-effort order · ${settings.mode === "alternating" ? "Alternating mode" : "Random mode"}</div></div>
+<div class="banner"><h1>🎯 ${classYear} Line-Up Order</h1><div class="sub">Best-effort order · ${settings.mode === "alternating" ? "Alternating mode" : "Random mode"}</div></div>
 <div class="date">${date}</div>
 <div class="reminder">Walk · Quiet voices · Hands by sides · Eyes forward</div>
 <div class="cols"><div class="col">${col1}</div><div class="col">${col2}</div></div>
-<div class="footer">Ashpark Primary School · P4a · Printed ${new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</div>
+<div class="footer">${schoolName} · ${classYear} · Printed ${new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}</div>
 </body></html>`;
   }
 
@@ -278,7 +310,17 @@ body{font-family:'Nunito',sans-serif;display:grid;grid-template-columns:repeat(4
     const [importError, setImportError] = useState("");
 
     function saveAndClose() { setPupils(local); setShowClassList(false); }
-    function resetSeed() { setLocal(SEED_PUPILS.map(p => ({ ...p }))); }
+    function resetSeed() {
+      if (!rosterRows?.length) return;
+      setLocal(
+        rosterRows.map((row) => ({
+          id: row.id,
+          firstName: row.firstName,
+          gender: normalizeGender(row.gender ?? null, "unspecified"),
+          absent: false,
+        })),
+      );
+    }
 
     function exportJSON() {
       const blob = new Blob([JSON.stringify(local, null, 2)], { type: "application/json" });
@@ -318,7 +360,15 @@ body{font-family:'Nunito',sans-serif;display:grid;grid-template-columns:repeat(4
             <Users size={20} style={{ color: theme.accent }} />
             <span className="font-black text-lg" style={{ fontFamily: "'Fredoka One',sans-serif", color: theme.text }}>Class List Manager</span>
             <div className="flex gap-2 ml-auto">
-              <button onClick={resetSeed} className="flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-xl border-2 transition-colors" style={{ borderColor: theme.rowBorder, color: theme.text }}><RotateCcw size={12} /> Reset seed</button>
+              <button
+                type="button"
+                onClick={resetSeed}
+                disabled={!rosterRows?.length}
+                className="flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-xl border-2 transition-colors disabled:opacity-40"
+                style={{ borderColor: theme.rowBorder, color: theme.text }}
+              >
+                <RotateCcw size={12} /> Reset to class list
+              </button>
               <button onClick={exportJSON} className="flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-xl border-2 transition-colors" style={{ borderColor: theme.rowBorder, color: theme.text }}><Download size={12} /> Export</button>
               <button onClick={saveAndClose} className="text-xs font-black px-3 py-1.5 rounded-xl text-white" style={{ background: theme.accent }}><Check size={12} className="inline mr-1" />Save</button>
               <button onClick={() => setShowClassList(false)} className="p-1.5 rounded-xl hover:bg-slate-100"><X size={16} /></button>

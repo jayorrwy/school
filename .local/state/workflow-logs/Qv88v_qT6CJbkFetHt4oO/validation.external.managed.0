@@ -1,0 +1,27 @@
+VERDICT: APPROVED_WITH_COMMENTS
+The diff implements the requested fix in `goHome`: it now resets the entire pupil session state to fresh defaults immediately on pupil selection (`name`, `stuck`, `s1`, `s2`, `s3`) instead of partially spreading previousVERDICT: APPROVED_WITH_COMMENTS
+ state. It then navigates to home and only overlays fetched API data when the response is valid (`!data.message`). This directly addresses both described bugs (state bleed from prior pupil and failure to reset on 404/message responses).
+
+Critical findings:
+- Core requirement is met: selecting a new pupil now clears prior answers/drawings/colours before any API data is applied.
+- Valid saved progress is still restored as intended.
+- “No data” responses now correctly leave the pupil in default “Not Started” state.
+
+Security: none observed.
+
+Next actions:
+1. Add a stale-response guard in `goHome` (e.g., apply fetched data only if `prev.name === name` or cancel prior fetch) to prevent rare async overwrite when switching pupils very quickly.
+2. Add a focused test for cross-pupil switching (saved pupil ↔ unsaved pupil) to lock in this behavior.
+3. Optionally align `s2` merge with defaults (`{ ...defaultS2, ...data.session2 }`) for consistency with `s1/s3`.The diff implements the requested fix in `goHome`: it now resets the entire pupil session state to fresh defaults immediately on pupil selection (`name`, `stuck`, `s1`, `s2`, `s3`) instead of partially spreading previous state. It then navigates to home and only overlays fetched API data when the response is valid (`!data.message`). This directly addresses both described bugs (state bleed from prior pupil and failure to reset on 404/message responses).
+
+Critical findings:
+- Core requirement is met: selecting a new pupil now clears prior answers/drawings/colours before any API data is applied.
+- Valid saved progress is still restored as intended.
+- “No data” responses now correctly leave the pupil in default “Not Started” state.
+
+Security: none observed.
+
+Next actions:
+1. Add a stale-response guard in `goHome` (e.g., apply fetched data only if `prev.name === name` or cancel prior fetch) to prevent rare async overwrite when switching pupils very quickly.
+2. Add a focused test for cross-pupil switching (saved pupil ↔ unsaved pupil) to lock in this behavior.
+3. Optionally align `s2` merge with defaults (`{ ...defaultS2, ...data.session2 }`) for consistency with `s1/s3`.

@@ -1,0 +1,463 @@
+
+> rest-express@1.0.0 dev
+> NODE_ENV=development tsx server/index.ts
+
+[1G[0K11:50:37 PM [express] Seeded 28 pupils
+[literacy-seed] Already seeded 7173 questions — skipping
+11:50:38 PM [express] serving on port 5000
+11:50:55 PM [express] GET /api/pupils 304 in 12ms :: [{"id":"p01","firstName":"Michael","active":true},{"id":"p02","firstName":"Jayden","active":true},{"id":"p03","firstName
+11:51:02 PM [express] GET /api/pupils 304 in 2ms :: [{"id":"p01","firstName":"Michael","active":true},{"id":"p02","firstName":"Jayden","active":true},{"id":"p03","firstName
+11:51:06 PM [express] GET /api/subway/p01 200 in 4ms :: {"pupilId":"p01","stuck":false,"session1":{"step":1,"station":"Hillhead","complete":false,"wallColour":"#D4A017","drawin
+11:51:10 PM [express] PUT /api/subway/p01 200 in 8ms :: {"pupilId":"p01","stuck":false,"session1":{"step":2,"station":"Hillhead","complete":false,"wallColour":"#D4A017","drawin
+11:51:11 PM [express] PUT /api/subway/p01 200 in 6ms :: {"pupilId":"p01","stuck":false,"session1":{"step":2,"station":"Hillhead","complete":false,"wallColour":"#D4A017","drawin
+11:51:12 PM [express] PUT /api/subway/p01 200 in 6ms :: {"pupilId":"p01","stuck":false,"session1":{"step":3,"station":"Hillhead","complete":false,"wallColour":"#D4A017","drawin
+11:51:20 PM [express] PUT /api/subway/p01 200 in 9ms :: {"pupilId":"p01","stuck":false,"session1":{"step":4,"station":"Hillhead","complete":false,"wallColour":"#D4A017","drawin
+11:51:43 PM [express] PUT /api/subway/p01 200 in 27ms :: {"pupilId":"p01","stuck":false,"session1":{"step":3,"station":"Hillhead","complete":false,"wallColour":"#D4A017","drawin
+11:51:45 PM [express] PUT /api/subway/p01 200 in 6ms :: {"pupilId":"p01","stuck":false,"session1":{"step":2,"station":"Hillhead","complete":false,"wallColour":"#D4A017","drawin
+11:51:47 PM [express] PUT /api/subway/p01 200 in 5ms :: {"pupilId":"p01","stuck":false,"session1":{"step":2,"station":"Hillhead","complete":false,"wallColour":"#D4A017","drawin
+11:51:48 PM [express] PUT /api/subway/p01 200 in 5ms :: {"pupilId":"p01","stuck":false,"session1":{"step":2,"station":"Hillhead","complete":false,"wallColour":"#D4A017","drawin
+11:51:49 PM [express] PUT /api/subway/p01 200 in 5ms :: {"pupilId":"p01","stuck":false,"session1":{"step":1,"station":"Hillhead","complete":false,"wallColour":"#D4A017","drawin
+11:51:51 PM [express] PUT /api/subway/p01 200 in 7ms :: {"pupilId":"p01","stuck":false,"session1":{"step":1,"station":"Hillhead","complete":false,"wallColour":"#1B2A4A","drawin
+11:51:52 PM [express] PUT /api/subway/p01 200 in 5ms :: {"pupilId":"p01","stuck":false,"session1":{"step":2,"station":"Hillhead","complete":false,"wallColour":"#1B2A4A","drawin
+11:51:53 PM [express] PUT /api/subway/p01 200 in 5ms :: {"pupilId":"p01","stuck":false,"session1":{"step":3,"station":"Hillhead","complete":false,"wallColour":"#1B2A4A","drawin
+11:51:55 PM [express] PUT /api/subway/p01 200 in 5ms :: {"pupilId":"p01","stuck":false,"session1":{"step":4,"station":"Hillhead","complete":false,"wallColour":"#1B2A4A","drawin
+11:52:59 PM [express] GET /api/subway/p01 200 in 10ms :: {"pupilId":"p01","stuck":false,"session1":{"step":4,"station":"Hillhead","complete":false,"wallColour":"#1B2A4A","drawin
+11:53:03 PM [express] PUT /api/subway/p01 200 in 17ms :: {"pupilId":"p01","stuck":false,"session1":{"step":5,"station":"Hillhead","complete":false,"wallColour":"#1B2A4A","drawin
+11:53:03 PM [express] PUT /api/subway/p01 200 in 5ms :: {"pupilId":"p01","stuck":false,"session1":{"step":5,"station":"Hillhead","complete":false,"wallColour":"#1B2A4A","drawin
+11:53:06 PM [express] PUT /api/subway/p01 200 in 6ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:17 PM [express] PUT /api/subway/p01 200 in 13ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:25 PM [express] PUT /api/subway/p01 200 in 4ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:27 PM [express] PUT /api/subway/p01 200 in 5ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:28 PM [express] PUT /api/subway/p01 200 in 5ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:28 PM [express] PUT /api/subway/p01 200 in 4ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:33 PM [express] PUT /api/subway/p01 200 in 4ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:36 PM [express] PUT /api/subway/p01 200 in 4ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:36 PM [express] PUT /api/subway/p01 200 in 4ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:36 PM [express] PUT /api/subway/p01 200 in 3ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:36 PM [express] PUT /api/subway/p01 200 in 4ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:36 PM [express] PUT /api/subway/p01 200 in 5ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:36 PM [express] PUT /api/subway/p01 200 in 14ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:36 PM [express] PUT /api/subway/p01 200 in 14ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:36 PM [express] PUT /api/subway/p01 200 in 3ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:36 PM [express] PUT /api/subway/p01 200 in 4ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:37 PM [express] PUT /api/subway/p01 200 in 4ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:37 PM [express] PUT /api/subway/p01 200 in 4ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:37 PM [express] PUT /api/subway/p01 200 in 4ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:38 PM [express] PUT /api/subway/p01 200 in 4ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:38 PM [express] PUT /api/subway/p01 200 in 4ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:38 PM [express] PUT /api/subway/p01 200 in 4ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:53:38 PM [express] PUT /api/subway/p01 200 in 4ms :: {"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawing
+11:55:06 PM [express] GET /api/subway/all 200 in 9ms :: [{"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawin
+11:55:06 PM [express] GET /api/pupils 304 in 11ms :: [{"id":"p01","firstName":"Michael","active":true},{"id":"p02","firstName":"Jayden","active":true},{"id":"p03","firstName
+11:55:37 PM [express] GET /api/subway/all 304 in 10ms :: [{"pupilId":"p01","stuck":false,"session1":{"step":6,"station":"Hillhead","complete":true,"wallColour":"#1B2A4A","drawin
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[1;1H[0J[2m11:56:03 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/subway-dashboard.tsx, /src/index.css[22m
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[1;1H[0J[2m11:56:10 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/subway-dashboard.tsx, /src/index.css[22m [33m(x2)[39m
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[1;1H[0J[2m11:56:19 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/subway-dashboard.tsx, /src/index.css[22m [33m(x3)[39m
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[1;1H[0J[2m11:56:42 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/subway-pupil.tsx, /src/index.css[22m
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[1;1H[0J[2m11:57:59 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/subway-pupil.tsx, /src/index.css[22m [33m(x2)[39m
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[1;1H[0J[2m11:58:09 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/subway-pupil.tsx, /src/index.css[22m [33m(x3)[39m
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[1;1H[0J[2m11:58:19 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/subway-dashboard.tsx, /src/index.css[22m
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[1;1H[0J[2m11:58:28 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/subway-dashboard.tsx, /src/index.css[22m [33m(x2)[39m
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[1;1H[0J[2m11:58:39 PM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [32mhmr update [39m[2m/src/pages/subway-dashboard.tsx, /src/index.css[22m [33m(x3)[39m
