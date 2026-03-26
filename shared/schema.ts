@@ -342,3 +342,149 @@ export const patchGroupPlanInputSchema = createGroupPlanInputSchema;
 
 export type CreateGroupPlanInput = z.infer<typeof createGroupPlanInputSchema>;
 export type PatchGroupPlanInput = z.infer<typeof patchGroupPlanInputSchema>;
+
+/* ─── Spelling Wall ──────────────────────────────────────────────────────── */
+
+export const swClasses = pgTable("sw_classes", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  yearLabel: text("year_label").notNull().default(""),
+  termLabel: text("term_label").notNull().default(""),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+  archivedAt: timestamp("archived_at", { withTimezone: true }),
+});
+
+export const swGroups = pgTable("sw_groups", {
+  id: serial("id").primaryKey(),
+  classId: integer("class_id").notNull().references(() => swClasses.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  emoji: text("emoji").notNull().default("⭐"),
+  colorSlot: integer("color_slot").notNull().default(0),
+  description: text("description"),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const swWeeks = pgTable("sw_weeks", {
+  id: serial("id").primaryKey(),
+  classId: integer("class_id").notNull().references(() => swClasses.id, { onDelete: "cascade" }),
+  label: text("label").notNull(),
+  dateRange: text("date_range").notNull().default(""),
+  sortOrder: integer("sort_order").notNull().default(0),
+  isActive: boolean("is_active").notNull().default(false),
+});
+
+export const swWords = pgTable("sw_words", {
+  id: serial("id").primaryKey(),
+  weekId: integer("week_id").notNull().references(() => swWeeks.id, { onDelete: "cascade" }),
+  groupId: integer("group_id").notNull().references(() => swGroups.id, { onDelete: "cascade" }),
+  word: text("word").notNull(),
+  focusPattern: text("focus_pattern").notNull().default(""),
+  hlPattern: text("hl_pattern"),
+  meaning: text("meaning"),
+  tip: text("tip"),
+  syllables: text("syllables").array(),
+  sentenceStems: text("sentence_stems").array(),
+  dictationSentence: text("dictation_sentence"),
+  incorrectForm: text("incorrect_form"),
+  sortCategory: text("sort_category"),
+  audioText: text("audio_text"),
+  teacherNotes: text("teacher_notes"),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const swSettings = pgTable(
+  "sw_settings",
+  {
+    classId: integer("class_id").notNull().references(() => swClasses.id, { onDelete: "cascade" }),
+    key: text("key").notNull(),
+    value: jsonb("value").notNull(),
+  },
+  (t) => [uniqueIndex("sw_settings_class_key_uidx").on(t.classId, t.key)],
+);
+
+export type SwClass = typeof swClasses.$inferSelect;
+export type SwGroup = typeof swGroups.$inferSelect;
+export type SwWeek = typeof swWeeks.$inferSelect;
+export type SwWord = typeof swWords.$inferSelect;
+export type SwSetting = typeof swSettings.$inferSelect;
+
+export type SwWordInsert = typeof swWords.$inferInsert;
+
+// Zod schemas for API validation
+export const insertSwClassSchema = z.object({
+  name: z.string().min(1, "Add a class name").max(200),
+  yearLabel: z.string().max(50).default(""),
+  termLabel: z.string().max(50).default(""),
+});
+
+export const patchSwClassSchema = z.object({
+  name: z.string().min(1).max(200).optional(),
+  yearLabel: z.string().max(50).optional(),
+  termLabel: z.string().max(50).optional(),
+  isActive: z.boolean().optional(),
+});
+
+export const insertSwGroupSchema = z.object({
+  name: z.string().min(1, "Add a group name").max(100),
+  emoji: z.string().max(10).default("⭐"),
+  colorSlot: z.number().int().min(0).max(5).default(0),
+  description: z.string().max(200).optional().nullable(),
+  sortOrder: z.number().int().min(0).default(0),
+});
+
+export const patchSwGroupSchema = z.object({
+  name: z.string().min(1).max(100).optional(),
+  emoji: z.string().max(10).optional(),
+  colorSlot: z.number().int().min(0).max(5).optional(),
+  description: z.string().max(200).optional().nullable(),
+  sortOrder: z.number().int().min(0).optional(),
+});
+
+export const insertSwWeekSchema = z.object({
+  label: z.string().min(1, "Add a week label").max(100),
+  dateRange: z.string().max(100).default(""),
+  sortOrder: z.number().int().min(0).default(0),
+  isActive: z.boolean().default(false),
+});
+
+export const patchSwWeekSchema = z.object({
+  label: z.string().min(1).max(100).optional(),
+  dateRange: z.string().max(100).optional(),
+  sortOrder: z.number().int().min(0).optional(),
+  isActive: z.boolean().optional(),
+});
+
+export const insertSwWordSchema = z.object({
+  weekId: z.number().int().positive(),
+  groupId: z.number().int().positive(),
+  word: z.string().min(1, "Add a word").max(100),
+  focusPattern: z.string().max(100).default(""),
+  hlPattern: z.string().max(100).optional().nullable(),
+  meaning: z.string().max(500).optional().nullable(),
+  tip: z.string().max(500).optional().nullable(),
+  syllables: z.array(z.string()).optional().nullable(),
+  sentenceStems: z.array(z.string()).optional().nullable(),
+  dictationSentence: z.string().max(1000).optional().nullable(),
+  incorrectForm: z.string().max(100).optional().nullable(),
+  sortCategory: z.string().max(100).optional().nullable(),
+  audioText: z.string().max(200).optional().nullable(),
+  teacherNotes: z.string().max(2000).optional().nullable(),
+  sortOrder: z.number().int().min(0).default(0),
+});
+
+export const patchSwWordSchema = insertSwWordSchema.partial().omit({ weekId: true, groupId: true });
+
+export const bulkInsertSwWordsSchema = z.object({
+  words: z.array(insertSwWordSchema).min(1).max(500),
+  mode: z.enum(["append", "replace"]).default("append"),
+});
+
+export type InsertSwClass = z.infer<typeof insertSwClassSchema>;
+export type PatchSwClass = z.infer<typeof patchSwClassSchema>;
+export type InsertSwGroup = z.infer<typeof insertSwGroupSchema>;
+export type PatchSwGroup = z.infer<typeof patchSwGroupSchema>;
+export type InsertSwWeek = z.infer<typeof insertSwWeekSchema>;
+export type PatchSwWeek = z.infer<typeof patchSwWeekSchema>;
+export type InsertSwWord = z.infer<typeof insertSwWordSchema>;
+export type PatchSwWord = z.infer<typeof patchSwWordSchema>;

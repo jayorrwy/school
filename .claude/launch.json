@@ -2,10 +2,10 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "dev",
+      "name": "Mental Math Master",
       "runtimeExecutable": "npx",
-      "runtimeArgs": ["vite", "--port", "5173"],
-      "port": 5173
+      "runtimeArgs": ["cross-env", "PORT=5001", "tsx", "server/index.ts"],
+      "port": 5001
     }
   ]
 }

@@ -3,6 +3,7 @@ import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
 import { storage } from "./storage";
+import { seedSpellingWall } from "./sw-seed";
 import classSeed from "./classSeed.json";
 
 const SEED_DEMO_CLASS = process.env.SEED_DEMO_CLASS === "1" || process.env.SEED_DEMO_CLASS === "true";
@@ -78,6 +79,7 @@ async function seedPupils() {
 (async () => {
   await registerRoutes(httpServer, app);
   await seedPupils();
+  await seedSpellingWall();
 
   app.use((err: any, _req: Request, res: Response, next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
