@@ -24,6 +24,14 @@ import {
   type QuickCheckMode,
 } from "@shared/schema";
 import { storage } from "./storage";
+import { swStorage } from "./sw-storage";
+import {
+  insertSwClassSchema, patchSwClassSchema,
+  insertSwGroupSchema, patchSwGroupSchema,
+  insertSwWeekSchema, patchSwWeekSchema,
+  insertSwWordSchema, patchSwWordSchema,
+  bulkInsertSwWordsSchema,
+} from "@shared/schema";
 
 const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 
@@ -547,6 +555,324 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
         return res.status(500).json({ message: "Results validation error" });
       }
       res.status(500).json({ message: "Failed to fetch results" });
+    }
+  });
+
+  // ── Spelling Wall ─────────────────────────────────────────────────────────
+
+  const swIdParam = z.coerce.number().int().positive();
+
+  // Classes
+  app.get("/api/sw/classes", async (_req, res) => {
+    try { res.json(await swStorage.listClasses()); }
+    catch { res.status(500).json({ message: "Failed to list classes" }); }
+  });
+
+  app.post("/api/sw/classes", async (req, res) => {
+    try {
+      const input = insertSwClassSchema.parse(req.body);
+      res.status(201).json(await swStorage.createClass(input));
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to create class" });
+    }
+  });
+
+  app.put("/api/sw/classes/:id", async (req, res) => {
+    try {
+      const id = swIdParam.parse(req.params.id);
+      const patch = patchSwClassSchema.parse(req.body);
+      const result = await swStorage.updateClass(id, patch);
+      if (!result) return res.status(404).json({ message: "Class not found" });
+      res.json(result);
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to update class" });
+    }
+  });
+
+  app.delete("/api/sw/classes/:id", async (req, res) => {
+    try {
+      const id = swIdParam.parse(req.params.id);
+      const result = await swStorage.archiveClass(id);
+      if (!result) return res.status(404).json({ message: "Class not found" });
+      res.json(result);
+    } catch { res.status(500).json({ message: "Failed to archive class" }); }
+  });
+
+  app.post("/api/sw/classes/:id/duplicate", async (req, res) => {
+    try {
+      const id = swIdParam.parse(req.params.id);
+      const { name } = z.object({ name: z.string().min(1) }).parse(req.body);
+      const result = await swStorage.duplicateClass(id, name);
+      if (!result) return res.status(404).json({ message: "Class not found" });
+      res.status(201).json(result);
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to duplicate class" });
+    }
+  });
+
+  app.get("/api/sw/classes/:id/full", async (req, res) => {
+    try {
+      const id = swIdParam.parse(req.params.id);
+      const result = await swStorage.getClassFull(id);
+      if (!result) return res.status(404).json({ message: "Class not found" });
+      res.json(result);
+    } catch { res.status(500).json({ message: "Failed to load class" }); }
+  });
+
+  // Groups
+  app.get("/api/sw/classes/:classId/groups", async (req, res) => {
+    try {
+      const classId = swIdParam.parse(req.params.classId);
+      res.json(await swStorage.getGroupsForClass(classId));
+    } catch { res.status(500).json({ message: "Failed to list groups" }); }
+  });
+
+  app.post("/api/sw/classes/:classId/groups", async (req, res) => {
+    try {
+      const classId = swIdParam.parse(req.params.classId);
+      const input = insertSwGroupSchema.parse(req.body);
+      res.status(201).json(await swStorage.createGroup(classId, input));
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to create group" });
+    }
+  });
+
+  app.put("/api/sw/groups/:id", async (req, res) => {
+    try {
+      const id = swIdParam.parse(req.params.id);
+      const patch = patchSwGroupSchema.parse(req.body);
+      const result = await swStorage.updateGroup(id, patch);
+      if (!result) return res.status(404).json({ message: "Group not found" });
+      res.json(result);
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to update group" });
+    }
+  });
+
+  app.delete("/api/sw/groups/:id", async (req, res) => {
+    try {
+      const id = swIdParam.parse(req.params.id);
+      const ok = await swStorage.deleteGroup(id);
+      if (!ok) return res.status(404).json({ message: "Group not found" });
+      res.json({ ok: true });
+    } catch { res.status(500).json({ message: "Failed to delete group" }); }
+  });
+
+  app.post("/api/sw/classes/:classId/groups/reorder", async (req, res) => {
+    try {
+      const classId = swIdParam.parse(req.params.classId);
+      const { ids } = z.object({ ids: z.array(z.number().int().positive()) }).parse(req.body);
+      await swStorage.reorderGroups(classId, ids);
+      res.json({ ok: true });
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to reorder groups" });
+    }
+  });
+
+  // Weeks
+  app.get("/api/sw/classes/:classId/weeks", async (req, res) => {
+    try {
+      const classId = swIdParam.parse(req.params.classId);
+      res.json(await swStorage.getWeeksForClass(classId));
+    } catch { res.status(500).json({ message: "Failed to list weeks" }); }
+  });
+
+  app.post("/api/sw/classes/:classId/weeks", async (req, res) => {
+    try {
+      const classId = swIdParam.parse(req.params.classId);
+      const input = insertSwWeekSchema.parse(req.body);
+      res.status(201).json(await swStorage.createWeek(classId, input));
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to create week" });
+    }
+  });
+
+  app.put("/api/sw/weeks/:id", async (req, res) => {
+    try {
+      const id = swIdParam.parse(req.params.id);
+      const patch = patchSwWeekSchema.parse(req.body);
+      const result = await swStorage.updateWeek(id, patch);
+      if (!result) return res.status(404).json({ message: "Week not found" });
+      res.json(result);
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to update week" });
+    }
+  });
+
+  app.delete("/api/sw/weeks/:id", async (req, res) => {
+    try {
+      const id = swIdParam.parse(req.params.id);
+      const ok = await swStorage.deleteWeek(id);
+      if (!ok) return res.status(404).json({ message: "Week not found" });
+      res.json({ ok: true });
+    } catch { res.status(500).json({ message: "Failed to delete week" }); }
+  });
+
+  app.post("/api/sw/weeks/:id/activate", async (req, res) => {
+    try {
+      const id = swIdParam.parse(req.params.id);
+      const { classId } = z.object({ classId: z.number().int().positive() }).parse(req.body);
+      await swStorage.activateWeek(classId, id);
+      res.json({ ok: true });
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to activate week" });
+    }
+  });
+
+  app.post("/api/sw/weeks/:id/duplicate", async (req, res) => {
+    try {
+      const id = swIdParam.parse(req.params.id);
+      const { label } = z.object({ label: z.string().min(1) }).parse(req.body);
+      const result = await swStorage.duplicateWeek(id, label);
+      if (!result) return res.status(404).json({ message: "Week not found" });
+      res.status(201).json(result);
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to duplicate week" });
+    }
+  });
+
+  app.post("/api/sw/classes/:classId/weeks/reorder", async (req, res) => {
+    try {
+      const classId = swIdParam.parse(req.params.classId);
+      const { ids } = z.object({ ids: z.array(z.number().int().positive()) }).parse(req.body);
+      await swStorage.reorderWeeks(classId, ids);
+      res.json({ ok: true });
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to reorder weeks" });
+    }
+  });
+
+  // Words
+  app.get("/api/sw/weeks/:weekId/words", async (req, res) => {
+    try {
+      const weekId = swIdParam.parse(req.params.weekId);
+      const groupId = req.query.groupId ? swIdParam.parse(req.query.groupId) : undefined;
+      res.json(await swStorage.getWordsForWeek(weekId, groupId));
+    } catch { res.status(500).json({ message: "Failed to list words" }); }
+  });
+
+  app.post("/api/sw/words", async (req, res) => {
+    try {
+      const input = insertSwWordSchema.parse(req.body);
+      res.status(201).json(await swStorage.createWord(input));
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to create word" });
+    }
+  });
+
+  app.post("/api/sw/words/bulk", async (req, res) => {
+    try {
+      const { words, mode } = bulkInsertSwWordsSchema.parse(req.body);
+      const result = await swStorage.bulkInsertWords(words, mode);
+      res.status(201).json({ inserted: result.length, words: result });
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to bulk insert words" });
+    }
+  });
+
+  app.put("/api/sw/words/:id", async (req, res) => {
+    try {
+      const id = swIdParam.parse(req.params.id);
+      const patch = patchSwWordSchema.parse(req.body);
+      const result = await swStorage.updateWord(id, patch);
+      if (!result) return res.status(404).json({ message: "Word not found" });
+      res.json(result);
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to update word" });
+    }
+  });
+
+  app.delete("/api/sw/words/:id", async (req, res) => {
+    try {
+      const id = swIdParam.parse(req.params.id);
+      const ok = await swStorage.deleteWord(id);
+      if (!ok) return res.status(404).json({ message: "Word not found" });
+      res.json({ ok: true });
+    } catch { res.status(500).json({ message: "Failed to delete word" }); }
+  });
+
+  app.post("/api/sw/words/reorder", async (req, res) => {
+    try {
+      const { ids } = z.object({ ids: z.array(z.number().int().positive()) }).parse(req.body);
+      await swStorage.reorderWords(ids);
+      res.json({ ok: true });
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to reorder words" });
+    }
+  });
+
+  // Import / Export
+  app.post("/api/sw/import/parse", async (req, res) => {
+    try {
+      const { csv } = z.object({ csv: z.string().min(1) }).parse(req.body);
+      const preview = swStorage.parseCSV(csv);
+      res.json(preview);
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to parse CSV" });
+    }
+  });
+
+  app.post("/api/sw/import/confirm", async (req, res) => {
+    try {
+      const { classId, rows, mode } = z.object({
+        classId: z.number().int().positive(),
+        rows: z.array(z.any()),
+        mode: z.enum(["append", "replace"]).default("append"),
+      }).parse(req.body);
+      const result = await swStorage.commitImport(classId, rows, mode);
+      res.json(result);
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to commit import" });
+    }
+  });
+
+  app.get("/api/sw/export", async (req, res) => {
+    try {
+      const classId = swIdParam.parse(req.query.classId);
+      const weekId  = req.query.weekId  ? swIdParam.parse(req.query.weekId)  : undefined;
+      const groupId = req.query.groupId ? swIdParam.parse(req.query.groupId) : undefined;
+      const csv = await swStorage.exportCSV(classId, weekId, groupId);
+      res.setHeader("Content-Type", "text/csv");
+      res.setHeader("Content-Disposition", "attachment; filename=spelling-wall-export.csv");
+      res.send(csv);
+    } catch { res.status(500).json({ message: "Failed to export" }); }
+  });
+
+  // Settings
+  app.get("/api/sw/settings/:classId", async (req, res) => {
+    try {
+      const classId = swIdParam.parse(req.params.classId);
+      res.json(await swStorage.getSettings(classId));
+    } catch { res.status(500).json({ message: "Failed to load settings" }); }
+  });
+
+  app.put("/api/sw/settings/:classId/:key", async (req, res) => {
+    try {
+      const classId = swIdParam.parse(req.params.classId);
+      const key = z.string().min(1).parse(req.params.key);
+      const { value } = z.object({ value: z.unknown() }).parse(req.body);
+      await swStorage.setSetting(classId, key, value);
+      res.json({ ok: true });
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
+      res.status(500).json({ message: "Failed to save setting" });
     }
   });
 
