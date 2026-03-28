@@ -328,12 +328,15 @@ function EmotionCard({
   }
 
   return (
-    <motion.button
+    <motion.div
       data-testid={`emotion-${emotionKey}`}
+      role="button"
+      tabIndex={0}
       onClick={onClick}
+      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } }}
       whileTap={reduceMotion ? {} : { scale: 0.96 }}
       whileHover={reduceMotion ? {} : { scale: 1.02, y: -2, boxShadow: `0 0 0 6px ${border}33, 0 14px 32px ${border}30` }}
-      className="relative overflow-hidden rounded-3xl p-4 text-left shadow-md"
+      className="relative overflow-hidden rounded-3xl p-4 text-left shadow-md cursor-pointer"
       style={{
         minHeight: 156,
         background: `linear-gradient(135deg, ${bgFrom}, ${bgTo})`,
@@ -374,7 +377,7 @@ function EmotionCard({
           <Volume2 size={14} />
         </button>
       )}
-    </motion.button>
+    </motion.div>
   );
 }
 
