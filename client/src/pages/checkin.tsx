@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -25,6 +25,7 @@ import {
   Star,
   Sun,
   Users,
+  Volume2,
   Wind,
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
@@ -34,6 +35,7 @@ import {
   CONCERN_EMOTIONS,
   EMOTIONS,
   HELP_OPTIONS,
+  HIGH_CONCERN,
   INTENSITY_OPTIONS,
   NOTE_STARTERS,
   POSITIVE_EMOTION_KEYS,
@@ -51,9 +53,9 @@ import {
   markDone,
   type CheckinSettings,
 } from "@/modules/checkin/constants";
-import type { Pupil } from "@shared/schema";
+import type { Checkin, Pupil } from "@shared/schema";
 
-type Screen = "names" | "emotions" | "intensity" | "context" | "note" | "help" | "thankyou";
+type Screen = "names" | "emotions" | "intensity" | "context" | "note" | "help" | "breathing" | "thankyou";
 
 const ICON_MAP: Record<string, LucideIcon> = {
   Sun,
@@ -73,7 +75,10 @@ const ICON_MAP: Record<string, LucideIcon> = {
   House,
   School,
   Shapes,
+  Volume2,
 };
+
+const NOTE_EMOJIS = ["😊", "😢", "😡", "😨", "😮", "😴", "🤔", "😍"];
 
 const NAME_PALETTES = [
   { from: "#fef9c3", to: "#fbbf24", text: "#713f12" },
@@ -118,10 +123,12 @@ function isFlatEmotion(key: string | null): boolean {
 
 function screenIndex(screen: Screen, emotionKey: string | null): number {
   const concern = isConcernEmotion(emotionKey);
+  // breathing is an interstitial before thankyou — give it the same index as thankyou
+  const s = screen === "breathing" ? "thankyou" : screen;
   const order: Screen[] = concern
     ? ["emotions", "intensity", "context", "note", "help", "thankyou"]
     : ["emotions", "intensity", "note", "thankyou"];
-  return Math.max(0, order.indexOf(screen));
+  return Math.max(0, order.indexOf(s));
 }
 
 function screenCount(emotionKey: string | null): number {
@@ -138,6 +145,7 @@ function progressLabel(screen: Screen, emotionKey: string | null): string {
         context: "What it is linked to",
         note: "Tell us a little more",
         help: "Pick what might help",
+        breathing: "Breathing exercise",
         thankyou: "Finished",
       }
     : {
@@ -147,6 +155,7 @@ function progressLabel(screen: Screen, emotionKey: string | null): string {
         context: "What it is linked to",
         note: isPositiveEmotion(emotionKey) ? "Share the good bit" : "Tell us a little more",
         help: "Pick what might help",
+        breathing: "Breathing exercise",
         thankyou: "Finished",
       };
   return labels[screen];
@@ -290,6 +299,7 @@ function EmotionCard({
   selected,
   onClick,
   reduceMotion,
+  audioEnabled,
 }: {
   emotionKey: string;
   label: string;
@@ -302,16 +312,27 @@ function EmotionCard({
   selected: boolean;
   onClick: () => void;
   reduceMotion: boolean;
+  audioEnabled: boolean;
 }) {
   const [imgFailed, setImgFailed] = useState(false);
   const [imgLoaded, setImgLoaded] = useState(false);
   const Icon = iconFor(icon);
+
+  function handleSpeak(e: React.MouseEvent) {
+    e.stopPropagation();
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(`${childLabel}. ${helperText}`);
+    utt.rate = 0.9;
+    window.speechSynthesis.speak(utt);
+  }
+
   return (
     <motion.button
       data-testid={`emotion-${emotionKey}`}
       onClick={onClick}
       whileTap={reduceMotion ? {} : { scale: 0.96 }}
-      whileHover={reduceMotion ? {} : { scale: 1.02, y: -2 }}
+      whileHover={reduceMotion ? {} : { scale: 1.02, y: -2, boxShadow: `0 0 0 6px ${border}33, 0 14px 32px ${border}30` }}
       className="relative overflow-hidden rounded-3xl p-4 text-left shadow-md"
       style={{
         minHeight: 156,
@@ -342,7 +363,162 @@ function EmotionCard({
           <p className="mt-2 text-xs leading-relaxed opacity-80">{helperText}</p>
         </div>
       </div>
+      {audioEnabled && "speechSynthesis" in window && (
+        <button
+          type="button"
+          aria-label={`Listen to ${label}`}
+          onClick={handleSpeak}
+          className="absolute bottom-2 right-2 z-20 inline-flex h-8 w-8 items-center justify-center rounded-full opacity-70 hover:opacity-100 transition-opacity"
+          style={{ background: "rgba(255,255,255,0.65)", color: border }}
+        >
+          <Volume2 size={14} />
+        </button>
+      )}
     </motion.button>
+  );
+}
+
+// ────────── Breathing Exercise ──────────
+type BreathPhase = "inhale" | "hold" | "exhale" | "rest";
+const BREATH_PHASES: { phase: BreathPhase; label: string; duration: number }[] = [
+  { phase: "inhale", label: "Breathe in...", duration: 4000 },
+  { phase: "hold", label: "Hold...", duration: 2000 },
+  { phase: "exhale", label: "Breathe out...", duration: 6000 },
+  { phase: "rest", label: "Rest...", duration: 1500 },
+];
+
+function BreathingExercise({
+  onDone,
+  onSkip,
+  theme,
+  reduceMotion,
+}: {
+  onDone: () => void;
+  onSkip: () => void;
+  theme: (typeof CHECKIN_THEMES)[keyof typeof CHECKIN_THEMES];
+  reduceMotion: boolean;
+}) {
+  const [phaseIdx, setPhaseIdx] = useState(0);
+  const [cycle, setCycle] = useState(0);
+  const totalCycles = 2;
+
+  useEffect(() => {
+    if (reduceMotion) {
+      const total = BREATH_PHASES.reduce((s, p) => s + p.duration, 0) * totalCycles;
+      const t = window.setTimeout(onDone, total);
+      return () => clearTimeout(t);
+    }
+    const p = BREATH_PHASES[phaseIdx];
+    const t = window.setTimeout(() => {
+      const nextIdx = (phaseIdx + 1) % BREATH_PHASES.length;
+      if (nextIdx === 0) {
+        const nextCycle = cycle + 1;
+        if (nextCycle >= totalCycles) { onDone(); return; }
+        setCycle(nextCycle);
+      }
+      setPhaseIdx(nextIdx);
+    }, p.duration);
+    return () => clearTimeout(t);
+  }, [phaseIdx, cycle, onDone, reduceMotion]);
+
+  const phase = BREATH_PHASES[phaseIdx];
+  const isExpanding = phase.phase === "inhale";
+  const circleScale = phase.phase === "inhale" ? 1.6 : phase.phase === "hold" ? 1.6 : 1;
+
+  return (
+    <div className="flex flex-col h-full items-center justify-center gap-8 px-8" style={{ background: `linear-gradient(135deg, ${theme.soft}, ${theme.card})` }}>
+      <div className="text-center">
+        <h2 className="text-3xl font-bold" style={{ color: theme.text }}>Breathing Exercise</h2>
+        <p className="text-base opacity-70 mt-2" style={{ color: theme.text }}>Follow the circle. Breathe with it.</p>
+      </div>
+      <div className="relative flex items-center justify-center" style={{ width: 260, height: 260 }}>
+        {/* Outer ring */}
+        <motion.div
+          className="absolute rounded-full"
+          animate={{ scale: circleScale }}
+          transition={{ duration: reduceMotion ? 0 : phase.duration / 1000, ease: isExpanding ? "easeIn" : "easeOut" }}
+          style={{ width: 140, height: 140, background: `${theme.btn}22`, border: `3px solid ${theme.btn}55` }}
+        />
+        {/* Inner filled circle */}
+        <motion.div
+          className="rounded-full flex items-center justify-center"
+          animate={{ scale: circleScale }}
+          transition={{ duration: reduceMotion ? 0 : phase.duration / 1000, ease: isExpanding ? "easeIn" : "easeOut" }}
+          style={{ width: 100, height: 100, background: theme.btn }}
+        >
+          <Wind size={32} color="#fff" />
+        </motion.div>
+      </div>
+      <div className="text-center">
+        <motion.p
+          key={phase.phase}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-2xl font-bold"
+          style={{ color: theme.text }}
+        >
+          {phase.label}
+        </motion.p>
+        <p className="text-sm opacity-60 mt-2" style={{ color: theme.text }}>Cycle {cycle + 1} of {totalCycles}</p>
+      </div>
+      <button onClick={onSkip} className="px-6 py-2 rounded-full text-sm font-bold border-2" style={{ borderColor: theme.btn, color: theme.btn, background: "transparent" }}>
+        Skip
+      </button>
+    </div>
+  );
+}
+
+// ────────── Thank You Animations ──────────
+function ConfettiBurst({ reduceMotion }: { reduceMotion: boolean }) {
+  if (reduceMotion) return null;
+  const pieces = Array.from({ length: 16 }, (_, i) => ({
+    id: i,
+    color: ["#fbbf24", "#f472b6", "#60a5fa", "#34d399", "#a78bfa", "#fb923c"][i % 6],
+    left: `${5 + (i / 16) * 90}%`,
+    animDelay: `${(i * 0.08).toFixed(2)}s`,
+    size: 8 + (i % 3) * 4,
+    rotation: (i * 23) % 360,
+  }));
+  return (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden">
+      {pieces.map((p) => (
+        <div
+          key={p.id}
+          className="absolute top-0 rounded-sm"
+          style={{
+            left: p.left,
+            width: p.size,
+            height: p.size,
+            background: p.color,
+            transform: `rotate(${p.rotation}deg)`,
+            animation: `confettiFall 2.4s ease-in forwards`,
+            animationDelay: p.animDelay,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function CalmRipples({ border, reduceMotion }: { border: string; reduceMotion: boolean }) {
+  if (reduceMotion) return null;
+  return (
+    <div className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden">
+      {[1, 2, 3].map((i) => (
+        <div
+          key={i}
+          className="absolute rounded-full"
+          style={{
+            width: 80 + i * 80,
+            height: 80 + i * 80,
+            border: `2px solid ${border}`,
+            opacity: 0,
+            animation: `calmRipple 3s ease-out infinite`,
+            animationDelay: `${i * 0.9}s`,
+          }}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -390,14 +566,47 @@ export default function CheckIn() {
   const noteRef = useRef<HTMLTextAreaElement>(null);
   const [doneCount, setDoneCount] = useState(() => countDoneForPeriod(getPeriodKey()));
 
-  useEffect(() => { retryQueue(); }, []);
+  const [announcement, setAnnouncement] = useState("");
+
+  useEffect(() => {
+    retryQueue().then(() => setOfflineCount(getQueue().length));
+    // Retry on tab focus
+    function onVisible() {
+      if (document.visibilityState === "visible") {
+        retryQueue().then(() => setOfflineCount(getQueue().length));
+      }
+    }
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+
   useEffect(() => {
     if (screen === "note" && noteRef.current) {
       window.setTimeout(() => noteRef.current?.focus(), 90);
     }
-  }, [screen]);
+    setAnnouncement(progressLabel(screen, selectedEmotion));
+  }, [screen, selectedEmotion]);
 
   const { data: pupils = [] } = useQuery<Pupil[]>({ queryKey: ["/api/pupils"] });
+
+  // Fetch today's check-ins so done tiles show the emotion that was reported
+  const { data: todayCheckins = [] } = useQuery<Checkin[]>({
+    queryKey: ["/api/checkins", { date: getLocalDateStr() }],
+    queryFn: () => fetch(`/api/checkins?date=${getLocalDateStr()}`).then((r) => r.json()),
+    enabled: doneCount > 0,
+    staleTime: 30_000,
+  });
+
+  // Map pupilId → most recent emotionKey for today
+  const emotionByPupil = useMemo<Record<string, string>>(() => {
+    const map: Record<string, string> = {};
+    for (const c of todayCheckins) {
+      if (c.pupilId) map[c.pupilId] = c.emotionKey;
+    }
+    return map;
+  }, [todayCheckins]);
+
+  const [offlineCount, setOfflineCount] = useState(() => getQueue().length);
 
   const selectedEmotionInfo = useMemo(() => emotionInfo(selectedEmotion), [selectedEmotion]);
   const selectedEmotionConcern = isConcernEmotion(selectedEmotion);
@@ -480,7 +689,10 @@ export default function CheckIn() {
     });
     setSelectedHelp(helpKey ?? null);
     setScreen("thankyou");
-    window.setTimeout(() => setDoneCount(countDoneForPeriod(currentPeriod.current)), 300);
+    window.setTimeout(() => {
+      setDoneCount(countDoneForPeriod(currentPeriod.current));
+      setOfflineCount(getQueue().length);
+    }, 300);
   }
 
   function resetToNames() {
@@ -555,8 +767,18 @@ export default function CheckIn() {
   }
 
   function handleHelpSelect(helpKey: string) {
-    submitCheckin(helpKey, selectedContext ?? undefined, note.trim() || undefined);
+    if (helpKey === "breathing") {
+      // Store the help key and show the breathing interstitial before submitting
+      setSelectedHelp("breathing");
+      setScreen("breathing");
+    } else {
+      submitCheckin(helpKey, selectedContext ?? undefined, note.trim() || undefined);
+    }
   }
+
+  const handleBreathingDone = useCallback(() => {
+    submitCheckin("breathing", selectedContext ?? undefined, note.trim() || undefined);
+  }, [selectedContext, note, selectedPupil, selectedEmotion, selectedIntensity]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function handleResetPeriod() {
     clearDoneMap();
@@ -575,7 +797,15 @@ export default function CheckIn() {
   const thankYou = thankYouCopy(selectedEmotion, selectedHelp);
 
   return (
-    <main className="h-screen w-screen overflow-hidden flex flex-col select-none" style={{ background: theme.bg, fontFamily: "'Fredoka', 'Nunito', system-ui, sans-serif" }}>
+    <main className="checkin-root h-screen w-screen overflow-hidden flex flex-col select-none" style={{ background: theme.bg, fontFamily: "'Fredoka', 'Nunito', system-ui, sans-serif" }}>
+      {/* Screen reader announcements */}
+      <div className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
+      {/* Offline badge */}
+      {offlineCount > 0 && (
+        <div className="absolute top-2 left-1/2 -translate-x-1/2 z-50 px-3 py-1.5 rounded-full text-xs font-bold text-white shadow-md" style={{ background: "#d97706" }}>
+          {offlineCount} check-in{offlineCount !== 1 ? "s" : ""} waiting to sync
+        </div>
+      )}
       <AnimatePresence mode="wait">
         {screen === "names" && (() => {
           const totalPupils = pupils.length;
@@ -583,7 +813,37 @@ export default function CheckIn() {
           const pct = totalPupils > 0 ? Math.round((doneCount / totalPupils) * 100) : 0;
 
           return (
-            <motion.div key="names" className="flex flex-col h-full" {...(settings.reduceMotion ? fade : slide(-1))}>
+            <motion.div key="names" className="flex flex-col h-full relative" {...(settings.reduceMotion ? fade : slide(-1))}>
+              {/* Decorative background particles */}
+              {!settings.reduceMotion && (
+                <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+                  {[
+                    { size: 18, top: "8%", left: "3%", delay: "0s" },
+                    { size: 12, top: "22%", left: "91%", delay: "0.6s" },
+                    { size: 22, top: "55%", left: "7%", delay: "1.2s" },
+                    { size: 10, top: "78%", left: "88%", delay: "0.3s" },
+                    { size: 16, top: "40%", left: "95%", delay: "1.8s" },
+                    { size: 14, top: "65%", left: "2%", delay: "0.9s" },
+                    { size: 8, top: "15%", left: "50%", delay: "1.5s" },
+                    { size: 20, top: "85%", left: "45%", delay: "0.4s" },
+                  ].map((p, i) => (
+                    <div
+                      key={i}
+                      className="absolute rounded-full"
+                      style={{
+                        width: p.size,
+                        height: p.size,
+                        top: p.top,
+                        left: p.left,
+                        background: theme.btn,
+                        opacity: 0.06,
+                        animation: `checkinFloat ${3 + (i % 3)}s ease-in-out infinite alternate`,
+                        animationDelay: p.delay,
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
               <header className="shrink-0 flex items-center justify-between px-6 py-3" style={{ background: theme.soft }}>
                 <button data-testid="checkin-back-home" onClick={() => setLocation("/")} className="flex items-center gap-1 text-sm font-semibold opacity-70 hover:opacity-100" style={{ color: theme.text }}>
                   <ArrowLeft size={15} /> Home
@@ -659,6 +919,9 @@ export default function CheckIn() {
                     {pupils.map((pupil, index) => {
                       const done = isDone(pupil.id, currentPeriod.current);
                       const pal = NAME_PALETTES[index % NAME_PALETTES.length];
+                      const doneEmotionKey = done ? emotionByPupil[pupil.id] : undefined;
+                      const doneEmotion = doneEmotionKey ? EMOTIONS.find((e) => e.key === doneEmotionKey) : undefined;
+                      const isHighConcern = doneEmotionKey ? HIGH_CONCERN.has(doneEmotionKey) : false;
                       return (
                         <motion.button
                           key={pupil.id}
@@ -667,17 +930,33 @@ export default function CheckIn() {
                           whileTap={settings.reduceMotion ? {} : { scale: 0.96 }}
                           className="relative rounded-3xl flex flex-col items-center justify-center gap-1 font-bold transition-all duration-150 overflow-hidden"
                           style={{
-                            background: done ? "linear-gradient(135deg, #e5e7eb, #d1d5db)" : `linear-gradient(135deg, ${pal.from}, ${pal.to})`,
-                            color: done ? "#6b7280" : pal.text,
-                            border: `2px solid ${done ? "#d1d5db" : pal.to}`,
-                            boxShadow: done ? "none" : `0 4px 12px ${pal.to}33`,
-                            filter: done ? "grayscale(45%)" : "none",
-                            opacity: done ? 0.72 : 1,
+                            background: done
+                              ? doneEmotion
+                                ? `linear-gradient(135deg, ${doneEmotion.bgFrom}99, ${doneEmotion.bgTo}88)`
+                                : "linear-gradient(135deg, #e5e7eb, #d1d5db)"
+                              : `linear-gradient(135deg, ${pal.from}, ${pal.to})`,
+                            color: done ? (doneEmotion ? doneEmotion.border : "#6b7280") : pal.text,
+                            border: done
+                              ? `2px solid ${doneEmotion ? doneEmotion.border + "88" : "#d1d5db"}`
+                              : `2px solid ${pal.to}`,
+                            boxShadow: done
+                              ? isHighConcern && !settings.reduceMotion
+                                ? `0 0 0 3px #ef444488, 0 4px 12px #ef444433`
+                                : "none"
+                              : `0 4px 12px ${pal.to}33`,
+                            filter: done ? "saturate(0.65) brightness(1.02)" : "none",
+                            opacity: done ? 0.8 : 1,
                           }}
+                          animate={isHighConcern && !settings.reduceMotion ? { boxShadow: [`0 0 0 2px #ef444455`, `0 0 0 5px #ef444488`, `0 0 0 2px #ef444455`] } : {}}
+                          transition={isHighConcern && !settings.reduceMotion ? { duration: 2, repeat: Infinity } : {}}
                         >
                           <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-white/55 text-sm">{pupil.firstName.charAt(0)}</span>
                           <span className="text-sm font-bold leading-tight px-1 text-center">{pupil.firstName}</span>
-                          {done ? <span className="absolute top-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/70"><Check size={14} /></span> : null}
+                          {done ? (
+                            <span className="absolute top-1.5 right-1.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/80 text-base leading-none">
+                              {doneEmotion ? doneEmotion.emoji : <Check size={14} />}
+                            </span>
+                          ) : null}
                         </motion.button>
                       );
                     })}
@@ -701,7 +980,7 @@ export default function CheckIn() {
             <div className="flex-1 overflow-hidden p-4">
               <div className="grid gap-3 h-full" style={{ gridTemplateColumns: "repeat(5, 1fr)", gridTemplateRows: "repeat(2, 1fr)" }}>
                 {emotions.map((e) => (
-                  <EmotionCard key={e.key} emotionKey={e.key} label={e.label} childLabel={e.childLabel} helperText={e.helperText} bgFrom={e.bgFrom} bgTo={e.bgTo} border={e.border} icon={e.icon} selected={selectedEmotion === e.key} onClick={() => handleEmotionSelect(e.key)} reduceMotion={settings.reduceMotion} />
+                  <EmotionCard key={e.key} emotionKey={e.key} label={e.label} childLabel={e.childLabel} helperText={e.helperText} bgFrom={e.bgFrom} bgTo={e.bgTo} border={e.border} icon={e.icon} selected={selectedEmotion === e.key} onClick={() => handleEmotionSelect(e.key)} reduceMotion={settings.reduceMotion} audioEnabled={settings.audioEnabled} />
                 ))}
               </div>
             </div>
@@ -736,12 +1015,35 @@ export default function CheckIn() {
               <div className="grid grid-cols-3 gap-4">
                 {INTENSITY_OPTIONS.map((option) => {
                   const label = selectedEmotionPositive ? option.positiveLabel : option.label;
+                  const circleSize = 32 + option.value * 20; // 52, 72, 92
+                  const emotionBorder = selectedEmotionInfo?.border ?? theme.btn;
+                  const emotionBgFrom = selectedEmotionInfo?.bgFrom ?? theme.card;
                   return (
-                    <button key={option.value} data-testid={`intensity-${option.value}`} onClick={() => handleIntensitySelect(option.value)} className="rounded-[30px] p-6 text-left shadow-md transition-transform active:scale-95" style={{ background: theme.card, border: `2px solid ${theme.soft}` }}>
-                      <p className="text-xs uppercase tracking-wide opacity-60" style={{ color: theme.text }}>Level {option.value}</p>
-                      <p className="text-3xl font-bold mt-2" style={{ color: theme.text }}>{label}</p>
-                      <p className="text-sm mt-2 opacity-70" style={{ color: theme.text }}>{option.helperText}</p>
-                    </button>
+                    <motion.button
+                      key={option.value}
+                      data-testid={`intensity-${option.value}`}
+                      onClick={() => handleIntensitySelect(option.value)}
+                      whileTap={settings.reduceMotion ? {} : { scale: 0.95 }}
+                      whileHover={settings.reduceMotion ? {} : { scale: 1.02, y: -2 }}
+                      className="rounded-[30px] p-6 flex flex-col items-center gap-3 shadow-md text-center"
+                      style={{ background: theme.card, border: `2px solid ${theme.soft}` }}
+                    >
+                      <motion.div
+                        className="rounded-full flex items-center justify-center shrink-0"
+                        animate={option.value === 3 && !settings.reduceMotion ? { scale: [1, 1.08, 1], boxShadow: [`0 0 0 0px ${emotionBorder}44`, `0 0 0 8px ${emotionBorder}22`, `0 0 0 0px ${emotionBorder}44`] } : {}}
+                        transition={option.value === 3 ? { duration: 1.8, repeat: Infinity } : {}}
+                        style={{
+                          width: circleSize,
+                          height: circleSize,
+                          background: `radial-gradient(circle, ${emotionBgFrom}, ${emotionBorder}99)`,
+                        }}
+                      />
+                      <div>
+                        <p className="text-xs uppercase tracking-wide opacity-60" style={{ color: theme.text }}>Level {option.value}</p>
+                        <p className="text-2xl font-bold mt-1" style={{ color: theme.text }}>{label}</p>
+                        <p className="text-xs mt-1.5 opacity-70" style={{ color: theme.text }}>{option.helperText}</p>
+                      </div>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -789,8 +1091,13 @@ export default function CheckIn() {
                 <p className="text-sm font-bold mb-3" style={{ color: theme.text }}>Quick sentence starters</p>
                 <div className="flex flex-wrap gap-2">
                   {sentenceStartersFor(selectedEmotion).map((starter) => (
-                    <button key={starter} type="button" onClick={() => setNote((prev) => appendStarter(prev, starter).slice(0, 150))} className="px-3 py-2 rounded-full text-sm font-semibold" style={{ background: theme.soft, color: theme.text }}>
+                    <button key={starter} type="button" onClick={() => setNote((prev) => appendStarter(prev, starter).slice(0, 280))} className="px-3 py-2 rounded-full text-sm font-semibold" style={{ background: theme.soft, color: theme.text }}>
                       {starter}
+                    </button>
+                  ))}
+                  {NOTE_EMOJIS.map((emoji) => (
+                    <button key={emoji} type="button" onClick={() => setNote((prev) => (prev + emoji).slice(0, 280))} className="px-2.5 py-2 rounded-full text-lg" style={{ background: theme.soft }}>
+                      {emoji}
                     </button>
                   ))}
                 </div>
@@ -822,13 +1129,13 @@ export default function CheckIn() {
                   ref={noteRef}
                   data-testid="note-textarea"
                   value={note}
-                  onChange={(e) => setNote(e.target.value.slice(0, 150))}
+                  onChange={(e) => setNote(e.target.value.slice(0, 280))}
                   placeholder={selectedEmotionPositive ? "You could write about something lovely, exciting, or special..." : "You could write a few words if you want to..."}
                   rows={6}
                   className="w-full rounded-[30px] p-6 text-lg resize-none outline-none shadow-md"
                   style={{ background: theme.card, color: theme.text, fontFamily: "inherit" }}
                 />
-                <span className="absolute bottom-4 right-5 text-xs font-semibold opacity-45" style={{ color: theme.text }}>{note.length} / 150</span>
+                <span className="absolute bottom-4 right-5 text-xs font-semibold opacity-45" style={{ color: theme.text }}>{note.length} / 280</span>
               </div>
               <div className="flex gap-4">
                 <button data-testid="note-skip-btn" onClick={handleSkipNote} className="px-8 py-3 rounded-2xl text-base font-bold border-2 transition-all active:scale-95" style={{ borderColor: theme.btn, color: theme.btn, background: "transparent" }}>
@@ -864,19 +1171,36 @@ export default function CheckIn() {
           </motion.div>
         ) : null}
 
+        {screen === "breathing" && selectedPupil ? (
+          <motion.div key="breathing" className="h-full" {...fade}>
+            <BreathingExercise
+              onDone={handleBreathingDone}
+              onSkip={handleBreathingDone}
+              theme={theme}
+              reduceMotion={settings.reduceMotion}
+            />
+          </motion.div>
+        ) : null}
+
         {screen === "thankyou" && selectedPupil ? (
-          <motion.div key="thankyou" className="flex flex-col h-full items-center justify-center gap-6 px-8" {...fade} style={{ background: `linear-gradient(135deg, ${theme.soft}, ${theme.card})` }}>
-            <div className="inline-flex h-24 w-24 items-center justify-center rounded-[30px] text-white shadow-xl" style={{ background: theme.btn }}>
+          <motion.div key="thankyou" className="relative flex flex-col h-full items-center justify-center gap-6 px-8 overflow-hidden" {...fade} style={{ background: `linear-gradient(135deg, ${theme.soft}, ${theme.card})` }}>
+            {/* Emotion-aware background animation */}
+            {selectedEmotionPositive
+              ? <ConfettiBurst reduceMotion={settings.reduceMotion} />
+              : selectedEmotionConcern
+              ? <CalmRipples border={selectedEmotionInfo?.border ?? theme.btn} reduceMotion={settings.reduceMotion} />
+              : null}
+            <div className="relative z-10 inline-flex h-24 w-24 items-center justify-center rounded-[30px] text-white shadow-xl" style={{ background: theme.btn }}>
               <Check size={46} />
             </div>
-            <div className="text-center max-w-2xl">
+            <div className="relative z-10 text-center max-w-2xl">
               <h2 className="text-4xl font-bold mb-2" style={{ color: theme.text }}>{thankYou.title}</h2>
               <p className="text-lg opacity-80" style={{ color: theme.text }}>{thankYou.subtitle}</p>
               {thankYou.helpEcho ? <p className="text-sm mt-3 font-semibold" style={{ color: theme.text }}>{thankYou.helpEcho}</p> : null}
               <p className="text-sm mt-3 opacity-70" style={{ color: theme.text }}>{thankYou.footer}</p>
             </div>
             {selectedEmotionInfo ? (
-              <div className="inline-flex items-center gap-3 rounded-full px-5 py-3 shadow-sm" style={{ background: theme.card, color: theme.text }}>
+              <div className="relative z-10 inline-flex items-center gap-3 rounded-full px-5 py-3 shadow-sm" style={{ background: theme.card, color: theme.text }}>
                 <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl" style={{ background: selectedEmotionInfo.bgFrom, color: selectedEmotionInfo.border }}>
                   {(() => {
                     const Icon = iconFor(selectedEmotionInfo.icon);
@@ -889,10 +1213,12 @@ export default function CheckIn() {
                 </div>
               </div>
             ) : null}
-            <ProgressBar onDone={resetToNames} reduceMotion={settings.reduceMotion} />
-            <button data-testid="thankyou-back" onClick={resetToNames} className="mt-2 px-6 py-2 rounded-full text-sm font-bold text-white shadow" style={{ background: theme.btn }}>
-              Back to names
-            </button>
+            <div className="relative z-10 flex flex-col items-center gap-2">
+              <ProgressBar onDone={resetToNames} reduceMotion={settings.reduceMotion} />
+              <button data-testid="thankyou-back" onClick={resetToNames} className="mt-2 px-6 py-2 rounded-full text-sm font-bold text-white shadow" style={{ background: theme.btn }}>
+                Back to names
+              </button>
+            </div>
           </motion.div>
         ) : null}
       </AnimatePresence>

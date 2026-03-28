@@ -1,4 +1,4 @@
-import { useState, useRef, type ReactNode } from "react";
+import { useState, useRef, useEffect, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -16,7 +16,7 @@ import {
 import { apiRequest } from "@/lib/queryClient";
 import {
   EMOTIONS, PERIODS, CONTEXT_OPTIONS, CONCERN_EMOTIONS, HIGH_CONCERN,
-  CHECKIN_THEMES, FOLLOW_UP_STATUSES, loadSettings, saveSettings, getPeriodKey,
+  CHECKIN_THEMES, FOLLOW_UP_STATUSES, loadSettings, saveSettings, getPeriodKey, hashPin,
   type ThemeName, type CheckinSettings, type FollowUpStatusKey,
 } from "@/modules/checkin/constants";
 import type { Checkin } from "@shared/schema";
@@ -24,7 +24,7 @@ import type { Checkin } from "@shared/schema";
 type CheckinWithName = Checkin & { firstName: string };
 type SummaryRow = { periodKey: string; emotionKey: string; count: number };
 type Tab = "today" | "wellbeing" | "byperiod" | "trends" | "profiles" | "export" | "settings" | "setup";
-type TrendSubView = "timeline" | "overview" | "context";
+type TrendSubView = "timeline" | "overview" | "context" | "heatmap";
 
 const ALL_PERIOD_KEYS = [...PERIODS.map((p) => p.key), "OTHER"] as const;
 const POSITIVE_EMOTIONS = new Set(["joy", "nostalgia"]);
@@ -455,6 +455,8 @@ export default function CheckInDashboard() {
   const [pinError, setPinError] = useState("");
   const [lockoutUntil, setLockoutUntil] = useState<number | null>(null);
   const wrongAttempts = useRef(0);
+  // PIN hash loaded from server (app_store key: checkin:pin_hash). null = not yet loaded.
+  const [storedPinHash, setStoredPinHash] = useState<string | null>(null);
 
   const [tab, setTab] = useState<Tab>("today");
 
@@ -493,6 +495,69 @@ export default function CheckInDashboard() {
   const [newPinStep, setNewPinStep] = useState<"idle" | "current" | "new" | "confirm">("idle");
   const [pinChange, setPinChange] = useState({ current: "", new: "", confirm: "" });
   const [pinChangeMsg, setPinChangeMsg] = useState("");
+
+  const [sseToast, setSseToast] = useState<{ message: string; type: "info" | "warn" } | null>(null);
+
+  // ── PIN hash: load from server, migrate legacy plain-text PIN ────────────
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch("/api/store/checkin:pin_hash");
+        if (res.ok) {
+          const data = await res.json() as { value: string };
+          setStoredPinHash(data.value);
+        } else if (res.status === 404) {
+          // First run or no hash stored yet — check for legacy plain-text PIN
+          const legacyPin = (settings as CheckinSettings & { pin?: string }).pin;
+          const pinToHash = legacyPin?.length === 4 ? legacyPin : "1234";
+          const hash = await hashPin(pinToHash);
+          await fetch("/api/store/checkin:pin_hash", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ value: hash }),
+          });
+          setStoredPinHash(hash);
+          // Remove legacy plain-text pin from settings
+          if (legacyPin) {
+            const { pin: _legacy, ...rest } = settings as CheckinSettings & { pin?: string };
+            setSettingsState(rest as CheckinSettings);
+            saveSettings(rest as CheckinSettings);
+          }
+        }
+      } catch {
+        // Store unreachable — fall back to checking against default hash
+      }
+    })();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ── SSE: real-time check-in updates ──────────────────────────────────────
+  useEffect(() => {
+    if (!unlocked) return;
+    const es = new EventSource("/api/checkins/stream");
+    es.onmessage = (ev) => {
+      try {
+        const payload = JSON.parse(ev.data) as { type: string; firstName?: string; emotionKey?: string; dateLocal?: string };
+        if (payload.type === "connected") return;
+        qc.invalidateQueries({ queryKey: ["/api/checkins"] });
+        qc.invalidateQueries({ queryKey: ["/api/checkins/summary"] });
+        if (payload.type === "high_concern") {
+          setSseToast({ message: `⚠️ ${payload.firstName ?? "Pupil"} reported a high-concern emotion`, type: "warn" });
+          // Browser notification
+          if (settings.notifyHighConcern && "Notification" in window && Notification.permission === "granted") {
+            new Notification(`⚠️ ${payload.firstName ?? "Pupil"} — emotional check-in alert`, {
+              body: `High-concern emotion reported. Check in with them today.`,
+              icon: "/favicon.ico",
+            });
+          }
+        } else {
+          setSseToast({ message: `New check-in from ${payload.firstName ?? "a pupil"}`, type: "info" });
+        }
+        window.setTimeout(() => setSseToast(null), 5000);
+      } catch { /* ignore malformed events */ }
+    };
+    return () => es.close();
+  }, [unlocked, settings.notifyHighConcern, qc]);
 
   // ── Queries ───────────────────────────────────────────────────────────────
   const { data: allPupils = [] } = useQuery<{ id: string; firstName: string }[]>({
@@ -542,6 +607,7 @@ export default function CheckInDashboard() {
     queryFn: () => fetch("/api/insideout").then((r) => r.json()),
     enabled: unlocked,
   });
+  // followUpStore is now kept as a fallback for legacy data; primary source is checkin.followUpStatus
   const { data: followUpStore = [] } = useQuery<{ key: string; value: { status?: FollowUpStatusKey } }[]>({
     queryKey: ["/api/store", "checkin_followup"],
     queryFn: () => fetch("/api/store?prefix=checkin_followup:").then((r) => r.json()),
@@ -690,9 +756,15 @@ export default function CheckInDashboard() {
   }
 
   const uploadedKeys = new Set(imageList.map((i) => i.emotionKey));
-  const followUpMap = Object.fromEntries(
+  // Build followUpMap: prefer new DB column on checkin row, fall back to legacy app_store entries
+  const legacyFollowUpMap = Object.fromEntries(
     followUpStore.map((entry) => [entry.key.replace("checkin_followup:", ""), entry.value?.status ?? "none"]),
   ) as Record<string, FollowUpStatusKey>;
+  const followUpMap: Record<string, FollowUpStatusKey> = { ...legacyFollowUpMap };
+  for (const r of [...todayDetail, ...todaySupportWindow, ...wellbeingRaw]) {
+    const dbStatus = (r as Checkin & { followUpStatus?: string }).followUpStatus;
+    if (dbStatus && !followUpMap[r.id]) followUpMap[r.id] = dbStatus as FollowUpStatusKey;
+  }
 
   const todayRepeatedConcernIds = (() => {
     const byPupil: Record<string, Set<string>> = {};
@@ -709,16 +781,29 @@ export default function CheckInDashboard() {
     );
   })();
 
+  function getConcernStreak(pupilId: string, recentCheckins: CheckinWithName[]): number {
+    const days = [...new Set(recentCheckins.filter((c) => c.pupilId === pupilId).map((c) => c.dateLocal))].sort().reverse();
+    let streak = 0;
+    for (const day of days) {
+      const dayCk = recentCheckins.filter((c) => c.pupilId === pupilId && c.dateLocal === day);
+      if (dayCk.some((c) => CONCERN_EMOTIONS.has(c.emotionKey))) streak++;
+      else break;
+    }
+    return streak;
+  }
+
   const needsAttentionNow = [...todayDetail]
     .filter((row) => CONCERN_EMOTIONS.has(row.emotionKey))
     .map((row) => {
+      const streak = getConcernStreak(row.pupilId ?? "unknown", todaySupportWindow);
       const score =
         (HIGH_CONCERN.has(row.emotionKey) ? 40 : 20) +
         ((row.intensity ?? 1) * 12) +
         (row.note ? 10 : 0) +
         (!row.reviewed ? 16 : 0) +
-        (todayRepeatedConcernIds.has(row.pupilId ?? "unknown") ? 18 : 0);
-      return { row, score, repeated: todayRepeatedConcernIds.has(row.pupilId ?? "unknown"), followUp: followUpMap[row.id] ?? "none" };
+        (todayRepeatedConcernIds.has(row.pupilId ?? "unknown") ? 18 : 0) +
+        (streak >= 3 ? 25 : streak >= 2 ? 10 : 0);
+      return { row, score, repeated: todayRepeatedConcernIds.has(row.pupilId ?? "unknown"), followUp: followUpMap[row.id] ?? "none", streak };
     })
     .sort((a, b) => b.score - a.score)
     .slice(0, 5);
@@ -748,8 +833,11 @@ export default function CheckInDashboard() {
   });
   const followUpMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: FollowUpStatusKey }) =>
-      apiRequest("PUT", `/api/store/checkin_followup:${id}`, { value: { status } }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["/api/store", "checkin_followup"] }),
+      apiRequest("PATCH", `/api/checkins/${id}`, { followUpStatus: status }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["/api/checkins"] });
+      qc.invalidateQueries({ queryKey: ["/api/checkins/range"] });
+    },
   });
   const uploadImageMutation = useMutation({
     mutationFn: ({ key, imageData, mimeType }: { key: string; imageData: string; mimeType: string }) =>
@@ -771,13 +859,18 @@ export default function CheckInDashboard() {
     const next = pinInput + digit;
     setPinInput(next); setPinError("");
     if (next.length === 4) {
-      if (next === settings.pin) { setUnlocked(true); setPinInput(""); wrongAttempts.current = 0; }
-      else {
-        wrongAttempts.current += 1;
-        if (wrongAttempts.current >= 3) { setLockoutUntil(Date.now() + 30000); setPinError("3 wrong attempts. Locked for 30s."); wrongAttempts.current = 0; }
-        else setPinError("Incorrect PIN. Try again.");
-        setPinInput("");
-      }
+      (async () => {
+        const inputHash = await hashPin(next);
+        const expectedHash = storedPinHash;
+        if (expectedHash !== null && inputHash === expectedHash) {
+          setUnlocked(true); setPinInput(""); wrongAttempts.current = 0;
+        } else {
+          wrongAttempts.current += 1;
+          if (wrongAttempts.current >= 3) { setLockoutUntil(Date.now() + 30000); setPinError("3 wrong attempts. Locked for 30s."); wrongAttempts.current = 0; }
+          else setPinError(expectedHash === null ? "PIN not loaded yet, please wait." : "Incorrect PIN. Try again.");
+          setPinInput("");
+        }
+      })();
     }
   }
 
@@ -881,8 +974,24 @@ export default function CheckInDashboard() {
   }
 
   return (
-    <main className="h-screen w-screen overflow-hidden flex flex-col"
+    <main className="checkin-root h-screen w-screen overflow-hidden flex flex-col"
       style={{ background: theme.bg, fontFamily: "'Fredoka', 'Nunito', system-ui, sans-serif" }}>
+      {/* SSE Toast Notification */}
+      <AnimatePresence>
+        {sseToast && (
+          <motion.div
+            key="sse-toast"
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="absolute top-3 left-1/2 z-50 -translate-x-1/2 px-4 py-2.5 rounded-2xl text-sm font-bold text-white shadow-lg flex items-center gap-2"
+            style={{ background: sseToast.type === "warn" ? "#dc2626" : "#2563eb" }}
+          >
+            {sseToast.message}
+            <button onClick={() => setSseToast(null)} className="opacity-70 hover:opacity-100 ml-1"><X size={14} /></button>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <header className="shrink-0 flex items-center gap-1.5 px-3 py-2 overflow-x-auto" style={{ background: theme.soft }}>
         <button data-testid="dashboard-back" onClick={() => setLocation("/checkin")}
           className="flex items-center gap-1 text-sm font-semibold opacity-50 hover:opacity-80 shrink-0" style={{ color: theme.text }}>
@@ -947,6 +1056,36 @@ export default function CheckInDashboard() {
               </div>
             </div>
 
+            {/* Monday morning summary card */}
+            {new Date().getDay() === 1 && todaySupportWindow.length > 0 && (() => {
+              const lastWeek = todaySupportWindow.filter((c) => c.dateLocal >= daysAgo(13) && c.dateLocal <= daysAgo(7));
+              const prevWeek = todaySupportWindow.filter((c) => c.dateLocal >= daysAgo(20) && c.dateLocal <= daysAgo(14));
+              const avgLast = lastWeek.length > 0 ? lastWeek.reduce((s, c) => s + moodScore(c.emotionKey), 0) / lastWeek.length : null;
+              const avgPrev = prevWeek.length > 0 ? prevWeek.reduce((s, c) => s + moodScore(c.emotionKey), 0) / prevWeek.length : null;
+              const trend = avgLast !== null && avgPrev !== null ? avgLast - avgPrev : null;
+              const trendIcon = trend === null ? "—" : trend > 0.2 ? "↑" : trend < -0.2 ? "↓" : "→";
+              const trendColor = trend === null ? "#64748b" : trend > 0.2 ? "#16a34a" : trend < -0.2 ? "#dc2626" : "#d97706";
+              const trendLabel = trend === null ? "No comparison data" : trend > 0.2 ? "Improving vs last week" : trend < -0.2 ? "Dipped vs last week" : "Stable vs last week";
+              return (
+                <div className="rounded-3xl p-4 shadow-sm flex items-start gap-4" style={{ background: theme.card, borderLeft: "4px solid #7c3aed" }}>
+                  <div className="text-3xl shrink-0 mt-1">☀️</div>
+                  <div className="flex-1">
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] mb-1" style={{ color: "#7c3aed" }}>Monday Overview</p>
+                    <p className="text-base font-bold" style={{ color: theme.text }}>Class wellbeing last week</p>
+                    <div className="mt-2 flex items-center gap-2 flex-wrap">
+                      <span className="text-2xl font-black" style={{ color: trendColor }}>{trendIcon}</span>
+                      <span className="text-sm font-semibold" style={{ color: trendColor }}>{trendLabel}</span>
+                    </div>
+                    {lastWeek.filter((c) => HIGH_CONCERN.has(c.emotionKey)).length > 0 && (
+                      <p className="text-sm mt-2 opacity-70" style={{ color: theme.text }}>
+                        {lastWeek.filter((c) => HIGH_CONCERN.has(c.emotionKey)).length} high-concern check-ins last week — check Profiles for trends.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
+
             {needsAttentionNow.length > 0 && (
               <div className="rounded-3xl p-4 shadow-sm" style={{ background: theme.card, borderLeft: "4px solid #ef4444" }}>
                 <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
@@ -957,11 +1096,21 @@ export default function CheckInDashboard() {
                   <span className="px-3 py-1 rounded-full text-xs font-bold text-white bg-red-500">{needsAttentionNow.length} priority</span>
                 </div>
                 <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                  {needsAttentionNow.map(({ row, repeated, followUp }) => {
+                  {needsAttentionNow.map(({ row, repeated, followUp, streak }) => {
                     const e = emotionInfo(row.emotionKey);
                     const status = followUpInfo(followUp);
                     return (
                       <div key={row.id} className="rounded-[28px] border overflow-hidden" style={{ background: theme.bg, borderColor: theme.soft }}>
+                        {streak >= 3 && (
+                          <div className="px-4 py-2 text-xs font-bold text-white bg-red-500 flex items-center gap-1.5">
+                            ⚠️ {streak}-day concern streak — check in with {row.firstName} today
+                          </div>
+                        )}
+                        {streak === 2 && (
+                          <div className="px-4 py-2 text-xs font-bold" style={{ background: "#fff7ed", color: "#c2410c" }}>
+                            🔁 Concern reported 2 days in a row
+                          </div>
+                        )}
                         <div className="flex min-h-[190px]">
                           <EmotionImagePanel emotion={e} fallbackInitial={row.firstName.charAt(0)} className="w-28 shrink-0" />
                           <div className="flex-1 p-4">
@@ -1301,6 +1450,40 @@ export default function CheckInDashboard() {
                                 : "No repeated concern patterns in the last 7 days 🌟"}
                             </p>
                           </div>
+                          {/* Context insight chips */}
+                          {(() => {
+                            const concernInRange = wellbeingWeek.filter((c) => CONCERN_EMOTIONS.has(c.emotionKey) && c.contextKey);
+                            if (concernInRange.length < 3) return null;
+                            const ctxCounts: Record<string, number> = {};
+                            for (const c of concernInRange) if (c.contextKey) ctxCounts[c.contextKey] = (ctxCounts[c.contextKey] ?? 0) + 1;
+                            const insights: { emoji: string; message: string; color: string }[] = [];
+                            for (const [key, count] of Object.entries(ctxCounts)) {
+                              const pct = count / concernInRange.length;
+                              if (pct >= 0.4) {
+                                const ctx = CONTEXT_OPTIONS.find((c) => c.key === key);
+                                if (!ctx) continue;
+                                const messages: Record<string, string> = {
+                                  school: "Most concerns linked to school / learning — consider reviewing challenge levels or workload.",
+                                  home: "Many concerns linked to home / family — pastoral check-in may help.",
+                                  friends: "Social concerns are prominent — consider a circle time or friendship group activity.",
+                                  other: "Several concerns don't fit a clear category — individual conversations may help.",
+                                };
+                                insights.push({ emoji: ctx.emoji, message: messages[key] ?? `${ctx.label} is the top context.`, color: ctx.border });
+                              }
+                            }
+                            if (insights.length === 0) return null;
+                            return (
+                              <div className="space-y-2 mt-2">
+                                <p className="text-xs font-bold opacity-50 uppercase tracking-wide" style={{ color: theme.text }}>Context insights</p>
+                                {insights.map((ins, i) => (
+                                  <div key={i} className="flex items-start gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold" style={{ background: ins.color + "18", color: theme.text }}>
+                                    <span>{ins.emoji}</span>
+                                    <span>{ins.message}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            );
+                          })()}
                         </>
                       )}
                     </div>
@@ -1328,6 +1511,32 @@ export default function CheckInDashboard() {
                 <button key={pkey} onClick={() => setByPeriodSelected(pkey)} className="px-3 py-1 rounded-full text-sm font-bold" style={{ background: byPeriodSelected === pkey ? theme.btn : theme.card, color: byPeriodSelected === pkey ? "#fff" : theme.text }}>{periodInfo(pkey).label}</button>
               ))}
             </div>
+            {/* Mood score by period line chart */}
+            {activePeriodData.length > 0 && (() => {
+              const periodScores = ALL_PERIOD_KEYS.map((pkey) => {
+                const rows = activePeriodData.filter((r) => r.periodKey === pkey);
+                if (rows.length === 0) return null;
+                return { period: periodInfo(pkey).label, score: rows.reduce((s, r) => s + moodScore(r.emotionKey), 0) / rows.length, count: rows.length };
+              }).filter(Boolean) as { period: string; score: number; count: number }[];
+              if (periodScores.length < 2) return null;
+              return (
+                <div className="rounded-2xl p-4 shadow-sm mb-4" style={{ background: theme.card }}>
+                  <p className="text-xs font-bold opacity-50 mb-3 uppercase tracking-wide" style={{ color: theme.text }}>Mood score by period</p>
+                  <ResponsiveContainer width="100%" height={120}>
+                    <LineChart data={periodScores} margin={{ top: 4, right: 8, left: -24, bottom: 0 }}>
+                      <XAxis dataKey="period" tick={{ fontSize: 10, fill: theme.text }} />
+                      <YAxis domain={[-2.5, 2.5]} tick={{ fontSize: 10, fill: theme.text }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke={theme.soft} />
+                      <ReferenceLine y={0} stroke={`${theme.text}44`} strokeDasharray="3 3" />
+                      <Tooltip contentStyle={{ background: theme.card, border: "none", borderRadius: 12, fontSize: 12 }} formatter={(v: number) => v.toFixed(2)} />
+                      <Line type="monotone" dataKey="score" stroke={theme.btn} strokeWidth={2} dot={{ fill: theme.btn, r: 4 }} name="Avg mood score" />
+                    </LineChart>
+                  </ResponsiveContainer>
+                  <p className="text-xs opacity-40 mt-1 text-center" style={{ color: theme.text }}>+2 = positive · 0 = neutral · −2 = high concern</p>
+                </div>
+              );
+            })()}
+
             {byPeriodFiltered.length === 0
               ? <p className="opacity-50 text-sm" style={{ color: theme.text }}>No check-ins for this date/period.</p>
               : (
@@ -1383,8 +1592,13 @@ export default function CheckInDashboard() {
                 { key: "timeline" as TrendSubView, label: "Class Timeline",   icon: <Calendar size={13} /> },
                 { key: "overview" as TrendSubView, label: "Class Overview",   icon: <PieChart size={13} /> },
                 { key: "context"  as TrendSubView, label: "Context & Notes",  icon: <MessageSquare size={13} /> },
+                { key: "heatmap"  as TrendSubView, label: "Mood Heatmap",     icon: <BarChart2 size={13} /> },
               ].map((sv) => (
-                <button key={sv.key} onClick={() => setTrendSubView(sv.key)}
+                <button key={sv.key} onClick={() => {
+                  setTrendSubView(sv.key);
+                  if (sv.key === "heatmap") setTrendFrom(daysAgo(27));
+                  else if (trendFrom === daysAgo(27)) setTrendFrom(daysAgo(6));
+                }}
                   className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-bold transition-all"
                   style={{ background: trendSubView === sv.key ? theme.btn : theme.card, color: trendSubView === sv.key ? "#fff" : theme.text }}>
                   {sv.icon} {sv.label}
@@ -1654,6 +1868,94 @@ export default function CheckInDashboard() {
                 )}
               </div>
             )}
+            {/* ── D: Mood Heatmap ─────────────────────────────────── */}
+            {trendSubView === "heatmap" && (() => {
+              // Build 4-week × 5-weekday grid (Mon–Fri)
+              const today = new Date(todayStr() + "T12:00:00Z");
+              const cells: { date: string; dayLabel: string; score: number | null }[] = [];
+              // Go back to find Monday of 4 weeks ago
+              const dayOfWeek = today.getDay(); // 0=Sun, 1=Mon...
+              const daysToLastMonday = (dayOfWeek === 0 ? 6 : dayOfWeek - 1);
+              const startMonday = new Date(today);
+              startMonday.setDate(today.getDate() - daysToLastMonday - 21); // 3 prior weeks back
+              for (let w = 0; w < 4; w++) {
+                for (let d = 0; d < 5; d++) { // Mon-Fri
+                  const cellDate = new Date(startMonday);
+                  cellDate.setDate(startMonday.getDate() + w * 7 + d);
+                  const dateStr = cellDate.toISOString().slice(0, 10);
+                  const dayCheckins = trendData.filter((c) => c.dateLocal === dateStr);
+                  const score = dayCheckins.length === 0 ? null
+                    : dayCheckins.reduce((s, c) => s + moodScore(c.emotionKey), 0) / dayCheckins.length;
+                  cells.push({
+                    date: dateStr,
+                    dayLabel: cellDate.toLocaleDateString("en-GB", { weekday: "short" }),
+                    score,
+                  });
+                }
+              }
+              const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
+              const WEEK_LABELS = ["4 wks ago", "3 wks ago", "2 wks ago", "This week"];
+              function heatColor(score: number | null): string {
+                if (score === null) return "#e5e7eb";
+                if (score >= 1.2) return "#22c55e";
+                if (score >= 0.4) return "#86efac";
+                if (score >= -0.4) return "#fde68a";
+                if (score >= -1.2) return "#fca5a5";
+                return "#ef4444";
+              }
+              return (
+                <div className="space-y-4">
+                  <p className="text-xs font-bold opacity-40 uppercase tracking-wide" style={{ color: theme.text }}>
+                    Class mood heatmap — last 4 weeks (Mon–Fri) · Click a cell to view that day
+                  </p>
+                  <div className="rounded-2xl p-5 shadow-sm overflow-x-auto" style={{ background: theme.card }}>
+                    <div className="grid gap-2" style={{ gridTemplateColumns: `80px repeat(5, 1fr)`, minWidth: 340 }}>
+                      <div />
+                      {WEEKDAYS.map((d) => (
+                        <div key={d} className="text-center text-xs font-bold opacity-50" style={{ color: theme.text }}>{d}</div>
+                      ))}
+                      {WEEK_LABELS.map((weekLabel, wi) => (
+                        <>
+                          <div key={`wl-${wi}`} className="flex items-center text-xs font-semibold opacity-50 pr-2" style={{ color: theme.text }}>{weekLabel}</div>
+                          {cells.slice(wi * 5, wi * 5 + 5).map((cell) => {
+                            const isFuture = cell.date > todayStr();
+                            return (
+                              <button
+                                key={cell.date}
+                                title={`${cell.date} — ${cell.score === null ? "No data" : `Avg score: ${cell.score.toFixed(1)}`}`}
+                                onClick={() => { if (!isFuture && cell.score !== null) { setTab("today"); setTodayDate(cell.date); } }}
+                                className="rounded-xl h-12 flex flex-col items-center justify-center gap-0.5 transition-transform hover:scale-105"
+                                style={{
+                                  background: isFuture ? "#f3f4f6" : heatColor(cell.score),
+                                  opacity: isFuture ? 0.3 : 1,
+                                  cursor: isFuture || cell.score === null ? "default" : "pointer",
+                                }}
+                              >
+                                <span className="text-xs font-bold" style={{ color: "#1e293b" }}>
+                                  {new Date(cell.date + "T12:00:00Z").getDate()}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </>
+                      ))}
+                    </div>
+                    <div className="mt-4 flex items-center gap-3 flex-wrap text-xs font-semibold" style={{ color: theme.text }}>
+                      <span className="opacity-50">Legend:</span>
+                      {[["#22c55e", "Positive"], ["#86efac", "Mostly positive"], ["#fde68a", "Mixed"], ["#fca5a5", "Mostly concern"], ["#ef4444", "High concern"], ["#e5e7eb", "No data"]].map(([color, label]) => (
+                        <span key={label} className="flex items-center gap-1">
+                          <span className="inline-block w-4 h-4 rounded" style={{ background: color }} />
+                          {label}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                  <p className="text-xs opacity-40" style={{ color: theme.text }}>
+                    Scores are based on average emotion mood scores. Positive emotions = +2, mild concerns = −1, high concerns = −2.
+                  </p>
+                </div>
+              );
+            })()}
           </div>
         )}
 
@@ -2212,9 +2514,21 @@ export default function CheckInDashboard() {
                       }} />
                     <div className="flex gap-2">
                       <button onClick={() => {
-                        if (newPinStep === "current") { if (pinChange.current === settings.pin) setNewPinStep("new"); else setPinChangeMsg("Incorrect current PIN."); }
-                        else if (newPinStep === "new") { if (pinChange.new.length === 4) setNewPinStep("confirm"); else setPinChangeMsg("PIN must be 4 digits."); }
-                        else { if (pinChange.new === pinChange.confirm) { updateSettings({ pin: pinChange.new }); setNewPinStep("idle"); setPinChangeMsg("PIN changed successfully."); } else setPinChangeMsg("PINs don't match."); }
+                        (async () => {
+                          if (newPinStep === "current") {
+                            const h = await hashPin(pinChange.current);
+                            if (h === storedPinHash) setNewPinStep("new"); else setPinChangeMsg("Incorrect current PIN.");
+                          } else if (newPinStep === "new") {
+                            if (pinChange.new.length === 4) setNewPinStep("confirm"); else setPinChangeMsg("PIN must be 4 digits.");
+                          } else {
+                            if (pinChange.new === pinChange.confirm) {
+                              const newHash = await hashPin(pinChange.new);
+                              await fetch("/api/store/checkin:pin_hash", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ value: newHash }) });
+                              setStoredPinHash(newHash);
+                              setNewPinStep("idle"); setPinChangeMsg("PIN changed successfully.");
+                            } else setPinChangeMsg("PINs don't match.");
+                          }
+                        })();
                       }} className="px-3 py-1.5 rounded-lg text-sm font-bold text-white" style={{ background: theme.btn }}>Next</button>
                       <button onClick={() => { setNewPinStep("idle"); setPinChangeMsg(""); }} className="px-3 py-1.5 rounded-lg text-sm font-bold opacity-50" style={{ color: theme.text }}>Cancel</button>
                     </div>

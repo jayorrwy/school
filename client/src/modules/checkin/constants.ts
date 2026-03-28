@@ -233,6 +233,9 @@ export const CHECKIN_THEMES = {
   "Cotton Candy": { bg: "#fdf4ff", card: "#fae8ff", accent: "#a855f7", soft: "#f5d0fe", text: "#581c87", btn: "#7c3aed" },
   "Ocean Pastels": { bg: "#f0f9ff", card: "#e0f2fe", accent: "#0ea5e9", soft: "#bae6fd", text: "#0c4a6e", btn: "#0284c7" },
   "Sunny Pastels": { bg: "#fffbeb", card: "#fef9c3", accent: "#d97706", soft: "#fde68a", text: "#713f12", btn: "#b45309" },
+  "Forest Dawn": { bg: "#f0fdf4", card: "#dcfce7", accent: "#16a34a", soft: "#bbf7d0", text: "#14532d", btn: "#15803d" },
+  "Twilight Plum": { bg: "#faf5ff", card: "#f3e8ff", accent: "#7c3aed", soft: "#e9d5ff", text: "#4c1d95", btn: "#6d28d9" },
+  "Arctic Blue": { bg: "#f0f9ff", card: "#e0f2fe", accent: "#0284c7", soft: "#bae6fd", text: "#0c4a6e", btn: "#0369a1" },
 } as const;
 
 export type ThemeName = keyof typeof CHECKIN_THEMES;
@@ -243,9 +246,12 @@ export interface CheckinSettings {
   allowRecheck: boolean;
   showContext: boolean;
   showNote: boolean;
-  pin: string;
+  /** @deprecated PIN is now hashed and stored server-side in app_store (key: checkin:pin_hash). This field is kept only for legacy migration. */
+  pin?: string;
   theme: ThemeName;
   reduceMotion: boolean;
+  audioEnabled: boolean;
+  notifyHighConcern: boolean;
 }
 
 export const DEFAULT_SETTINGS: CheckinSettings = {
@@ -254,12 +260,20 @@ export const DEFAULT_SETTINGS: CheckinSettings = {
   allowRecheck: false,
   showContext: true,
   showNote: true,
-  pin: "1234",
   theme: "Cotton Candy",
   reduceMotion: false,
+  audioEnabled: true,
+  notifyHighConcern: false,
 };
 
-const SETTINGS_VERSION = 2;
+/** Hash a PIN string using SHA-256 (Web Crypto API). Returns hex string. */
+export async function hashPin(pin: string): Promise<string> {
+  const data = new TextEncoder().encode(pin);
+  const buf = await window.crypto.subtle.digest("SHA-256", data);
+  return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+const SETTINGS_VERSION = 3;
 
 export function resetSettingsIfStale(): void {
   try {

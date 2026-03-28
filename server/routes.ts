@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import type { Server } from "http";
 import { z } from "zod";
+import rateLimit from "express-rate-limit";
 import {
   api,
   groupPlanDetailSchema,
@@ -302,8 +303,38 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
+  // ── SSE: real-time check-in stream ────────────────────────────────────────
+  // NOTE: single-process only — for multi-worker deployments, use Redis pub/sub
+  const sseClients = new Set<import("express").Response>();
+
+  app.get("/api/checkins/stream", (req, res) => {
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders();
+    res.write("data: {\"type\":\"connected\"}\n\n");
+    sseClients.add(res);
+    req.on("close", () => sseClients.delete(res));
+  });
+
+  function broadcastCheckinEvent(payload: Record<string, unknown>) {
+    const data = `data: ${JSON.stringify(payload)}\n\n`;
+    for (const client of sseClients) {
+      try { client.write(data); } catch { sseClients.delete(client); }
+    }
+  }
+
+  const checkinRateLimit = rateLimit({
+    windowMs: 60_000,
+    max: 60, // 60 check-ins per minute per IP — generous for a class of 30 but blocks abuse
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { message: "Too many check-ins. Please wait a moment and try again." },
+  });
+
   const checkinInput = insertCheckinSchema.extend({
     timestampUtc: z.union([z.string(), z.date()]).transform((v) => (typeof v === "string" ? new Date(v) : v)),
+    note: z.string().max(280).optional().nullable(),
   });
 
   app.get("/api/checkins/summary", async (req, res) => {
@@ -335,23 +366,47 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
     }
   });
 
-  app.post("/api/checkins", async (req, res) => {
+  const HIGH_CONCERN_EMOTIONS = new Set(["anger", "anxiety", "fear", "sadness"]);
+
+  app.post("/api/checkins", checkinRateLimit, async (req, res) => {
     try {
       const input = checkinInput.parse(req.body);
-      res.status(201).json(await storage.createCheckin(input));
+      const created = await storage.createCheckin(input);
+      res.status(201).json(created);
+
+      // Broadcast SSE event to open dashboard connections
+      const pupil = await storage.getPupilById(input.pupilId).catch(() => null);
+      const isHighConcern = HIGH_CONCERN_EMOTIONS.has(input.emotionKey) && (input.intensity ?? 0) >= 3;
+      broadcastCheckinEvent({
+        type: isHighConcern ? "high_concern" : "new_checkin",
+        id: created.id,
+        pupilId: input.pupilId,
+        firstName: pupil?.firstName ?? "Pupil",
+        emotionKey: input.emotionKey,
+        intensity: input.intensity,
+        dateLocal: input.dateLocal,
+      });
     } catch (err) {
       if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
       res.status(500).json({ message: "Failed to save check-in" });
     }
   });
 
+  const patchCheckinSchema = z.object({
+    teacherNote: z.string().max(500).optional(),
+    reviewed: z.boolean().optional(),
+    followUpStatus: z.string().optional(),
+  });
+
   app.patch("/api/checkins/:id", async (req, res) => {
     try {
-      const { teacherNote, reviewed } = req.body as { teacherNote?: string; reviewed?: boolean };
-      if (teacherNote !== undefined) await storage.updateTeacherNote(req.params.id, teacherNote ?? "");
-      if (reviewed !== undefined) await storage.markReviewed(req.params.id, Boolean(reviewed));
+      const body = patchCheckinSchema.parse(req.body);
+      if (body.teacherNote !== undefined) await storage.updateTeacherNote(req.params.id, body.teacherNote ?? "");
+      if (body.reviewed !== undefined) await storage.markReviewed(req.params.id, body.reviewed);
+      if (body.followUpStatus !== undefined) await storage.updateFollowUpStatus(req.params.id, body.followUpStatus);
       res.json({ ok: true });
-    } catch {
+    } catch (err) {
+      if (err instanceof z.ZodError) return res.status(400).json({ message: err.errors[0].message });
       res.status(500).json({ message: "Failed to update check-in" });
     }
   });
