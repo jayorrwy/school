@@ -222,17 +222,19 @@ function ScreenProgress({
   screen,
   emotionKey,
   theme,
+  isHQTheme,
 }: {
   screen: Screen;
   emotionKey: string | null;
   theme: (typeof CHECKIN_THEMES)[keyof typeof CHECKIN_THEMES];
+  isHQTheme?: boolean;
 }) {
   if (screen === "names" || screen === "thankyou") return null;
   const total = screenCount(emotionKey);
   const current = screenIndex(screen, emotionKey) + 1;
   return (
     <div className="px-6 pt-3">
-      <div className="rounded-2xl px-4 py-3 shadow-sm" style={{ background: theme.card }}>
+      <div className="rounded-2xl px-4 py-3 shadow-sm" style={{ background: isHQTheme ? "rgba(147,51,234,0.22)" : theme.card, border: isHQTheme ? "1px solid rgba(147,51,234,0.35)" : undefined }}>
         <div className="flex items-center justify-between gap-3 text-xs font-bold" style={{ color: theme.text }}>
           <span>{progressLabel(screen, emotionKey)}</span>
           <span className="opacity-60">Step {current} of {total}</span>
@@ -826,7 +828,7 @@ export default function CheckIn() {
           const pct = totalPupils > 0 ? Math.round((doneCount / totalPupils) * 100) : 0;
 
           return (
-            <motion.div key="names" className="flex flex-col h-full relative" {...(settings.reduceMotion ? fade : slide(-1))}>
+            <motion.div key="names" className="flex flex-col h-full relative" style={{ zIndex: 2 }} {...(settings.reduceMotion ? fade : slide(-1))}>
               {/* Memory orb particles — glowing emotion-coloured spheres drifting through HQ */}
               {!settings.reduceMotion && (
                 <div className="absolute inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 1 }} aria-hidden="true">
@@ -986,13 +988,13 @@ export default function CheckIn() {
           );
         })()}
 
-        {screen !== "names" ? <ScreenProgress screen={screen} emotionKey={selectedEmotion} theme={theme} /> : null}
+        {screen !== "names" ? <ScreenProgress screen={screen} emotionKey={selectedEmotion} theme={theme} isHQTheme={isHQTheme} /> : null}
 
         {screen === "emotions" && selectedPupil ? (
-          <motion.div key="emotions" className="flex flex-col h-full" {...(settings.reduceMotion ? fade : slide(1))}>
+          <motion.div key="emotions" className="flex flex-col h-full" style={{ position: "relative", zIndex: 2 }} {...(settings.reduceMotion ? fade : slide(1))}>
             <StageHeader title={`Hi ${selectedPupil.firstName}. How are you feeling today?`} subtitle={isHQTheme ? "Which emotion is taking the controls right now?" : "You can be honest here. We use this to understand how to help."} onBack={resetToNames} backTestId="emotion-back" theme={theme} />
             <div className="px-6 pt-4">
-              <div className="rounded-2xl px-4 py-3 shadow-sm" style={{ background: theme.card }}>
+              <div className="rounded-2xl px-4 py-3 shadow-sm" style={{ background: isHQTheme ? "rgba(147,51,234,0.22)" : theme.card, border: isHQTheme ? "1px solid rgba(147,51,234,0.35)" : undefined }}>
                 <p className="text-sm font-semibold" style={{ color: theme.text }}>Pick the feeling that fits best right now.</p>
               </div>
             </div>
@@ -1007,7 +1009,7 @@ export default function CheckIn() {
         ) : null}
 
         {screen === "intensity" && selectedPupil && selectedEmotionInfo ? (
-          <motion.div key="intensity" className="flex flex-col h-full" {...(settings.reduceMotion ? fade : slide(1))}>
+          <motion.div key="intensity" className="flex flex-col h-full" style={{ position: "relative", zIndex: 2 }} {...(settings.reduceMotion ? fade : slide(1))}>
             <StageHeader
               title="How big is this feeling today?"
               subtitle={selectedEmotionConcern ? "This helps us understand how strong it feels." : "This helps us understand how strongly you feel it."}
@@ -1016,7 +1018,10 @@ export default function CheckIn() {
               theme={theme}
             />
             <div className="flex-1 px-6 py-5 flex flex-col gap-5">
-              <div className="rounded-[28px] p-5 shadow-sm" style={{ background: theme.card }}>
+              <div className="rounded-[28px] p-5 shadow-sm" style={{
+                background: isHQTheme ? `linear-gradient(135deg, ${selectedEmotionInfo.bgFrom}99, ${selectedEmotionInfo.border}66)` : theme.card,
+                border: isHQTheme ? `1.5px solid ${selectedEmotionInfo.border}bb` : undefined,
+              }}>
                 <p className="text-sm uppercase tracking-wide opacity-60" style={{ color: theme.text }}>Chosen feeling</p>
                 <div className="mt-2 flex items-center gap-4">
                   <span className="inline-flex h-16 w-16 items-center justify-center rounded-3xl" style={{ background: selectedEmotionInfo.bgFrom, color: selectedEmotionInfo.border }}>
@@ -1045,7 +1050,11 @@ export default function CheckIn() {
                       whileTap={settings.reduceMotion ? {} : { scale: 0.95 }}
                       whileHover={settings.reduceMotion ? {} : { scale: 1.02, y: -2 }}
                       className="rounded-[30px] p-6 flex flex-col items-center gap-3 shadow-md text-center"
-                      style={{ background: theme.card, border: `2px solid ${theme.soft}` }}
+                      style={{
+                        background: isHQTheme ? `linear-gradient(160deg, ${emotionBgFrom}99, ${emotionBorder}66)` : theme.card,
+                        border: isHQTheme ? `2px solid ${emotionBorder}bb` : `2px solid ${theme.soft}`,
+                        boxShadow: isHQTheme ? `0 0 32px ${emotionBorder}66, inset 0 1px 0 rgba(255,255,255,0.12)` : undefined,
+                      }}
                     >
                       <motion.div
                         className="rounded-full flex items-center justify-center shrink-0"
@@ -1071,7 +1080,7 @@ export default function CheckIn() {
         ) : null}
 
         {screen === "context" && selectedPupil && selectedEmotion ? (
-          <motion.div key="context" className="flex flex-col h-full" {...(settings.reduceMotion ? fade : slide(1))}>
+          <motion.div key="context" className="flex flex-col h-full" style={{ position: "relative", zIndex: 2 }} {...(settings.reduceMotion ? fade : slide(1))}>
             <StageHeader title="What is this feeling linked to?" subtitle="Pick the one that fits best, or skip if you are not sure." onBack={() => setScreen("intensity")} backTestId="context-back" skipAction={handleSkipContext} skipTestId="context-skip" theme={theme} />
             <div className="flex-1 overflow-hidden p-5">
               <div className="grid grid-cols-2 gap-4 h-full" style={{ gridTemplateRows: "repeat(2, 1fr)" }}>
@@ -1095,7 +1104,7 @@ export default function CheckIn() {
         ) : null}
 
         {screen === "note" && selectedPupil && selectedEmotionInfo ? (
-          <motion.div key="note" className="flex flex-col h-full" {...(settings.reduceMotion ? fade : slide(1))}>
+          <motion.div key="note" className="flex flex-col h-full" style={{ position: "relative", zIndex: 2 }} {...(settings.reduceMotion ? fade : slide(1))}>
             <StageHeader
               title={selectedEmotionPositive ? "Want to share the good bit?" : isFlatEmotion(selectedEmotion) ? "Want to tell us a little more?" : "Want to tell us a little more?"}
               subtitle={selectedEmotionPositive ? "This is optional. A few words is plenty." : "This is optional. You do not need to type much."}
@@ -1106,7 +1115,7 @@ export default function CheckIn() {
               theme={theme}
             />
             <div className="flex-1 flex flex-col items-center px-8 py-5 gap-4">
-              <div className="w-full max-w-4xl rounded-[28px] p-4 shadow-sm" style={{ background: theme.card }}>
+              <div className="w-full max-w-4xl rounded-[28px] p-4 shadow-sm" style={{ background: isHQTheme ? "rgba(147,51,234,0.22)" : theme.card, border: isHQTheme ? "1px solid rgba(147,51,234,0.35)" : undefined }}>
                 <p className="text-sm font-bold mb-3" style={{ color: theme.text }}>Quick sentence starters</p>
                 <div className="flex flex-wrap gap-2">
                   {sentenceStartersFor(selectedEmotion).map((starter) => (
@@ -1152,7 +1161,7 @@ export default function CheckIn() {
                   placeholder={selectedEmotionPositive ? "You could write about something lovely, exciting, or special..." : "You could write a few words if you want to..."}
                   rows={6}
                   className="w-full rounded-[30px] p-6 text-lg resize-none outline-none shadow-md"
-                  style={{ background: theme.card, color: theme.text, fontFamily: "inherit" }}
+                  style={{ background: isHQTheme ? "rgba(147,51,234,0.22)" : theme.card, border: isHQTheme ? "1.5px solid rgba(147,51,234,0.45)" : undefined, color: theme.text, fontFamily: "inherit" }}
                 />
                 <span className="absolute bottom-4 right-5 text-xs font-semibold opacity-45" style={{ color: theme.text }}>{note.length} / 280</span>
               </div>
@@ -1169,14 +1178,14 @@ export default function CheckIn() {
         ) : null}
 
         {screen === "help" && selectedPupil && selectedEmotion ? (
-          <motion.div key="help" className="flex flex-col h-full" {...(settings.reduceMotion ? fade : slide(1))}>
+          <motion.div key="help" className="flex flex-col h-full" style={{ position: "relative", zIndex: 2 }} {...(settings.reduceMotion ? fade : slide(1))}>
             <StageHeader title="What might help right now?" subtitle="Pick one if it would help. You can also skip." onBack={() => setScreen("note")} backTestId="help-back" skipAction={() => submitCheckin(undefined, selectedContext ?? undefined, note.trim() || undefined)} skipTestId="help-skip" theme={theme} />
             <div className="flex-1 flex items-center justify-center p-6">
               <div className="grid grid-cols-5 gap-4 w-full max-w-5xl">
                 {HELP_OPTIONS.map((h) => {
                   const Icon = iconFor(h.icon);
                   return (
-                    <motion.button key={h.key} data-testid={`help-${h.key}`} onClick={() => handleHelpSelect(h.key)} whileTap={settings.reduceMotion ? {} : { scale: 0.96 }} whileHover={settings.reduceMotion ? {} : { scale: 1.02, y: -2 }} className="flex flex-col items-center gap-3 p-5 rounded-[28px] shadow-md font-bold transition-all text-center" style={{ background: theme.card, color: theme.text, minHeight: 156 }}>
+                    <motion.button key={h.key} data-testid={`help-${h.key}`} onClick={() => handleHelpSelect(h.key)} whileTap={settings.reduceMotion ? {} : { scale: 0.96 }} whileHover={settings.reduceMotion ? {} : { scale: 1.02, y: -2 }} className="flex flex-col items-center gap-3 p-5 rounded-[28px] shadow-md font-bold transition-all text-center" style={{ background: isHQTheme ? "rgba(147,51,234,0.18)" : theme.card, border: isHQTheme ? "1.5px solid rgba(147,51,234,0.45)" : undefined, boxShadow: isHQTheme ? "0 0 18px rgba(147,51,234,0.22)" : undefined, color: theme.text, minHeight: 156 }}>
                       <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl text-white" style={{ background: theme.btn }}>
                         <Icon size={28} />
                       </span>
@@ -1191,7 +1200,7 @@ export default function CheckIn() {
         ) : null}
 
         {screen === "breathing" && selectedPupil ? (
-          <motion.div key="breathing" className="h-full" {...fade}>
+          <motion.div key="breathing" className="h-full" style={{ position: "relative", zIndex: 2 }} {...fade}>
             <BreathingExercise
               onDone={handleBreathingDone}
               onSkip={handleBreathingDone}
@@ -1202,7 +1211,7 @@ export default function CheckIn() {
         ) : null}
 
         {screen === "thankyou" && selectedPupil ? (
-          <motion.div key="thankyou" className="relative flex flex-col h-full items-center justify-center gap-6 px-8 overflow-hidden" {...fade} style={{ background: `linear-gradient(135deg, ${theme.soft}, ${theme.card})` }}>
+          <motion.div key="thankyou" className="relative flex flex-col h-full items-center justify-center gap-6 px-8 overflow-hidden" {...fade} style={{ position: "relative", zIndex: 2, background: isHQTheme ? "transparent" : `linear-gradient(135deg, ${theme.soft}, ${theme.card})` }}>
             {/* Emotion-aware background animation */}
             {selectedEmotionPositive
               ? <ConfettiBurst reduceMotion={settings.reduceMotion} />
@@ -1219,7 +1228,7 @@ export default function CheckIn() {
               <p className="text-sm mt-3 opacity-70" style={{ color: theme.text }}>{thankYou.footer}</p>
             </div>
             {selectedEmotionInfo ? (
-              <div className="relative z-10 inline-flex items-center gap-3 rounded-full px-5 py-3 shadow-sm" style={{ background: theme.card, color: theme.text }}>
+              <div className="relative z-10 inline-flex items-center gap-3 rounded-full px-5 py-3 shadow-sm" style={{ background: isHQTheme ? "rgba(147,51,234,0.28)" : theme.card, border: isHQTheme ? "1.5px solid rgba(147,51,234,0.5)" : undefined, color: theme.text }}>
                 <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl" style={{ background: selectedEmotionInfo.bgFrom, color: selectedEmotionInfo.border }}>
                   {(() => {
                     const Icon = iconFor(selectedEmotionInfo.icon);

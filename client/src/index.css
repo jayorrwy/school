@@ -288,101 +288,96 @@
 }
 
 /* ── Inside Out HQ: Arch backdrop ──────────────────────────────────── */
+/*
+  Design intent: You are INSIDE HQ — a near-black room with three tall
+  arch-shaped windows cut into the far wall.  Through those windows you
+  see the warm, glowing mind-world sky outside.  Almost everything on
+  screen is dark; the windows are the only bright areas.
+*/
 .hq-arch-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  /* The HQ room itself — extremely dark purple-black */
+  background: #050010;
 }
 
-/* The mind world sky — warm purple-pink landscape visible through the arch openings */
-.hq-mindworld-sky {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    #5a2e7a 0%,
-    #9b5eb5 15%,
-    #d4a0d0 28%,
-    #c47aaa 40%,
-    #9b5e8a 60%,
-    #6b3a5a 80%,
-    #3d1a3a 100%
-  );
-}
+/* hq-mindworld-sky is kept in the DOM for backwards compat but hidden —
+   the sky colour now comes from each arch window directly */
+.hq-mindworld-sky { display: none; }
 
-/* The HQ wall panels — dark purple with arch-shaped cutouts that reveal the mind world */
+/* ── Each .hq-arch is now a WINDOW (bright sky) not a wall panel ── */
 .hq-arch {
   position: absolute;
   bottom: 0;
-  background: linear-gradient(180deg, #160a2e 0%, #1e0d3f 40%, #0f0520 100%);
-  box-shadow: inset 0 8px 40px rgba(0, 0, 0, 0.6), inset 0 0 80px rgba(0, 0, 0, 0.3);
+  /* Warm mind-world sky: bright lavender-rose at top, deep purple at bottom */
+  background: linear-gradient(
+    180deg,
+    #f0c8e8 0%,
+    #d888b8 18%,
+    #b84888 38%,
+    #8a2060 58%,
+    #500a35 78%,
+    #1a0418 100%
+  );
+  /* Arch shape — tall rectangle with fully-rounded top */
+  border-radius: 50% 50% 0 0 / 25% 25% 0 0;
+  /* Pink glow spilling into the dark room */
+  box-shadow:
+    0 0 80px 24px rgba(184, 72, 136, 0.35),
+    0 0 160px 40px rgba(184, 72, 136, 0.15),
+    inset 0 0 40px rgba(0, 0, 0, 0.3);
 }
 
-/* clip-path defines the wall panel shape — the arch opening is cut out, revealing the mind world behind */
 .hq-arch--left {
-  left: -2%;
-  width: 30vw;
-  height: 80vh;
-  clip-path: polygon(
-    0% 0%, 100% 0%, 100% 100%,
-    85% 100%, 85% 38%, 79% 20%, 69% 9%, 50% 4%, 31% 9%, 21% 20%, 15% 38%,
-    15% 100%, 0% 100%
-  );
+  left: 4%;
+  width: 19vw;
+  height: 68vh;
 }
 
 .hq-arch--center {
   left: 50%;
   transform: translateX(-50%);
-  width: 40vw;
-  height: 88vh;
-  clip-path: polygon(
-    0% 0%, 100% 0%, 100% 100%,
-    88% 100%, 88% 34%, 82% 17%, 72% 7%, 50% 3%, 28% 7%, 18% 17%, 12% 34%,
-    12% 100%, 0% 100%
-  );
+  width: 26vw;
+  height: 78vh;
 }
 
 .hq-arch--right {
-  right: -2%;
-  width: 30vw;
-  height: 80vh;
-  clip-path: polygon(
-    0% 0%, 100% 0%, 100% 100%,
-    85% 100%, 85% 38%, 79% 20%, 69% 9%, 50% 4%, 31% 9%, 21% 20%, 15% 38%,
-    15% 100%, 0% 100%
-  );
+  right: 4%;
+  width: 19vw;
+  height: 68vh;
 }
 
-/* Console glow — Joy-golden + purple uplight rising from the control panel below */
+/* Console glow — Joy-golden + purple uplight rising from below */
 .hq-console-glow {
   position: absolute;
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
   width: 100%;
-  height: 45%;
+  height: 40%;
   background: radial-gradient(
-    ellipse 70% 50% at 50% 100%,
-    rgba(250, 204, 21, 0.12) 0%,
-    rgba(147, 51, 234, 0.2) 35%,
+    ellipse 80% 50% at 50% 100%,
+    rgba(250, 204, 21, 0.18) 0%,
+    rgba(147, 51, 234, 0.28) 40%,
     transparent 70%
   );
 }
 
-/* Glowing floor — subtle purple gradient pooling at the bottom */
+/* Floor — dark purple pooling at the very bottom */
 .hq-floor {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 18%;
+  height: 22%;
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(147, 51, 234, 0.18) 60%,
-    rgba(30, 13, 63, 0.85) 100%
+    rgba(40, 10, 80, 0.5) 50%,
+    rgba(8, 2, 20, 0.95) 100%
   );
 }
 
@@ -515,9 +510,9 @@
   position: relative;
   z-index: 100;
   flex-shrink: 0;
-  height: 44px;
-  min-height: 44px;
-  max-height: 44px;
+  height: 72px;
+  min-height: 72px;
+  max-height: 72px;
   overflow: hidden;
   border-bottom: 1px solid color-mix(in srgb, var(--tab-glow) 35%, var(--hub-border));
   background: rgba(10, 11, 20, 0.92);
@@ -651,6 +646,68 @@
   justify-content: flex-end;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+/* ─── Clock widget: analog + digital together ────────────────────────────── */
+
+.hub-clock-widget {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+/* ─── Analog clock SVG ───────────────────────────────────────────────────── */
+
+.analog-clock {
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--tab-glow) 45%, transparent));
+  transition: filter 0.45s ease;
+}
+
+.analog-clock__face {
+  fill: rgba(255, 255, 255, 0.04);
+  stroke: color-mix(in srgb, var(--tab-glow) 55%, rgba(255, 255, 255, 0.25));
+  stroke-width: 1.5;
+  transition: stroke 0.45s ease;
+}
+
+.analog-clock__tick {
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.analog-clock__tick--major {
+  stroke: rgba(255, 255, 255, 0.65);
+  stroke-width: 1.5;
+}
+
+.analog-clock__hand {
+  stroke-linecap: round;
+}
+
+.analog-clock__hand--hour {
+  stroke: #ffffff;
+  stroke-width: 2.5;
+}
+
+.analog-clock__hand--minute {
+  stroke: rgba(255, 255, 255, 0.88);
+  stroke-width: 2;
+}
+
+.analog-clock__hand--second {
+  stroke: var(--tab-glow);
+  stroke-width: 1.5;
+  filter: drop-shadow(0 0 3px var(--tab-glow));
+  transition: stroke 0.45s ease, filter 0.45s ease;
+}
+
+.analog-clock__center {
+  fill: var(--tab-glow);
+  filter: drop-shadow(0 0 5px var(--tab-glow));
+  transition: fill 0.45s ease, filter 0.45s ease;
 }
 
 .hub-gcc-chip {
@@ -1259,6 +1316,24 @@
     transition: none !important;
   }
 
+  .mission-hub .mission-hero__orb {
+    animation: none !important;
+  }
+
+  .mission-hub .mission-board__title--shimmer {
+    animation: none !important;
+    -webkit-text-fill-color: #412b60;
+    background: none;
+  }
+
+  .mission-hub .mission-board[data-section]::before {
+    animation: none !important;
+  }
+
+  .mission-hub .analog-clock {
+    filter: none !important;
+  }
+
   .mission-settings,
   .mission-settings__panel {
     animation: none !important;
@@ -1440,8 +1515,12 @@
 @media (max-width: 980px) {
   .mission-hub__header {
     height: auto;
-    min-height: 44px;
+    min-height: 56px;
     max-height: none;
+  }
+  .analog-clock {
+    width: 44px;
+    height: 44px;
   }
 
   .mission-hub__header-inner {
@@ -1953,6 +2032,64 @@
 .mission-hero__sticker--one { right: 30%; top: 18px; transform: rotate(-7deg); }
 .mission-hero__sticker--two { right: 9%; bottom: 18px; transform: rotate(8deg); }
 
+/* ─── Floating colour orbs (hero background atmosphere) ─────────────────── */
+
+@keyframes hub-orb-drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33%       { transform: translate(-14px, -18px) scale(1.07); }
+  66%       { transform: translate(10px, 12px) scale(0.94); }
+}
+
+.mission-hero__orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: hub-orb-drift 6s ease-in-out infinite;
+}
+
+.mission-hero__orb--literacy {
+  width: 220px;
+  height: 220px;
+  top: -60px;
+  right: 22%;
+  background: radial-gradient(circle, rgba(154, 104, 242, 0.28) 0%, transparent 68%);
+  filter: blur(28px);
+  animation-delay: 0s;
+}
+
+.mission-hero__orb--numeracy {
+  width: 170px;
+  height: 170px;
+  bottom: -40px;
+  left: 38%;
+  background: radial-gradient(circle, rgba(34, 179, 156, 0.26) 0%, transparent 68%);
+  filter: blur(24px);
+  animation-delay: 1.8s;
+  animation-duration: 7s;
+}
+
+.mission-hero__orb--classroom {
+  width: 130px;
+  height: 130px;
+  top: 15%;
+  right: 5%;
+  background: radial-gradient(circle, rgba(255, 156, 69, 0.3) 0%, transparent 68%);
+  filter: blur(20px);
+  animation-delay: 0.9s;
+  animation-duration: 5.5s;
+}
+
+.mission-hero__orb--dashboard {
+  width: 190px;
+  height: 190px;
+  bottom: -30px;
+  right: 28%;
+  background: radial-gradient(circle, rgba(255, 95, 158, 0.22) 0%, transparent 68%);
+  filter: blur(32px);
+  animation-delay: 2.6s;
+  animation-duration: 8s;
+}
+
 .hub-tabbar { position: relative; z-index: 2; height: auto; min-height: 0; padding: 0; border: none; background: transparent; margin-top: 20px; }
 .hub-tabbar__track {
   position: relative;
@@ -2011,6 +2148,41 @@
 .mission-board[data-section="numeracy"] { background: linear-gradient(135deg, rgba(236, 255, 250, 0.96), rgba(242, 253, 251, 0.82)); }
 .mission-board[data-section="classroom"] { background: linear-gradient(135deg, rgba(255, 246, 233, 0.96), rgba(255, 249, 239, 0.82)); }
 .mission-board[data-section="dashboards"] { background: linear-gradient(135deg, rgba(255, 239, 246, 0.96), rgba(255, 244, 249, 0.82)); }
+
+/* Section board top accent stripe */
+.mission-board[data-section]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  border-radius: 30px 30px 0 0;
+}
+.mission-board[data-section="literacy"]::before {
+  background: linear-gradient(90deg, #9a68f2 0%, #c084fc 50%, #9a68f2 100%);
+  background-size: 200% 100%;
+  animation: hub-stripe-shift 4s ease infinite;
+}
+.mission-board[data-section="numeracy"]::before {
+  background: linear-gradient(90deg, #22b39c 0%, #34d399 50%, #22b39c 100%);
+  background-size: 200% 100%;
+  animation: hub-stripe-shift 4.5s ease infinite;
+}
+.mission-board[data-section="classroom"]::before {
+  background: linear-gradient(90deg, #ff9c45 0%, #fbbf24 50%, #ff9c45 100%);
+  background-size: 200% 100%;
+  animation: hub-stripe-shift 3.8s ease infinite;
+}
+.mission-board[data-section="dashboards"]::before {
+  background: linear-gradient(90deg, #ff5f9e 0%, #f472b6 50%, #ff5f9e 100%);
+  background-size: 200% 100%;
+  animation: hub-stripe-shift 5s ease infinite;
+}
+
+@keyframes hub-stripe-shift {
+  0%   { background-position: 0% 0%; }
+  50%  { background-position: 100% 0%; }
+  100% { background-position: 0% 0%; }
+}
 .mission-board--featured { background: linear-gradient(145deg, rgba(255, 249, 252, 0.94), rgba(246, 244, 255, 0.9)); }
 .mission-board__header {
   position: relative;
@@ -2041,6 +2213,21 @@
 .mission-board__icon--featured { color: #7c73ff; }
 .mission-board__eyebrow { display: block; color: #8b78a4; font-size: 12px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; }
 .mission-board__title { margin-top: 4px; color: #412b60; font-family: var(--font-hub-display); font-size: 28px; line-height: 1.1; letter-spacing: -0.03em; }
+
+@keyframes hub-rainbow-shift {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.mission-board__title--shimmer {
+  background: linear-gradient(90deg, #9a68f2, #22b39c, #ff9c45, #ff5f9e, #7c73ff, #22b39c, #9a68f2);
+  background-size: 350% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: hub-rainbow-shift 6s ease infinite;
+}
 .mission-board__meta { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
 .mission-board__sticker,
 .mission-board__count {
