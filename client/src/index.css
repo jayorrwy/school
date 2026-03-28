@@ -288,101 +288,96 @@
 }
 
 /* ── Inside Out HQ: Arch backdrop ──────────────────────────────────── */
+/*
+  Design intent: You are INSIDE HQ — a near-black room with three tall
+  arch-shaped windows cut into the far wall.  Through those windows you
+  see the warm, glowing mind-world sky outside.  Almost everything on
+  screen is dark; the windows are the only bright areas.
+*/
 .hq-arch-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  /* The HQ room itself — extremely dark purple-black */
+  background: #050010;
 }
 
-/* The mind world sky — warm purple-pink landscape visible through the arch openings */
-.hq-mindworld-sky {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    #5a2e7a 0%,
-    #9b5eb5 15%,
-    #d4a0d0 28%,
-    #c47aaa 40%,
-    #9b5e8a 60%,
-    #6b3a5a 80%,
-    #3d1a3a 100%
-  );
-}
+/* hq-mindworld-sky is kept in the DOM for backwards compat but hidden —
+   the sky colour now comes from each arch window directly */
+.hq-mindworld-sky { display: none; }
 
-/* The HQ wall panels — dark purple with arch-shaped cutouts that reveal the mind world */
+/* ── Each .hq-arch is now a WINDOW (bright sky) not a wall panel ── */
 .hq-arch {
   position: absolute;
   bottom: 0;
-  background: linear-gradient(180deg, #160a2e 0%, #1e0d3f 40%, #0f0520 100%);
-  box-shadow: inset 0 8px 40px rgba(0, 0, 0, 0.6), inset 0 0 80px rgba(0, 0, 0, 0.3);
+  /* Warm mind-world sky: bright lavender-rose at top, deep purple at bottom */
+  background: linear-gradient(
+    180deg,
+    #f0c8e8 0%,
+    #d888b8 18%,
+    #b84888 38%,
+    #8a2060 58%,
+    #500a35 78%,
+    #1a0418 100%
+  );
+  /* Arch shape — tall rectangle with fully-rounded top */
+  border-radius: 50% 50% 0 0 / 25% 25% 0 0;
+  /* Pink glow spilling into the dark room */
+  box-shadow:
+    0 0 80px 24px rgba(184, 72, 136, 0.35),
+    0 0 160px 40px rgba(184, 72, 136, 0.15),
+    inset 0 0 40px rgba(0, 0, 0, 0.3);
 }
 
-/* clip-path defines the wall panel shape — the arch opening is cut out, revealing the mind world behind */
 .hq-arch--left {
-  left: -2%;
-  width: 30vw;
-  height: 80vh;
-  clip-path: polygon(
-    0% 0%, 100% 0%, 100% 100%,
-    85% 100%, 85% 38%, 79% 20%, 69% 9%, 50% 4%, 31% 9%, 21% 20%, 15% 38%,
-    15% 100%, 0% 100%
-  );
+  left: 4%;
+  width: 19vw;
+  height: 68vh;
 }
 
 .hq-arch--center {
   left: 50%;
   transform: translateX(-50%);
-  width: 40vw;
-  height: 88vh;
-  clip-path: polygon(
-    0% 0%, 100% 0%, 100% 100%,
-    88% 100%, 88% 34%, 82% 17%, 72% 7%, 50% 3%, 28% 7%, 18% 17%, 12% 34%,
-    12% 100%, 0% 100%
-  );
+  width: 26vw;
+  height: 78vh;
 }
 
 .hq-arch--right {
-  right: -2%;
-  width: 30vw;
-  height: 80vh;
-  clip-path: polygon(
-    0% 0%, 100% 0%, 100% 100%,
-    85% 100%, 85% 38%, 79% 20%, 69% 9%, 50% 4%, 31% 9%, 21% 20%, 15% 38%,
-    15% 100%, 0% 100%
-  );
+  right: 4%;
+  width: 19vw;
+  height: 68vh;
 }
 
-/* Console glow — Joy-golden + purple uplight rising from the control panel below */
+/* Console glow — Joy-golden + purple uplight rising from below */
 .hq-console-glow {
   position: absolute;
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
   width: 100%;
-  height: 45%;
+  height: 40%;
   background: radial-gradient(
-    ellipse 70% 50% at 50% 100%,
-    rgba(250, 204, 21, 0.12) 0%,
-    rgba(147, 51, 234, 0.2) 35%,
+    ellipse 80% 50% at 50% 100%,
+    rgba(250, 204, 21, 0.18) 0%,
+    rgba(147, 51, 234, 0.28) 40%,
     transparent 70%
   );
 }
 
-/* Glowing floor — subtle purple gradient pooling at the bottom */
+/* Floor — dark purple pooling at the very bottom */
 .hq-floor {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  height: 18%;
+  height: 22%;
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(147, 51, 234, 0.18) 60%,
-    rgba(30, 13, 63, 0.85) 100%
+    rgba(40, 10, 80, 0.5) 50%,
+    rgba(8, 2, 20, 0.95) 100%
   );
 }
 
