@@ -141,6 +141,43 @@ function useUKTime() {
   };
 }
 
+function AnalogClock({ hour, minute, second }: { hour: string; minute: string; second: string }) {
+  const h = parseInt(hour, 10);
+  const m = parseInt(minute, 10);
+  const s = parseInt(second, 10);
+  const sDeg = s * 6;
+  const mDeg = m * 6 + s * 0.1;
+  const hDeg = (h % 12) * 30 + m * 0.5;
+  function tip(deg: number, len: number): [number, number] {
+    const rad = (deg - 90) * (Math.PI / 180);
+    return [28 + len * Math.cos(rad), 28 + len * Math.sin(rad)];
+  }
+  const [hx, hy] = tip(hDeg, 14);
+  const [mx, my] = tip(mDeg, 20);
+  const [sx, sy] = tip(sDeg, 22);
+  return (
+    <svg width="56" height="56" viewBox="0 0 56 56" className="analog-clock" aria-hidden="true">
+      <circle cx="28" cy="28" r="26.5" className="analog-clock__face" />
+      {[...Array(12)].map((_, i) => {
+        const a = (i * 30 - 90) * (Math.PI / 180);
+        const major = i % 3 === 0;
+        const r1 = major ? 19 : 22;
+        return (
+          <line key={i}
+            x1={28 + r1 * Math.cos(a)} y1={28 + r1 * Math.sin(a)}
+            x2={28 + 25 * Math.cos(a)} y2={28 + 25 * Math.sin(a)}
+            className={`analog-clock__tick${major ? " analog-clock__tick--major" : ""}`}
+          />
+        );
+      })}
+      <line x1="28" y1="28" x2={hx} y2={hy} className="analog-clock__hand analog-clock__hand--hour" />
+      <line x1="28" y1="28" x2={mx} y2={my} className="analog-clock__hand analog-clock__hand--minute" />
+      <line x1="28" y1="28" x2={sx} y2={sy} className="analog-clock__hand analog-clock__hand--second" />
+      <circle cx="28" cy="28" r="2.5" className="analog-clock__center" />
+    </svg>
+  );
+}
+
 function buildTags(subtitle: string) {
   return subtitle
     .split(/[Â·â€¢|·•]/)
@@ -444,17 +481,20 @@ export default function Index() {
                 {gccEvent.badge}
               </span>
             ) : null}
-            <div className="mission-clock">
-              <div className="hub-clock__time" aria-live="polite">
-                <span>{hour}</span>
-                <span className="hub-clock__sep">:</span>
-                <span>{minute}</span>
-                <span className="hub-clock__sep">:</span>
-                <span className="hub-clock__sec" key={second}>
-                  {second}
-                </span>
+            <div className="hub-clock-widget">
+              <AnalogClock hour={hour} minute={minute} second={second} />
+              <div className="mission-clock">
+                <div className="hub-clock__time" aria-live="polite">
+                  <span>{hour}</span>
+                  <span className="hub-clock__sep">:</span>
+                  <span>{minute}</span>
+                  <span className="hub-clock__sep">:</span>
+                  <span className="hub-clock__sec" key={second}>
+                    {second}
+                  </span>
+                </div>
+                <div className="mission-clock__date">{dateStr}</div>
               </div>
-              <div className="mission-clock__date">{dateStr}</div>
             </div>
           </div>
         </div>
@@ -516,6 +556,10 @@ export default function Index() {
               <span className="mission-hero__shape mission-hero__shape--sun" />
               <span className="mission-hero__shape mission-hero__shape--cloud" />
               <span className="mission-hero__shape mission-hero__shape--ribbon" />
+              <span className="mission-hero__orb mission-hero__orb--literacy" />
+              <span className="mission-hero__orb mission-hero__orb--numeracy" />
+              <span className="mission-hero__orb mission-hero__orb--classroom" />
+              <span className="mission-hero__orb mission-hero__orb--dashboard" />
               <span className="mission-hero__sticker mission-hero__sticker--one">Class hub</span>
               <span className="mission-hero__sticker mission-hero__sticker--two">Quick access</span>
             </div>
@@ -554,7 +598,7 @@ export default function Index() {
                       </span>
                       <div className="mission-board__heading-copy">
                         <span className="mission-board__eyebrow">Featured tools</span>
-                        <h3 className="mission-board__title">
+                        <h3 className="mission-board__title mission-board__title--shimmer">
                           Start the day with the boards you use most often.
                         </h3>
                       </div>
