@@ -43,6 +43,14 @@ export const observations = pgTable("observations", {
   followUp: boolean("follow_up").default(false).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
+  noteType: text("note_type").default("learning_observation").notNull(),
+  status: text("status").default("new").notNull(),
+  scope: text("scope").default("single_pupil").notNull(),
+  linkedPupilIds: jsonb("linked_pupil_ids").default([]).notNull(),
+  followUpDueAt: timestamp("follow_up_due_at", { withTimezone: true }),
+  followUpOwner: text("follow_up_owner"),
+  followUpOutcome: text("follow_up_outcome"),
+  escalatedAt: timestamp("escalated_at", { withTimezone: true }),
 });
 
 export type Observation = typeof observations.$inferSelect;
@@ -104,6 +112,7 @@ export const checkins = pgTable("checkins", {
   note: text("note"),
   teacherNote: text("teacher_note"),
   reviewed: boolean("reviewed").default(false),
+  followUpStatus: text("follow_up_status"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 });
 

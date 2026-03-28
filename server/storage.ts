@@ -98,6 +98,7 @@ export interface IStorage {
   deleteCheckin(id: string): Promise<void>;
   updateTeacherNote(id: string, teacherNote: string): Promise<void>;
   markReviewed(id: string, reviewed: boolean): Promise<void>;
+  updateFollowUpStatus(id: string, followUpStatus: string): Promise<void>;
   listEmotionImages(): Promise<Omit<EmotionImage, "imageData">[]>;
   getEmotionImage(emotionKey: string): Promise<EmotionImage | null>;
   upsertEmotionImage(data: { emotionKey: string; imageData: string; mimeType: string; sizeBytes: number }): Promise<void>;
@@ -522,6 +523,10 @@ export class DatabaseStorage implements IStorage {
 
   async markReviewed(id: string, reviewed: boolean): Promise<void> {
     await db.update(checkins).set({ reviewed }).where(eq(checkins.id, id));
+  }
+
+  async updateFollowUpStatus(id: string, followUpStatus: string): Promise<void> {
+    await db.update(checkins).set({ followUpStatus }).where(eq(checkins.id, id));
   }
 
   async listEmotionImages(): Promise<Omit<EmotionImage, "imageData">[]> {
