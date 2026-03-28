@@ -80,21 +80,18 @@ const ICON_MAP: Record<string, LucideIcon> = {
 
 const NOTE_EMOJIS = ["😊", "😢", "😡", "😨", "😮", "😴", "🤔", "😍"];
 
+// Name tile palettes match the Inside Out character colours — each tile is a memory orb
 const NAME_PALETTES = [
-  { from: "#fef9c3", to: "#fbbf24", text: "#713f12" },
-  { from: "#dbeafe", to: "#93c5fd", text: "#1e3a5f" },
-  { from: "#dcfce7", to: "#86efac", text: "#14532d" },
-  { from: "#fce7f3", to: "#f9a8d4", text: "#831843" },
-  { from: "#f3e8ff", to: "#c084fc", text: "#4a1d96" },
-  { from: "#fee2e2", to: "#fca5a5", text: "#7f1d1d" },
-  { from: "#d1fae5", to: "#6ee7b7", text: "#064e3b" },
-  { from: "#fef3c7", to: "#fcd34d", text: "#78350f" },
-  { from: "#e0e7ff", to: "#a5b4fc", text: "#312e81" },
-  { from: "#fff1f2", to: "#fb7185", text: "#881337" },
-  { from: "#ecfdf5", to: "#34d399", text: "#065f46" },
-  { from: "#fdf4ff", to: "#e879f9", text: "#4a044e" },
-  { from: "#fffbeb", to: "#fde68a", text: "#92400e" },
-  { from: "#f0f9ff", to: "#38bdf8", text: "#0c4a6e" },
+  { from: "#fef08a", to: "#facc15", text: "#713f12" },  // Joy — golden yellow
+  { from: "#bfdbfe", to: "#3b82f6", text: "#ffffff" },  // Sadness — true blue
+  { from: "#fecaca", to: "#dc2626", text: "#ffffff" },  // Anger — brick red
+  { from: "#e9d5ff", to: "#9333ea", text: "#ffffff" },  // Fear — vivid purple
+  { from: "#bbf7d0", to: "#16a34a", text: "#ffffff" },  // Disgust — forest green
+  { from: "#fed7aa", to: "#f97316", text: "#ffffff" },  // Anxiety — coral orange
+  { from: "#99f6e4", to: "#0d9488", text: "#ffffff" },  // Envy — teal
+  { from: "#fda4af", to: "#e11d48", text: "#ffffff" },  // Embarrassment — deep rose
+  { from: "#bfdbfe", to: "#1e40af", text: "#ffffff" },  // Ennui — navy
+  { from: "#fef08a", to: "#d97706", text: "#78350f" },  // Nostalgia — warm amber
 ];
 
 function iconFor(key: string): LucideIcon {
@@ -799,8 +796,21 @@ export default function CheckIn() {
 
   const thankYou = thankYouCopy(selectedEmotion, selectedHelp);
 
+  const isHQTheme = settings.theme === "Inside Out HQ";
+
   return (
     <main className="checkin-root h-screen w-screen overflow-hidden flex flex-col select-none" style={{ background: theme.bg, fontFamily: "'Fredoka', 'Nunito', system-ui, sans-serif" }}>
+      {/* HQ arch backdrop — renders when Inside Out HQ theme is active */}
+      {isHQTheme && (
+        <div className="hq-arch-backdrop" aria-hidden="true">
+          <div className="hq-mindworld-sky" />
+          <div className="hq-arch hq-arch--left" />
+          <div className="hq-arch hq-arch--center" />
+          <div className="hq-arch hq-arch--right" />
+          <div className="hq-console-glow" />
+          <div className="hq-floor" />
+        </div>
+      )}
       {/* Screen reader announcements */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
       {/* Offline badge */}
@@ -817,34 +827,36 @@ export default function CheckIn() {
 
           return (
             <motion.div key="names" className="flex flex-col h-full relative" {...(settings.reduceMotion ? fade : slide(-1))}>
-              {/* Decorative background particles */}
+              {/* Memory orb particles — glowing emotion-coloured spheres drifting through HQ */}
               {!settings.reduceMotion && (
-                <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+                <div className="absolute inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 1 }} aria-hidden="true">
                   {[
-                    { size: 18, top: "8%", left: "3%", delay: "0s" },
-                    { size: 12, top: "22%", left: "91%", delay: "0.6s" },
-                    { size: 22, top: "55%", left: "7%", delay: "1.2s" },
-                    { size: 10, top: "78%", left: "88%", delay: "0.3s" },
-                    { size: 16, top: "40%", left: "95%", delay: "1.8s" },
-                    { size: 14, top: "65%", left: "2%", delay: "0.9s" },
-                    { size: 8, top: "15%", left: "50%", delay: "1.5s" },
-                    { size: 20, top: "85%", left: "45%", delay: "0.4s" },
-                  ].map((p, i) => (
-                    <div
-                      key={i}
-                      className="absolute rounded-full"
-                      style={{
-                        width: p.size,
-                        height: p.size,
-                        top: p.top,
-                        left: p.left,
-                        background: theme.btn,
-                        opacity: 0.06,
-                        animation: `checkinFloat ${3 + (i % 3)}s ease-in-out infinite alternate`,
-                        animationDelay: p.delay,
-                      }}
-                    />
-                  ))}
+                    { size: 26, top: "8%",  left: "6%",  delay: "0s"   },
+                    { size: 18, top: "18%", left: "88%", delay: "0.7s"  },
+                    { size: 32, top: "48%", left: "5%",  delay: "1.3s"  },
+                    { size: 15, top: "72%", left: "85%", delay: "0.4s"  },
+                    { size: 24, top: "35%", left: "92%", delay: "2.0s"  },
+                    { size: 20, top: "62%", left: "4%",  delay: "1.0s"  },
+                    { size: 12, top: "12%", left: "52%", delay: "1.6s"  },
+                    { size: 30, top: "80%", left: "48%", delay: "0.5s"  },
+                  ].map((p, i) => {
+                    const orbColor = EMOTIONS[i % EMOTIONS.length].bgTo;
+                    return (
+                      <div
+                        key={i}
+                        className="absolute rounded-full"
+                        style={{
+                          width: p.size,
+                          height: p.size,
+                          top: p.top,
+                          left: p.left,
+                          background: `radial-gradient(circle at 38% 32%, rgba(255,255,255,0.55) 0%, transparent 55%), ${orbColor}`,
+                          boxShadow: `0 0 ${Math.round(p.size * 1.2)}px ${Math.round(p.size * 0.4)}px ${orbColor}40`,
+                          animation: `checkinFloat ${3 + (i % 3)}s ease-in-out ${p.delay} infinite alternate, checkinOrbPulse ${2 + (i % 2)}s ease-in-out ${p.delay} infinite alternate`,
+                        }}
+                      />
+                    );
+                  })}
                 </div>
               )}
               <header className="shrink-0 flex items-center justify-between px-6 py-3" style={{ background: theme.soft }}>
@@ -853,7 +865,7 @@ export default function CheckIn() {
                 </button>
                 <div className="text-center">
                   <h1 className="text-2xl font-bold" style={{ color: theme.text }}>Emotional Check-In</h1>
-                  <p className="text-xs opacity-70 mt-0.5" style={{ color: theme.text }}>Choose your name, then tell us how today feels.</p>
+                  <p className="text-xs opacity-70 mt-0.5" style={{ color: theme.text }}>{isHQTheme ? "Step up to the console. Which feeling is in charge today?" : "Choose your name, then tell us how today feels."}</p>
                 </div>
                 <button data-testid="checkin-dashboard-btn" onClick={() => setLocation("/checkin-dashboard")} className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full opacity-85 hover:opacity-100 transition-opacity" style={{ background: theme.card, color: theme.text }}>
                   <LayoutDashboard size={13} /> Dashboard
@@ -915,8 +927,8 @@ export default function CheckIn() {
               ) : (
                 <div className="flex-1 overflow-hidden px-3 pt-3 pb-3">
                   <div className="rounded-[28px] px-5 py-4 mb-3 shadow-sm" style={{ background: theme.card }}>
-                    <p className="text-2xl font-bold" style={{ color: theme.text }}>Tap your name to start.</p>
-                    <p className="text-sm opacity-70 mt-1" style={{ color: theme.text }}>Be honest. There are no right or wrong feelings.</p>
+                    <p className="text-2xl font-bold" style={{ color: theme.text }}>{isHQTheme ? "Tap your memory orb to begin." : "Tap your name to start."}</p>
+                    <p className="text-sm opacity-70 mt-1" style={{ color: theme.text }}>{isHQTheme ? "Every feeling matters in Headquarters." : "Be honest. There are no right or wrong feelings."}</p>
                   </div>
                   <div className="grid gap-2 h-[calc(100%-6rem)]" style={{ gridTemplateColumns: "repeat(4, 1fr)", gridTemplateRows: "repeat(7, 1fr)" }}>
                     {pupils.map((pupil, index) => {
@@ -931,6 +943,10 @@ export default function CheckIn() {
                           data-testid={`name-${pupil.id}`}
                           onClick={() => handleNameTap(pupil)}
                           whileTap={settings.reduceMotion ? {} : { scale: 0.96 }}
+                          whileHover={settings.reduceMotion || done ? {} : {
+                            scale: 1.05,
+                            boxShadow: `0 6px 22px ${pal.to}88, 0 0 32px 8px ${pal.to}44`,
+                          }}
                           className="relative rounded-3xl flex flex-col items-center justify-center gap-1 font-bold transition-all duration-150 overflow-hidden"
                           style={{
                             background: done
@@ -946,7 +962,7 @@ export default function CheckIn() {
                               ? isHighConcern && !settings.reduceMotion
                                 ? `0 0 0 3px #ef444488, 0 4px 12px #ef444433`
                                 : "none"
-                              : `0 4px 12px ${pal.to}33`,
+                              : `0 4px 14px ${pal.to}55, 0 0 18px 2px ${pal.to}28`,
                             filter: done ? "saturate(0.65) brightness(1.02)" : "none",
                             opacity: done ? 0.8 : 1,
                           }}
@@ -974,7 +990,7 @@ export default function CheckIn() {
 
         {screen === "emotions" && selectedPupil ? (
           <motion.div key="emotions" className="flex flex-col h-full" {...(settings.reduceMotion ? fade : slide(1))}>
-            <StageHeader title={`Hi ${selectedPupil.firstName}. How are you feeling today?`} subtitle="You can be honest here. We use this to understand how to help." onBack={resetToNames} backTestId="emotion-back" theme={theme} />
+            <StageHeader title={`Hi ${selectedPupil.firstName}. How are you feeling today?`} subtitle={isHQTheme ? "Which emotion is taking the controls right now?" : "You can be honest here. We use this to understand how to help."} onBack={resetToNames} backTestId="emotion-back" theme={theme} />
             <div className="px-6 pt-4">
               <div className="rounded-2xl px-4 py-3 shadow-sm" style={{ background: theme.card }}>
                 <p className="text-sm font-semibold" style={{ color: theme.text }}>Pick the feeling that fits best right now.</p>
