@@ -45,10 +45,11 @@ import { EMOTIONS } from "@/modules/checkin/constants";
 import { usePupilSnapshot } from "@/hooks/use-pupil-snapshot";
 import { cn } from "@/lib/utils";
 
-const OBS = { bg: "#FFF3E6", text: "#9A3412", border: "#FCD8A8", accent: "#F59E0B" } as const;
-const QC = { bg: "#EEF4FF", text: "#1D4ED8", border: "#C7D6FF", accent: "#7C9CF5" } as const;
-const CHK = { bg: "#FFEAF4", text: "#9D174D", border: "#FBCFE8", accent: "#F472B6" } as const;
-const GG = { bg: "#E9FFF4", text: "#047857", border: "#A7F3D0", accent: "#34D399" } as const;
+type ChipPalette = { bg: string; text: string; border: string; accent: string };
+const OBS: ChipPalette = { bg: "#FFF3E6", text: "#9A3412", border: "#FCD8A8", accent: "#F59E0B" };
+const QC: ChipPalette = { bg: "#EEF4FF", text: "#1D4ED8", border: "#C7D6FF", accent: "#7C9CF5" };
+const CHK: ChipPalette = { bg: "#FFEAF4", text: "#9D174D", border: "#FBCFE8", accent: "#F472B6" };
+const GG: ChipPalette = { bg: "#E9FFF4", text: "#047857", border: "#A7F3D0", accent: "#34D399" };
 
 const GROUP_PILL: Record<GroupPlanGroupKey, { bg: string; text: string; label: string }> = {
   support: { bg: "#FFE4E6", text: "#BE123C", label: "Support" },
@@ -97,15 +98,15 @@ function groupCheckinsByDay(checkins: PupilSnapshotCheckin[]) {
     list.push(c);
     groups.set(c.dateLocal, list);
   }
-  return [...groups.entries()]
-    .map(([date, items]) => ({ date, items: items.slice().sort((a, b) => String(b.timestampUtc).localeCompare(String(a.timestampUtc))) }))
+  return Array.from(groups.entries())
+    .map(([date, items]) => ({ date, items: items.slice().sort((a: PupilSnapshotCheckin, b: PupilSnapshotCheckin) => String(b.timestampUtc).localeCompare(String(a.timestampUtc))) }))
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
 function checkinTrendData(checkins: PupilSnapshotCheckin[]) {
   const counts = new Map<string, number>();
   for (const c of checkins) counts.set(c.dateLocal, (counts.get(c.dateLocal) ?? 0) + 1);
-  return [...counts.entries()].map(([date, count]) => ({ date, count, label: formatDateShort(date) })).sort((a, b) => a.date.localeCompare(b.date));
+  return Array.from(counts.entries()).map(([date, count]) => ({ date, count, label: formatDateShort(date) })).sort((a, b) => a.date.localeCompare(b.date));
 }
 
 function sourceHint(route: string | null | undefined) {
@@ -395,7 +396,7 @@ function LoadedPupilSnapshot({
   const radarData = useMemo(() => {
     const counts = new Map<string, number>();
     for (const obs of data.recentObservations) counts.set(obs.area, (counts.get(obs.area) ?? 0) + 1);
-    return [...counts.entries()].map(([subject, count]) => ({ subject, count }));
+    return Array.from(counts.entries()).map(([subject, count]) => ({ subject, count }));
   }, [data.recentObservations]);
 
   const timeline = useMemo(() => buildTimeline(data.recentCheckins, data.recentQuickCheckAttempts, data.recentObservations, data.recentGroupMemberships), [data.recentCheckins, data.recentQuickCheckAttempts, data.recentObservations, data.recentGroupMemberships]);

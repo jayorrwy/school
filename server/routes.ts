@@ -319,7 +319,7 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
 
   function broadcastCheckinEvent(payload: Record<string, unknown>) {
     const data = `data: ${JSON.stringify(payload)}\n\n`;
-    for (const client of sseClients) {
+    for (const client of Array.from(sseClients)) {
       try { client.write(data); } catch { sseClients.delete(client); }
     }
   }
@@ -375,8 +375,11 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
       res.status(201).json(created);
 
       // Broadcast SSE event to open dashboard connections
-      const pupil = await storage.getPupilById(input.pupilId).catch(() => null);
-      const isHighConcern = HIGH_CONCERN_EMOTIONS.has(input.emotionKey) && (input.intensity ?? 0) >= 3;
+      const pupil = input.pupilId
+        ? await storage.getPupilById(input.pupilId).catch(() => null)
+        : null;
+      const emotionKey = input.emotionKey ?? "";
+      const isHighConcern = HIGH_CONCERN_EMOTIONS.has(emotionKey) && (input.intensity ?? 0) >= 3;
       broadcastCheckinEvent({
         type: isHighConcern ? "high_concern" : "new_checkin",
         id: created.id,

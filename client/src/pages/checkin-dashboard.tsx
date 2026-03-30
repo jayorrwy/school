@@ -782,7 +782,7 @@ export default function CheckInDashboard() {
   })();
 
   function getConcernStreak(pupilId: string, recentCheckins: CheckinWithName[]): number {
-    const days = [...new Set(recentCheckins.filter((c) => c.pupilId === pupilId).map((c) => c.dateLocal))].sort().reverse();
+    const days = Array.from(new Set(recentCheckins.filter((c) => c.pupilId === pupilId).map((c) => c.dateLocal))).sort().reverse();
     let streak = 0;
     for (const day of days) {
       const dayCk = recentCheckins.filter((c) => c.pupilId === pupilId && c.dateLocal === day);

@@ -329,7 +329,7 @@ export default function HandwritingToolkit() {
         canvas.height = scaledVp.height;
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
-        const task = page.render({ canvasContext: ctx, viewport: scaledVp });
+        const task = page.render({ canvasContext: ctx, viewport: scaledVp, canvas });
         renderTaskRef.current = task;
         await task.promise;
         const tc = traceCanvasRef.current;

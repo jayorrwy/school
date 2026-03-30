@@ -1,6 +1,8 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { useHubSettings } from "@/modules/hub-settings/context";
+import { emitEconomyEvent } from "@/modules/economy/api";
 import { useSpellingWallData } from "./spelling-wall/index";
 import { getGroupPalette } from "./spelling-wall/constants";
 import { autoIncorrectForm as _autoIncorrectForm } from "./spelling-wall/utils";
@@ -647,6 +649,7 @@ export default function SpellingWall() {
   const [pupilActivity, setPupilActivity] = useState<string|null>(null);
   const [pupilStars, setPupilStars]       = useState<Record<number,"got"|"retry"|null>>({});
   const [pupilComplete, setPupilComplete] = useState(false);
+  const rewardSentRef = useRef<string | null>(null);
 
   // LCWC pupil
   const [lcwcPWordIdx, setLcwcPWordIdx] = useState(0);
@@ -741,6 +744,15 @@ export default function SpellingWall() {
 
   // ── API DATA (from context, falls back to hardcoded) ───────────
   const swData = useSpellingWallData();
+  const { data: pupils = [] } = useQuery({
+    queryKey: ["/api/pupils", "spelling-wall-economy"],
+    queryFn: async () => {
+      const res = await fetch("/api/pupils", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to load pupils");
+      return res.json() as Promise<Array<{ id: string; firstName: string; active: boolean; sortOrder: number }>>;
+    },
+  });
+  const activePupils = pupils.filter((p) => p.active);
 
   // Build resolved groups: API groups (with palette) or legacy GROUPS
   const resolvedGroups = useMemo(() => {
@@ -763,6 +775,26 @@ export default function SpellingWall() {
 
   // Resolved active week ID
   const resolvedWeekId = swData?.activeWeek?.id ?? week;
+
+  useEffect(() => {
+    if (!pupilComplete || !pupilGroup || !pupilActivity || activePupils.length === 0) return;
+    const rewardKey = `spelling:${swData?.classId ?? "unknown"}:${resolvedWeekId}:${pupilGroup}:${pupilActivity}`;
+    if (rewardSentRef.current === rewardKey) return;
+    rewardSentRef.current = rewardKey;
+    void emitEconomyEvent({
+      toolKey: "spelling",
+      eventType: "session_completed",
+      pupilIds: activePupils.map((p) => p.id),
+      amount: 1,
+      attemptId: rewardKey,
+      meta: {
+        weekId: resolvedWeekId,
+        groupKey: pupilGroup,
+        activity: pupilActivity,
+        classId: swData?.classId,
+      },
+    });
+  }, [activePupils, pupilComplete, pupilGroup, pupilActivity, resolvedWeekId, swData?.classId]);
 
   // Build resolved week data (gd map): API words or legacy DATA
   const resolvedWd = useMemo<Record<string, GdShape>>(() => {

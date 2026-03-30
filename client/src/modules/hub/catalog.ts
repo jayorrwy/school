@@ -145,6 +145,17 @@ export const hubTools: HubToolMeta[] = [
     subtitle: "Teaching toolkit",
   },
   {
+    key: "inquiry",
+    title: "Inquiry Studio",
+    icon: "🔬",
+    description: "Science and Social Studies investigations with projector and pupil kiosk modes.",
+    section: "classroom",
+    tone: "classroom",
+    path: "/inquiry",
+    badge: "NEW",
+    subtitle: "Projector · Kiosk · Review",
+  },
+  {
     key: "games",
     title: (settings) => `${settings.classYear} Games Hub`,
     icon: "🎮",
@@ -271,6 +282,17 @@ export const hubTools: HubToolMeta[] = [
     path: "/pupils-dashboard",
     subtitle: "Class overview · Pupil snapshots",
   },
+  {
+    key: "economy",
+    title: "Class Bank",
+    icon: "\uD83E\uDE99",
+    description: "Thistle Coins economy: award, spend, save and give across the whole class.",
+    section: "dashboards",
+    tone: "dashboards",
+    path: "/economy",
+    badge: "NEW",
+    subtitle: "Class economy \u00B7 Pupil wallet",
+  },
 ];
 
 export const featuredToolKeys = ["morning-meeting", "checkin", "spelling-wheel"] as const;
@@ -300,7 +322,8 @@ export const hubSections: HubSectionMeta[] = [
     tone: "classroom",
     rows: [
       ["classjobs", "expectations", "lineup", "handwriting"],
-      ["class-setup", "observations", "guided-groups", "quick-check"],
+      ["inquiry", "class-setup", "observations", "guided-groups"],
+      ["quick-check"],
     ],
   },
   {
@@ -308,7 +331,7 @@ export const hubSections: HubSectionMeta[] = [
     label: "Dashboards",
     icon: BarChart3,
     tone: "dashboards",
-    rows: [["checkin-dash", "pupils-dashboard"]],
+    rows: [["checkin-dash", "pupils-dashboard", "economy"]],
   },
 ];
 

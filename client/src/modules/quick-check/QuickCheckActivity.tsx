@@ -8,9 +8,32 @@ import {
   usePupilsForQuickCheck,
   useSubmitQuickCheckAttempt,
 } from "@/hooks/use-quick-checks";
+import { emitEconomyEvent } from "@/modules/economy/api";
 import { parseQuickCheckConfig, type QuickCheckMode } from "@shared/schema";
 
 type TrafficStep = "pick" | "respond" | "saved";
+const rewardedQuickCheckAttempts = new Set<string>();
+
+function rewardQuickCheckOnce(args: {
+  checkId: number;
+  pupilId: string;
+  meta?: Record<string, unknown>;
+}) {
+  const attemptId = `quick-check:${args.checkId}:${args.pupilId}`;
+  if (rewardedQuickCheckAttempts.has(attemptId)) return;
+  rewardedQuickCheckAttempts.add(attemptId);
+  void emitEconomyEvent({
+    toolKey: "quick-check",
+    eventType: "task_completed",
+    pupilId: args.pupilId,
+    amount: 1,
+    attemptId,
+    meta: {
+      ...args.meta,
+      quickCheckId: args.checkId,
+    },
+  });
+}
 
 function ActivityShell({
   header,
@@ -219,6 +242,11 @@ function TrafficLightActivity({
         quickCheckId: checkId,
         body: { pupilId, response: { colour } },
       });
+      rewardQuickCheckOnce({
+        checkId,
+        pupilId,
+        meta: { mode: "traffic_light", response: colour },
+      });
       setSaveHint("Saved.");
       setStep("saved");
       setTimeout(() => {
@@ -417,6 +445,11 @@ function QuizActivity({
       await submitMut.mutateAsync({
         quickCheckId: checkId,
         body: { pupilId, response: { selectedIndices: selected } },
+      });
+      rewardQuickCheckOnce({
+        checkId,
+        pupilId,
+        meta: { mode: "quiz", selectedIndices: selected },
       });
       setSaveHint(null);
       setDone(true);
@@ -648,6 +681,11 @@ function TeacherJudgementActivity({
         body: { pupilId, judgement },
       });
       setMarkedIds((prev) => new Set(prev).add(pupilId));
+      rewardQuickCheckOnce({
+        checkId,
+        pupilId,
+        meta: { mode: "teacher_judgement", judgement },
+      });
       setSaveHint("Saved.");
       setTimeout(() => setSaveHint(null), 900);
     } catch {

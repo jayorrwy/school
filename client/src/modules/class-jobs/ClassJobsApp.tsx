@@ -4,6 +4,7 @@ import { useLocation } from "wouter";
 import { api, pupilRowSchema, type PupilRow } from "@shared/routes";
 import { Calendar } from "@/components/ui/calendar";
 import { useClassJobsSync } from "./useStore";
+import { emitEconomyEvent } from "@/modules/economy/api";
 import { useHubSettings } from "@/modules/hub-settings/context";
 import {
   ArrowLeft,
@@ -486,6 +487,26 @@ export default function ClassJobsApp() {
       confirmedAssignments: addHistoryEntries(current, current.selectedWeekIso, confirmed),
       auditLog: [...current.auditLog, confirmed.events.at(-1)!],
     });
+    void Promise.all(
+      Object.entries(confirmed.assignments).map(([jobId, pupilIds]) => {
+        if (pupilIds.length === 0) return Promise.resolve();
+        const job = current.jobs.find((entry) => entry.id === jobId);
+        if (!job) return Promise.resolve();
+        return emitEconomyEvent({
+          toolKey: "class-jobs",
+          eventType: "job_completed",
+          pupilIds,
+          amount: estimateSalary(job),
+          attemptId: `class-jobs:${current.selectedWeekIso}:${jobId}`,
+          meta: {
+            weekStartIso: current.selectedWeekIso,
+            jobId,
+            jobLabel: job.label,
+            jobSlots: job.slots,
+          },
+        });
+      }),
+    ).catch(() => {});
   }
 
   function reopenSelectedWeek() {

@@ -33,7 +33,16 @@ import NewsroundPage from "@/pages/newsround";
 import NewsroundDashboardPage from "@/pages/newsround-dashboard";
 import NewsroundLivePage from "@/pages/newsround-live";
 import NewsroundTeleprompterPage from "@/pages/newsround-teleprompter";
+import InquiryDashboardPage from "@/pages/inquiry";
+import InquiryRunPage from "@/pages/inquiry-run";
+import InquiryPupilPage from "@/pages/inquiry-pupil";
+import InquiryReviewPage from "@/pages/inquiry-review";
 import { HubSettingsProvider } from "@/modules/hub-settings/context";
+import { TeacherGateProvider } from "@/modules/teacher-gate/context";
+import { EconomyProvider } from "@/modules/economy/context";
+import EconomyDashboard from "@/pages/economy";
+import EconomyPupil from "@/pages/economy-pupil";
+import PupilHub from "@/pages/pupil-hub";
 
 function Router() {
   return (
@@ -67,6 +76,13 @@ function Router() {
       <Route path="/newsround/dashboard" component={NewsroundDashboardPage} />
       <Route path="/newsround/live" component={NewsroundLivePage} />
       <Route path="/newsround/teleprompter" component={NewsroundTeleprompterPage} />
+      <Route path="/inquiry" component={InquiryDashboardPage} />
+      <Route path="/inquiry/run/:sessionId" component={InquiryRunPage} />
+      <Route path="/inquiry/pupil/:sessionId" component={InquiryPupilPage} />
+      <Route path="/inquiry/review/:sessionId" component={InquiryReviewPage} />
+      <Route path="/economy/pupil" component={EconomyPupil} />
+      <Route path="/economy" component={EconomyDashboard} />
+      <Route path="/pupil-hub" component={PupilHub} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -76,10 +92,14 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <HubSettingsProvider>
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
+        <TeacherGateProvider>
+          <EconomyProvider>
+            <TooltipProvider>
+              <Toaster />
+              <Router />
+            </TooltipProvider>
+          </EconomyProvider>
+        </TeacherGateProvider>
       </HubSettingsProvider>
     </QueryClientProvider>
   );

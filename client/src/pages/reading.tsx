@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { Home } from "lucide-react";
+import { emitEconomyEvent } from "@/modules/economy/api";
 
 /* ─── THEME ─── */
 const R = {
@@ -325,6 +326,37 @@ const TEXTS: TextEntry[] = [
   },
 ];
 
+const rewardedReadingAttempts = new Set<string>();
+
+function rewardReadingOnce(mode: string, text: TextEntry, meta?: Record<string, unknown>) {
+  void (async () => {
+    try {
+      const res = await fetch("/api/pupils", { credentials: "include" });
+      if (!res.ok) return;
+      const pupils = (await res.json()) as Array<{ id: string; active: boolean }>;
+      const activePupilIds = pupils.filter((p) => p.active).map((p) => p.id);
+      if (activePupilIds.length === 0) return;
+      const attemptId = `reading:${mode}:${text.title}:${activePupilIds.join("|")}`;
+      if (rewardedReadingAttempts.has(attemptId)) return;
+      rewardedReadingAttempts.add(attemptId);
+      await emitEconomyEvent({
+        toolKey: "reading",
+        eventType: "session_completed",
+        pupilIds: activePupilIds,
+        amount: 1,
+        attemptId,
+        meta: {
+          ...meta,
+          textTitle: text.title,
+          mode,
+        },
+      });
+    } catch {
+      // If the roster fetch fails, keep reading flowing without blocking.
+    }
+  })();
+}
+
 /* ─── HELPERS ─── */
 function shuffle<T>(arr: T[]): T[] { return [...arr].sort(() => Math.random() - 0.5); }
 
@@ -439,7 +471,7 @@ function FIOSort({ text }: { text: TextEntry }) {
       </div>
 
       <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-        <button data-testid="btn-reveal-fio" onClick={() => setRevealed(true)}
+        <button data-testid="btn-reveal-fio" onClick={() => { setRevealed(true); rewardReadingOnce("fio", text, { action: "reveal-answers" }); }}
           style={{ padding: "8px 18px", borderRadius: 50, border: `2px solid ${R.green}`, background: "#14532d", color: "#fff", fontFamily: FONT, fontSize: ".9rem", cursor: "pointer" }}>
           ✅ Reveal Answers
         </button>
@@ -481,7 +513,7 @@ function EvidenceHunt({ text }: { text: TextEntry }) {
           style={{ padding: "6px 14px", borderRadius: 50, border: `2px solid ${R.border}`, background: "transparent", color: R.muted, fontFamily: FONT, fontSize: ".85rem", cursor: "pointer" }}>
           Clear Evidence
         </button>
-        <button data-testid="btn-next-question-eh" onClick={() => { setQIdx(i => (i + 1) % text.evidence_questions.length); setSelected(new Set()); }}
+        <button data-testid="btn-next-question-eh" onClick={() => { const nextIdx = (qIdx + 1) % text.evidence_questions.length; if (nextIdx === 0) rewardReadingOnce("evidence", text, { action: "next-question" }); setQIdx(nextIdx); setSelected(new Set()); }}
           style={{ padding: "6px 14px", borderRadius: 50, border: `2px solid ${R.accent}`, background: R.accentDark, color: "#fff", fontFamily: FONT, fontSize: ".85rem", cursor: "pointer" }}>
           Next Question →
         </button>
@@ -542,7 +574,7 @@ function SequenceSurgery({ text }: { text: TextEntry }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", gap: 12 }}>
       <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-        <button data-testid="btn-check-sequence" onClick={() => setChecked(true)}
+        <button data-testid="btn-check-sequence" onClick={() => { const allCorrect = order.every((item, i) => item.orig === i); setChecked(true); if (allCorrect) rewardReadingOnce("sequence", text, { action: "check-order" }); }}
           style={{ padding: "8px 18px", borderRadius: 50, border: `2px solid ${R.green}`, background: "#14532d", color: "#fff", fontFamily: FONT, fontSize: ".9rem", cursor: "pointer" }}>
           ✅ Check Order
         </button>
@@ -634,10 +666,10 @@ function MissingSentence({ text, onNext }: { text: TextEntry; onNext: () => void
         </motion.div>
       )}
 
-      <button data-testid="btn-next-missing" onClick={onNext}
-        style={{ padding: "8px 18px", borderRadius: 50, border: `2px solid ${R.accent}`, background: R.accentDark, color: "#fff", fontFamily: FONT, fontSize: ".9rem", cursor: "pointer", alignSelf: "flex-end", flexShrink: 0 }}>
-        Next Text →
-      </button>
+        <button data-testid="btn-next-missing" onClick={() => { rewardReadingOnce("missing", text, { action: "next-text" }); onNext(); }}
+          style={{ padding: "8px 18px", borderRadius: 50, border: `2px solid ${R.accent}`, background: R.accentDark, color: "#fff", fontFamily: FONT, fontSize: ".9rem", cursor: "pointer", alignSelf: "flex-end", flexShrink: 0 }}>
+          Next Text →
+        </button>
     </div>
   );
 }
@@ -688,10 +720,10 @@ function WordChoiceZoom({ text, onNext }: { text: TextEntry; onNext: () => void 
         </div>
       </div>
 
-      <button data-testid="btn-next-wcz" onClick={onNext}
-        style={{ padding: "8px 18px", borderRadius: 50, border: `2px solid ${R.accent}`, background: R.accentDark, color: "#fff", fontFamily: FONT, fontSize: ".9rem", cursor: "pointer", alignSelf: "flex-end", flexShrink: 0 }}>
-        Next Text →
-      </button>
+        <button data-testid="btn-next-wcz" onClick={() => { rewardReadingOnce("wordchoice", text, { action: "next-text" }); onNext(); }}
+          style={{ padding: "8px 18px", borderRadius: 50, border: `2px solid ${R.accent}`, background: R.accentDark, color: "#fff", fontFamily: FONT, fontSize: ".9rem", cursor: "pointer", alignSelf: "flex-end", flexShrink: 0 }}>
+          Next Text →
+        </button>
     </div>
   );
 }
@@ -704,6 +736,11 @@ function PredictionWithProof({ text }: { text: TextEntry }) {
   const [predictions, setPredictions] = useState(["", "", ""]);
   const [clues, setClues] = useState<(number | null)[]>([null, null, null]);
   const done = chunkIdx >= text.chunks.length;
+
+  useEffect(() => {
+    if (!done) return;
+    rewardReadingOnce("prediction", text, { action: "full-text-revealed" });
+  }, [done, text]);
 
   function revealNext() {
     if (chunkIdx < text.chunks.length) setChunkIdx(i => i + 1);

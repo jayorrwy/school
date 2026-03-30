@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { useLocation } from "wouter";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Check,
+  HeartHandshake,
+  LogOut,
   School,
   Settings,
   Sparkles,
   X,
-  type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +24,9 @@ import {
   type HubToolMeta,
 } from "@/modules/hub/catalog";
 import { useHubSettings } from "@/modules/hub-settings/context";
+import { useTeacherGate } from "@/modules/teacher-gate/context";
+import { useEconomy } from "@/modules/economy/context";
+import { QuickAwardOverlay } from "@/modules/economy/QuickAwardOverlay";
 
 interface CivicEvent {
   label: string;
@@ -39,211 +44,148 @@ type HubMainTab = "overview" | HubSectionKey;
 
 const HUB_TAB_ORDER: HubMainTab[] = ["overview", "literacy", "numeracy", "classroom", "dashboards"];
 
-const TAB_META: Record<
-  HubMainTab,
-  { label: string; eyebrow: string; description: string; tone: string }
-> = {
+const TAB_META: Record<HubMainTab, { label: string; description: string; color: string; gradient: string }> = {
   overview: {
-    label: "Overview",
-    eyebrow: "Today's boards",
-    description: "Open the main teaching tools and see each section from one screen.",
-    tone: "overview",
+    label: "All Tools",
+    description: "Every teaching tool in one place",
+    color: "#6366f1",
+    gradient: "linear-gradient(135deg, #6366f1, #8b5cf6)",
   },
   literacy: {
-    label: "Literacy & Language",
-    eyebrow: "Words and ideas",
-    description: "Reading, spelling, writing and reporter tools grouped together.",
-    tone: "literacy",
+    label: "Literacy",
+    description: "Reading, writing, spelling and language",
+    color: "#7c3aed",
+    gradient: "linear-gradient(135deg, #7c3aed, #c084fc)",
   },
   numeracy: {
-    label: "Numeracy & Games",
-    eyebrow: "Practice and play",
-    description: "Maths tools, games and speaking tasks in one section.",
-    tone: "numeracy",
+    label: "Numeracy",
+    description: "Maths, games and speaking tasks",
+    color: "#0d9488",
+    gradient: "linear-gradient(135deg, #0d9488, #34d399)",
   },
   classroom: {
     label: "Classroom",
-    eyebrow: "Daily routines",
-    description: "Daily classroom tools for routines, notes and organisation.",
-    tone: "classroom",
+    description: "Routines, jobs and daily organisation",
+    color: "#d97706",
+    gradient: "linear-gradient(135deg, #d97706, #fbbf24)",
   },
   dashboards: {
     label: "Dashboards",
-    eyebrow: "Teacher overview",
-    description: "Teacher dashboards for check-ins and pupil views.",
-    tone: "dashboards",
+    description: "Check-ins, snapshots and teacher views",
+    color: "#db2777",
+    gradient: "linear-gradient(135deg, #db2777, #f472b6)",
   },
 };
 
-const SECTION_BOARD_META: Record<
-  HubSectionKey,
-  {
-    eyebrow: string;
-    subtitle: string;
-    accentWord: string;
-    columns: number;
-    stickers: string[];
-  }
-> = {
-  literacy: {
-    eyebrow: "Literacy & Language",
-    subtitle: "Writing, spelling, reading and reporter tools in one colourful language corner.",
-    accentWord: "Create",
-    columns: 4,
-    stickers: ["Story sparks", "Word power"],
-  },
-  numeracy: {
-    eyebrow: "Numeracy & Games",
-    subtitle: "Daily maths teaching, retrieval games and speaking tasks ready for the board.",
-    accentWord: "Explore",
-    columns: 3,
-    stickers: ["Quick play", "Maths moves"],
-  },
-  classroom: {
-    eyebrow: "Classroom",
-    subtitle: "Everything that helps the day run smoothly, kindly and clearly.",
-    accentWord: "Organise",
-    columns: 4,
-    stickers: ["Daily flow", "Ready to teach"],
-  },
-  dashboards: {
-    eyebrow: "Dashboards",
-    subtitle: "Teacher-facing snapshots and check-in views for calm decision making.",
-    accentWord: "Reflect",
-    columns: 2,
-    stickers: ["Teacher view", "Joined-up picture"],
-  },
+const SECTION_META: Record<HubSectionKey, { emoji: string; tagline: string }> = {
+  literacy: { emoji: "📚", tagline: "Words, ideas and expression" },
+  numeracy: { emoji: "🧮", tagline: "Numbers, games and thinking" },
+  classroom: { emoji: "🏫", tagline: "Organisation and daily flow" },
+  dashboards: { emoji: "📊", tagline: "Insight and pupil wellbeing" },
 };
 
 function useUKTime() {
   const [time, setTime] = useState(new Date());
-
   useEffect(() => {
     const timer = setInterval(() => setTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
-
   const format = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", ...options }).format(time);
-
   const timeStr = format({ hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
   const parts = timeStr.split(":");
   const hour = parts[0] ?? "00";
   const minute = parts[1] ?? "00";
   const second = parts[2] ?? "00";
-
   return {
     hour,
     minute,
     second,
-    dateStr: format({ weekday: "short", day: "numeric", month: "short" }),
+    dateStr: format({ weekday: "long", day: "numeric", month: "long" }),
     isoDate: new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London" }).format(time),
   };
 }
 
-function AnalogClock({ hour, minute, second }: { hour: string; minute: string; second: string }) {
-  const h = parseInt(hour, 10);
-  const m = parseInt(minute, 10);
-  const s = parseInt(second, 10);
-  const sDeg = s * 6;
-  const mDeg = m * 6 + s * 0.1;
-  const hDeg = (h % 12) * 30 + m * 0.5;
-  function tip(deg: number, len: number): [number, number] {
-    const rad = (deg - 90) * (Math.PI / 180);
-    return [28 + len * Math.cos(rad), 28 + len * Math.sin(rad)];
-  }
-  const [hx, hy] = tip(hDeg, 14);
-  const [mx, my] = tip(mDeg, 20);
-  const [sx, sy] = tip(sDeg, 22);
+function DigitalClock({ hour, minute, second, dateStr }: { hour: string; minute: string; second: string; dateStr: string }) {
   return (
-    <svg width="56" height="56" viewBox="0 0 56 56" className="analog-clock" aria-hidden="true">
-      <circle cx="28" cy="28" r="26.5" className="analog-clock__face" />
-      {[...Array(12)].map((_, i) => {
-        const a = (i * 30 - 90) * (Math.PI / 180);
-        const major = i % 3 === 0;
-        const r1 = major ? 19 : 22;
-        return (
-          <line key={i}
-            x1={28 + r1 * Math.cos(a)} y1={28 + r1 * Math.sin(a)}
-            x2={28 + 25 * Math.cos(a)} y2={28 + 25 * Math.sin(a)}
-            className={`analog-clock__tick${major ? " analog-clock__tick--major" : ""}`}
-          />
-        );
-      })}
-      <line x1="28" y1="28" x2={hx} y2={hy} className="analog-clock__hand analog-clock__hand--hour" />
-      <line x1="28" y1="28" x2={mx} y2={my} className="analog-clock__hand analog-clock__hand--minute" />
-      <line x1="28" y1="28" x2={sx} y2={sy} className="analog-clock__hand analog-clock__hand--second" />
-      <circle cx="28" cy="28" r="2.5" className="analog-clock__center" />
-    </svg>
+    <div className="hub2-clock">
+      <div className="hub2-clock__time">
+        <span className="hub2-clock__hm">{hour}:{minute}</span>
+        <span className="hub2-clock__sec">{second}</span>
+      </div>
+      <div className="hub2-clock__date">{dateStr}</div>
+    </div>
   );
 }
 
 function buildTags(subtitle: string) {
   return subtitle
-    .split(/[Â·â€¢|·•]/)
-    .flatMap((part) => part.split("Ã‚Â·"))
-    .map((part) => part.trim())
+    .split(/[·•|]/)
+    .map((p) => p.trim())
     .filter(Boolean)
     .slice(0, 3);
 }
 
+const containerVariants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.07 } },
+};
+const itemVariants = {
+  hidden: { opacity: 0, y: 28 },
+  visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 280, damping: 24 } },
+};
+
 function ToolCard({
   tool,
-  index,
   title,
   subtitle,
   onActivate,
   onDeactivate,
   onSelect,
+  reduced,
 }: {
   tool: HubToolMeta;
-  index: number;
   title: string;
   subtitle: string;
-  onActivate: (toolKey: string) => void;
+  onActivate: (key: string) => void;
   onDeactivate: () => void;
   onSelect: (tool: HubToolMeta) => void;
+  reduced: boolean;
 }) {
   const tags = buildTags(subtitle);
-
   return (
-    <button
+    <motion.button
       type="button"
       data-testid={`card-${tool.key}`}
-      className="mission-tool-card"
+      className="hub2-tool-card"
       data-tone={tool.tone}
-      style={{ "--stagger": `${index * 45}ms` } as CSSProperties}
+      variants={reduced ? undefined : itemVariants}
+      whileHover={reduced ? undefined : { y: -5, scale: 1.015 }}
+      whileTap={reduced ? undefined : { scale: 0.98 }}
       onMouseEnter={() => onActivate(tool.key)}
       onMouseLeave={onDeactivate}
       onFocus={() => onActivate(tool.key)}
       onBlur={onDeactivate}
       onClick={() => onSelect(tool)}
     >
-      <span className="mission-tool-card__rail" />
-      <span className="mission-tool-card__halo" aria-hidden="true" />
-      {tool.badge ? (
-        <span className="mission-tool-card__badge hub-tool-card__badge--shimmer">{tool.badge}</span>
-      ) : null}
-      <span className="mission-tool-card__icon-wrap">
-        <span className="mission-tool-card__icon">{tool.icon}</span>
-      </span>
-      <span className="mission-tool-card__body">
-        <span className={`mission-tool-card__title ${tool.badge ? "mission-tool-card__title--with-badge" : ""}`}>
-          {title}
-        </span>
-        <span className="mission-tool-card__description">{tool.description}</span>
-        <span className="mission-tool-card__tags" aria-label={`${title} tags`}>
-          {tags.map((tag) => (
-            <span key={`${tool.key}-${tag}`} className="mission-tool-card__tag">
-              {tag}
-            </span>
-          ))}
-        </span>
-      </span>
-      <span className="mission-tool-card__arrow" aria-hidden="true">
-        <ArrowRight size={18} />
-      </span>
-    </button>
+      <div className="hub2-tool-card__top">
+        <span className="hub2-tool-card__icon">{tool.icon}</span>
+        {tool.badge ? <span className="hub2-tool-card__badge">{tool.badge}</span> : null}
+      </div>
+      <div className="hub2-tool-card__body">
+        <span className="hub2-tool-card__title">{title}</span>
+        <span className="hub2-tool-card__desc">{tool.description}</span>
+        {tags.length > 0 && (
+          <div className="hub2-tool-card__tags">
+            {tags.map((t) => <span key={t} className="hub2-tool-card__tag">{t}</span>)}
+          </div>
+        )}
+      </div>
+      <div className="hub2-tool-card__footer">
+        <span className="hub2-tool-card__open">Open <ArrowRight size={14} /></span>
+      </div>
+      <div className="hub2-tool-card__bar" />
+    </motion.button>
   );
 }
 
@@ -255,103 +197,70 @@ function FeaturedCard({
   onActivate,
   onDeactivate,
   onSelect,
+  reduced,
 }: {
   tool: HubToolMeta;
   title: string;
   subtitle: string;
   index: number;
-  onActivate: (toolKey: string) => void;
+  onActivate: (key: string) => void;
   onDeactivate: () => void;
   onSelect: (tool: HubToolMeta) => void;
+  reduced: boolean;
 }) {
   return (
-    <button
+    <motion.button
       type="button"
       data-testid={`card-${tool.key}`}
-      className="mission-featured"
+      className="hub2-featured-card"
       data-featured={tool.key}
       data-tone={tool.tone}
-      style={{ "--stagger": `${index * 55}ms` } as CSSProperties}
+      initial={reduced ? false : { opacity: 0, y: 40 }}
+      animate={reduced ? undefined : { opacity: 1, y: 0 }}
+      transition={reduced ? undefined : { delay: index * 0.1, type: "spring", stiffness: 260, damping: 22 }}
+      whileHover={reduced ? undefined : { y: -6, scale: 1.02 }}
+      whileTap={reduced ? undefined : { scale: 0.97 }}
       onMouseEnter={() => onActivate(tool.key)}
       onMouseLeave={onDeactivate}
       onFocus={() => onActivate(tool.key)}
       onBlur={onDeactivate}
       onClick={() => onSelect(tool)}
     >
-      <span className="mission-featured__glow" aria-hidden="true" />
-      <span className="mission-featured__content">
-        <span className="mission-featured__icon">{tool.icon}</span>
-        <span className="mission-featured__text">
-          <span className="mission-featured__eyebrow">Featured board</span>
-          <span className="mission-featured__title">{title}</span>
-          <span className="mission-featured__subtitle">{subtitle}</span>
-        </span>
-      </span>
-      <span className="mission-featured__action">
-        Open
-        <ArrowRight size={18} />
-      </span>
-      {tool.badge ? <span className="mission-featured__badge">{tool.badge}</span> : null}
-    </button>
-  );
-}
-
-function BoardHeader({
-  icon: Icon,
-  sectionKey,
-  title,
-  subtitle,
-  count,
-  stickers,
-}: {
-  icon: LucideIcon;
-  sectionKey: HubSectionKey;
-  title: string;
-  subtitle: string;
-  count: number;
-  stickers: string[];
-}) {
-  return (
-    <div className="mission-board__header" data-section={sectionKey}>
-      <div className="mission-board__heading">
-        <span className="mission-board__icon">
-          <Icon size={20} />
-        </span>
-        <div className="mission-board__heading-copy">
-          <span className="mission-board__eyebrow">{title}</span>
-          <h3 className="mission-board__title">{subtitle}</h3>
+      <div className="hub2-featured-card__shine" aria-hidden="true" />
+      <div className="hub2-featured-card__inner">
+        <span className="hub2-featured-card__icon">{tool.icon}</span>
+        <div className="hub2-featured-card__copy">
+          {tool.badge ? <span className="hub2-featured-card__badge">{tool.badge}</span> : null}
+          <span className="hub2-featured-card__eyebrow">Featured board</span>
+          <span className="hub2-featured-card__title">{title}</span>
+          <span className="hub2-featured-card__subtitle">{subtitle}</span>
         </div>
       </div>
-      <div className="mission-board__meta">
-        {stickers.map((sticker) => (
-          <span key={`${sectionKey}-${sticker}`} className="mission-board__sticker">
-            {sticker}
-          </span>
-        ))}
-        <span className="mission-board__count">{count} tools</span>
+      <div className="hub2-featured-card__cta">
+        Open now <ArrowRight size={16} />
       </div>
-    </div>
+    </motion.button>
   );
 }
 
 export default function Index() {
   const [, setLocation] = useLocation();
+  const reduced = useReducedMotion() ?? false;
   const { hour, minute, second, dateStr, isoDate } = useUKTime();
   const { schoolName, classYear, academicYear, saveSettings, isSaving } = useHubSettings();
+  const { teacher, signOut } = useTeacherGate();
+  const { config: econConfig, openOverlay } = useEconomy();
+  const quickAwardEnabled = econConfig.enabled && econConfig.integrations.manualQuickAwardEnabled;
 
   const [gccEvent, setGccEvent] = useState<CivicEvent | null>(null);
   const [selectedToolKey, setSelectedToolKey] = useState("morning-meeting");
   const [previewToolKey, setPreviewToolKey] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<HubMainTab>("overview");
-  const [isTabLeaving, setIsTabLeaving] = useState(false);
-  const [draft, setDraft] = useState<HubSettingsDraft>({
-    schoolName,
-    classYear,
-    academicYear,
-  });
+  const [draft, setDraft] = useState<HubSettingsDraft>({ schoolName, classYear, academicYear });
   const [saveError, setSaveError] = useState("");
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const tabsRef = useRef<HTMLDivElement>(null);
 
   const hubForCards = useMemo(
     () => ({ schoolName, classYear, academicYear }),
@@ -362,40 +271,21 @@ export default function Index() {
   const featuredTools = featuredToolKeys.map((key) => hubToolsByKey[key]);
   const activeTitle = getToolTitle(activeTool, hubForCards);
   const activeSubtitle = getToolSubtitle(activeTool, hubForCards);
-  const activeTags = buildTags(activeSubtitle);
-  const activeTabMeta = TAB_META[activeTab];
 
   const overviewBoards = useMemo(
-    () =>
-      hubSections.map((section) => ({
-        ...section,
-        tools: section.rows.flat().map((key) => hubToolsByKey[key]),
-        boardMeta: SECTION_BOARD_META[section.key],
-      })),
+    () => hubSections.map((section) => ({
+      ...section,
+      tools: section.rows.flat().map((key) => hubToolsByKey[key]),
+    })),
     [],
   );
 
-  const sectionTab = useMemo(() => hubSections.find((section) => section.key === activeTab), [activeTab]);
+  const sectionTab = useMemo(() => hubSections.find((s) => s.key === activeTab), [activeTab]);
 
-  const hubTabs = useMemo(
-    () => [
-      { id: "overview" as const, label: "Overview" },
-      ...hubSections.map((section) => ({ id: section.key, label: section.label })),
-    ],
+  const totalTools = useMemo(
+    () => hubSections.reduce((sum, s) => sum + s.rows.flat().length, 0),
     [],
   );
-
-  const tabIndex = HUB_TAB_ORDER.indexOf(activeTab);
-  const safeTabIndex = tabIndex >= 0 ? tabIndex : 0;
-
-  function goToTab(next: HubMainTab) {
-    if (next === activeTab || isTabLeaving) return;
-    setIsTabLeaving(true);
-    window.setTimeout(() => {
-      setActiveTab(next);
-      setIsTabLeaving(false);
-    }, 220);
-  }
 
   useEffect(() => {
     setDraft({ schoolName, classYear, academicYear });
@@ -403,7 +293,7 @@ export default function Index() {
 
   useEffect(() => {
     fetch("/data/glasgowSchoolHolidays.json")
-      .then((response) => response.json())
+      .then((r) => r.json())
       .then((data) => {
         const event = (data.events || []).find(
           (item: CivicEvent & { dateStart: string; dateEnd: string }) =>
@@ -419,19 +309,21 @@ export default function Index() {
     setLocation(tool.path);
   }
 
-  function handleActivate(toolKey: string) {
-    setPreviewToolKey(toolKey);
-  }
+  function handleActivate(toolKey: string) { setPreviewToolKey(toolKey); }
+  function handleDeactivate() { setPreviewToolKey(null); }
 
-  function handleDeactivate() {
-    setPreviewToolKey(null);
+  function goToTab(next: HubMainTab) {
+    if (next === activeTab) return;
+    setActiveTab(next);
+    window.setTimeout(() => {
+      tabsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
   }
 
   async function handleSaveSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaveError("");
     setSaveSuccess(false);
-
     try {
       await saveSettings({
         schoolName: draft.schoolName,
@@ -448,351 +340,396 @@ export default function Index() {
     }
   }
 
+  const activeTabColor = TAB_META[activeTab].color;
+
   return (
-    <main className="mission-hub" data-active-tab={activeTab}>
-      <header className="mission-hub__header">
-        <div className="mission-hub__header-inner">
-          <div className="mission-brand">
-            <div className="mission-brand__crest" aria-hidden="true">
-              <School size={18} />
+    <div className="hub2-root" style={{ "--hub2-accent": activeTabColor } as CSSProperties}>
+
+      {/* ── Background canvas ── */}
+      <div className="hub2-bg" aria-hidden="true">
+        <div className="hub2-bg__orb hub2-bg__orb--1" />
+        <div className="hub2-bg__orb hub2-bg__orb--2" />
+        <div className="hub2-bg__orb hub2-bg__orb--3" />
+        <div className="hub2-bg__orb hub2-bg__orb--4" />
+        <div className="hub2-bg__orb hub2-bg__orb--5" />
+        <div className="hub2-bg__orb hub2-bg__orb--6" />
+      </div>
+
+      {/* ── Sticky header ── */}
+      <header className="hub2-header">
+        <div className="hub2-header__inner">
+          <div className="hub2-header__brand">
+            <div className="hub2-header__crest">
+              <School size={20} />
             </div>
-            <div className="mission-brand__copy">
-              <div className="mission-brand__title-row">
-                <h1 className="mission-brand__title">{classYear} Teaching Hub</h1>
-              </div>
-              <div className="mission-brand__subtitle-row">
-                <p className="mission-brand__subtitle">{schoolName}</p>
-                <button
-                  type="button"
-                  className="mission-brand__settings"
-                  onClick={() => setSettingsOpen(true)}
-                  aria-label="Open hub settings"
-                  title="Hub Settings"
-                >
-                  <Settings size={15} />
-                </button>
-              </div>
+            <div className="hub2-header__copy">
+              <h1 className="hub2-header__title">{classYear} Teaching Hub</h1>
+              <p className="hub2-header__school">{schoolName}{academicYear ? ` · ${academicYear}` : ""}</p>
             </div>
           </div>
-
-          <div className="mission-status">
-            {gccEvent ? (
-              <span className="mission-status__event" title={gccEvent.label}>
-                {gccEvent.badge}
-              </span>
-            ) : null}
-            <div className="hub-clock-widget">
-              <AnalogClock hour={hour} minute={minute} second={second} />
-              <div className="mission-clock">
-                <div className="hub-clock__time" aria-live="polite">
-                  <span>{hour}</span>
-                  <span className="hub-clock__sep">:</span>
-                  <span>{minute}</span>
-                  <span className="hub-clock__sep">:</span>
-                  <span className="hub-clock__sec" key={second}>
-                    {second}
-                  </span>
-                </div>
-                <div className="mission-clock__date">{dateStr}</div>
-              </div>
+          <div className="hub2-header__right">
+            {gccEvent && (
+              <span className="hub2-header__event">{gccEvent.badge} {gccEvent.label}</span>
+            )}
+            <div className="hub2-header__teacher" title={teacher.role === "super" ? "Lead staff" : "Staff"}>
+              <span className="hub2-header__teacher-name">{teacher.displayName}</span>
+              <button
+                type="button"
+                className="hub2-header__teacher-out"
+                onClick={() => signOut()}
+                aria-label="Sign out and lock the teaching hub"
+              >
+                <LogOut size={14} aria-hidden />
+                <span>Sign out</span>
+              </button>
             </div>
-          </div>
-        </div>
-      </header>
-
-      <div className="mission-hub__scroll">
-        <div className="mission-hub__inner">
-          <section className="mission-hero" data-tone={activeTool.tone}>
-            <div className="mission-hero__copy">
-              <span className="mission-hero__eyebrow">{activeTabMeta.eyebrow}</span>
-              <h2 className="mission-hero__title">{classYear} Teaching Hub</h2>
-              <p className="mission-hero__subtitle">
-                {schoolName}
-                {academicYear ? ` · ${academicYear}` : ""} · Interactive whiteboard tools.
-              </p>
-              <p className="mission-hero__description">{activeTabMeta.description}</p>
-              <div className="mission-hero__chips">
-                <span className="mission-hero__chip mission-hero__chip--soft">Hub overview</span>
-                <span className="mission-hero__chip">{featuredTools.length} featured tools</span>
-                {gccEvent ? <span className="mission-hero__chip">{gccEvent.label}</span> : null}
-              </div>
-            </div>
-
+            <DigitalClock hour={hour} minute={minute} second={second} dateStr={dateStr} />
             <button
               type="button"
-              className="mission-hero-preview"
-              data-tone={activeTool.tone}
-              data-testid={activeTool.key === "morning-meeting" ? "btn-morning-meeting-hero" : undefined}
-              onClick={() => navigateToTool(activeTool)}
+              className="hub2-header__pupil-btn"
+              data-testid="hub-pupil-side"
+              aria-label="Open pupil portal: name select and activity launcher"
+              title="Pupil portal — choose name and launch activities"
+              onClick={() => setLocation("/pupil-hub")}
             >
-              <span className="mission-hero-preview__label">Ready to open</span>
-              <div className="mission-hero-preview__main">
-                <span className="mission-hero-preview__icon">{activeTool.icon}</span>
-                <div className="mission-hero-preview__copy">
-                  <span className="mission-hero-preview__title">
-                    {activeTitle}
-                    <Sparkles size={16} />
-                  </span>
-                  <span className="mission-hero-preview__subtitle">{activeSubtitle}</span>
-                  <span className="mission-hero-preview__description">{activeTool.description}</span>
-                </div>
-              </div>
-              <div className="mission-hero-preview__footer">
-                <div className="mission-hero-preview__tags">
-                  {activeTags.map((tag) => (
-                    <span key={`${activeTool.key}-${tag}`} className="mission-hero-preview__tag">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <span className="mission-hero-preview__action">
-                  Open tool
-                  <ArrowRight size={18} />
-                </span>
-              </div>
+              <HeartHandshake size={18} className="hub2-header__pupil-btn__icon" aria-hidden />
+              <span className="hub2-header__pupil-btn__text">Pupil side</span>
             </button>
+            <button
+              type="button"
+              className="hub2-header__tc-btn"
+              data-testid="hub-quick-award"
+              aria-label="Quick award Thistle Coins"
+              title={quickAwardEnabled ? `Quick award ${econConfig.currency.name}` : "Quick award disabled for this class"}
+              onClick={openOverlay}
+              disabled={!quickAwardEnabled}
+            >
+              <span aria-hidden>\uD83E\uDE99</span>
+              <span className="hub2-header__tc-btn__text">+</span>
+            </button>
+            <button
+              type="button"
+              className="hub2-header__settings-btn"
+              onClick={() => setSettingsOpen(true)}
+              aria-label="Open hub settings"
+            >
+              <Settings size={18} />
+            </button>
+          </div>
+        </div>
+        <div className="hub2-header__rainbow" aria-hidden="true" />
+      </header>
 
-            <div className="mission-hero__art" aria-hidden="true">
-              <span className="mission-hero__shape mission-hero__shape--sun" />
-              <span className="mission-hero__shape mission-hero__shape--cloud" />
-              <span className="mission-hero__shape mission-hero__shape--ribbon" />
-              <span className="mission-hero__orb mission-hero__orb--literacy" />
-              <span className="mission-hero__orb mission-hero__orb--numeracy" />
-              <span className="mission-hero__orb mission-hero__orb--classroom" />
-              <span className="mission-hero__orb mission-hero__orb--dashboard" />
-              <span className="mission-hero__sticker mission-hero__sticker--one">Class hub</span>
-              <span className="mission-hero__sticker mission-hero__sticker--two">Quick access</span>
+      {/* ── Hero ── */}
+      <section className="hub2-hero">
+        <div className="hub2-hero__inner">
+          <motion.div
+            className="hub2-hero__copy"
+            initial={reduced ? false : { opacity: 0, y: 30 }}
+            animate={reduced ? undefined : { opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: "easeOut" }}
+          >
+            <div className="hub2-hero__eyebrow">
+              <Sparkles size={14} />
+              Interactive whiteboard tools
             </div>
-          </section>
-
-          <nav className="hub-tabbar" aria-label="Hub sections">
-            <div className="hub-tabbar__track">
-              <span
-                className="hub-tabbar__pill"
-                style={{ "--hub-tab-index": safeTabIndex } as CSSProperties}
-                aria-hidden="true"
-              />
-              {hubTabs.map((tab) => (
+            <h2 className="hub2-hero__title">
+              <span className="hub2-hero__title-line">{classYear}</span>
+              <span className="hub2-hero__title-line hub2-hero__title-line--rainbow">Teaching Hub</span>
+            </h2>
+            <p className="hub2-hero__sub">{schoolName}</p>
+            <div className="hub2-hero__stats">
+              <span className="hub2-hero__stat">
+                <strong>{totalTools}</strong> tools
+              </span>
+              <span className="hub2-hero__stat">
+                <strong>{hubSections.length}</strong> categories
+              </span>
+              <span className="hub2-hero__stat">
+                <strong>{featuredTools.length}</strong> featured
+              </span>
+            </div>
+            <div className="hub2-hero__cta-row">
+              {featuredTools.map((tool) => (
                 <button
-                  key={tab.id}
+                  key={tool.key}
                   type="button"
-                  className={`hub-tabbar__tab ${activeTab === tab.id ? "is-active" : ""}`}
-                  data-tone={TAB_META[tab.id].tone}
-                  onClick={() => goToTab(tab.id)}
-                  aria-current={activeTab === tab.id ? "page" : undefined}
+                  className="hub2-hero__quick-btn"
+                  data-tone={tool.tone}
+                  onClick={() => navigateToTool(tool)}
                 >
-                  {tab.label}
+                  {tool.icon} {getToolTitle(tool, hubForCards)}
                 </button>
               ))}
             </div>
-          </nav>
+          </motion.div>
 
-          <div className={`hub-panel${isTabLeaving ? " hub-panel--leaving" : ""}`}>
-            {activeTab === "overview" ? (
-              <>
-                <section className="mission-board mission-board--featured">
-                  <div className="mission-board__header mission-board__header--featured">
-                    <div className="mission-board__heading">
-                      <span className="mission-board__icon mission-board__icon--featured">
-                        <Sparkles size={20} />
-                      </span>
-                      <div className="mission-board__heading-copy">
-                        <span className="mission-board__eyebrow">Featured tools</span>
-                        <h3 className="mission-board__title mission-board__title--shimmer">
-                          Start the day with the boards you use most often.
-                        </h3>
-                      </div>
-                    </div>
-                    <div className="mission-board__meta">
-                      <span className="mission-board__sticker">Morning flow</span>
-                      <span className="mission-board__sticker">Class favourites</span>
-                    </div>
-                  </div>
-
-                  <div className="hub-panel__featured">
-                    {featuredTools.map((tool, index) => (
-                      <FeaturedCard
-                        key={`featured-${tool.key}`}
-                        tool={tool}
-                        index={index}
-                        title={getToolTitle(tool, hubForCards)}
-                        subtitle={getToolSubtitle(tool, hubForCards)}
-                        onActivate={handleActivate}
-                        onDeactivate={handleDeactivate}
-                        onSelect={navigateToTool}
-                      />
-                    ))}
-                  </div>
-                </section>
-
-                <div className="mission-board-stack">
-                  {overviewBoards.map((section) => (
-                    <section key={section.key} className="mission-board" data-section={section.key}>
-                      <BoardHeader
-                        icon={section.icon}
-                        sectionKey={section.key}
-                        title={section.boardMeta.eyebrow}
-                        subtitle={section.boardMeta.subtitle}
-                        count={section.tools.length}
-                        stickers={section.boardMeta.stickers}
-                      />
-                      <div
-                        className="mission-board__grid"
-                        style={{ "--board-columns": section.boardMeta.columns } as CSSProperties}
-                      >
-                        {section.tools.map((tool, index) => (
-                          <ToolCard
-                            key={`${section.key}-${tool.key}`}
-                            tool={tool}
-                            index={index}
-                            title={getToolTitle(tool, hubForCards)}
-                            subtitle={getToolSubtitle(tool, hubForCards)}
-                            onActivate={handleActivate}
-                            onDeactivate={handleDeactivate}
-                            onSelect={navigateToTool}
-                          />
-                        ))}
-                      </div>
-                    </section>
-                  ))}
-                </div>
-              </>
-            ) : sectionTab ? (
-              <section className="mission-board mission-board--single" data-section={sectionTab.key}>
-                <BoardHeader
-                  icon={sectionTab.icon}
-                  sectionKey={sectionTab.key}
-                  title={SECTION_BOARD_META[sectionTab.key].eyebrow}
-                  subtitle={SECTION_BOARD_META[sectionTab.key].subtitle}
-                  count={sectionTab.rows.flat().length}
-                  stickers={SECTION_BOARD_META[sectionTab.key].stickers}
-                />
-                <div
-                  className="mission-board__grid"
-                  style={{ "--board-columns": SECTION_BOARD_META[sectionTab.key].columns } as CSSProperties}
-                >
-                  {sectionTab.rows.flat().map((key, index) => {
-                    const tool = hubToolsByKey[key];
-                    return (
-                      <ToolCard
-                        key={`${sectionTab.key}-${tool.key}`}
-                        tool={tool}
-                        index={index}
-                        title={getToolTitle(tool, hubForCards)}
-                        subtitle={getToolSubtitle(tool, hubForCards)}
-                        onActivate={handleActivate}
-                        onDeactivate={handleDeactivate}
-                        onSelect={navigateToTool}
-                      />
-                    );
-                  })}
-                </div>
-              </section>
-            ) : null}
-          </div>
+          <motion.button
+            type="button"
+            className="hub2-hero__preview"
+            data-tone={activeTool.tone}
+            data-testid={activeTool.key === "morning-meeting" ? "btn-morning-meeting-hero" : undefined}
+            initial={reduced ? false : { opacity: 0, x: 40 }}
+            animate={reduced ? undefined : { opacity: 1, x: 0 }}
+            transition={{ duration: 0.55, delay: 0.15, ease: "easeOut" }}
+            whileHover={reduced ? undefined : { y: -6, rotate: -0.5 }}
+            onClick={() => navigateToTool(activeTool)}
+          >
+            <div className="hub2-hero__preview-badge">Ready to open</div>
+            <div className="hub2-hero__preview-icon">{activeTool.icon}</div>
+            <div className="hub2-hero__preview-copy">
+              <span className="hub2-hero__preview-title">
+                {activeTitle} <Sparkles size={14} />
+              </span>
+              <span className="hub2-hero__preview-sub">{activeSubtitle}</span>
+              <span className="hub2-hero__preview-desc">{activeTool.description}</span>
+            </div>
+            <div className="hub2-hero__preview-open">
+              Open board <ArrowRight size={16} />
+            </div>
+            <div className="hub2-hero__preview-glow" aria-hidden="true" />
+          </motion.button>
         </div>
+
+        {/* Decorative SVG wave */}
+        <div className="hub2-hero__wave" aria-hidden="true">
+          <svg viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="currentColor" />
+          </svg>
+        </div>
+      </section>
+
+      {/* ── Category nav ── */}
+      <div className="hub2-tabs-wrap" ref={tabsRef}>
+        <nav className="hub2-tabs" aria-label="Hub categories">
+          {HUB_TAB_ORDER.map((tab) => (
+            <button
+              key={tab}
+              type="button"
+              className={`hub2-tab ${activeTab === tab ? "hub2-tab--active" : ""}`}
+              data-tone={TAB_META[tab].color}
+              onClick={() => goToTab(tab)}
+              aria-current={activeTab === tab ? "page" : undefined}
+              style={{ "--hub2-tab-color": TAB_META[tab].color, "--hub2-tab-gradient": TAB_META[tab].gradient } as CSSProperties}
+            >
+              {tab === "literacy" && "📚 "}
+              {tab === "numeracy" && "🧮 "}
+              {tab === "classroom" && "🏫 "}
+              {tab === "dashboards" && "📊 "}
+              {tab === "overview" && "✨ "}
+              {TAB_META[tab].label}
+              {activeTab === tab && (
+                <motion.div
+                  className="hub2-tab__underline"
+                  layoutId="hub2-tab-underline"
+                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                />
+              )}
+            </button>
+          ))}
+        </nav>
+        {activeTab !== "overview" && (
+          <p className="hub2-tabs__desc">{TAB_META[activeTab].description}</p>
+        )}
       </div>
 
-      {settingsOpen ? (
-        <div className="mission-settings">
-          <div className="mission-settings__overlay" role="presentation" onClick={() => setSettingsOpen(false)} />
+      {/* ── Panel content ── */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={activeTab}
+          className="hub2-panel"
+          initial={reduced ? false : { opacity: 0, y: 16 }}
+          animate={reduced ? undefined : { opacity: 1, y: 0 }}
+          exit={reduced ? undefined : { opacity: 0, y: -16 }}
+          transition={{ duration: 0.22 }}
+        >
+          {activeTab === "overview" ? (
+            <>
+              {/* Featured strip */}
+              <section className="hub2-featured-section">
+                <div className="hub2-section-header">
+                  <span className="hub2-section-header__icon"><Sparkles size={18} /></span>
+                  <div>
+                    <h2 className="hub2-section-header__title">Featured boards</h2>
+                    <p className="hub2-section-header__sub">Start the day with the tools you reach for most</p>
+                  </div>
+                </div>
+                <div className="hub2-featured-grid">
+                  {featuredTools.map((tool, i) => (
+                    <FeaturedCard
+                      key={tool.key}
+                      tool={tool}
+                      title={getToolTitle(tool, hubForCards)}
+                      subtitle={getToolSubtitle(tool, hubForCards)}
+                      index={i}
+                      onActivate={handleActivate}
+                      onDeactivate={handleDeactivate}
+                      onSelect={navigateToTool}
+                      reduced={reduced}
+                    />
+                  ))}
+                </div>
+              </section>
 
-          <div
+              {/* All sections */}
+              {overviewBoards.map((section) => (
+                <section key={section.key} className="hub2-board" data-section={section.key}>
+                  <div className="hub2-section-header">
+                    <div
+                      className="hub2-section-header__icon hub2-section-header__icon--colored"
+                      data-section={section.key}
+                    >
+                      <section.icon size={20} />
+                    </div>
+                    <div>
+                      <h2 className="hub2-section-header__title">{section.label}</h2>
+                      <p className="hub2-section-header__sub">
+                        {SECTION_META[section.key].tagline} · {section.rows.flat().length} tools
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="hub2-section-header__more"
+                      onClick={() => goToTab(section.key)}
+                    >
+                      View all <ArrowRight size={14} />
+                    </button>
+                  </div>
+                  <motion.div
+                    className="hub2-tool-grid"
+                    variants={reduced ? undefined : containerVariants}
+                    initial={reduced ? false : "hidden"}
+                    whileInView={reduced ? undefined : "visible"}
+                    viewport={{ once: true, margin: "-60px" }}
+                  >
+                    {section.tools.map((tool) => (
+                      <ToolCard
+                        key={tool.key}
+                        tool={tool}
+                        title={getToolTitle(tool, hubForCards)}
+                        subtitle={getToolSubtitle(tool, hubForCards)}
+                        onActivate={handleActivate}
+                        onDeactivate={handleDeactivate}
+                        onSelect={navigateToTool}
+                        reduced={reduced}
+                      />
+                    ))}
+                  </motion.div>
+                </section>
+              ))}
+            </>
+          ) : sectionTab ? (
+            <section className="hub2-board hub2-board--single" data-section={sectionTab.key}>
+              <div className="hub2-board-hero" data-section={sectionTab.key}>
+                <span className="hub2-board-hero__emoji">{SECTION_META[sectionTab.key].emoji}</span>
+                <div>
+                  <h2 className="hub2-board-hero__title">{sectionTab.label}</h2>
+                  <p className="hub2-board-hero__sub">{SECTION_META[sectionTab.key].tagline}</p>
+                </div>
+                <span className="hub2-board-hero__count">{sectionTab.rows.flat().length} tools</span>
+              </div>
+              <motion.div
+                className="hub2-tool-grid"
+                variants={reduced ? undefined : containerVariants}
+                initial={reduced ? false : "hidden"}
+                animate={reduced ? undefined : "visible"}
+              >
+                {sectionTab.rows.flat().map((key) => {
+                  const tool = hubToolsByKey[key];
+                  return (
+                    <ToolCard
+                      key={tool.key}
+                      tool={tool}
+                      title={getToolTitle(tool, hubForCards)}
+                      subtitle={getToolSubtitle(tool, hubForCards)}
+                      onActivate={handleActivate}
+                      onDeactivate={handleDeactivate}
+                      onSelect={navigateToTool}
+                      reduced={reduced}
+                    />
+                  );
+                })}
+              </motion.div>
+            </section>
+          ) : null}
+        </motion.div>
+      </AnimatePresence>
+
+      {/* ── Settings modal ── */}
+      {settingsOpen ? (
+        <div className="hub2-settings">
+          <div className="hub2-settings__overlay" role="presentation" onClick={() => setSettingsOpen(false)} />
+          <motion.div
             role="dialog"
             aria-modal="true"
-            aria-labelledby="hub-settings-title"
-            className="mission-settings__panel"
+            aria-labelledby="hub2-settings-title"
+            className="hub2-settings__panel"
+            initial={reduced ? false : { opacity: 0, scale: 0.95, y: 12 }}
+            animate={reduced ? undefined : { opacity: 1, scale: 1, y: 0 }}
+            exit={reduced ? undefined : { opacity: 0, scale: 0.95, y: 12 }}
+            transition={{ type: "spring", stiffness: 360, damping: 28 }}
           >
             <button
               type="button"
-              className="mission-settings__close"
+              className="hub2-settings__close"
               onClick={() => setSettingsOpen(false)}
               aria-label="Close settings"
             >
-              <X size={16} />
+              <X size={18} />
             </button>
-
-            <div className="mission-settings__header">
-              <div className="mission-settings__icon">
-                <Settings size={18} />
-              </div>
+            <div className="hub2-settings__header">
+              <div className="hub2-settings__icon"><Settings size={20} /></div>
               <div>
-                <h2 id="hub-settings-title" className="mission-settings__title">
-                  Hub Settings
-                </h2>
-                <p className="mission-settings__subtitle">
-                  Changes are saved to your account and sync across devices.
-                </p>
+                <h2 id="hub2-settings-title" className="hub2-settings__title">Hub Settings</h2>
+                <p className="hub2-settings__subtitle">Saved to your account and synced across devices.</p>
               </div>
             </div>
-
-            <form className="mission-settings__form" onSubmit={handleSaveSettings}>
-              <div className="mission-settings__field">
-                <Label htmlFor="schoolName" className="mission-settings__label">
-                  School Name
-                </Label>
+            <form className="hub2-settings__form" onSubmit={handleSaveSettings}>
+              <div className="hub2-settings__field">
+                <Label htmlFor="schoolName" className="hub2-settings__label">School Name</Label>
                 <Input
                   id="schoolName"
                   value={draft.schoolName}
-                  onChange={(event) => setDraft((current) => ({ ...current, schoolName: event.target.value }))}
-                  className="mission-settings__input"
+                  onChange={(e) => setDraft((c) => ({ ...c, schoolName: e.target.value }))}
+                  className="hub2-settings__input"
                 />
               </div>
-
-              <div className="mission-settings__field">
-                <Label htmlFor="classYear" className="mission-settings__label">
-                  Class / Year Group
-                </Label>
+              <div className="hub2-settings__field">
+                <Label htmlFor="classYear" className="hub2-settings__label">Class / Year Group</Label>
                 <Input
                   id="classYear"
                   value={draft.classYear}
-                  onChange={(event) => setDraft((current) => ({ ...current, classYear: event.target.value }))}
-                  className="mission-settings__input"
+                  onChange={(e) => setDraft((c) => ({ ...c, classYear: e.target.value }))}
+                  className="hub2-settings__input"
                 />
-                <p className="mission-settings__helper">
-                  Used in tool descriptions and card labels throughout the hub.
-                </p>
+                <p className="hub2-settings__helper">Used in tool descriptions and card labels throughout the hub.</p>
               </div>
-
-              <div className="mission-settings__field">
-                <Label htmlFor="academicYear" className="mission-settings__label">
-                  Academic session
-                </Label>
+              <div className="hub2-settings__field">
+                <Label htmlFor="academicYear" className="hub2-settings__label">Academic session</Label>
                 <Input
                   id="academicYear"
                   value={draft.academicYear}
-                  onChange={(event) => setDraft((current) => ({ ...current, academicYear: event.target.value }))}
+                  onChange={(e) => setDraft((c) => ({ ...c, academicYear: e.target.value }))}
                   placeholder="e.g. 2025/26"
-                  className="mission-settings__input"
+                  className="hub2-settings__input"
                 />
-                <p className="mission-settings__helper">
-                  Shown on pupil snapshots with the year group. Optional.
-                </p>
+                <p className="hub2-settings__helper">Shown on pupil snapshots with the year group. Optional.</p>
               </div>
-
-              {saveError ? <p className="mission-settings__error">{saveError}</p> : null}
-
-              <div className="mission-settings__actions">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="mission-settings__button mission-settings__button--ghost"
-                  onClick={() => setSettingsOpen(false)}
-                >
+              {saveError && <p className="hub2-settings__error">{saveError}</p>}
+              <div className="hub2-settings__actions">
+                <Button type="button" variant="outline" className="hub2-settings__btn hub2-settings__btn--ghost" onClick={() => setSettingsOpen(false)}>
                   Cancel
                 </Button>
-                <Button
-                  type="submit"
-                  className="mission-settings__button mission-settings__button--primary"
-                  disabled={isSaving}
-                >
-                  {isSaving ? "Saving..." : saveSuccess ? <><Check size={14} /> Saved</> : "Save Changes"}
+                <Button type="submit" className="hub2-settings__btn hub2-settings__btn--primary" disabled={isSaving}>
+                  {isSaving ? "Saving…" : saveSuccess ? <><Check size={14} /> Saved</> : "Save Changes"}
                 </Button>
               </div>
             </form>
-          </div>
+          </motion.div>
         </div>
       ) : null}
-    </main>
+
+      <QuickAwardOverlay />
+    </div>
   );
 }

@@ -42,11 +42,12 @@ import { usePupilsDashboard } from "@/hooks/use-pupils-dashboard";
 import { EMOTIONS } from "@/modules/checkin/constants";
 import { cn } from "@/lib/utils";
 
-const OBS = { bg: "#FFF3E6", text: "#9A3412", border: "#FCD8A8", accent: "#F59E0B" } as const;
-const QC = { bg: "#EEF4FF", text: "#1D4ED8", border: "#C7D6FF", accent: "#7C9CF5" } as const;
-const CHK = { bg: "#FFEAF4", text: "#9D174D", border: "#FBCFE8", accent: "#F472B6" } as const;
-const GG = { bg: "#E9FFF4", text: "#047857", border: "#A7F3D0", accent: "#34D399" } as const;
-const ATTN = { bg: "#FFF1F2", text: "#9F1239", border: "#FECDD3", accent: "#FB7185" } as const;
+type ChipPalette = { bg: string; text: string; border: string; accent: string };
+const OBS: ChipPalette = { bg: "#FFF3E6", text: "#9A3412", border: "#FCD8A8", accent: "#F59E0B" };
+const QC: ChipPalette = { bg: "#EEF4FF", text: "#1D4ED8", border: "#C7D6FF", accent: "#7C9CF5" };
+const CHK: ChipPalette = { bg: "#FFEAF4", text: "#9D174D", border: "#FBCFE8", accent: "#F472B6" };
+const GG: ChipPalette = { bg: "#E9FFF4", text: "#047857", border: "#A7F3D0", accent: "#34D399" };
+const ATTN: ChipPalette = { bg: "#FFF1F2", text: "#9F1239", border: "#FECDD3", accent: "#FB7185" };
 
 const WINDOW_OPTS: { id: PupilSnapshotWindow; label: string }[] = [
   { id: "today", label: "Today" },
@@ -303,7 +304,7 @@ export default function PupilsDashboardPage() {
     let rows = [...data.pupils];
     const query = search.trim().toLowerCase();
     if (query) rows = rows.filter((p) => p.firstName.toLowerCase().includes(query));
-    for (const chip of chips) {
+    for (const chip of Array.from(chips)) {
       if (chip === "needsSupport") rows = rows.filter((p) => p.latestQuickCheck?.band === "needsSupport");
       if (chip === "noNotes") rows = rows.filter((p) => p.noteCount === 0);
       if (chip === "hasCheckin") rows = rows.filter((p) => p.latestCheckin != null);

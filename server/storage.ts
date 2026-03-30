@@ -228,6 +228,7 @@ const CHECKIN_FIELDS = {
   note: checkins.note,
   teacherNote: checkins.teacherNote,
   reviewed: checkins.reviewed,
+  followUpStatus: checkins.followUpStatus,
   createdAt: checkins.createdAt,
 };
 
@@ -413,6 +414,14 @@ export class DatabaseStorage implements IStorage {
         followUp: observations.followUp,
         createdAt: observations.createdAt,
         updatedAt: observations.updatedAt,
+        noteType: observations.noteType,
+        status: observations.status,
+        scope: observations.scope,
+        linkedPupilIds: observations.linkedPupilIds,
+        followUpDueAt: observations.followUpDueAt,
+        followUpOwner: observations.followUpOwner,
+        followUpOutcome: observations.followUpOutcome,
+        escalatedAt: observations.escalatedAt,
         pupilFirstName: pupils.firstName,
       })
       .from(observations)

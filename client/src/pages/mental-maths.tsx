@@ -12,7 +12,7 @@ const ALL_CATEGORIES: Category[] = [
   'Fractions', 'Time', 'Quick Reasoning'
 ];
 
-type GameState = 'setup' | 'grid' | 'playing';
+type GameState = 'setup' | 'grid' | 'playing' | 'summary';
 
 const Q_COLORS = [
   { bg: "bg-rose-100",    num: "bg-rose-500",    ans: "bg-rose-400",    text: "text-rose-700"    },

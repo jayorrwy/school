@@ -693,7 +693,10 @@ function WordleGame() {
     const prio = { correct: 3, present: 2, absent: 1 };
     for (let i = 0; i < secret.length; i++) {
       const l = currentGuess[i], cur = newKeys[l];
-      if (!cur || prio[result[i]] > prio[cur]) newKeys[l] = result[i];
+      const st = result[i];
+      if (st === "correct" || st === "present" || st === "absent") {
+        if (!cur || prio[st] > prio[cur]) newKeys[l] = st;
+      }
     }
     setKeyStates(newKeys);
     if (result.every(r => r === "correct")) { setOver(true); setWon(true); setMsg("🎉 Well done!"); return; }
@@ -1453,7 +1456,7 @@ function GuessTheFlagGame() {
 
   const startNewGame = async () => {
     const pool = countries.length ? countries : await loadCountries();
-    const filtered = settings.region === "World" ? pool : pool.filter(c => c.region === settings.region);
+    const filtered = settings.region === "World" ? pool : pool.filter((c: Country) => c.region === settings.region);
     const queue: Country[] = [];
     const used = new Set();
     const count = Math.min(settings.count, filtered.length);

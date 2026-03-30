@@ -1,8 +1,11 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Star, ChevronRight, RotateCcw, Trophy, Clock, Hand, Eye, EyeOff, RefreshCw } from "lucide-react";
 import { Link } from "wouter";
 import { motion, AnimatePresence } from "framer-motion";
 import { BackgroundBlobs } from "@/components/BackgroundBlobs";
+import { emitEconomyEvent } from "@/modules/economy/api";
+import { useEconomy } from "@/modules/economy/context";
 
 // ─── DATA ────────────────────────────────────────────────────────────────────
 const P3_WORDS: { word: string; sentence: string }[] = [
@@ -333,6 +336,15 @@ function HighlightedSentence({ sentence, word, highlightClass }: {
 type Mode = 'setup' | 'playing' | 'summary';
 type Phase = 'word' | 'pause';
 
+type Pupil = { id: string; firstName: string; active: boolean };
+
+function usePupils() {
+  return useQuery<Pupil[]>({
+    queryKey: ["/api/pupils"],
+    queryFn: () => fetch("/api/pupils", { credentials: "include" }).then((r) => r.json()),
+  });
+}
+
 export default function FlashRecall() {
   const [mode, setMode] = useState<Mode>('setup');
   const [level, setLevel] = useState<'P3' | 'P4'>('P4');
@@ -345,6 +357,15 @@ export default function FlashRecall() {
   const [phase, setPhase] = useState<Phase>('word');
   const [revealDuringPause, setRevealDuringPause] = useState(false);
   const [usedCount, setUsedCount] = useState(0);
+  const [sessionId, setSessionId] = useState(() => crypto.randomUUID());
+  const [rewardSent, setRewardSent] = useState(false);
+
+  const { config: econConfig, manualQuickAwardEnabled } = useEconomy();
+  const { data: pupils = [] } = usePupils();
+  const activePupils = pupils.filter((p) => p.active);
+  const flashRule = econConfig.integrations.tools["flash-recall"];
+  const flashEconomyEnabled = econConfig.enabled && !!flashRule?.enabled && flashRule.mode !== "off";
+  const canManualReward = econConfig.enabled && manualQuickAwardEnabled;
 
   const wordList = level === 'P3' ? P3_WORDS : P4_WORDS;
   const palette = CARD_PALETTE[currentIdx % CARD_PALETTE.length];
@@ -368,6 +389,8 @@ export default function FlashRecall() {
       saveUsedWords(level, newUsed);
       setUsedCount(newUsed.length);
     }
+    setSessionId(crypto.randomUUID());
+    setRewardSent(false);
     setSessionWords(selected);
     setCurrentIdx(0);
     setShowSentence(false);
@@ -398,6 +421,23 @@ export default function FlashRecall() {
   const currentEntry = sessionWords[currentIdx];
   const isLastWord = currentIdx === sessionWords.length - 1;
 
+  useEffect(() => {
+    if (mode !== "summary" || rewardSent || !flashEconomyEnabled || flashRule?.mode !== "auto_award") return;
+    if (sessionWords.length === 0 || activePupils.length === 0) return;
+    void emitEconomyEvent({
+      toolKey: "flash-recall",
+      eventType: "session_completed",
+      pupilIds: activePupils.map((p) => p.id),
+      amount: 1,
+      attemptId: `flash-recall:${level}:${sessionId}`,
+      meta: {
+        sessionId,
+        level,
+        wordCount: sessionWords.length,
+      },
+    }).then(() => setRewardSent(true)).catch(() => {});
+  }, [mode, rewardSent, flashEconomyEnabled, flashRule?.mode, sessionWords.length, activePupils, level, sessionId]);
+
   return (
     <main className="h-screen w-screen relative flex flex-col overflow-hidden bg-slate-50">
       <BackgroundBlobs />
@@ -419,6 +459,38 @@ export default function FlashRecall() {
             <span className="text-base font-black text-slate-400 uppercase tracking-widest">
               {currentIdx + 1} / {sessionWords.length}
             </span>
+            {flashEconomyEnabled ? (
+              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-bold border-2 bg-amber-100 text-amber-900 border-amber-300">
+                \uD83E\uDE99 Rewards {flashRule?.mode === "auto_award" ? "Auto" : "Teacher"}
+              </span>
+            ) : (
+              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-bold border-2 bg-slate-100 text-slate-400 border-slate-200">
+                \uD83E\uDE99 Rewards off
+              </span>
+            )}
+            {canManualReward && flashEconomyEnabled && flashRule?.mode === "teacher_confirm" && (
+              <button
+                title={rewardSent ? "Reward already sent for this session" : `Reward the class with ${econConfig.currency.symbol}`}
+                onClick={() => {
+                  if (rewardSent) return;
+                  void emitEconomyEvent({
+                    toolKey: "flash-recall",
+                    eventType: "session_completed",
+                    pupilIds: activePupils.map((p) => p.id),
+                    amount: 1,
+                    attemptId: `flash-recall:${level}:${sessionId}`,
+                    meta: {
+                      sessionId,
+                      level,
+                      wordCount: sessionWords.length,
+                    },
+                  }).then(() => setRewardSent(true)).catch(() => {});
+                }}
+                disabled={rewardSent}
+                className={`flex items-center gap-1 px-3 py-1.5 rounded-full text-sm font-bold transition-all border-2 ${rewardSent ? "bg-green-100 text-green-700 border-green-300" : "bg-indigo-500 text-white border-indigo-600 hover:bg-indigo-600"}`}>
+                {rewardSent ? "\u2713 Rewarded" : `+1 ${econConfig.currency.symbol}`}
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -613,12 +685,44 @@ export default function FlashRecall() {
                 </div>
               </div>
 
+              {flashEconomyEnabled && (
+                <div className="px-10 pb-2">
+                  <div className="rounded-2xl border border-indigo-100 bg-indigo-50/80 px-4 py-3 text-sm font-bold text-indigo-900">
+                    {rewardSent
+                      ? "Class reward logged for this session."
+                      : flashRule?.mode === "auto_award"
+                        ? "This session will reward the whole class automatically."
+                        : "Teacher confirmation is available from this screen."}
+                  </div>
+                </div>
+              )}
+
               {/* Summary actions */}
               <div className="px-10 py-6 flex gap-4 shrink-0 border-t border-slate-100">
                 <button onClick={() => startSession(sessionWords)}
                   className="flex-1 py-4 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-2xl font-bold text-lg transition-all flex items-center justify-center gap-2">
                   <RotateCcw className="w-5 h-5" /> Play Again
                 </button>
+                {canManualReward && flashEconomyEnabled && flashRule?.mode === "teacher_confirm" && !rewardSent && (
+                  <button
+                    onClick={() => {
+                      void emitEconomyEvent({
+                        toolKey: "flash-recall",
+                        eventType: "session_completed",
+                        pupilIds: activePupils.map((p) => p.id),
+                        amount: 1,
+                        attemptId: `flash-recall:${level}:${sessionId}`,
+                        meta: {
+                          sessionId,
+                          level,
+                          wordCount: sessionWords.length,
+                        },
+                      }).then(() => setRewardSent(true)).catch(() => {});
+                    }}
+                    className="flex-1 py-4 bg-amber-400 hover:bg-amber-300 text-amber-950 rounded-2xl font-bold text-lg transition-all flex items-center justify-center gap-2">
+                    \uD83E\uDE99 Reward class +1 {econConfig.currency.symbol}
+                  </button>
+                )}
                 <button onClick={() => setMode('setup')}
                   className="flex-1 py-4 bg-indigo-600 text-white rounded-2xl font-bold text-lg shadow-[0_6px_0_rgb(67,56,202)] hover:-translate-y-1 hover:shadow-[0_8px_0_rgb(67,56,202)] active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-2 font-display">
                   <Star className="w-5 h-5" /> New Session

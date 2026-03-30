@@ -309,7 +309,7 @@ export class SwDatabaseStorage {
     if (mode === "replace") {
       // Group by weekId + groupId combos and delete existing
       const combos = new Set(words.map(w => `${w.weekId}:${w.groupId}`));
-      for (const combo of combos) {
+      for (const combo of Array.from(combos)) {
         const [wId, gId] = combo.split(":").map(Number);
         await db.delete(swWords).where(
           and(eq(swWords.weekId, wId), eq(swWords.groupId, gId))
@@ -478,7 +478,7 @@ export class SwDatabaseStorage {
       return (existingGroups.length + createdGroups) % 6;
     };
 
-    const uniqueGroups = [...new Set(rows.map(r => r.groupName))];
+    const uniqueGroups = Array.from(new Set(rows.map(r => r.groupName)));
     for (const name of uniqueGroups) {
       if (!groupMap.has(name)) {
         const slot = getNextSlot();

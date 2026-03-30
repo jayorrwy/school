@@ -29,6 +29,7 @@ import {
   Wind,
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
+import { emitEconomyEvent } from "@/modules/economy/api";
 import {
   CHECKIN_THEMES,
   CONTEXT_OPTIONS,
@@ -647,6 +648,21 @@ export default function CheckIn() {
         });
       }
       markDone(payload.pupilId, currentPeriod.current);
+      void emitEconomyEvent({
+        toolKey: "checkin",
+        eventType: "session_completed",
+        pupilId: payload.pupilId,
+        amount: 1,
+        attemptId: `checkin:${payload.pupilId}:${body.dateLocal}:${body.periodKey}`,
+        meta: {
+          dateLocal: body.dateLocal,
+          periodKey: body.periodKey,
+          emotionKey: payload.emotionKey,
+          intensity: payload.intensity,
+          contextKey: payload.contextKey ?? null,
+          helpKey: payload.helpKey ?? null,
+        },
+      }).catch(() => {});
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["/api/checkins"] });

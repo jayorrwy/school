@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useHubSettings } from "@/modules/hub-settings/context";
+import { emitEconomyEvent } from "@/modules/economy/api";
 import { usePupilsRoster } from "@/hooks/use-pupils-roster";
 import { setNewsroundTeacherAuthed } from "@/modules/newsround/auth";
 import {
@@ -175,6 +176,7 @@ export default function NewsroundPage() {
   const [saveFlash, setSaveFlash] = useState("");
   const [timeLeft, setTimeLeft] = useState(bundle.meta.timerMinutes > 0 ? bundle.meta.timerMinutes * 60 : 0);
   const autosaveTimer = useRef<number | null>(null);
+  const economyRewardedRef = useRef<Set<string>>(new Set());
 
   const selectedPupil = sortedPupils.find((pupil) => pupil.id === selectedPupilId) ?? null;
   const pupilConfig = selectedPupilId
@@ -210,7 +212,7 @@ export default function NewsroundPage() {
   function updateBundle<T extends keyof NewsroundSessionBundle>(
     key: T,
     pupilId: string,
-    value: NewsroundSessionBundle[T][string],
+    value: NewsroundSessionBundle[T] extends Record<string, infer V> ? V : never,
   ) {
     queryClient.setQueryData<NewsroundSessionBundle>(["newsround-session", activeSessionKey], (current) => {
       if (!current) return current;
@@ -231,6 +233,22 @@ export default function NewsroundPage() {
     await putStoreValue(notesKey(activeSessionKey, payload.pupilId), payload);
     if (manual) {
       setSaveFlash("Notes saved");
+      const rewardKey = `newsround:${payload.pupilId}:notes`;
+      if (!economyRewardedRef.current.has(rewardKey)) {
+        economyRewardedRef.current.add(rewardKey);
+        void emitEconomyEvent({
+          toolKey: "newsround",
+          eventType: "task_completed",
+          pupilId: payload.pupilId,
+          amount: 1,
+          attemptId: rewardKey,
+          meta: {
+            mode: "notes",
+            sessionKey: activeSessionKey,
+            completed: payload.completed ?? false,
+          },
+        });
+      }
       window.setTimeout(() => setSaveFlash(""), 1200);
     }
   }
@@ -242,6 +260,21 @@ export default function NewsroundPage() {
     await putStoreValue(reportKey(activeSessionKey, payload.pupilId), payload);
     if (manual) {
       setSaveFlash("Report saved");
+      const rewardKey = `newsround:${payload.pupilId}:report`;
+      if (!economyRewardedRef.current.has(rewardKey)) {
+        economyRewardedRef.current.add(rewardKey);
+        void emitEconomyEvent({
+          toolKey: "newsround",
+          eventType: "task_completed",
+          pupilId: payload.pupilId,
+          amount: 1,
+          attemptId: rewardKey,
+          meta: {
+            mode: "report",
+            sessionKey: activeSessionKey,
+          },
+        });
+      }
       window.setTimeout(() => setSaveFlash(""), 1200);
     }
   }

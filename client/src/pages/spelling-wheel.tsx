@@ -153,7 +153,7 @@ const MM: Word[] = [...SS,
 ];
 
 const ALL_MAP = new Map([...SS,...MM,...GG].map(x=>[x.w,x]));
-const ALL: Word[] = [...ALL_MAP.values()];
+const ALL: Word[] = Array.from(ALL_MAP.values());
 
 const WORD_SETS: Record<string, Word[]> = { ss: SS, mm: MM, gg: GG, all: ALL };
 
@@ -515,7 +515,7 @@ export default function SpellingWheel() {
       for (let i=1; i<w.length; i++) {
         if (!hintedIdxs.has(i)) {
           if (pen) setPot(p => Math.max(0,p-1));
-          setHintedIdxs(prev => new Set([...prev,i])); break;
+          setHintedIdxs(prev => new Set([...Array.from(prev), i])); break;
         }
       }
     }
